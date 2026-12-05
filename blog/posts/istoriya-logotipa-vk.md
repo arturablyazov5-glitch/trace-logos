@@ -12,12 +12,14 @@ tags_en: Logo Histories, Branding, Social Media
 История знака [ВКонтакте](../../logos/social/vk/) состоит из двух связанных сюжетов. Сначала длинное название сжалось до монограммы, потому что логотип переехал из шапки сайта в квадратную иконку. Затем эта монограмма выросла из обозначения одной соцсети в общий знак компании и её сервисов. Форма менялась вслед за носителями, а синий цвет и буквы VK удерживали узнаваемость на каждом этапе.
 
 :::note Коротко
-У логотипа [ВКонтакте](../../logos/social/vk/) пять важных дат: **2006** — полное название на синей плашке; **2012** — квадратная иконка с монограммой; **2016** — плоская версия для нового интерфейса; **2020** — яркий синий, кириллическое начертание и фирменный шрифт VK Sans; **2021** — превращение VK в единый бренд компании. Исторические и актуальные файлы собраны в [каталоге](../../logos/social/vk/).
+У логотипа [ВКонтакте](../../logos/social/vk/) пять важных дат: **2006** — полное название на синей плашке; **2012** — квадратная иконка с монограммой; **2016** — плоская версия для нового интерфейса; **2020** — яркий синий, кириллическое начертание и фирменный шрифт VK Sans; **2021** — превращение VK в единый бренд компании.
+
+**[Скачать логотип VK](/logos/social/vk/)**
 :::
 
 ## 2006: логотип объяснял, куда попал пользователь
 
-Домен vkontakte.ru зарегистрировали 1 октября 2006 года, а официальным днём запуска считают 10 октября. Первый знак решал задачу раннего веб‑сервиса: сообщал название прямо в шапке страницы. На широкой синей плашке стояло белое слово «вконтакте»; начальная «в» находилась в отдельном светлом квадрате. [Архивный файл 2006 года](https://commons.wikimedia.org/wiki/File:VKontakte_logo2006.svg) сохранил эту композицию в векторе.
+Домен vkontakte.ru зарегистрировали 1 октября 2006 года, а официальным днём запуска считают 10 октября. Первый знак решал задачу раннего веб‑сервиса: сообщал название прямо в шапке страницы. На широкой синей плашке стояло белое слово «вконтакте»; начальная «в» находилась в отдельном светлом квадрате. [Архивный файл 2006 года](/logos/social/vk/#variants-grid) сохранил эту композицию в векторе.
 
 У такой формы был понятный контекст. Пользователь открывал сайт с настольного компьютера и видел логотип в одной заранее известной точке. Горизонтальной композиции хватало места, а полное имя помогало запомнить новый сервис. Фавикон уже требовал короткого элемента, поэтому выделенная первая буква работала как заготовка для будущего компактного знака.
 
@@ -143,7 +145,7 @@ The [VKontakte](../../logos/social/vk/) logo has five key dates: **2006**, the f
 
 ## 2006: the logo told users where they had arrived
 
-The vkontakte.ru domain was registered on 1 October 2006, while 10 October is treated as the official launch date. The first mark handled a basic task for an early web service: it stated the name directly in the page header. A wide blue badge carried the white word “вконтакте,” with the initial “в” set inside a separate light square. The [archived 2006 vector](https://commons.wikimedia.org/wiki/File:VKontakte_logo2006.svg) preserves that composition.
+The vkontakte.ru domain was registered on 1 October 2006, while 10 October is treated as the official launch date. The first mark handled a basic task for an early web service: it stated the name directly in the page header. A wide blue badge carried the white word “вконтакте,” with the initial “в” set inside a separate light square. The [archived 2006 vector](/en/logos/social/vk/#variants-grid) preserves that composition.
 
 The form suited its environment. People opened the site on desktop computers and met the logo at one predictable location. A horizontal composition had enough room, and the full name taught visitors what to call the new service. The favicon already demanded a compact element, so the isolated first letter quietly prepared the identity for a smaller future mark.
 

@@ -2,28 +2,28 @@
 
 > Бесплатный каталог векторных логотипов (SVG) и PNG российских и международных брендов.
 
-Логотипы отдаются в векторе: у большинства есть оригинальный SVG (`svgUrl`), он масштабируется без потери качества и открывается в Figma, Illustrator и Inkscape. У части логотипов, в основном иконок приложений, есть только PNG (`svgUrl` = null).
+Для опубликованных записей доступные форматы указаны в `formats`. Если у такой записи есть `svgUrl`, SVG можно масштабировать без потери качества и открывать в Figma, Illustrator и Inkscape. Для прямой ссылки на PNG проверьте `pngUrl`. У запланированных записей (`comingSoon: true`) вместо логотипа может быть ссылка на заглушку.
 
 ## Точка входа для AI-агентов
 
 **Что цитировать:** для программного доступа к файлам (скачать SVG/PNG по прямой ссылке) используйте JSON ниже. Для короткого факта о бренде (`desc`) JSON тоже подходит — оба уровня, `logos.json` и `logos/{slug}.json`, содержат это поле. Для развёрнутой истории бренда (`about`) берите `logos/{slug}.json` — в плоском `logos.json` этого поля нет (см. ниже, почему). Если задача — ответить человеку и сослаться на источник, или нужны FAQ/цвета бренда/инструкция «как вставить в Figma», цитируйте HTML-страницу логотипа (`/logos/{category}/{slug}/`, см. раздел «HTML-страницы» ниже) — это единственное место с полным текстом, FAQ и HowTo.
 
-### Логотипы (530 брендов, ещё 130 запланированы — итого 660)
+### Логотипы
 
-**Индекс категорий (6 КБ):**
+**Индекс категорий:**
 [logos-index.json](https://trace-logos.ru/logos-index.json)
 
-**Логотипы категории (1–64 КБ, размер зависит от числа брендов в категории):**
+**Логотипы категории:**
 [logos/{slug}.json](https://trace-logos.ru/logos/{slug}.json)
 
 Каждый объект содержит `desc` (короткое факт-описание, ~150 символов) и, если есть, `about` (развёрнутая история бренда без HTML-разметки — теги вроде `<a>` из исходного текста вырезаны, остаётся только текст). Это единственный уровень API с `about`.
 
 Примеры: [ai.json](https://trace-logos.ru/logos/ai.json) · [bank.json](https://trace-logos.ru/logos/bank.json) · [social.json](https://trace-logos.ru/logos/social.json)
 
-**Полный индекс (~500 КБ):**
+**Полный индекс:**
 [logos.json](https://trace-logos.ru/logos.json)
 
-Каждый объект содержит `desc`, но НЕ содержит `about` — он длинный и с ~587 логотипами раздул бы этот файл ещё сильнее. Нужна история бренда программно — берите `logos/{slug}.json`.
+`total` — число опубликованных логотипов, `totalIncludingComingSoon` — число записей с учётом запланированных. Массив `logos[]` включает обе группы, запланированные записи отмечены `comingSoon: true`. Объекты содержат `desc`, а развёрнутое описание `about` доступно в JSON категории.
 
 ---
 
@@ -75,11 +75,11 @@ GET https://trace-logos.ru/logos.json
 | Поле          | Тип            | Описание                                              |
 |---------------|----------------|-------------------------------------------------------|
 | name          | string         | Русское название бренда ("Сбер", "Т-Банк")           |
-| category      | string         | Категория ("Банки", "Социальные сети")                |
+| categoryName  | string         | Категория ("Банки", "Социальные сети")                |
 | categorySlug  | string         | Слаг категории ("bank", "social")                     |
-| url           | string         | URL страницы логотипа (статический HTML)              |
-| svgUrl        | string \| null | Прямой URL SVG-файла (null если только PNG)           |
-| pngUrl        | string \| null | Прямой URL PNG-файла. null = PNG генерируется динамически из SVG на клиенте (нет статического файла) |
+| url           | string         | URL страницы логотипа              |
+| svgUrl        | string \| null | URL SVG-файла или null. У запланированной записи возможна заглушка           |
+| pngUrl        | string \| null | Прямой URL PNG-файла. null — прямой ссылки на PNG нет. Для готового SVG сайт может создать PNG в браузере |
 | ecosystem     | string \| null | Экосистема ("yandex", "sber", "tinkoff", null)        |
 | formats       | string[]       | Доступные форматы: ["svg", "png"] или ["png"]         |
 | comingSoon    | true \| absent | Логотип в разработке, файлы ещё не доступны           |
@@ -89,9 +89,9 @@ GET https://trace-logos.ru/logos.json
 {
   "name": "Т-Банк",
   "categorySlug": "bank",
-  "url": "/logos/bank/tbank/",
-  "svgUrl": "/assets/logos/svgs/t-bank.svg",
-  "pngUrl": "/assets/logos/pngs/t-bank.png",
+  "url": "https://trace-logos.ru/logos/bank/tbank/",
+  "svgUrl": "https://trace-logos.ru/assets/logos/svgs/t-bank.svg",
+  "pngUrl": "https://trace-logos.ru/assets/logos/pngs/t-bank.png",
   "ecosystem": "tinkoff",
   "formats": ["svg", "png"]
 }
@@ -102,8 +102,8 @@ GET https://trace-logos.ru/logos.json
 {
   "name": "Сбер",
   "categorySlug": "bank",
-  "url": "/logos/bank/sber/",
-  "svgUrl": "/assets/logos/svgs/sber.svg",
+  "url": "https://trace-logos.ru/logos/bank/sber/",
+  "svgUrl": "https://trace-logos.ru/assets/logos/svgs/sber.svg",
   "pngUrl": null,
   "ecosystem": "sber",
   "formats": ["svg", "png"]
@@ -113,10 +113,10 @@ GET https://trace-logos.ru/logos.json
 Пример — запланированный логотип (comingSoon):
 ```json
 {
-  "name": "GigaChat",
-  "categorySlug": "ai",
-  "url": "/logos/ai/gigachat/",
-  "svgUrl": null,
+  "name": "Рив Гош",
+  "categorySlug": "market",
+  "url": "https://trace-logos.ru/logos/market/rivegauche/",
+  "svgUrl": "https://trace-logos.ru/assets/logos/svgs/placeholder.svg",
   "pngUrl": null,
   "comingSoon": true
 }
@@ -214,8 +214,8 @@ https://trace-logos.ru/assets/logos/pngs/{file}
 ## Типичные сценарии
 
 **Найти логотип Сбера:**
-1. GET logos.json → найти запись где `name === "Сбер"`
-2. Взять `svgUrl` → скачать SVG
+1. GET logos.json → найти опубликованную запись с `name === "Сбер"` и без `comingSoon: true`
+2. Скачать SVG по `svgUrl`, если ссылка есть. Для PNG используйте `pngUrl`, если он задан.
 
 **Получить все логотипы экосистемы Яндекс:**
 1. GET logos.json → фильтровать где `ecosystem === "yandex"`
@@ -229,12 +229,9 @@ https://trace-logos.ru/assets/logos/pngs/{file}
 
 ---
 
-## Категории (35 штук)
+## Категории
 
-bank, payment, social, video, music, messenger, map, search, ai, cloud,
-mail, office, system, macos, design, web, dev, videocall, market, food,
-delivery, store, reviews, ads, assistant, telecom, travel, education,
-health, insurance, crm, docs, hr, flag, b2b, bnpl, car
+Актуальный список и слаги категорий: [logos-index.json](https://trace-logos.ru/logos-index.json).
 
 ---
 
@@ -253,7 +250,7 @@ adobe, valve, mvideo, sovcombank
 Официальный плагин Trace Logos для Figma позволяет вставлять логотипы и эмодзи прямо на холст — без скачивания файлов.
 
 - **Figma Community:** [Trace Logos на Figma Community](https://www.figma.com/community/plugin/1643124536537861799/trace-logos)
-- Поиск по 530 логотипам и 1918 эмодзи внутри Figma
+- Поиск логотипов и эмодзи внутри Figma
 - Вставка как векторных слоёв (SVG → Figma-ноды)
 - Редактор цвета и выбор вариантов внутри плагина
 - Бесплатно, без регистрации

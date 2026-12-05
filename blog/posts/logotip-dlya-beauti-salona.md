@@ -21,7 +21,7 @@ tags_en: Logo, Beauty, Brand
 
 ## Какой стиль и цвет уместны
 
-Бьюти — про эмоцию, вкус и индивидуальность, и здесь у знака больше свободы, чем в медицине или [банке](../chto-takoe-logotip/). Но у свободы есть логика.
+Бьюти — про эмоцию, вкус и индивидуальность, и здесь у знака больше свободы, чем в [медицине](../logotip-dlya-mediciny/) или [банке](../chto-takoe-logotip/). Но у свободы есть логика.
 
 **[Цвет](../psihologiya-cveta-v-logotipe/).** Часто работают мягкие, «дорогие» оттенки — пудровые, нюдовые, приглушённые, ровно те, что в моде по [цветовым трендам 2026](../cvetovye-trendy-2026/). Чёрный и золото читаются как премиум. Но помните про [доступность](../dostupnyj-logotip/): нежные оттенки легко теряют контраст.
 
@@ -68,7 +68,7 @@ The solution isn't abandoning elegance but its "durable" version: elegance throu
 
 ## Which style and color are fitting
 
-Beauty is about emotion, taste, and individuality, and here a mark has more freedom than in medicine or a [bank](../chto-takoe-logotip/). But freedom has a logic.
+Beauty is about emotion, taste, and individuality, and here a mark has more freedom than in [medicine](../logotip-dlya-mediciny/) or a [bank](../chto-takoe-logotip/). But freedom has a logic.
 
 **[Color](../psihologiya-cveta-v-logotipe/).** Soft, "expensive" shades often work — powdery, nude, muted, exactly those in fashion per [color trends 2026](../cvetovye-trendy-2026/). Black and gold read as premium. But remember [accessibility](../dostupnyj-logotip/): delicate shades easily lose contrast.
 

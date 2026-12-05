@@ -194,6 +194,62 @@ function updatePreviewDlLabel() {
   if (lightboxDlLabel) lightboxDlLabel.textContent = text;
 }
 
+const pngIcoGroup = document.getElementById('png-ico-group');
+const pngIcoMenu = document.getElementById('png-ico-menu');
+const pngIcoTrigger = pngIcoGroup?.querySelector('[aria-controls="png-ico-menu"]');
+
+function closePngIcoMenu(restoreFocus = false) {
+  pngIcoMenu.classList.add('hidden');
+  pngIcoTrigger.setAttribute('aria-expanded', 'false');
+  if (restoreFocus) pngIcoTrigger.focus();
+}
+
+function fitPngIcoMenu() {
+  pngIcoMenu.style.translate = '';
+  const { left, right } = pngIcoMenu.getBoundingClientRect();
+  const shift = Math.max(0, 8 - left) - Math.max(0, right - document.documentElement.clientWidth + 8);
+  pngIcoMenu.style.translate = `${shift}px`;
+}
+
+if (pngIcoGroup) {
+  window.addEventListener('resize', () => {
+    if (!pngIcoMenu.classList.contains('hidden')) fitPngIcoMenu();
+  });
+  pngIcoTrigger.addEventListener('click', () => {
+    if (!pngIcoMenu.classList.contains('hidden')) {
+      closePngIcoMenu();
+      return;
+    }
+    pngIcoMenu.classList.remove('hidden');
+    fitPngIcoMenu();
+    pngIcoTrigger.setAttribute('aria-expanded', 'true');
+    btnDlPng.focus();
+  });
+  btnDlPng.addEventListener('keydown', e => {
+    // The existing SVG conversion link has no href.
+    if (pngIcoMenu.contains(btnDlPng) && (e.key === ' ' || (e.key === 'Enter' && !btnDlPng.hasAttribute('href')))) {
+      e.preventDefault();
+      btnDlPng.click();
+    }
+  });
+  pngIcoMenu.addEventListener('click', e => {
+    if (e.target.closest('#btn-dl-png, #btn-download-ico')) closePngIcoMenu(true);
+  });
+  pngIcoGroup.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !pngIcoMenu.classList.contains('hidden')) {
+      e.preventDefault();
+      e.stopPropagation();
+      closePngIcoMenu(true);
+    }
+  });
+  document.addEventListener('click', e => {
+    if (!pngIcoGroup.contains(e.target)) closePngIcoMenu();
+  });
+  pngIcoGroup.addEventListener('focusout', e => {
+    if (!pngIcoGroup.contains(e.relatedTarget)) closePngIcoMenu();
+  });
+}
+
 // ── Инициализация PNG-кнопки для дефолтного варианта ──
 initPngBtn(currentSrc, currentWide, currentType, document.querySelector('[data-variant].active')?.dataset.png);
 updatePreviewDlLabel();
@@ -291,9 +347,29 @@ function initPngBtn(src, wide, type, pngSrc) {
   // ICO/ICNS — square PNG variants only, same rule as the catalog's detail
   // panel (main.js's isSquarePng). Not offered for SVG or wide/full lockups.
   const isSquarePng = type !== 'svg' && !wide;
+  // The compact menu uses the same square SVG/PNG eligibility as Other formats.
+  const showPngIco = pngIcoGroup && src && !wide && (type === 'svg' || type === 'png');
+  if (pngIcoGroup) {
+    closePngIcoMenu();
+    pngIcoGroup.classList.toggle('hidden', !showPngIco);
+    btnDlPng.classList.toggle('preview-menu-item', !!showPngIco);
+    btnDlPng.classList.toggle('btn', !showPngIco);
+    btnDlPng.classList.toggle('btn-secondary', !showPngIco);
+    if (showPngIco) {
+      pngIcoMenu.prepend(btnDlPng);
+      btnDlPng.tabIndex = 0;
+      if (!btnDlPng.hasAttribute('href')) btnDlPng.setAttribute('role', 'button');
+      else btnDlPng.removeAttribute('role');
+    } else {
+      pngIcoGroup.before(btnDlPng);
+      btnDlPng.removeAttribute('tabindex');
+      btnDlPng.removeAttribute('role');
+    }
+  }
   if (btnDlIco) {
-    btnDlIco.classList.toggle('hidden', !isSquarePng);
-    if (isSquarePng) btnDlIco.onclick = () => downloadAsIco(ITEM, currentFile());
+    const canDownloadIco = pngIcoGroup ? showPngIco : isSquarePng;
+    btnDlIco.classList.toggle('hidden', !canDownloadIco);
+    btnDlIco.onclick = canDownloadIco ? () => downloadAsIco(ITEM, currentFile()) : null;
   }
   if (btnDlIcns) {
     btnDlIcns.classList.toggle('hidden', !isSquarePng);

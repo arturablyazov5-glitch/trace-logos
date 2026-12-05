@@ -10,14 +10,13 @@ const src = fs.readFileSync(SRC, 'utf8');
 // Отрезаем строку figma.showUI и хвост с обработчиками — берём всё остальное.
 const body = src
   .split('\n')
-  .filter((l) => !l.startsWith('figma.showUI'))
+  .filter((l) => !l.startsWith('figma.showUI') && !l.startsWith('figma.on('))
   .join('\n')
-  .split('figma.on(')[0]
-  .replace(/const postSelection[\s\S]*$/, '');
+  .split('\nfigma.ui.onmessage =')[0];
 
 const api = new Function('figma', `${body}
   return { typografize, yoficate, stripListMarkers, capitalizeListParagraphs, getListParagraphFlags,
-           applyListMarkers, applyTypography, diffHunks };`)({
+           applyListMarkers, applyTypography, diffHunks, processTextNode };`)({
   loadFontAsync: async () => {},
   currentPage: { selection: [] },
   clientStorage: { getAsync: async () => null, setAsync: async () => {} },
@@ -162,6 +161,42 @@ const PHONE_CASES = CASES.filter(([, label]) => label.startsWith('телефон
       if (!stylesSame) console.log(`     стили новый: ${a.styles.join('')}\n     стили старый: ${b.styles.join('')}`);
     } else {
       console.log(`  ✓ ${label} → ${JSON.stringify(a.characters)}`);
+    }
+  }
+
+  for (const [input, expected] of [
+    ['№[любой текст]', '№\u00a0[любой текст]'],
+    ['№ [номер]', '№\u00a0[номер]'],
+    ['Разрешение на перевозку №\n[номер] от [дата]', 'Разрешение на\u00a0перевозку №\u00a0[номер] от\u00a0[дата]'],
+    ['№\n\n[номер]', '№\n\n[номер]'],
+    ['№123', '№\u00a0123'],
+  ]) {
+    const node = new FakeText(input);
+    await api.processTextNode(node, { ...OPTS, lineWraps: false });
+    if (node.characters !== expected) {
+      fails++;
+      console.log(`  ❌ ${JSON.stringify(input)}: получено ${JSON.stringify(node.characters)}, ожидалось ${JSON.stringify(expected)}`);
+    }
+  }
+
+  console.log('\n── Реквизиты в отдельных слоях ──');
+  for (const [label, input, expected] of [
+    ['ИНН', '4909126336', '4909126336'],
+    ['КПП', '490 901 001', '490901001'],
+    ['ОГРН', '1\u00a0174\u202f910 001 463', '1174910001463'],
+    ['Цена', '490901001', '490\u00a0901\u00a0001'],
+  ]) {
+    const caption = new FakeText(label);
+    caption.id = 'label';
+    const node = new FakeText(input);
+    node.id = 'value';
+    node.parent = { type: 'FRAME', children: [caption, node] };
+    await api.processTextNode(node, OPTS);
+    if (node.characters !== expected) {
+      fails++;
+      console.log(`  ❌ ${label}: получено ${JSON.stringify(node.characters)}, ожидалось ${JSON.stringify(expected)}`);
+    } else {
+      console.log(`  ✓ ${label}`);
     }
   }
 

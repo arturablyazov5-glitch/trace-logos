@@ -121,8 +121,20 @@ const PAIRS = [
    `Download in the format you need or grab all logo variants in one archive.`],
   [`Редактор цвета`, `Color editor`],
   [`Экспорт в Figma`, `Export to Figma`],
-  [`Расширение для Chrome: выгружает все отзывы организации с Яндекс.Карт, Avito или комментарии из Telegram в один .md-файл.`,
-   `Chrome extension: exports all of an organization's reviews from Yandex Maps, Avito, or comments from Telegram into one .md file.`],
+  [`Расширение для Chrome: экспортирует отзывы из Яндекс.Карт, Avito и Ozon, а также комментарии из Telegram в один .md-файл.`,
+   `Chrome extension that exports reviews from Yandex Maps, Avito, and Ozon, plus Telegram comments, into one .md file.`],
+
+  [`>Сжать изображение</div>`, `>Compress images</div>`],
+  [`>Фото → WebP и безопасная оптимизация SVG. Пакетно, с предпросмотром «до / после».</div>`, `>Convert photos to WebP and optimize SVGs in batches with a before-and-after preview.</div>`],
+  [`>Убрать водяной знак</div>`, `>Remove watermarks</div>`],
+  [`>Локальное удаление вотермарков с фото через inpainting. Без загрузки на сервер.</div>`, `>Remove watermarks from photos with inpainting. Your images stay on your device.</div>`],
+  [`>Объединить PDF</div>`, `>Merge PDFs</div>`],
+  [`>Склей несколько PDF в один файл. Перетаскивай, меняй порядок, скачивай.</div>`, `>Drag and reorder PDFs, then download them as a single file.</div>`],
+  [`>Обрезать и повернуть фото</div>`, `>Crop and rotate photos</div>`],
+  [`>Кадрируй, поворачивай и выравнивай изображение прямо в браузере.</div>`, `>Crop, rotate, and straighten images in your browser.</div>`],
+  [`>Экран вызова iOS</div>`, `>iOS call screen</div>`],
+  [`>Сгенерируй скриншот входящего звонка iPhone: имя, время, фон, язык кнопок.</div>`, `>Create an incoming iPhone call screenshot with a custom name, time, background, and button language.</div>`],
+  [`Бесплатно и без регистрации</span>`, `Free with no signup</span>`],
 
   // ── Section: Collections ────────────────────────────────────────────────
   // Tile names (cat-name span text) and footer short labels are NOT hardcoded

@@ -388,11 +388,17 @@ const QUOTE_HARD_OPEN_CONTEXT_RE = /[\s([{«„—–-]/;
 function fixQuotes(text) {
   return text.split('\n').map((line) => {
     let depth = 0;
-    return line.replace(/["“”]/g, (m, offset, str) => {
+    return line.replace(/["“”„«»]/g, (m, offset, str) => {
       let opening;
-      if (m === '“') opening = true;
-      else if (m === '”') opening = false;
-      else {
+      if (m === '„') {
+        opening = true;
+      } else if (m === '«') {
+        opening = true;
+      } else if (m === '»' || m === '“') {
+        opening = false;
+      } else if (m === '”') {
+        opening = false;
+      } else {
         const prev = str[offset - 1];
         const hardOpen = prev === undefined || QUOTE_HARD_OPEN_CONTEXT_RE.test(prev);
         if (depth === 0 || !prev || !/\s/.test(prev)) {
@@ -404,11 +410,11 @@ function fixQuotes(text) {
       }
       if (opening) {
         depth = Math.min(depth + 1, 2);
-        return QUOTE_OPEN_BY_DEPTH[depth - 1];
+        return m === '„' || m === '«' ? m : QUOTE_OPEN_BY_DEPTH[depth - 1];
       }
       const level = Math.min(Math.max(depth, 1), 2);
       depth = Math.max(depth - 1, 0);
-      return QUOTE_CLOSE_BY_DEPTH[level - 1];
+      return m === '»' || m === '“' ? m : QUOTE_CLOSE_BY_DEPTH[level - 1];
     });
   }).join('\n');
 }
@@ -9276,6 +9282,31 @@ function describeTypographyError(err) {
     : rawMessage;
 }
 
+const REQUISITE_LENGTHS = {
+  ИНН: [10, 12],
+  КПП: [9],
+  ОГРН: [13],
+  ОГРНИП: [15],
+};
+
+function getRequisiteDigits(node, text) {
+  const value = text.trim();
+  if (!/^\d(?:[ \u00a0\u202f]*\d)*$/.test(value)) return null;
+
+  const digits = value.replace(/\D/g, '');
+  const matchesLabel = (label) => {
+    const key = label?.trim().replace(/:$/, '').trim().toUpperCase();
+    return REQUISITE_LENGTHS[key]?.includes(digits.length);
+  };
+  const parent = node.parent;
+  if (matchesLabel(node.name) || matchesLabel(parent?.name)) return digits;
+  if (!parent || parent.type === 'PAGE' || !('children' in parent)) return null;
+
+  const siblings = parent.children;
+  const previous = siblings[siblings.findIndex((sibling) => sibling.id === node.id) - 1];
+  return previous?.type === 'TEXT' && matchesLabel(previous.characters) ? digits : null;
+}
+
 // Обработка ОДНОГО текстового узла — вынесена из цикла в 'run', чтобы тем
 // же кодом можно было прогнать один слой повторно (см. 'retry-node' ниже,
 // кнопка "Повторить" на экране пропущенных слоёв: пользователь поставил
@@ -9297,11 +9328,15 @@ async function processTextNode(node, opts) {
   // joinWrappedLines смотрит на строку, дефис-маркер уже мог быть убран
   // stripListMarkers, и отличить списочную строку от обычной стало бы
   // нечем (склеило бы пункты списка в один абзац).
-  let workingText = opts.lineWraps ? joinWrappedLines(oldText) : oldText;
+  // Перенос между знаком номера и плейсхолдером склеиваем до разбора списков.
+  const textWithNumberPlaceholders = opts.nbsp
+    ? oldText.replace(/№[^\S\r\n]*(?:\r?\n[^\S\r\n]*)?(?=\[[^\[\]\r\n]+\])/g, `№${NBSP}`)
+    : oldText;
+  let workingText = opts.lineWraps ? joinWrappedLines(textWithNumberPlaceholders) : textWithNumberPlaceholders;
   // Абзацы физически слились — все индексы, посчитанные по oldText (в
   // частности nativeFlags ниже), больше не соответствуют абзацам workingText
   // один в один.
-  const lineWrapsChanged = workingText !== oldText;
+  const lineWrapsChanged = workingText.split('\n').length !== oldText.split('\n').length;
 
   // Ручной маркер "- " или "1. " снимается ДО typografize — иначе
   // fixDashes успеет превратить дефис в текстовый "— " раньше, чем мы
@@ -9322,7 +9357,8 @@ async function processTextNode(node, opts) {
   // разрушает, поэтому отсутствие переноса флага здесь ничего не портит.
   const nativeFlags = (opts.lists && !lineWrapsChanged) ? getListParagraphFlags(node, oldText) : null;
 
-  let newText = typografize(workingText, opts);
+  const requisiteDigits = opts.nbsp ? getRequisiteDigits(node, oldText) : null;
+  let newText = requisiteDigits ?? typografize(workingText, opts);
   // Не часть typografize()/DEFAULT_OPTS (общих с сайтом) — ёфикатор
   // только плагина, см. блок над YO_WORDS:START. Длина текста не
   // меняется («е»→«ё» посимвольно), поэтому безопасно применять до

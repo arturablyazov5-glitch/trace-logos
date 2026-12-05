@@ -115,7 +115,9 @@ social/instagram 2026 | Текст, 2026
 The [Instagram](../../logos/social/instagram/) icon is the rare case of a logo redesign becoming world news and collecting hundreds of thousands of angry tweets. In 2016 the lovingly detailed retro camera was replaced with a flat gradient glyph, and the internet declared it "the worst redesign of the decade". Years later that same "terrible" gradient is one of the most recognizable marks on the planet. Then in August 2026 the brand rewrote its wordmark for the first time in a decade, and the argument repeated itself in miniature. Here's the full story: from a camera drawn over a weekend to a new handwritten wordmark.
 
 :::note TL;DR
-The timeline: **2010** — the brown Polaroid camera of the first app version; **2011** — the famous retro camera with the rainbow stripe by Cole Rise; **2016** — the radical switch to a flat glyph on a rainbow gradient (the design scandal of the year); **2022** — a restyle: a brighter gradient and the custom Instagram Sans typeface; **2026** — a new handwritten wordmark, three brand typefaces and a more restrained use of the gradient, with the icon untouched. All versions of the mark are on the [Instagram catalog page](../../logos/social/instagram/).
+The timeline: **2010** — the brown Polaroid camera of the first app version; **2011** — the famous retro camera with the rainbow stripe by Cole Rise; **2016** — the radical switch to a flat glyph on a rainbow gradient (the design scandal of the year); **2022** — a restyle: a brighter gradient and the custom Instagram Sans typeface; **2026** — a new handwritten wordmark, three brand typefaces and a more restrained use of the gradient, with the icon untouched.
+
+**[Download the Instagram logo](/en/logos/social/instagram/)**
 :::
 
 ## 2010: the Burbn that became Instagram

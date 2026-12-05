@@ -372,11 +372,17 @@ const QUOTE_HARD_OPEN_CONTEXT_RE = /[\s([{«„—–-]/;
 function fixQuotes(text) {
   return text.split('\n').map((line) => {
     let depth = 0;
-    return line.replace(/["“”]/g, (m, offset, str) => {
+    return line.replace(/["“”„«»]/g, (m, offset, str) => {
       let opening;
-      if (m === '“') opening = true;
-      else if (m === '”') opening = false;
-      else {
+      if (m === '„') {
+        opening = true;
+      } else if (m === '«') {
+        opening = true;
+      } else if (m === '»' || m === '“') {
+        opening = false;
+      } else if (m === '”') {
+        opening = false;
+      } else {
         const prev = str[offset - 1];
         const hardOpen = prev === undefined || QUOTE_HARD_OPEN_CONTEXT_RE.test(prev);
         if (depth === 0 || !prev || !/\s/.test(prev)) {
@@ -388,11 +394,11 @@ function fixQuotes(text) {
       }
       if (opening) {
         depth = Math.min(depth + 1, 2);
-        return QUOTE_OPEN_BY_DEPTH[depth - 1];
+        return m === '„' || m === '«' ? m : QUOTE_OPEN_BY_DEPTH[depth - 1];
       }
       const level = Math.min(Math.max(depth, 1), 2);
       depth = Math.max(depth - 1, 0);
-      return QUOTE_CLOSE_BY_DEPTH[level - 1];
+      return m === '»' || m === '“' ? m : QUOTE_CLOSE_BY_DEPTH[level - 1];
     });
   }).join('\n');
 }

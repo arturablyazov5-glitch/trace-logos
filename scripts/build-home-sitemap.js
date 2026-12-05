@@ -16,11 +16,12 @@
 
 const fs   = require('fs');
 const path = require('path');
+const { loadDict, transformToEn } = require('./lib/en-transform');
 const { loadTemplate } = require('./lib/render');
 const { getLogoReadyCount, getLogoCategoryCount } = require('./lib/counts');
 
 const ROOT     = path.resolve(__dirname, '..');
-const OUT      = path.join(ROOT, 'sitemap', 'index.html');
+const PAGE     = 'sitemap/index.html';
 const TEMPLATE = loadTemplate(path.join(ROOT, 'templates', 'sitemap-page.html'));
 const DRY_RUN  = process.argv.includes('--dry-run');
 
@@ -98,15 +99,15 @@ function patchHomepageHeader() {
 }
 
 const EMOJI_CATS = {
-  'smileys-emotion': { slug: 'smileys',    name: 'Смайлы' },
-  'people-body':     { slug: 'people',     name: 'Люди' },
-  'animals-nature':  { slug: 'animals',    name: 'Животные' },
-  'food-drink':      { slug: 'food',       name: 'Еда' },
-  'travel-places':   { slug: 'travel',     name: 'Путешествия' },
-  'activities':      { slug: 'activities', name: 'Активности' },
-  'objects':         { slug: 'objects',    name: 'Предметы' },
-  'symbols':         { slug: 'symbols',    name: 'Символы' },
-  'flags':           { slug: 'flags',      name: 'Флаги' },
+  'smileys-emotion': { slug: 'smileys',    name: 'Смайлы', name_en: 'Smileys' },
+  'people-body':     { slug: 'people',     name: 'Люди', name_en: 'People' },
+  'animals-nature':  { slug: 'animals',    name: 'Животные', name_en: 'Animals' },
+  'food-drink':      { slug: 'food',       name: 'Еда', name_en: 'Food' },
+  'travel-places':   { slug: 'travel',     name: 'Путешествия', name_en: 'Travel' },
+  'activities':      { slug: 'activities', name: 'Активности', name_en: 'Activities' },
+  'objects':         { slug: 'objects',    name: 'Предметы', name_en: 'Objects' },
+  'symbols':         { slug: 'symbols',    name: 'Символы', name_en: 'Symbols' },
+  'flags':           { slug: 'flags',      name: 'Флаги', name_en: 'Flags' },
 };
 
 const REL = '../';   // sitemap/index.html → repo root
@@ -116,6 +117,27 @@ function esc(s) {
     .replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
+
+const COPY = {
+  ru: {
+    TITLE: "Карта сайта · Trace Logo's",
+    DESCRIPTION: "Карта сайта Trace Logo's: все категории логотипов и эмодзи, подборки и разделы в одном месте.",
+    OG_DESCRIPTION: "Все категории логотипов и эмодзи, подборки и разделы Trace Logo's.",
+    LEAD: "Все разделы Trace Logo's: категории логотипов и эмодзи, подборки и страницы — в одном списке.",
+    HEADING: 'Карта сайта',
+    BREADCRUMB: 'Навигация',
+    groups: ['Логотипы', 'Эмодзи', 'Подборки', 'Разделы'],
+  },
+  en: {
+    TITLE: "Sitemap · Trace Logo's",
+    DESCRIPTION: "Browse all logo and emoji categories, collections, and sections of Trace Logo's.",
+    OG_DESCRIPTION: "All logo and emoji categories, collections, and sections of Trace Logo's.",
+    LEAD: "Browse the logo and emoji categories, collections, and pages of Trace Logo's.",
+    HEADING: 'Sitemap',
+    BREADCRUMB: 'Breadcrumb',
+    groups: ['Logos', 'Emoji', 'Collections', 'Site sections'],
+  },
+};
 
 function group(title, titleHref, links) {
   const head = titleHref ? `<a href="${titleHref}">${esc(title)}</a>` : esc(title);
@@ -133,55 +155,61 @@ function main() {
   const emojiManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'emoji', 'manifest.json'), 'utf8'));
 
   // Логотипы — все категории каталога
-  const logoLinks = logoManifest.categories.map(c => ({ name: c.section, href: `${REL}logos/${c.slug}/` }));
+  const logoLinks = logoManifest.categories.map(c => ({ name: c.section, name_en: c.section_en, href: `${REL}logos/${c.slug}/` }));
 
   // Эмодзи — 9 категорий
   const emojiLinks = emojiManifest.categories
     .map(ref => EMOJI_CATS[path.basename(ref.file, '.json')])
     .filter(Boolean)
-    .map(c => ({ name: c.name, href: `${REL}emoji/${c.slug}/` }));
+    .map(c => ({ name: c.name, name_en: c.name_en, href: `${REL}emoji/${c.slug}/` }));
 
   // Подборки
   let collLinks = [];
   try {
     const cols = JSON.parse(fs.readFileSync(path.join(ROOT, 'collections.json'), 'utf8')).collections;
-    collLinks = cols.map(c => ({ name: c.h1 || c.title, href: `${REL}collections/${c.slug}/` }));
+    collLinks = cols.map(c => ({ name: c.h1 || c.title, name_en: c.h1_en || c.title_en, href: `${REL}collections/${c.slug}/` }));
   } catch {}
 
   // Разделы — статические страницы (без отдельных статей блога)
   const sectionLinks = [
-    { name: 'Главная', href: REL },
-    { name: 'Все логотипы', href: `${REL}logos/` },
-    { name: 'Все эмодзи', href: `${REL}emoji/` },
-    { name: 'Блог', href: `${REL}blog/` },
-    { name: 'Люди, благодаря которым каталог жив', href: `${REL}credits/` },
-    { name: 'Партнерство', href: `${REL}partnership/`, i18n: 'footerPartnership' },
-    { name: 'Для разработчиков', href: `${REL}developers/`, i18n: 'footerDevelopersPage' },
-    { name: 'Правила использования', href: `${REL}terms/` },
-    { name: 'Согласие на обработку данных', href: `${REL}consent/` },
+    { name: 'Главная', name_en: 'Home', href: REL },
+    { name: 'Все логотипы', name_en: 'All logos', href: `${REL}logos/` },
+    { name: 'Все эмодзи', name_en: 'All emoji', href: `${REL}emoji/` },
+    { name: 'Блог', name_en: 'Blog', href: `${REL}blog/` },
+    { name: 'Люди, благодаря которым каталог жив', name_en: 'Credits', href: `${REL}credits/` },
+    { name: 'Партнерство', name_en: 'Partnership', href: `${REL}partnership/`, i18n: 'footerPartnership' },
+    { name: 'Для разработчиков', name_en: 'For developers', href: `${REL}developers/`, i18n: 'footerDevelopersPage' },
+    { name: 'Правила использования', name_en: 'Terms of use', href: `${REL}terms/` },
+    { name: 'Согласие на обработку данных', name_en: 'Consent to data processing', href: `${REL}consent/` },
   ];
-
-  const cols = [
-    group('Логотипы', `${REL}logos/`, logoLinks),
-    group('Эмодзи', `${REL}emoji/`, emojiLinks),
-    group('Подборки', null, collLinks),
-    group('Разделы', null, sectionLinks),
-  ].join('\n');
 
   if (DRY_RUN) {
     console.log(`logos:${logoLinks.length} emoji:${emojiLinks.length} collections:${collLinks.length} sections:${sectionLinks.length}`);
     return;
   }
 
-  const html = TEMPLATE.replace(/\{\{(\w+)\}\}/g, (_, k) => {
-    if (k === 'REL' || k === 'HOME_REL' || k === 'DATA_BASE') return REL;
-    if (k === 'GROUPS') return cols;
-    console.warn(`Unknown placeholder {{${k}}}`); return '';
-  });
-
-  fs.mkdirSync(path.dirname(OUT), { recursive: true });
-  fs.writeFileSync(OUT, html, 'utf8');
-  console.log(`✓ sitemap/index.html → logos:${logoLinks.length} emoji:${emojiLinks.length} collections:${collLinks.length} sections:${sectionLinks.length}`);
+  const { en } = loadDict();
+  for (const [lang, copy] of Object.entries(COPY)) {
+    const [logosTitle, emojiTitle, collectionsTitle, sectionsTitle] = copy.groups;
+    const localized = links => lang === 'ru' ? links : links.map(link => ({ ...link, name: link.name_en }));
+    const cols = [
+      group(logosTitle, `${REL}logos/`, localized(logoLinks)),
+      group(emojiTitle, `${REL}emoji/`, localized(emojiLinks)),
+      group(collectionsTitle, null, localized(collLinks)),
+      group(sectionsTitle, null, localized(sectionLinks)),
+    ].join('\n');
+    const html = TEMPLATE.replace(/\{\{(\w+)\}\}/g, (_, k) => {
+      if (k === 'REL' || k === 'HOME_REL' || k === 'DATA_BASE') return REL;
+      if (k === 'GROUPS') return cols;
+      if (Object.hasOwn(copy, k)) return esc(copy[k]);
+      console.warn(`Unknown placeholder {{${k}}}`); return '';
+    });
+    const relative = lang === 'ru' ? PAGE : `en/${PAGE}`;
+    const out = path.join(ROOT, relative);
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    fs.writeFileSync(out, lang === 'ru' ? html : transformToEn(html, PAGE, en), 'utf8');
+    console.log(`✓ ${relative} → logos:${logoLinks.length} emoji:${emojiLinks.length} collections:${collLinks.length} sections:${sectionLinks.length}`);
+  }
 
   patchHomepageCounts();
   patchHomepageFooter();

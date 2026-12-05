@@ -94,6 +94,7 @@ function findHtmlFiles(dir, rel = '') {
     if (LOGOS_CATEGORY.test(relPath)) { skipped++; continue; }
     if (BLOG_POST.test(relPath)) { skipped++; continue; }
     if (relPath === 'partnership/index.html') { skipped++; continue; } // owned by build-partnership.js
+    if (relPath === 'sitemap/index.html') { skipped++; continue; } // owned by build-home-sitemap.js
     if (relPath === 'developers/index.html') { skipped++; continue; } // owned by build-developers.js
     if (CREDITS.test(relPath)) { skipped++; continue; }
 

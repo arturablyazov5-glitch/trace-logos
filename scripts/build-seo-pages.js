@@ -479,7 +479,7 @@ function buildMacosStyleTabsMobile(item, primaryType) {
   return buildMacosStyleTabsHtml('macos-style-tabs-mobile', 'macos-tabs-info', hidden);
 }
 
-function buildDownloadButtons(item, rel) {
+function buildDownloadButtons(item, rel, url) {
   const primaryExt  = assetExt(item.file);
   const primaryType = primaryExt === 'png' ? 'png' : 'svg';
   const primarySrc  = `${rel}assets/logos/${primaryType === 'png' ? 'pngs' : 'svgs'}/${item.file}`;
@@ -533,7 +533,16 @@ function buildDownloadButtons(item, rel) {
   // The dropdown trigger itself is a build-time partial in seo-page.html
   // ({{> download-dropdown}}) — single source shared with the catalog. seo-page.js
   // wires it to open the shared "other formats" modal (js/download-modal.js).
-  return [copyBtn, svgBtn, pngBtn, icoBtn, icnsBtn].join('\n          ');
+  const pngIcoMenu = url === '/logos/ai/claude/' || url === '/logos/ai/codex/'
+    ? `<div class="btn-download-group png-ico-group hidden" id="png-ico-group">
+            <button type="button" class="btn btn-secondary" aria-expanded="false" aria-controls="png-ico-menu">
+              <span>PNG / ICO</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="preview-menu hidden" id="png-ico-menu">${icoBtn.replace("btn btn-secondary", "preview-menu-item")}</div>
+          </div>`
+    : icoBtn;
+  return [copyBtn, svgBtn, pngBtn, pngIcoMenu, icnsBtn].join('\n          ');
 }
 
 function buildEcosystemSection(item, ecosystemLookup, rel, lang = 'ru') {
@@ -1620,7 +1629,7 @@ function buildPage({ item, section, section_en, catSlug, ecosystemLookup, readyT
     LOGO_DESC:                logoDesc,
     CATALOG_COUNT:            String(readyTotal),
     CATALOG_CTA_TITLE:        esc(ctaTitle),
-    DOWNLOAD_BUTTONS:         buildDownloadButtons(item, rel),
+    DOWNLOAD_BUTTONS:         buildDownloadButtons(item, rel, url),
     MACOS_STYLE_TABS:         buildMacosStyleTabs(item, primaryType),
     MACOS_STYLE_TABS_MOBILE:  buildMacosStyleTabsMobile(item, primaryType),
     NOICON_NOTE:              buildNoIconNote(item, lang, variantsSection !== '', ecosystemSection !== ''),
