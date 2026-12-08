@@ -2,7 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const SRC = '/Users/rafael/Documents/trace-logos/tools/figma-plugins/typograf/code.js';
+const SRC = require('node:path').join(__dirname, '../code.js');
 const lines = fs.readFileSync(SRC, 'utf8').split('\n');
 
 // Чистые строковые правила: со строки 5 (после figma.showUI) по конец

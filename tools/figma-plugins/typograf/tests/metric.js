@@ -4,7 +4,7 @@ const fs = require('fs');
 const diffMyers = require('./live-diff.js');
 const diffDP = new Function(`${fs.readFileSync('./dp-reference.txt','utf8')}; return diffHunks;`)();
 
-const SRC = '/Users/rafael/Documents/trace-logos/tools/figma-plugins/typograf/code.js';
+const SRC = require('node:path').join(__dirname, '../code.js');
 const body = fs.readFileSync(SRC,'utf8').split('\n').filter(l=>!l.startsWith('figma.showUI')).join('\n').split('figma.on(')[0].replace(/const postSelection[\s\S]*$/,'');
 const { typografize } = new Function('figma', `${body}; return { typografize };`)({loadFontAsync:async()=>{},currentPage:{selection:[]},clientStorage:{getAsync:async()=>null,setAsync:async()=>{}},notify:()=>{},ui:{postMessage:()=>{}}});
 

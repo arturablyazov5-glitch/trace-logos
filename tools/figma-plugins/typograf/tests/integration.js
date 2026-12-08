@@ -4,7 +4,7 @@
 // 2) символы, которые не менялись, сохраняют свой стиль — это то, ради чего
 //    дифф вообще делится на хунки.
 const fs = require('fs');
-const SRC = '/Users/rafael/Documents/trace-logos/tools/figma-plugins/typograf/code.js';
+const SRC = require('node:path').join(__dirname, '../code.js');
 const src = fs.readFileSync(SRC, 'utf8');
 
 // Отрезаем строку figma.showUI и хвост с обработчиками — берём всё остальное.
