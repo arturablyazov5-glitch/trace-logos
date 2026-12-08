@@ -11,6 +11,8 @@
 import { highlight, escapeHtml, trackSearchQuery, flushSearchQuery } from './utils.js';
 import { tokenizeQuery, scoreQuery, stripSearchPunctuation } from './search.js';
 import { initPlaceholderTypewriter } from './placeholder-typewriter.js';
+import { getLang, isEnglishFallback, localizeLogoSearchPath, localizeSitePath, t } from './i18n.js';
+import { emojiNameFromFeed, loadEmojiNames } from './emoji-names.js';
 import './search-shortcut.js';
 
 const form = document.getElementById('seo-search-form');
@@ -22,9 +24,10 @@ if (form && input && dropdown) {
   const SCOPE = form.dataset.scope || 'all';          // "logos" | "emoji" | "all"
   const WITH_LOGOS = SCOPE !== 'emoji';
   const WITH_EMOJI = SCOPE !== 'logos';
-  const IS_EN = window.__LANG__ === 'en';
+  const lang = getLang();
+  const useLatinName = lang !== 'ru';
   const MAX = 8;
-  const enUrl = url => (IS_EN && url) ? '/en' + url.replace('https://trace-logos.ru', '') : url.replace('https://trace-logos.ru', '') || url;
+  const resultUrl = (url = '') => localizeSitePath(url.replace(/^https:\/\/trace-logos\.ru(?=\/)/, ''));
 
   let data = null;
   let loadPromise = null;
@@ -43,23 +46,25 @@ if (form && input && dropdown) {
         WITH_EMOJI
           ? fetch('/emoji.json').then(r => r.json()).catch(() => ({ emoji: [] }))
           : Promise.resolve({ emoji: [] }),
+        WITH_EMOJI ? loadEmojiNames(getLang()) : {},
       ];
-      const [lr, er] = await Promise.all(reqs);
+      const [lr, er, emojiNames] = await Promise.all(reqs);
       const logos = (lr.logos || []).filter(l => !l.comingSoon).map(l => ({
         type: 'logo',
-        name: IS_EN ? (l.name_en || l.name) : l.name,
-        url: enUrl(l.url),
+        name: useLatinName ? (l.name_en || l.name) : l.name,
+        url: localizeLogoSearchPath(l.url.replace(/^https:\/\/trace-logos\.ru(?=\/)/, '')),
         img: l.svgUrl || l.pngUrl || '',
         search: (l.name + ' ' + (l.name_en || '') + ' ' + (l.tags || '')).toLowerCase(),
       }));
       const emoji = (er.emoji || []).map(e => {
         const ch = (e.tags || '').trim().split(/\s+/)[0] || '';
+        const name = emojiNameFromFeed(e, emojiNames);
         return {
           type: 'emoji',
-          name: IS_EN ? (e.name_en || e.name) : e.name,
+          name: name || (useLatinName ? (e.name_en || e.name) : e.name),
           char: ch,
-          url: enUrl(e.url) || (BASE + 'emoji/?q=' + encodeURIComponent(e.name)),
-          search: (e.name + ' ' + (e.name_en || '') + ' ' + (e.tags || '')).toLowerCase(),
+          url: resultUrl(e.url) || (BASE + 'emoji/?q=' + encodeURIComponent(e.name)),
+          search: (e.name + ' ' + (e.name_en || '') + ' ' + name + ' ' + (e.tags || '')).toLowerCase(),
         };
       });
       data = { logos, emoji };
@@ -83,7 +88,7 @@ if (form && input && dropdown) {
     const thumb = it.type === 'logo'
       ? `<span class="sd-thumb"><img src="${escapeHtml(it.img)}" alt="${escapeHtml(it.name)}" loading="lazy"></span>`
       : `<span class="sd-thumb emoji">${escapeHtml(it.char)}</span>`;
-    return `<a class="sd-item" role="option" data-idx="${idx}" href="${escapeHtml(it.url)}">
+    return `<a class="sd-item" role="option" data-idx="${idx}" href="${escapeHtml(it.url)}"${isEnglishFallback(it.url) ? ' hreflang="en" data-fallback-language="EN"' : ''}>
       ${thumb}
       <span class="sd-name">${highlight(it.name, rawWords)}</span>
     </a>`;
@@ -93,7 +98,7 @@ if (form && input && dropdown) {
     current = [...logos, ...emoji];
     activeIdx = -1;
     if (!current.length) {
-      dropdown.innerHTML = IS_EN ? '<div class="sd-empty">No results found</div>' : '<div class="sd-empty">Ничего не найдено</div>';
+      dropdown.innerHTML = `<div class="sd-empty">${t('emptySearchText')}</div>`;
       dropdown.classList.add('open');
       input.setAttribute('aria-expanded', 'true');
       return;
@@ -101,10 +106,10 @@ if (form && input && dropdown) {
     const grouped = WITH_EMOJI && logos.length && emoji.length;
     let html = '';
     let idx = 0;
-    if (grouped) html += IS_EN ? '<div class="sd-group-label">Logos</div>' : '<div class="sd-group-label">Логотипы</div>';
+    if (grouped) html += `<div class="sd-group-label">${t('breadcrumbLogos')}</div>`;
     for (const it of logos) html += itemHtml(it, idx++, rawWords);
     if (emoji.length) {
-      if (grouped) html += IS_EN ? '<div class="sd-group-label">Emoji</div>' : '<div class="sd-group-label">Эмодзи</div>';
+      if (grouped) html += `<div class="sd-group-label">${t('breadcrumbEmoji')}</div>`;
       for (const it of emoji) html += itemHtml(it, idx++, rawWords);
     }
     dropdown.innerHTML = html;
@@ -174,7 +179,21 @@ if (form && input && dropdown) {
   // ── Живой плейсхолдер: печатает и стирает примеры запросов (движок в
   // placeholder-typewriter.js — общий с search-placeholder.js). Реальные
   // названия логотипов берутся из уже загруженных данных поиска.
-  const HEADER_TEMPLATES = IS_EN ? [
+  const HEADER_TEMPLATES = lang === 'pt-br' ? [
+    'Baixar logotipo de {name} em SVG',
+    'Ícone de {name} em ICO',
+    '{name} em SVG e PNG',
+    'Logotipo vetorial de {name}',
+    'Emoji 🔥',
+    'Emoji 😂',
+  ] : lang === 'es' ? [
+    'Descargar el logotipo de {name} en SVG',
+    'Icono de {name} en ICO',
+    '{name} en SVG y PNG',
+    'Logotipo de {name} en vector',
+    'Emoji 🔥',
+    'Emoji 😂',
+  ] : lang === 'en' ? [
     'Logo {name} download SVG',
     '{name} icon ICO',
     '{name} SVG and PNG',

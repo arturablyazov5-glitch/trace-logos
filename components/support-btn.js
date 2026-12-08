@@ -1,10 +1,10 @@
 const SUPPORT_BASE_URL = 'https://app.lava.top/products/6f3c8efd-27c3-41a8-acb1-559b83ea3b46/d9261f0e-d716-418c-b91d-764e83f1c01c?currency=';
-const SUPPORT_LABELS = { ru: 'Поблагодарить автора', en: 'Support the author', es: 'Apoyar al autor' };
+const SUPPORT_LABELS = { ru: 'Поблагодарить автора', en: 'Support the author', es: 'Apoyar al autor', 'pt-br': 'Apoiar o autor' };
 
 class SupportBtn extends HTMLElement {
   connectedCallback() {
     const lang = (typeof window.__LANG__ === 'string' ? window.__LANG__ : null)
-      || (['en', 'es'].includes(location.pathname.split('/').filter(Boolean)[0])
+      || (['en', 'es', 'pt-br'].includes(location.pathname.split('/').filter(Boolean)[0])
         ? location.pathname.split('/').filter(Boolean)[0]
         : 'ru')
       || 'ru';

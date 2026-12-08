@@ -57,7 +57,7 @@
               'opacity ' + duration + 'ms ease, ' +
               'transform ' + duration + 'ms ease, ' +
               'padding-top ' + duration + 'ms ease, ' +
-              'padding-bottom ' + duration + 'ms ease;
+              'padding-bottom ' + duration + 'ms ease';
             body.style.maxHeight = fullHeight + 'px';
             body.style.opacity = '1';
             body.style.transform = 'translateY(0)';
@@ -94,7 +94,7 @@
             'opacity ' + duration + 'ms ease, ' +
             'transform ' + duration + 'ms ease, ' +
             'padding-top ' + duration + 'ms ease, ' +
-            'padding-bottom ' + duration + 'ms ease;
+            'padding-bottom ' + duration + 'ms ease';
           body.style.maxHeight = '0px';
           body.style.opacity = '0';
           body.style.transform = 'translateY(-8px)';

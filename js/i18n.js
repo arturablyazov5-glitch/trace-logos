@@ -17,7 +17,7 @@
 // emoji/index.html); enChrome() in scripts/lib/en-transform.js rewrites -ru → -en for
 // the /en/ mirror. Adding a new module entry point? Add the hint there too.
 
-export const LANGS = ['ru', 'en'];
+export const LANGS = ['ru', 'en', 'es', 'pt-br'];
 export const DEFAULT = 'ru';
 
 function _pathLang(pathname = window.location.pathname) {
@@ -40,11 +40,43 @@ const _lang = _detectLang();
 
 // Static specifier per branch (not a template literal) so the preload hint, the import
 // map-less browser resolver and any future tooling all see a literal, analysable URL.
-const { DICT } = _lang === 'en'
-  ? await import('./i18n-dict-en.js')
-  : await import('./i18n-dict-ru.js');
+const loadDictionary = {
+  ru: () => import('./i18n-dict-ru.js'),
+  en: () => import('./i18n-dict-en.js'),
+  es: () => import('./i18n-dict-es.js'),
+  'pt-br': () => import('./i18n-dict-pt-br.js'),
+};
+const { DICT } = await loadDictionary[_lang]();
 
 export function getLang() { return _lang; }
+
+const localizedPaths = new Set(window.__LOCALIZED_PATHS__ ?? window.__ES_PATHS__);
+
+export function localizeSitePath(path, lang = _lang) {
+  if (lang === DEFAULT || !path.startsWith('/') || path.startsWith('//')) return path;
+  const pathname = path.split(/[?#]/, 1)[0];
+  const isLogo = /^\/logos\/(?!ecosystem\/)[^/]+\/[^/]+\/$/.test(pathname);
+  const isEmoji = /^\/emoji\/[^/]+\/[^/]+\/$/.test(pathname);
+  const available = localizedPaths.has(pathname)
+    || (window.__LOCALIZED_LOGOS__ === true && isLogo)
+    || (window.__LOCALIZED_EMOJI__ === true && isEmoji);
+  const prefix = lang === _lang && available ? lang : 'en';
+  return `/${prefix}${path}`;
+}
+
+// For a brand without a translated detail page, open the exact logo in the
+// current-language catalog. The hash uses the same ID as the catalog cards.
+export function localizeLogoSearchPath(path) {
+  if (_lang !== 'es' && _lang !== 'pt-br') return localizeSitePath(path);
+  const localized = localizeSitePath(path);
+  if (!localized.startsWith('/en/')) return localized;
+  const logo = path.match(/^\/logos\/([^/?#]+)\/([^/?#]+)\/$/);
+  return logo ? `/${_lang}/logos/#logo-icon-${logo[1]}-${logo[2]}` : localized;
+}
+
+export function isEnglishFallback(path) {
+  return (_lang === 'es' || _lang === 'pt-br') && path.startsWith('/en/');
+}
 
 export function t(key) {
   return DICT[key] ?? key;
@@ -53,8 +85,12 @@ export function t(key) {
 export function setLang(lang) {
   if (!LANGS.includes(lang) || lang === _lang) return;
   const stripped = _stripLangPrefix(window.location.pathname);
-  const nextPath = lang === DEFAULT ? stripped : `/${lang}${stripped}`;
-  window.location.href = nextPath + window.location.search;
+  const alternate = document.querySelector(`head link[rel="alternate"][hreflang="${lang}" i]`);
+  if (lang !== 'ru' && lang !== 'en' && !alternate) return;
+  const nextUrl = new URL(alternate?.href || localizeSitePath(stripped, lang), window.location.href);
+  nextUrl.search = window.location.search;
+  nextUrl.hash = window.location.hash;
+  window.location.href = nextUrl.pathname + nextUrl.search + nextUrl.hash;
 }
 
 export function applyI18n(root = document) {
@@ -80,4 +116,4 @@ export function applyI18n(root = document) {
 }
 
 // Set initial <html lang>
-document.documentElement.lang = _lang;
+document.documentElement.lang = _lang === 'pt-br' ? 'pt-BR' : _lang;

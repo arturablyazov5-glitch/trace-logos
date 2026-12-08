@@ -29,6 +29,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { localPublicationDay, promoteLocalBlogTranslations } = require('./lib/blog-locales');
 
 const ROOT = path.resolve(__dirname, '..');
 const POSTS_DIR = path.join(ROOT, 'blog', 'posts');
@@ -58,9 +59,7 @@ function die(msg) {
 }
 
 function today() {
-  const d = new Date();
-  const p = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  return localPublicationDay();
 }
 
 /** Разбор frontmatter: только то, что нужно — date и title. */
@@ -251,6 +250,9 @@ function cmdHold() {
     console.log();
     return;
   }
+  const futureSlugs = future.map(post => post.slug);
+  if (!NO_BUILD) promoteLocalBlogTranslations(ROOT, due, body =>
+    futureSlugs.length ? stripForwardLinks(body, futureSlugs).out : body);
   if (!future.length) {
     console.log(c.g('\n✓ будущих постов нет — прятать нечего, собираю полный набор'));
     runBuild('полный набор');
@@ -273,7 +275,7 @@ function cmdHold() {
   console.log(`\n  спрятано будущих постов: ${held.length}  ${c.dim('→ ' + path.relative(ROOT, HELD_DIR))}`);
 
   // 2. Снимаем разметку с forward-ссылок на спрятанные посты.
-  const heldSlugs = future.map((p) => p.slug);
+  const heldSlugs = futureSlugs;
   const patched = [];
   for (const p of due) {
     const src = path.join(POSTS_DIR, p.file);

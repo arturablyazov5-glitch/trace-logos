@@ -1,12 +1,18 @@
-const _isEn = location.pathname.startsWith('/en/');
-// Home link points to /en/ on EN pages; assets always live at the root.
-const _siteBase = _isEn ? '/en/' : '/';
+const HEADER_TEXT = {
+  ru: { loading: 'загрузка...', home: "Trace Logo's, на главную", back: 'Вернуться в каталог', nav: 'Навигация' },
+  en: { loading: 'Loading…', home: "Trace Logo's, home", back: 'Back to catalog', nav: 'Navigation' },
+  'pt-br': { loading: 'Carregando…', home: "Trace Logo's, início", back: 'Voltar ao catálogo', nav: 'Navegação' },
+  es: { loading: 'Cargando…', home: "Trace Logo's, inicio", back: 'Volver al catálogo', nav: 'Navegación' },
+};
+const documentLang = document.documentElement.lang.toLowerCase();
+const _headerLang = Object.hasOwn(HEADER_TEXT, documentLang) ? documentLang : 'ru';
+const _siteBase = _headerLang === 'ru' ? '/' : `/${_headerLang}/`;
 const _assetsBase = '/';
 
 class SiteHeader extends HTMLElement {
   connectedCallback() {
     this.attachShadow({ mode: 'open' });
-    this.render('загрузка...');
+    this.render(HEADER_TEXT[_headerLang].loading);
     if (typeof window.__logosReadyCount === 'number') {
       this._countUp(window.__logosReadyCount);
     } else {
@@ -39,11 +45,16 @@ class SiteHeader extends HTMLElement {
 
   iconCountText(count) {
     const parts = location.pathname.split('/').filter(Boolean);
-    const section = (parts[0] === 'en' ? parts[1] : parts[0]) ?? 'logos';
-    const isEn = typeof window.__LANG__ === 'string'
-      ? window.__LANG__ === 'en'
-      : location.pathname.startsWith('/en/');
-    if (isEn) {
+    const section = parts.find(part => !Object.hasOwn(HEADER_TEXT, part)) ?? 'logos';
+    if (_headerLang === 'pt-br') {
+      const noun = { emoji: 'emoji', logos: 'logotipo', icons: 'ícone' }[section] ?? 'logotipo';
+      return `${count.toLocaleString('pt-BR')} ${noun}${count === 1 ? '' : 's'}`;
+    }
+    if (_headerLang === 'es') {
+      const noun = { emoji: 'emoji', logos: 'logotipo', icons: 'icono' }[section] ?? 'logotipo';
+      return `${count.toLocaleString('es')} ${noun}${count === 1 ? '' : 's'}`;
+    }
+    if (_headerLang === 'en') {
       if (section === 'emoji') return `${count} emoji`;
       if (section === 'logos') return `${count} logos`;
       return `${count} icons`;
@@ -70,9 +81,9 @@ class SiteHeader extends HTMLElement {
     const isSidebar = variant === 'sidebar';
     const isBrand = variant === 'brand';
     const rootClass = isSidebar ? 'sidebar-header' : 'topbar';
-    const backLink = isSidebar ? '' : `<a class="back-link" href="${_siteBase}">← Вернуться в каталог</a>`;
+    const backLink = isSidebar ? '' : `<a class="back-link" href="${_siteBase}">← ${HEADER_TEXT[_headerLang].back}</a>`;
     const brand = `
-      <a class="brand" href="${_siteBase}" aria-label="Trace Logo's, на главную">
+      <a class="brand" href="${_siteBase}" aria-label="${HEADER_TEXT[_headerLang].home}">
         <span class="sidebar-logo">
           <img src="${_assetsBase}assets/brand/logo.svg" alt="" width="32" height="32">
         </span>
@@ -188,7 +199,7 @@ class SiteHeader extends HTMLElement {
         }
       </style>
 
-      ${isBrand ? brand : `<nav class="${rootClass}" aria-label="Навигация">${brand}${backLink}</nav>`}
+      ${isBrand ? brand : `<nav class="${rootClass}" aria-label="${HEADER_TEXT[_headerLang].nav}">${brand}${backLink}</nav>`}
     `;
   }
 }

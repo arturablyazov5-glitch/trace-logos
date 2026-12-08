@@ -10,6 +10,7 @@
  *                         doesn't get ~2500 EN pages crawled; they must be
  *                         listed explicitly). Only URLs whose en/<path>/index.html
  *                         actually exists on disk are included.
+ *   sitemap-es.xml      — Spanish routes declared by scripts/lib/es-pages.js
  *
  * Sources (run the page builders first so URL lists exist):
  *   logos/manifest.json + logos/categories/*.json  → logo + logo-category URLs
@@ -25,9 +26,21 @@ const path = require('path');
 const { itemDate, assetExt } = require('./lib/item-date');
 const { encodeUrlPath } = require('./lib/url-path');
 const { LANDINGS } = require('./lib/en-landings');
+const { localizedLogoItems } = require('./lib/localized-logo-pages');
+const { emojiCategoryPaths } = require('./build-emoji-category-pages');
+const { catalogPaths, blogPaths, sourceBlogPosts, sections, sitePageFile } = require('./lib/localized-site');
 
 const BASE_URL = 'https://trace-logos.ru';
 const ROOT     = path.resolve(__dirname, '..');
+const DRY_RUN  = process.argv.includes('--dry-run');
+const sourcePosts = sourceBlogPosts(ROOT);
+const translatedBlogPaths = blogPaths(ROOT, sourcePosts);
+const localizedCommon = [
+  ...catalogPaths, ...emojiCategoryPaths, ...localizedLogoItems(ROOT).keys(),
+  ...sections.filter(url => !isNoIndex(sitePageFile(url, '', ROOT))),
+];
+const localizedPaths = Object.fromEntries(Object.entries(translatedBlogPaths).map(([lang, blogs]) =>
+  [lang, new Set([...localizedCommon, ...blogs])]));
 const TODAY    = new Date().toISOString().slice(0, 10);
 const IMAGE_NS = 'http://www.google.com/schemas/sitemap-image/1.1';
 
@@ -49,12 +62,6 @@ function seoUrl(item) {
   return '/logos/' + parts.slice(1).join('/') + '/';
 }
 
-const EMOJI_CAT_SLUGS = {
-  'smileys-emotion': 'smileys', 'people-body': 'people', 'animals-nature': 'animals',
-  'food-drink': 'food', 'travel-places': 'travel', 'activities': 'activities',
-  'objects': 'objects', 'symbols': 'symbols', 'flags': 'flags',
-};
-
 function urlEntry(loc, freq, priority, lastmod = TODAY) {
   return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
 }
@@ -63,10 +70,23 @@ function urlEntry(loc, freq, priority, lastmod = TODAY) {
 // page builders. Collect the EN twin only when the file is really there —
 // build order or a skipped builder must not produce 404s in the sitemap.
 const enEntries = [];
+const localizedEntries = Object.fromEntries(Object.keys(localizedPaths).map(lang => [lang, []]));
+const foundLocalized = Object.fromEntries(Object.keys(localizedPaths).map(lang => [lang, new Set()]));
+
+function isNoIndex(file) {
+  return fs.existsSync(file) && /<meta\s+name="robots"\s+content="[^"]*noindex/i.test(fs.readFileSync(file, 'utf8'));
+}
 function pushEn(rusLoc, freq, priority, lastmod = TODAY) {
   const relPath = rusLoc.slice(BASE_URL.length); // "/logos/bank/sber/"
   if (!fs.existsSync(path.join(ROOT, 'en', relPath.slice(1), 'index.html'))) return;
   enEntries.push(urlEntry(`${BASE_URL}/en${relPath}`, freq, priority, lastmod));
+  for (const [locale, entries] of Object.entries(localizedEntries)) {
+    if (!localizedPaths[locale].has(relPath)) continue;
+    const localizedFile = sitePageFile(relPath, locale, ROOT);
+    if (!fs.existsSync(localizedFile)) continue;
+    foundLocalized[locale].add(relPath);
+    if (!isNoIndex(localizedFile)) entries.push(urlEntry(`${BASE_URL}/${locale}${relPath}`, freq, priority, lastmod));
+  }
 }
 
 // Same as urlEntry, plus <image:image> blocks — Google Images indexes straight
@@ -143,10 +163,8 @@ function main() {
     }
   } catch {}
 
-  const emojiManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'emoji', 'manifest.json'), 'utf8'));
-  for (const ref of emojiManifest.categories) {
-    const slug = EMOJI_CAT_SLUGS[path.basename(ref.file, '.json')];
-    if (slug) pushPage(`${BASE_URL}/emoji/${slug}/`, 'weekly', '0.7');
+  for (const url of emojiCategoryPaths) {
+    pushPage(BASE_URL + url, 'weekly', '0.7');
   }
 
   try {
@@ -154,15 +172,7 @@ function main() {
     for (const c of collections) pushPage(`${BASE_URL}/collections/${c.slug}/`, 'weekly', '0.7');
   } catch {}
 
-  try {
-    const postsDir = path.join(ROOT, 'blog', 'posts');
-    for (const f of fs.readdirSync(postsDir).filter(x => x.endsWith('.md'))) {
-      const raw = fs.readFileSync(path.join(postsDir, f), 'utf8');
-      const m = raw.match(/\bslug:\s*(\S+)/);
-      const slug = m ? m[1] : path.basename(f, '.md');
-      pushPage(`${BASE_URL}/blog/${slug}/`, 'monthly', '0.5');
-    }
-  } catch {}
+  for (const { slug } of sourcePosts) pushPage(`${BASE_URL}/blog/${slug}/`, 'monthly', '0.5');
 
   // ── Logos sitemap ──
   const logoEntries = [];
@@ -184,10 +194,24 @@ function main() {
   let emojiUrls = [];
   try { emojiUrls = JSON.parse(fs.readFileSync(path.join(ROOT, 'emoji', '_urls.json'), 'utf8')); }
   catch { console.warn('⚠ emoji/_urls.json not found — run build-emoji-seo-pages.js first'); }
+  for (const routes of Object.values(localizedPaths)) {
+    for (const url of emojiUrls) routes.add(url);
+  }
   const emojiEntries = emojiUrls.map(u => {
     pushEn(BASE_URL + u, 'monthly', '0.5');
     return urlEntry(BASE_URL + u, 'monthly', '0.5');
   });
+
+  if (DRY_RUN) {
+    console.log(`[dry-run] sitemap.xml → es:${localizedPaths.es.size} pt-br:${localizedPaths['pt-br'].size}`);
+    return;
+  }
+  for (const [locale, routes] of Object.entries(localizedPaths)) {
+    const missing = [...routes].filter(url => !foundLocalized[locale].has(url));
+    if (missing.length) {
+      throw new Error(`${locale} sitemap: ${missing.length} missing translated pages, starting with ${missing.slice(0, 5).join(', ')}`);
+    }
+  }
 
   // ── Write child sitemaps ──
   fs.writeFileSync(path.join(ROOT, 'sitemap-pages.xml'), wrapUrlset(pageEntries), 'utf8');
@@ -195,16 +219,20 @@ function main() {
   fs.writeFileSync(path.join(ROOT, 'sitemap-emoji.xml'), wrapUrlset(emojiEntries), 'utf8');
   fs.writeFileSync(path.join(ROOT, 'sitemap-en.xml'),    wrapUrlset(enEntries), 'utf8');
 
+  for (const [locale, entries] of Object.entries(localizedEntries)) {
+    fs.writeFileSync(path.join(ROOT, `sitemap-${locale}.xml`), wrapUrlset(entries), 'utf8');
+  }
+
   // ── Write sitemap index ──
-  const children = ['sitemap-pages.xml', 'sitemap-logos.xml', 'sitemap-emoji.xml', 'sitemap-en.xml'];
+  const children = ['sitemap-pages.xml', 'sitemap-logos.xml', 'sitemap-emoji.xml', 'sitemap-en.xml', ...Object.keys(localizedEntries).map(locale => `sitemap-${locale}.xml`)];
   const indexBody = children
     .map(c => `  <sitemap>\n    <loc>${BASE_URL}/${c}</loc>\n    <lastmod>${TODAY}</lastmod>\n  </sitemap>`)
     .join('\n');
   const index = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexBody}\n</sitemapindex>\n`;
   fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), index, 'utf8');
 
-  const total = pageEntries.length + logoEntries.length + emojiEntries.length + enEntries.length;
-  console.log(`✓ sitemap.xml (index) → pages:${pageEntries.length} logos:${logoEntries.length} emoji:${emojiEntries.length} en:${enEntries.length}  total ${total} URLs`);
+  const total = pageEntries.length + logoEntries.length + emojiEntries.length + enEntries.length + Object.values(localizedEntries).reduce((sum, entries) => sum + entries.length, 0);
+  console.log(`✓ sitemap.xml (index) → pages:${pageEntries.length} logos:${logoEntries.length} emoji:${emojiEntries.length} en:${enEntries.length} es:${localizedEntries.es.length} pt-br:${localizedEntries['pt-br'].length}  total ${total} URLs`);
 }
 
 main();

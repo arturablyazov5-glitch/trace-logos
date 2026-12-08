@@ -75,7 +75,7 @@ function targetExists(absPath) {
 // Папки Figma-плагинов и расширения trace-typograf — исходники продукта
 // (ui.html, popup.html…), их не проверяем. Но внутри лежит лендинг
 // <slug>/index.html: он обычная страница сайта и обязан проходить проверки.
-const LANDING_DIR = /^(?:en\/)?tools\/(?:figma-plugins(?:\/(?!_)[^/]+)?|extensions\/trace-typograf)$/;
+const LANDING_DIR = /^(?:(?:en|es|pt-br)\/)?tools\/(?:figma-plugins(?:\/(?!_)[^/]+)?|extensions\/trace-typograf)$/;
 const isLandingTree = (abs) => LANDING_DIR.test(path.relative(ROOT, abs).split(path.sep).join('/'));
 
 function walkHtml(dir, out = []) {
@@ -94,7 +94,7 @@ function walkHtml(dir, out = []) {
   }
   return out;
 }
-const PRUNE_DIRS_SOURCE = /^(?:en\/)?tools\/(?:figma-plugins|extensions\/trace-typograf)(?:\/|$)/;
+const PRUNE_DIRS_SOURCE = /^(?:(?:en|es|pt-br)\/)?tools\/(?:figma-plugins|extensions\/trace-typograf)(?:\/|$)/;
 
 // Из значения атрибута получить абсолютный путь на диске, который должен
 // существовать, плюс сайт-абсолютный путь (для SOFT_WARN_RE / отчёта).

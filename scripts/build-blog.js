@@ -24,6 +24,8 @@ const { loadDict, transformToEn, hreflangBlock } = require('./lib/en-transform')
 const { iconSvg, coverGradient, pickIcon } = require('./lib/blog-cover');
 const { extractBrandColors } = require('./lib/brand-colors');
 const { resolveCategoryLabels } = require('./lib/labels');
+const { LOCALES, localDate, localPublicationDay, loadLocalizedPosts, pruneLocalizedPosts } = require('./lib/blog-locales');
+const { localizedRuntime, localizeSiteLinks } = require('./lib/localized-site');
 
 const BASE_URL  = 'https://trace-logos.ru';
 // Shared @id with PERSON in build-seo-pages.js — same real person credited on
@@ -49,7 +51,8 @@ const POSTS_DIR = path.join(ROOT, 'blog', 'posts');
 const T_INDEX   = loadTemplate(path.join(ROOT, 'templates', 'blog-index.html'));
 const T_POST    = loadTemplate(path.join(ROOT, 'templates', 'blog-post.html'));
 const DRY_RUN   = process.argv.includes('--dry-run');
-const EN        = loadDict().en;
+const DICTS     = loadDict();
+const EN        = DICTS.en;
 
 const MONTHS    = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 const MONTHS_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -219,6 +222,13 @@ function assetUrl(file, rel) {
 
 function itemName(item, en) { return esc(en ? (item.name_en || item.name) : item.name); }
 
+function widgetLogoLabel(name, lang, full = false) {
+  const localized = LOCALES[lang]?.widgets;
+  if (localized) return `${full ? localized.fullLogo : localized.logo} ${name}`;
+  if (lang === 'en') return `${name} ${full ? 'full logo' : 'logo'}`;
+  return `${full ? 'Полный логотип' : 'Логотип'} ${name}`;
+}
+
 // ── `:::widget icon-row` ─────────────────────────────────────────────────────
 // Ряд квадратных плиток. Разметка — тот же компонент `.ecosystem-grid`/
 // `.ecosystem-card`, что блок «Экосистема» на страницах логотипов
@@ -227,12 +237,12 @@ function itemName(item, en) { return esc(en ? (item.name_en || item.name) : item
 // templates/blog-post.html уже подключает, — поэтому ряд выглядит в статье
 // ровно так же, как в каталоге, и остаётся таким после правки компонента.
 function buildIconRowWidget(lines, lang, rel) {
-  const en = lang === 'en';
+  const en = lang !== 'ru';
   const cards = resolveWidgetItems(lines, 'icon-row').map(({ key, item }) => {
     // thumb переопределяет только миниатюру — как в buildCard()/static-grid.
     const thumbFile = item.thumb || item.file;
     const nm = itemName(item, en);
-    const alt = en ? `${nm} logo` : `Логотип ${nm}`;
+    const alt = widgetLogoLabel(nm, lang);
     return `<a class="ecosystem-card" href="${rel}logos/${key}/" aria-label="${nm}">
             <img src="${assetUrl(thumbFile, rel)}" alt="${alt}" width="48" height="48" loading="lazy" decoding="async">
             <span class="ecosystem-label">${nm}</span>
@@ -255,7 +265,7 @@ function buildIconRowWidget(lines, lang, rel) {
 const RE_LOGO_FULL_LINE = /^(\S+)(?:\s+(full|full_en))?(?:\s*\|\s*(.+))?$/;
 
 function buildLogoFullWidget(lines, lang, rel) {
-  const en = lang === 'en';
+  const en = lang !== 'ru';
   const dark = lines.some(l => l.trim() === 'dark');
   const specs = lines.map(l => l.trim()).filter(Boolean).filter(l => l !== 'dark').map(line => {
     const m = line.match(RE_LOGO_FULL_LINE);
@@ -275,7 +285,7 @@ function buildLogoFullWidget(lines, lang, rel) {
     if (!full) throw new Error(`logo-full: у "${key}" нет варианта type:"${type || 'full'}" — используйте icon-row`);
     const nm = itemName(item, en);
     const label = cap ? esc(cap) : nm;
-    const alt = en ? `${nm} full logo` : `Полный логотип ${nm}`;
+    const alt = widgetLogoLabel(nm, lang, true);
     return `<a class="blog-logo-full" href="${rel}logos/${key}/">
             <span class="blog-logo-full-canvas${dark ? ' is-dark' : ''}"><img src="${assetUrl(full.file, rel)}" alt="${alt}" loading="lazy" decoding="async"></span>
             <span class="blog-logo-full-cap">${label}</span>
@@ -305,7 +315,7 @@ function contrastOn(hex) {
 }
 
 function buildLogoColorsWidget(lines, lang, rel) {
-  const en = lang === 'en';
+  const en = lang !== 'ru';
   const cards = resolveWidgetItems(lines, 'logo-colors').map(({ key, item }) => {
     const colors = extractBrandColors(item);
     if (!colors.length) throw new Error(`logo-colors: у "${key}" не нашлось цветов в SVG (монохромный знак?)`);
@@ -317,7 +327,7 @@ function buildLogoColorsWidget(lines, lang, rel) {
     return `<a class="blog-colors-card" href="${rel}logos/${key}/">
             <span class="blog-colors-bar">${bar}</span>
             <span class="blog-colors-foot">
-              <img src="${assetUrl(item.thumb || item.file, rel)}" alt="${en ? `${nm} logo` : `Логотип ${nm}`}" width="22" height="22" loading="lazy" decoding="async">
+              <img src="${assetUrl(item.thumb || item.file, rel)}" alt="${widgetLogoLabel(nm, lang)}" width="22" height="22" loading="lazy" decoding="async">
               <span class="blog-colors-name">${nm}</span>
             </span>
           </a>`;
@@ -335,7 +345,7 @@ function buildLogoColorsWidget(lines, lang, rel) {
 const RE_TIMELINE_LINE = /^(\S+)(?:\s+(.+?))?\s*\|\s*(.+)$/;
 
 function buildLogoTimelineWidget(lines, lang, rel) {
-  const en = lang === 'en';
+  const en = lang !== 'ru';
   const index = loadLogoIndex();
   const nodes = lines.map(l => l.trim()).filter(Boolean).map(line => {
     const m = line.match(RE_TIMELINE_LINE);
@@ -351,7 +361,7 @@ function buildLogoTimelineWidget(lines, lang, rel) {
     }
     const nm = itemName(item, en);
     const capEsc = esc(caption.trim());
-    const alt = en ? `${nm} logo, ${caption.trim()}` : `Логотип ${nm}, ${caption.trim()}`;
+    const alt = `${widgetLogoLabel(nm, lang)}, ${capEsc}`;
     return { key, file, caption: capEsc, alt };
   });
   const cards = nodes.map(({ key, file, caption, alt }) => `<a class="blog-timeline-node" href="${rel}logos/${key}/">
@@ -369,7 +379,7 @@ function buildLogoTimelineWidget(lines, lang, rel) {
 // числа и длина полос считаются на сборке, поэтому рейтинг в статье не может
 // устареть или разойтись с сайтом — при следующем билде он пересоберётся сам.
 function buildLogoTopWidget(lines, lang, rel) {
-  const en = lang === 'en';
+  const en = lang !== 'ru';
   const stats = loadDownloadStats();
   const items = resolveWidgetItems(lines, 'logo-top')
     .map(x => ({ ...x, n: stats[x.item.figma] || 0 }))
@@ -379,15 +389,15 @@ function buildLogoTopWidget(lines, lang, rel) {
     const nm = itemName(item, en);
     return `<a class="blog-top-row" href="${rel}logos/${key}/">
             <span class="blog-top-rank">${i + 1}</span>
-            <img class="blog-top-icon" src="${assetUrl(item.thumb || item.file, rel)}" alt="${en ? `${nm} logo` : `Логотип ${nm}`}" width="28" height="28" loading="lazy" decoding="async">
+            <img class="blog-top-icon" src="${assetUrl(item.thumb || item.file, rel)}" alt="${widgetLogoLabel(nm, lang)}" width="28" height="28" loading="lazy" decoding="async">
             <span class="blog-top-name">${nm}</span>
             <span class="blog-top-bar"><span style="width:${Math.round(n / max * 100)}%"></span></span>
             <span class="blog-top-num">${n}</span>
           </a>`;
   }).join('\n          ');
-  return `<div class="blog-top" aria-label="${en ? 'Top downloads' : 'Топ скачиваний'}">
+  return `<div class="blog-top" aria-label="${LOCALES[lang]?.widgets.top || (en ? 'Top downloads' : 'Топ скачиваний')}">
           ${rows}
-          <div class="blog-top-foot">${en ? 'Downloads from our catalog' : 'Скачивания из нашего каталога'}${
+          <div class="blog-top-foot">${LOCALES[lang]?.widgets.downloads || (en ? 'Downloads from our catalog' : 'Скачивания из нашего каталога')}${
             // Дата снапшота: рейтинг пересобирается каждым билдом, и читателю
             // видно, на какой момент цифры, — без неё таблица выглядит вечной.
             _statsDate ? ` · ${humanDate(_statsDate, lang)}` : ''}</div>
@@ -504,7 +514,8 @@ const CALLOUT_LABELS = {
 
 function calloutHead(type, title, lang) {
   const icon = CALLOUT_ICONS[type] || CALLOUT_ICONS.note;
-  const label = title || (CALLOUT_LABELS[type] || CALLOUT_LABELS.note)[lang] || '';
+  const localized = LOCALES[lang]?.callouts;
+  const label = title || (localized && (localized[type] || localized.note)) || (CALLOUT_LABELS[type] || CALLOUT_LABELS.note)[lang] || '';
   const svg = `<svg class="callout-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>`;
   return label ? `<div class="callout-head">${svg}<span>${inline(esc(label))}</span></div>` : svg;
 }
@@ -594,13 +605,15 @@ function renderBlocks(lines, lang, headings, widgets, totalH2 = 0) {
       i++;
       while (i < lines.length && lines[i].trim() !== '```') { code.push(lines[i]); i++; }
       i++; // skip closing fence
-      const label = codeLang ? esc(codeLang) : (lang === 'en' ? 'code' : 'код');
+      const label = codeLang ? esc(codeLang) : LOCALES[lang]?.code || (lang === 'en' ? 'code' : 'код');
+      const copy = LOCALES[lang]?.copy || (lang === 'en' ? 'Copy' : 'Копировать');
+      const copied = LOCALES[lang]?.copied || (lang === 'en' ? 'Copied' : 'Скопировано');
       out.push(`<div class="blog-code">
         <div class="blog-code-head">
           <span class="blog-code-lang">${label}</span>
-          <button type="button" class="blog-code-copy" data-copy-label="${lang === 'en' ? 'Copy' : 'Копировать'}" data-copied-label="${lang === 'en' ? 'Copied' : 'Скопировано'}">
+          <button type="button" class="blog-code-copy" data-copy-label="${copy}" data-copied-label="${copied}">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            <span>${lang === 'en' ? 'Copy' : 'Копировать'}</span>
+            <span>${copy}</span>
           </button>
         </div>
         <pre><code class="language-${esc(codeLang)}">${esc(code.join('\n'))}</code></pre>
@@ -682,14 +695,17 @@ function renderBlocks(lines, lang, headings, widgets, totalH2 = 0) {
         h2Count++;
         if (h2Count === 2) out.push(AD_BANNER);
         if (totalH2 >= 2 && h2Count === totalH2) out.push(AD_BANNER_END);
-        const id = slugifyHeading(h[2]);
+        const title = LOCALES[lang] ? h[2].normalize('NFD').replace(/\p{Mark}/gu, '') : h[2];
+        const headingSlug = slugifyHeading(title);
+        const id = LOCALES[lang] && (!headingSlug || headings.some(previous => previous.id === headingSlug))
+          ? `${headingSlug || 'section'}-${h2Count}` : headingSlug;
         headings.push({ id, text: esc(stripMd(h[2])) });
         // «Шаг/Уровень N. Название» / "Step/Tier N. Title" → badge + title on its own line
-        const step = h[2].match(/^(Шаг|Step|Уровень|Tier)\s+(\d+)\.\s*(.+)$/);
+        const step = h[2].match(/^(Шаг|Step|Уровень|Tier|Paso|Passo|Nível|Nivel)\s+(\d+)\.\s*(.+)$/);
         // Bare "N. Название" (numbered list of items, e.g. logo types) → same badge, just the digit
         const numbered = !step && h[2].match(/^(\d+)\.\s*(.+)$/);
         // "Бонус: Название" / "Bonus: Title" → same badge, word instead of a number
-        const bonus = !step && !numbered && h[2].match(/^(Бонус|Bonus)\s*:\s*(.+)$/);
+        const bonus = !step && !numbered && h[2].match(/^(Бонус|Bonus|Bônus)\s*:\s*(.+)$/);
         // "Задача первая: Название" / "Task one: Title" → same badge, two-word prefix
         const task = !step && !numbered && !bonus && h[2].match(/^((?:Задача|Task)\s+\S+)\s*:\s*(.+)$/);
         // "1976: Название" / "1999–2016: Название" / "2010-е: Название" — a year,
@@ -740,6 +756,7 @@ function renderBlocks(lines, lang, headings, widgets, totalH2 = 0) {
            !/^(#{2,3}\s|[-*]\s|\d+\.\s|>\s?|:::|```|\||---$|!\[)/.test(lines[i].trim())) {
       para.push(lines[i].trim()); i++;
     }
+    if (!para.length) { para.push(t); i++; }
     out.push(`<p>${inline(esc(typo(para.join(' '))))}</p>`);
   }
   closeList();
@@ -790,8 +807,8 @@ function mdToHtml(md, lang = 'ru') {
 // highlighted on scroll by js/blog-toc.js) + a catalog link pinned at the
 // bottom. Generated for every post — this is what makes the sidebar "self-generating".
 function buildSidebar(headings, lang) {
-  const navLabel = lang === 'en' ? 'On this page' : 'В этой статье';
-  const progressLabel = lang === 'en' ? 'Reading progress' : 'Прогресс чтения';
+  const navLabel = LOCALES[lang]?.onPage || (lang === 'en' ? 'On this page' : 'В этой статье');
+  const progressLabel = LOCALES[lang]?.progress || (lang === 'en' ? 'Reading progress' : 'Прогресс чтения');
   const progress = `<div class="blog-progress-wrap">
       <span class="blog-progress-label">${progressLabel}</span>
       <div class="blog-progress-row">
@@ -811,10 +828,11 @@ function buildSidebar(headings, lang) {
 function readTime(md, lang = 'ru') {
   const words = stripMd(md).replace(/[#>*`|:-]/g, ' ').split(/\s+/).filter(Boolean).length;
   const min = Math.max(1, Math.round(words / 180));
-  return lang === 'en' ? `${min} min read` : `${min} мин чтения`;
+  return `${min} ${LOCALES[lang]?.readTime || (lang === 'en' ? 'min read' : 'мин чтения')}`;
 }
 
 function humanDate(iso, lang = 'ru') {
+  if (LOCALES[lang]) return localDate(iso, lang);
   const [y, m, d] = iso.split('-').map(Number);
   if (lang === 'en') return `${MONTHS_EN[m - 1]} ${d}, ${y}`;
   return `${d} ${MONTHS[m - 1]} ${y}`;
@@ -837,7 +855,7 @@ function shortDate(iso) {
 // хотя текст в них никто не менял. Дату ставит автор правки, руками.
 function updatedNoteHtml(p, lang) {
   if (!p.updated) return '';
-  const label = lang === 'en' ? 'Updated' : 'Изменено';
+  const label = LOCALES[lang]?.updated || (lang === 'en' ? 'Updated' : 'Изменено');
   return `<p class="blog-updated"><time datetime="${p.updated}">${label} ${humanDate(p.updated, lang)}</time></p>`;
 }
 
@@ -911,7 +929,7 @@ function blogCardTagsHtml(tags) {
   return `<div class="blog-card-tags">${tags.map(t => `<span class="blog-card-tag">${esc(t)}</span>`).join('')}</div>`;
 }
 
-function relatedCard(p, i, lang, views = {}) {
+function relatedCard(p, i, lang, views = {}, prefix = '../') {
   const coverStyle = p.cover
     ? `background-image: url('${esc(p.cover)}'); background-size: cover; background-position: center;`
     : coverGradient(i);
@@ -919,8 +937,8 @@ function relatedCard(p, i, lang, views = {}) {
   const title = lang === 'en' ? p.title_en : p.title;
   const tags = lang === 'en' ? p.tags_en : p.tags;
   const count = views[p.slug] || 0;
-  const ctaLabel = lang === 'en' ? 'Read article' : 'Читать статью';
-  return `<a class="blog-card" href="../${p.slug}/" data-date="${p.date}" data-views="${count}">
+  const ctaLabel = LOCALES[lang]?.read || (lang === 'en' ? 'Read article' : 'Читать статью');
+  return `<a class="blog-card" href="${prefix}${p.slug}/" data-date="${p.date}" data-views="${count}">
         <div class="blog-card-cover" style="${coverStyle}" aria-hidden="true">${blogCardTagsHtml(tags)}${coverInner}</div>
         <div class="blog-card-body">
           <div class="blog-card-meta">
@@ -973,6 +991,113 @@ function firstParagraph(md) {
   return '';
 }
 
+function blogAlternates(slug, localizedSlugs) {
+  const suffix = slug ? `blog/${slug}/` : 'blog/';
+  const ruUrl = `${BASE_URL}/${suffix}`;
+  const extra = Object.entries(localizedSlugs)
+    .filter(([, slugs]) => slug ? slugs.has(slug) : slugs.size > 0)
+    .map(([lang]) => `  <link rel="alternate" hreflang="${LOCALES[lang].locale}" href="${BASE_URL}/${lang}/${suffix}">`);
+  return [hreflangBlock(ruUrl, `${BASE_URL}/en/${suffix}`), ...extra].join('\n');
+}
+
+function localizedBlogHtml(html, source, lang, allSlugs) {
+  const { locale, ogLocale } = LOCALES[lang];
+  const out = transformToEn(html, source, DICTS[lang])
+    .replace(/<html lang="en"/, `<html lang="${locale}"`)
+    .replace("<script>window.__LANG__='en';</script>", localizedRuntime(lang))
+    .replace(/\bcontent="en_US"/g, `content="${ogLocale}"`)
+    .replace(/(i18n-dict)-en(?=(?:\.min)?\.js)/g, `$1-${lang}`)
+    .replace(/(<link rel="canonical" href="|<meta property="og:url" content=")https:\/\/trace-logos\.ru\/en\//g, `$1${BASE_URL}/${lang}/`)
+    .replace(/(<a\b[^>]*?\shref=")https:\/\/trace-logos\.ru(?=\/(?:en\/)?blog\/)/g, '$1')
+    .replace(/<a\b[^>]*?\shref="\/(?:en\/)?blog\/([a-z0-9-]+)(?=[/?#"])[^>]*>(.*?)<\/a>/gs,
+      (link, slug, label) => allSlugs.has(slug) ? link : label)
+    .replace('</head>', '  <link rel="stylesheet" href="/css/localized-links.css">\n</head>');
+  return localizeSiteLinks(out, lang);
+}
+
+function localizedBlogJsonLd(entries) {
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': entries }, null, 2).replace(/</g, '\\u003c');
+}
+
+function blogBreadcrumbs(lang, post) {
+  const blogUrl = `${BASE_URL}/${lang}/blog/`;
+  return {
+    '@type': 'BreadcrumbList',
+    'itemListElement': [
+      { '@type': 'ListItem', position: 1, name: "Trace Logo's", item: `${BASE_URL}/${lang}/` },
+      { '@type': 'ListItem', position: 2, name: LOCALES[lang].blog, item: blogUrl },
+      ...(post ? [{ '@type': 'ListItem', position: 3, name: post.title, item: `${blogUrl}${post.slug}/` }] : []),
+    ],
+  };
+}
+
+function writeLocalizedPost(post, posts, vars, lang, allSlugs, views) {
+  const postUrl = `${BASE_URL}/${lang}/blog/${post.slug}/`;
+  const parsed = mdToHtml(post.body, lang);
+  const assets = widgetAssets(parsed.widgets, vars.REL, /class="blog-code"/.test(parsed.body));
+  const localizedVars = {
+    ...vars,
+    HOME_REL: '/',
+    DATA_BASE: '/',
+    TITLE: esc(`${post.title} · Trace Logo's`),
+    META_DESC: esc(post.description),
+    H1: esc(post.title),
+    OG_TITLE: esc(post.title),
+    DATE_HUMAN: humanDate(post.date, lang),
+    UPDATED_NOTE: updatedNoteHtml(post, lang),
+    READ_TIME: readTime(post.body, lang),
+    JSON_LD: localizedBlogJsonLd([blogBreadcrumbs(lang, post), {
+      '@type': 'BlogPosting', headline: post.title, description: post.description,
+      datePublished: post.date, dateModified: post.updated || post.date,
+      url: postUrl, inLanguage: LOCALES[lang].locale, image: ogImageFor(post.slug), author: AUTHOR_EN,
+      publisher: { '@type': 'Organization', '@id': `${BASE_URL}/#organization`, name: "Trace Logo's" },
+      mainEntityOfPage: postUrl,
+    }]),
+    BODY: parsed.body,
+    SIDEBAR: buildSidebar(parsed.headings, lang),
+    RELATED_POSTS: relatedCardsHtml(pickRelated(post, posts), lang, views),
+    WIDGET_CSS: assets.head,
+    WIDGET_JS: assets.scripts,
+  };
+  const out = localizedBlogHtml(
+    T_POST.replace(/\{\{(\w+)\}\}/g, (_, key) => localizedVars[key] ?? ''),
+    `blog/${post.slug}/index.html`, lang, allSlugs);
+  const directory = path.join(ROOT, lang, 'blog', post.slug);
+  fs.mkdirSync(directory, { recursive: true });
+  fs.writeFileSync(path.join(directory, 'index.html'), out, 'utf8');
+}
+
+function writeLocalizedIndex(posts, lang, localizedSlugs, allSlugs, views) {
+  const directory = path.join(ROOT, lang, 'blog');
+  pruneLocalizedPosts(directory, posts);
+  if (!posts.length) {
+    const stale = path.join(directory, 'index.html');
+    if (fs.existsSync(stale)) fs.unlinkSync(stale);
+    return;
+  }
+  const url = `${BASE_URL}/${lang}/blog/`;
+  const cards = posts.map((post, i) => relatedCard(post, i, lang, views, ''));
+  const vars = {
+    REL: '../', HOME_REL: '/', DATA_BASE: '/',
+    JSON_LD: localizedBlogJsonLd([blogBreadcrumbs(lang), {
+      '@type': 'Blog', name: LOCALES[lang].blogTitle, url, inLanguage: LOCALES[lang].locale,
+      blogPost: posts.map(post => ({
+        '@type': 'BlogPosting', headline: post.title, url: `${url}${post.slug}/`, datePublished: post.date,
+      })),
+    }]),
+    POST_CARDS: interleaveAds(cards),
+  };
+  const html = replaceIndexAlternates(T_INDEX.replace(/\{\{(\w+)\}\}/g, (_, key) => vars[key] ?? ''), localizedSlugs);
+  const out = localizedBlogHtml(html, 'blog/index.html', lang, allSlugs);
+  fs.mkdirSync(directory, { recursive: true });
+  fs.writeFileSync(path.join(directory, 'index.html'), out, 'utf8');
+}
+
+function replaceIndexAlternates(html, localizedSlugs) {
+  return html.replace(/<link rel="alternate" hreflang="ru"[^>]*>\s*<link rel="alternate" hreflang="en"[^>]*>\s*<link rel="alternate" hreflang="x-default"[^>]*>/,
+    blogAlternates(null, localizedSlugs));
+}
+
 async function main() {
   if (!fs.existsSync(POSTS_DIR)) { console.error('✗ blog/posts/ not found'); process.exit(1); }
   const views = await getBlogViews();
@@ -1001,7 +1126,16 @@ async function main() {
     };
   }).sort((a, b) => b.date.localeCompare(a.date));   // newest first
 
+  const localizedPosts = loadLocalizedPosts(ROOT, posts);
+  const localizedBySlug = Object.fromEntries(Object.entries(localizedPosts).map(([lang, entries]) =>
+    [lang, new Map(entries.map(post => [post.slug, post]))]));
+  const localizedSlugs = Object.fromEntries(Object.entries(localizedBySlug).map(([lang, entries]) =>
+    [lang, new Set(entries.keys())]));
+  const publicationDay = localPublicationDay();
+  const allSlugs = new Set(posts.filter(post => post.date <= publicationDay).map(post => post.slug));
+
   if (DRY_RUN) {
+    for (const [lang, entries] of Object.entries(localizedPosts)) console.log(`${lang}/blog/ (${entries.length} posts)`);
     posts.forEach(p => console.log(`blog/${p.slug}/index.html  — ${p.title}`));
     console.log(`\nblog/index.html  (${posts.length} posts)`);
     return;
@@ -1058,7 +1192,7 @@ async function main() {
       TITLE: `${p.title} · Trace Logo's`,
       META_DESC: esc(p.description),
       CANONICAL_URL: fullUrl,
-      HREFLANG_TAGS: hreflangBlock(fullUrl, `${BASE_URL}/en/blog/${p.slug}/`),
+      HREFLANG_TAGS: blogAlternates(p.slug, localizedSlugs),
       OG_TITLE: esc(p.title),
       OG_IMAGE: ogImageFor(p.slug),
       OG_IMAGE_WIDTH: ogDims.width,
@@ -1142,6 +1276,11 @@ async function main() {
     const enOutPath = path.join(ROOT, 'en', 'blog', p.slug, 'index.html');
     fs.mkdirSync(path.dirname(enOutPath), { recursive: true });
     fs.writeFileSync(enOutPath, htmlEn, 'utf8');
+
+    for (const [lang, entries] of Object.entries(localizedBySlug)) {
+      const localized = entries.get(p.slug);
+      if (localized) writeLocalizedPost(localized, localizedPosts[lang], vars, lang, allSlugs, views);
+    }
   });
 
   // ── Index page ──
@@ -1191,7 +1330,7 @@ async function main() {
     ],
   }, null, 2);
 
-  const indexHtml = T_INDEX.replace(/\{\{(\w+)\}\}/g, (_, k) => {
+  const indexHtml = replaceIndexAlternates(T_INDEX, localizedSlugs).replace(/\{\{(\w+)\}\}/g, (_, k) => {
     if (k === 'REL' || k === 'HOME_REL' || k === 'DATA_BASE') return '../';
     if (k === 'JSON_LD') return indexJsonLd;
     if (k === 'POST_CARDS') return cardsHtml;
@@ -1245,7 +1384,7 @@ async function main() {
     ],
   }, null, 2);
   const enIndexHtml = transformToEn(
-    T_INDEX.replace(/\{\{(\w+)\}\}/g, (_, k) => {
+    replaceIndexAlternates(T_INDEX, localizedSlugs).replace(/\{\{(\w+)\}\}/g, (_, k) => {
       if (k === 'REL' || k === 'HOME_REL' || k === 'DATA_BASE') return '/';
       if (k === 'JSON_LD') return enIndexJsonLd;
       if (k === 'POST_CARDS') return enCardsHtml;
@@ -1257,6 +1396,10 @@ async function main() {
   fs.mkdirSync(path.join(ROOT, 'en', 'blog'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'en', 'blog', 'index.html'), enIndexHtml, 'utf8');
 
+  for (const [lang, entries] of Object.entries(localizedPosts)) {
+    writeLocalizedIndex(entries, lang, localizedSlugs, allSlugs, views);
+    console.log(`✓ Blog (${lang}): ${entries.length} translated posts`);
+  }
   console.log(`✓ Blog: ${posts.length} posts + index (RU + EN)`);
 }
 

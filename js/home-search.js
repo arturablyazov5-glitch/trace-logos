@@ -7,7 +7,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import { highlight, escapeHtml, trackSearchQuery, flushSearchQuery } from './utils.js';
 import { tokenizeQuery, scoreQuery, stripSearchPunctuation } from './search.js';
-import { getLang, t } from './i18n.js';
+import { getLang, isEnglishFallback, localizeLogoSearchPath, localizeSitePath, t } from './i18n.js';
+import { emojiNameFromFeed, loadEmojiNames } from './emoji-names.js';
 import './search-shortcut.js';
 
 const MAX_PER_GROUP = 6;
@@ -24,33 +25,35 @@ function sitePath(url) {
 }
 
 function resultUrl(url) {
-  return (getLang() === 'en' ? '/en' : '') + sitePath(url);
+  return localizeSitePath(sitePath(url));
 }
 
 async function loadData() {
   if (data) return data;
   if (loadingPromise) return loadingPromise;
   loadingPromise = (async () => {
-    const [lr, er] = await Promise.all([
+    const [lr, er, emojiNames] = await Promise.all([
       fetch('/logos.json').then(r => r.json()).catch(() => ({ logos: [] })),
       fetch('/emoji.json').then(r => r.json()).catch(() => ({ emoji: [] })),
+      loadEmojiNames(getLang()),
     ]);
-    const isEn = getLang() === 'en';
+    const useLatinName = getLang() !== 'ru';
     const logos = (lr.logos || []).filter(l => !l.comingSoon).map(l => ({
       type: 'logo',
-      name: isEn ? (l.name_en || l.name) : l.name,
-      url: resultUrl(l.url),
+      name: useLatinName ? (l.name_en || l.name) : l.name,
+      url: localizeLogoSearchPath(sitePath(l.url)),
       img: sitePath(l.svgUrl || l.pngUrl || ''),
       search: (l.name + ' ' + (l.name_en || '') + ' ' + (l.tags || '')).toLowerCase(),
     }));
     const emoji = (er.emoji || []).map(e => {
       const ch = (e.tags || '').trim().split(/\s+/)[0] || '';
+      const name = emojiNameFromFeed(e, emojiNames);
       return {
         type: 'emoji',
-        name: isEn ? (e.name_en || e.name) : e.name,
+        name: name || (useLatinName ? (e.name_en || e.name) : e.name),
         char: ch,
         url: resultUrl(e.url || ('/emoji/?q=' + encodeURIComponent(e.name))),
-        search: (e.name + ' ' + (e.name_en || '') + ' ' + (e.tags || '')).toLowerCase(),
+        search: (e.name + ' ' + (e.name_en || '') + ' ' + name + ' ' + (e.tags || '')).toLowerCase(),
       };
     });
     data = { logos, emoji };
@@ -74,8 +77,9 @@ function itemHtml(it, idx, rawWords) {
   const thumb = it.type === 'logo'
     ? `<span class="sd-thumb"><img src="${it.img}" alt="${escapeHtml(it.name)}" loading="lazy"></span>`
     : `<span class="sd-thumb emoji">${escapeHtml(it.char)}</span>`;
-  const label = it.type === 'logo' ? (getLang() === 'en' ? 'Logo' : 'Логотип') : t('breadcrumbEmoji');
-  return `<a class="sd-item" role="option" data-idx="${idx}" href="${it.url}">
+  const logoLabels = { ru: 'Логотип', en: 'Logo', es: 'Logotipo', 'pt-br': 'Logotipo' };
+  const label = it.type === 'logo' ? logoLabels[getLang()] : t('breadcrumbEmoji');
+  return `<a class="sd-item" role="option" data-idx="${idx}" href="${escapeHtml(it.url)}"${isEnglishFallback(it.url) ? ' hreflang="en" data-fallback-language="EN"' : ''}>
     ${thumb}
     <span class="sd-name">${highlight(it.name, rawWords)}</span>
     <span class="sd-type">${label}</span>

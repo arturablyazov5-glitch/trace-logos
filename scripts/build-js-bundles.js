@@ -25,7 +25,7 @@
  * is already one request, and rebundling it would only churn the artifact.
  *
  * The i18n dictionaries stay EXTERNAL on purpose. js/i18n.js dynamically
- * imports exactly one of js/i18n-dict-{ru,en}.js so a visitor downloads only
+ * imports exactly one of js/i18n-dict-{ru,en,es}.js so a visitor downloads only
  * their own language (~27 KB saved); inlining them would either pull both into
  * every bundle or silently drop the split. They keep their own request, which
  * the <link rel="modulepreload"> hints in the page sources already cover.
@@ -53,7 +53,7 @@ const PRUNE_DIRS = new Set([
 ]);
 
 // Kept as separate requests — see the header note on the language split.
-const EXTERNAL = ['./i18n-dict-ru.js', './i18n-dict-en.js'];
+const EXTERNAL = ['./i18n-dict-*.js'];
 
 // esbuild decides a file is CommonJS when it contains no import/export syntax
 // at all — which is true of the side-effect-only modules here (components/
@@ -247,7 +247,7 @@ async function main() {
     let dictionaryDir = path.posix.relative(path.posix.dirname(rel), 'js');
     dictionaryDir = dictionaryDir ? `${dictionaryDir}/` : './';
     const code = result.outputFiles[0].text
-      .replace(/(["'])\.\/(i18n-dict-(?:ru|en))\.js\1/g,
+      .replace(/(["'])\.\/(i18n-dict-(?:ru|en|es|pt-br))\.js\1/g,
         (_, quote, name) => `${quote}${dictionaryDir}${name}.min.js${quote}`);
 
     assertParses(code, rel);

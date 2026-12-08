@@ -69,12 +69,12 @@ class SearchBox extends HTMLElement {
     input.insertAdjacentHTML('beforebegin', ICON_SVG);
 
     // Крестик — сразу после инпута (sibling, чтобы :not(:placeholder-shown) ~ работал)
-    const isEn = document.documentElement.lang === 'en';
+    const clearLabel = { en: 'Clear search', es: 'Borrar búsqueda', 'pt-br': 'Limpar busca' };
     const btn = document.createElement('button');
     btn.className = 'search-clear';
     btn.type = 'button';
     btn.tabIndex = -1;
-    btn.setAttribute('aria-label', isEn ? 'Clear search' : 'Очистить поиск');
+    btn.setAttribute('aria-label', clearLabel[document.documentElement.lang.toLowerCase()] ?? 'Очистить поиск');
     btn.innerHTML = CLEAR_SVG;
     input.insertAdjacentElement('afterend', btn);
 

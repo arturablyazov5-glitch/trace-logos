@@ -4,14 +4,15 @@ const STORAGE_KEY = 'cookieConsentAccepted';
 const LABELS = {
   ru: { text: 'Мы используем куки, чтобы делать сайт удобным для вас', btn: 'Хорошо', btnAccepted: 'Кайф!', more: 'Подробнее', moreHref: '/consent/' },
   en: { text: 'We use cookies to make this site convenient for you', btn: 'Got it', btnAccepted: 'Nice!', more: 'Learn more', moreHref: '/en/consent/' },
-  es: { text: 'Usamos cookies para que el sitio sea cómodo para ti', btn: 'Entendido', btnAccepted: 'Listo', more: 'Más información', moreHref: '/es/consent/' },
+  'pt-br': { text: 'Usamos cookies para melhorar a sua experiência no site', btn: 'Entendi', btnAccepted: 'Pronto!', more: 'Saiba mais', moreHref: '/en/consent/' },
+  es: { text: 'Usamos cookies para que el sitio sea cómodo para ti', btn: 'Entendido', btnAccepted: 'Listo', more: 'Más información', moreHref: '/en/consent/' },
 };
 
 function mount() {
   if (localStorage.getItem(STORAGE_KEY) === '1') return;
 
   const lang = (typeof window.__LANG__ === 'string' ? window.__LANG__ : null)
-    || (['en', 'es'].includes(location.pathname.split('/').filter(Boolean)[0])
+    || (['en', 'es', 'pt-br'].includes(location.pathname.split('/').filter(Boolean)[0])
       ? location.pathname.split('/').filter(Boolean)[0]
       : 'ru')
     || 'ru';

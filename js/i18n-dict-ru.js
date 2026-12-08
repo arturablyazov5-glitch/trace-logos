@@ -76,6 +76,9 @@ export const DICT = {
   sidebarFormat:          'Формат',
   sidebarEcosystems:      'Экосистемы',
   emptySectionText:       'Пока ничего нет — раздел в разработке',
+  emptySectionBadge:      'Раздел в разработке',
+  emptySectionAd:         'Здесь могла быть ваша реклама',
+  emptySectionContact:    'Связаться в Telegram',
   emptySearchText:        'Ничего не найдено',
   emptyResetFormat:       'Показать все форматы',
   scrollTopAriaLabel:     'Наверх',
@@ -439,16 +442,14 @@ export const DICT = {
   // как footerFigmaPlugin.
   footerToolReviewsExporter: 'Reviews Exporter',
 
-  // H1 внутри .ssr-grid на /logos/ и /emoji/ — блок для краулера, main.js
-  // сносит его на init. Каталог рисуется на JS, без этого страницы уходили
-  // в индекс вообще без заголовка первого уровня.
+  // Заголовки каталогов, запекаются в статический HTML.
   logosIndexH1:    'Логотипы брендов в векторе: SVG и PNG',
   emojiIndexH1:    'Эмодзи Apple, Google и Microsoft в PNG',
 
   // ── SPA page titles / meta (data-i18n-content) ──────────
   logosTitle:      "Логотипы брендов в векторе — скачать SVG и PNG бесплатно · Trace Logo's",
-  logosMetaDesc:   '1592+ логотипов российских и международных брендов в векторе (SVG) и PNG: банки, маркетплейсы, мессенджеры, экосистемы Яндекс, Сбер, ВК. Скачивайте, редактируйте цвета, экспортируйте в Figma.',
-  logosOgDesc:     '1592+ логотипов брендов в векторе (SVG) и PNG: Яндекс, Сбер, ВК, Ozon, Telegram. Редактируйте цвета и экспортируйте в Figma.',
+  logosMetaDesc:   '2066+ логотипов российских и международных брендов в векторе (SVG) и PNG: банки, маркетплейсы, мессенджеры, экосистемы Яндекс, Сбер, ВК. Скачивайте, редактируйте цвета, экспортируйте в Figma.',
+  logosOgDesc:     '2066+ логотипов брендов в векторе (SVG) и PNG: Яндекс, Сбер, ВК, Ozon, Telegram. Редактируйте цвета и экспортируйте в Figma.',
   emojiTitle:      "Эмодзи Apple, Google и Microsoft PNG — скачать бесплатно · Trace Logo's",
   emojiMetaDesc:   '1918+ эмодзи от Apple, Google и Microsoft в PNG и SVG. Смайлики, жесты, животные, флаги и символы. 1525 вариантов Microsoft Fluent Emoji. Поиск на русском и английском языке. Скачивайте бесплатно.',
   emojiOgDesc:     '1918+ эмодзи от Apple, Google и Microsoft в PNG и SVG. 1525 вариантов Microsoft Fluent Emoji. Смайлики, жесты, животные, флаги. Поиск на русском и английском.',
@@ -541,6 +542,7 @@ export const DICT = {
   'sitemapCat_game-platforms': 'Игровые платформы',
   'sitemapCat_tech':      'Техника и гаджеты',
   'sitemapCat_city':      'Города',
+  'sitemapCat_civic': 'Государство и общество',
   'sitemapCat_developers':'Девелоперы и недвижимость',
   'sitemapCat_gas-stations': 'АЗС',
   'sitemapCat_bookmakers': 'Букмекеры и лотереи',

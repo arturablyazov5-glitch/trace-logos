@@ -22,12 +22,18 @@ import { animateSectionReflow } from './reflow.js';
 import { openReportModal } from './suggest.js';
 import { openHelpModal } from './help.js';
 import { LABELS, TOASTS, applyLabels } from './labels.js';
-import { t, setLang, getLang } from './i18n.js';
+import { t, getLang, LANGS } from './i18n.js';
+import { loadEmojiNames } from './emoji-names.js';
 import { initSidebarIndicator, syncSidebarIndicator } from './microanim.js';
 import { checkCatalogEnd } from './easter-confetti.js';
 import { playAmongUsEscape } from './easter-amongus.js';
 import { playGoogleAssemble } from './easter-google.js';
 import { showDoodleJumpWidget, hideDoodleJumpWidget } from './easter-doodlejump.js';
+
+const _lang = getLang();
+const _isInternational = _lang !== 'ru';
+const _isPortuguese = _lang === 'pt-br';
+const _isSpanish = _lang === 'es';
 
 // ── DOM refs ──
 const content           = document.getElementById('content');
@@ -204,7 +210,7 @@ function buildCard(item, sectionState) {
   card._sectionState = sectionState;
 
   const figmaLow = item.figma.toLowerCase();
-  const raw = (item.name + ' ' + (item.name_en || '') + ' ' + (item.tags || '') + ' ' + figmaLow).toLowerCase();
+  const raw = (item.name + ' ' + (item.name_en || '') + ' ' + (item.localizedName || '') + ' ' + (item.tags || '') + ' ' + figmaLow).toLowerCase();
   const extra = raw.split(/\s+/).map(w => stripSearchPunctuation(w)).join(' ');
   card.dataset.search = raw + ' ' + extra;
 
@@ -371,10 +377,16 @@ function setActiveEcosystem(ecosystem, { animate = false } = {}) {
 // ── Variant selection ──
 const TYPE_LABELS = {
   svg:     'SVG',
-  full:    'Full',
-  full_en: 'Full EN',
-  png:     'PNG Icon',
+  full:    (_isSpanish || _isPortuguese) ? 'Logotipo completo' : 'Full',
+  full_en: (_isSpanish || _isPortuguese) ? 'Logotipo completo (EN)' : 'Full EN',
+  png:     _isPortuguese ? 'Ícone PNG' : _isSpanish ? 'Icono PNG' : 'PNG Icon',
 };
+
+function variantName(variant) {
+  const name = _isInternational ? (variant.label_en ?? variant.label) : variant.label;
+  if (!(_isSpanish || _isPortuguese) || !/[а-яё]/i.test(name)) return name;
+  return TYPE_LABELS[variant.type] ?? (_isPortuguese ? 'Outra versão' : 'Otra variante');
+}
 
 // Apple icon set versions (folder apple/<n>/...). Drives the _original chip label
 // and the "iOS NN …" variant labels in category JSON.
@@ -430,7 +442,7 @@ async function selectVariant(vDef, vcEl, item, allVariants, colorEditingDisabled
   const btnDownloadIcns= document.getElementById('btn-download-icns');
   const btnCopyEmoji   = document.getElementById('btn-copy-emoji');
   const detailImg      = document.getElementById('detail-img');
-  const variantLabel   = (_isEnUrl && vDef.label_en) ? vDef.label_en : vDef.label;
+  const variantLabel   = variantName(vDef);
   detailImg.alt = vDef.type === '_original' ? logoAlt(item) : logoAlt(item, variantLabel);
   const preview        = detailImg.closest('.detail-preview');
   preview.classList.add('loading');
@@ -832,9 +844,9 @@ openDetailFn = function (item, card) {
       if (m) return APPLE_VERSION_LABELS[m[1]] ?? `iOS ${m[1]}`;
       const vendor = item.file.split('/')[0];
       if (vendor && vendor !== item.file) return vendor.charAt(0).toUpperCase() + vendor.slice(1);
-      return 'App Icon';
+      return _isPortuguese ? 'Ícone do aplicativo' : _isSpanish ? 'Icono de la aplicación' : 'App Icon';
     }
-    return isFullFile(item.file) ? TYPE_LABELS.full : 'SVG Icon';
+    return isFullFile(item.file) ? TYPE_LABELS.full : (_isPortuguese ? 'Ícone SVG' : _isSpanish ? 'Icono SVG' : 'SVG Icon');
   })();
   const rawVariants = Array.isArray(item.variants) ? item.variants : [];
   const allVariants = rawVariants.length > 0
@@ -903,7 +915,7 @@ openDetailFn = function (item, card) {
     colorState.variantImgEls.push({ file: vDef.file, imgEl: vi });
     const vl = document.createElement('div');
     vl.className = 'variant-label';
-    const vlText = (_isEnUrl && vDef.label_en) ? vDef.label_en : vDef.label;
+    const vlText = variantName(vDef);
     vl.textContent = vlText;
     vi.alt = logoAlt(item, vlText);
     vc.append(vi, vl);
@@ -1200,12 +1212,12 @@ applyLabels(); // single source of button texts → js/labels.js
 
 placeSearchBar();
 
-const _isEnUrl = location.pathname.startsWith('/en/');
-// EN catalog: logos use `name_en`; if name is already Latin — return it as-is;
+// International catalogs: logos use `name_en`; if name is already Latin — return it as-is;
 // emoji extract English words from `tags` ("<emoji_char> english name russian name").
 // RU always uses `name`.
 const displayName = item => {
-  if (!_isEnUrl) return item.name;
+  if (!_isInternational) return item.name;
+  if (item.localizedName) return item.localizedName;
   if (item.name_en) return item.name_en;
   if (!/[а-яёА-ЯЁ]/.test(item.name)) return item.name;
   if (item.tags) {
@@ -1214,10 +1226,15 @@ const displayName = item => {
   }
   return item.name;
 };
-const _altPrefix = { logos: ['Логотип', 'Logo'], emoji: ['Эмодзи', 'Emoji'], icons: ['Иконка', 'Icon'] };
+const _altPrefix = {
+  ru: { logos: 'Логотип', emoji: 'Эмодзи', icons: 'Иконка' },
+  en: { logos: 'Logo', emoji: 'Emoji', icons: 'Icon' },
+  es: { logos: 'Logotipo de', emoji: 'Emoji', icons: 'Icono de' },
+  'pt-br': { logos: 'Logotipo de', emoji: 'Emoji', icons: 'Ícone de' },
+};
 const logoAlt = (item, suffix) => {
-  const [ru, en] = _altPrefix[_pathSection] ?? _altPrefix.logos;
-  const base = `${_isEnUrl ? en : ru} ${displayName(item)}`;
+  const prefixes = _altPrefix[_lang];
+  const base = `${prefixes[_pathSection] ?? prefixes.logos} ${displayName(item)}`;
   return suffix ? `${base} — ${suffix}` : base;
 };
 
@@ -1269,14 +1286,14 @@ function clearSearchQueryParam() {
 initFilters({
   slots: [document.getElementById('format-filter-sidebar')],
   onChange: reapplyView,
-  labels: { all: _isEnUrl ? 'All' : 'Все' },
+  labels: { all: { ru: 'Все', en: 'All', es: 'Todos', 'pt-br': 'Todos' }[_lang] },
 });
 initSidebarIndicator();
-const _ecoLabels = _isEnUrl ? { ...ecosystemLabels, ...ecosystemLabelsEn } : ecosystemLabels;
-const _ecoSectionLabels = _isEnUrl ? ecosystemSectionLabelsEn : ecosystemSectionLabels;
-const _pathSection = window.__ASSET_SECTION__ ?? (location.pathname.split('/').filter(Boolean).find(s => s !== 'en') ?? 'logos');
-const _manifestBase = window.__MANIFEST_BASE__ ?? (_isEnUrl ? `/${_pathSection}/` : './');
-const _assetBase = window.__ASSET_BASE__ ?? (_isEnUrl ? `/assets/${_pathSection}` : `../assets/${_pathSection}`);
+const _ecoLabels = _isInternational ? { ...ecosystemLabels, ...ecosystemLabelsEn } : ecosystemLabels;
+const _ecoSectionLabels = _isInternational ? ecosystemSectionLabelsEn : ecosystemSectionLabels;
+const _pathSection = window.__ASSET_SECTION__ ?? (location.pathname.split('/').filter(Boolean).find(s => !LANGS.includes(s)) ?? 'logos');
+const _manifestBase = window.__MANIFEST_BASE__ ?? (_isInternational ? `/${_pathSection}/` : './');
+const _assetBase = window.__ASSET_BASE__ ?? (_isInternational ? `/assets/${_pathSection}` : `../assets/${_pathSection}`);
 setAssetBase(_assetBase);
 // Lightweight WebP grid previews exist only for logos (see build-webp-previews.js).
 if (_pathSection === 'logos') setPreviewBase(_assetBase + '/previews');
@@ -1285,31 +1302,49 @@ document.body.dataset.section = _pathSection;
 // Empty search state — see handleEmptySearch for the detail-panel/reset-format sync.
 document.getElementById('empty-reset-format')?.addEventListener('click', () => setFormat('all'));
 
-loadLogos(_manifestBase).then(logos => {
-  // Drop the build-time pre-rendered grid (scripts/lib/static-grid.js) — it
-  // exists for crawlers/first paint; the live grid below replaces it.
-  content.querySelector('.ssr-grid')?.remove();
+const emojiNames = _pathSection === 'emoji' ? loadEmojiNames(_lang) : {};
+
+Promise.all([loadLogos(_manifestBase), emojiNames]).then(([logos, names]) => {
+  // Keep the emoji category headings and their links when replacing the static tiles.
+  const staticGrid = content.querySelector('.ssr-grid');
+  const emojiHeadings = new Map(Array.from(staticGrid?.querySelectorAll('[data-emoji-category]') ?? [],
+    heading => [heading.dataset.emojiCategory, heading]));
+  staticGrid?.remove();
   let readyTotal = 0;
   for (const group of logos) {
     const readyCount = group.items.filter(item => !item.comingSoon).length;
     readyTotal += readyCount;
     totalCards += readyCount;
-    group.items.forEach(item => allItems.push(item));
+    group.items.forEach(item => {
+      if (Object.hasOwn(names, item.file)) item.localizedName = names[item.file];
+      allItems.push(item);
+    });
 
     const nav = document.createElement('div');
     nav.className = 'nav-item';
     nav.dataset.section = group.section;
     nav.dataset.slug = group.slug;
-    const _sectionLabel = (_isEnUrl && group.section_en) ? group.section_en : group.section;
+    const staticHeading = emojiHeadings.get(group.slug);
+    const sectionKey = `sitemapCat_${group.slug}`;
+    const translatedSection = (_isSpanish || _isPortuguese) ? t(sectionKey) : sectionKey;
+    const _sectionLabel = staticHeading?.textContent || (translatedSection !== sectionKey
+      ? translatedSection
+      : (_isInternational && group.section_en) ? group.section_en : group.section);
     nav.innerHTML = `${categoryIconSvg(group.slug)}<span class="nav-label">${_sectionLabel}</span><span class="count">${readyCount}</span>`;
     navSections.appendChild(nav);
 
     const sec = document.createElement('div');
     sec.className = 'section';
     sec.dataset.section = group.section;
-    const title = document.createElement('div');
-    title.className = 'section-title';
-    title.innerHTML = `<span class="section-title-label">${_sectionLabel}</span><span class="section-title-count">${readyCount}</span>`;
+    const title = staticHeading ?? document.createElement('div');
+    if (!staticHeading) {
+      title.className = 'section-title';
+      title.innerHTML = `<span class="section-title-label">${_sectionLabel}</span>`;
+    }
+    const count = document.createElement('span');
+    count.className = 'section-title-count';
+    count.textContent = readyCount;
+    title.appendChild(count);
     sec.appendChild(title);
     const grid = document.createElement('div');
     grid.className = 'grid';
@@ -1364,7 +1399,7 @@ loadLogos(_manifestBase).then(logos => {
     .sort(([a], [b]) => {
       const ai = ECOSYSTEM_ORDER.indexOf(a);
       const bi = ECOSYSTEM_ORDER.indexOf(b);
-      if (ai === -1 && bi === -1) return (_ecoLabels[a] || a).localeCompare(_ecoLabels[b] || b, _isEnUrl ? 'en' : 'ru');
+      if (ai === -1 && bi === -1) return (_ecoLabels[a] || a).localeCompare(_ecoLabels[b] || b, _lang);
       if (ai === -1) return 1;
       if (bi === -1) return -1;
       return ai - bi;

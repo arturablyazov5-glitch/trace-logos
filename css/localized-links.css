@@ -1,0 +1,14 @@
+/* Language changes on translated pages are visible before following the link. */
+a[data-fallback-language]::after {
+  content: attr(data-fallback-language);
+  display: inline-block;
+  margin-inline-start: .45em;
+  font-size: .75em;
+  font-weight: 600;
+  opacity: .8;
+}
+
+.emoji-cell[data-fallback-language]::after,
+.hero-inline-link[data-fallback-language]::after {
+  content: none;
+}

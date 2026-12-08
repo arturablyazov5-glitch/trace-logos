@@ -57,7 +57,7 @@ export function openSearchSelection() {
 // пользуется не только этот модуль (сетка каталога), но и home-search.js
 // (живой поиск на главной) и header-search.js (живой поиск в шапке SEO-страниц),
 // чтобы стоп-слова и правила совпадения не расходились по трём копиям.
-export const STOP_WORDS = new Set(['логотип', 'лого', 'logo', 'logotype', 'логотипы']);
+export const STOP_WORDS = new Set(['логотип', 'лого', 'logo', 'logotype', 'логотипы', 'logotipo', 'logotipos']);
 
 // Единая точка правки для символов-разделителей, которые не должны мешать
 // совпадению («т-банк»/«тбанк», «1c/»/«1c»). Один источник — используется и
@@ -71,7 +71,8 @@ export function stripSearchPunctuation(s) {
 // и слэшей, без стоп-слов); rawWords — для highlight() на исходном написании запроса.
 export function tokenizeQuery(q) {
   const trimmed = q.trim();
-  const words = stripSearchPunctuation(trimmed.toLowerCase()).split(/\s+/).filter(w => w && !STOP_WORDS.has(w));
+  const searchable = trimmed.replace(/^(?:(?:descargar|descarga)\s+)?(?:(?:el|los)\s+)?(?:logos?|logotipos?|iconos?)\s+de\s+/i, '');
+  const words = stripSearchPunctuation(searchable.toLowerCase()).split(/\s+/).filter(w => w && !STOP_WORDS.has(w));
   const rawWords = trimmed.split(/\s+/).filter(Boolean);
   return { words, rawWords };
 }

@@ -21,7 +21,7 @@ const BASE_ORIGIN = 'https://trace-logos.ru';
 
 // Языки, у которых есть словарь js/i18n-dict-<lang>.js. Держать в синхроне с LANGS
 // в js/i18n.js — scripts/test-i18n.js падает, если списки разошлись.
-const LANGS   = ['ru', 'en'];
+const LANGS   = ['ru', 'en', 'es', 'pt-br'];
 const DEFAULT = 'ru';
 
 // js/i18n-dict-*.js — браузерные ESM (нет build-step), Node не может их require().

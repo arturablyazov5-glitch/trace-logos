@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="pt-BR" >
+<head>
+  <!-- Yandex.Metrika counter -->
+  <script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+      m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+      m[i].l=1*new Date();
+      for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}
+      k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window,document,'script','https://mc.yandex.ru/metrika/tag.js?id=109799147','ym');
+    ym(109799147,'init',{ssr:true,webvisor:true,clickmap:true,ecommerce:"dataLayer",referrer:document.referrer,url:location.href,accurateTrackBounce:true,trackLinks:true});
+  </script>
+  <noscript><div><img src="https://mc.yandex.ru/watch/109799147" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+  <!-- /Yandex.Metrika counter -->
+  <!-- cookie-consent.js loads bundled with nav-header partial's site-chrome.min.js
+       (see scripts/build-js-bundles.js CLASSIC_BUNDLES) — every template using
+       this partial also pulls in the nav-header one, which carries the bundle. -->
+  <meta charset="UTF-8">
+  <script>window.__LANG__='pt-br';window.__LOCALIZED_PATHS__=["/","/logos/","/emoji/","/emoji/smileys/","/emoji/people/","/emoji/animals/","/emoji/food/","/emoji/travel/","/emoji/activities/","/emoji/objects/","/emoji/symbols/","/emoji/flags/","/collections/russian-banks/","/collections/neural-networks/","/collections/marketplaces/","/collections/payment-systems/","/collections/messengers-social/","/collections/google-2026/","/collections/delivery-taxi/","/collections/browsers/","/collections/cloud-storage/","/collections/music-streaming/","/collections/video-streaming/","/collections/design-tools/","/collections/education/","/collections/health-fitness/","/collections/russian-tv-channels/","/tools/","/tools/compress-webp/","/tools/watermark/","/tools/merge-pdf/","/tools/edit-image/","/tools/ios-call-screen/","/tools/extensions/reviews-exporter/","/tools/extensions/tilda-helper/","/tools/extensions/taptop-helper/","/tools/extensions/trace-typograf/","/tools/figma-plugins/typograf/","/tools/figma-plugins/photo-editor/","/tools/figma-plugins/clean-layers/","/tools/figma-plugins/style-scanner/","/tools/figma-plugins/pdf-to-svg/","/blog/"];window.__LOCALIZED_LOGOS__=true;window.__LOCALIZED_EMOJI__=true;</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Como otimizar SVG — Corte o tamanho do arquivo 2-10× com perda de qualidade zero · Trace Logo's</title>
+  <meta name="description" content="Por que SVGs exportados pesam mais do que deveriam — editor de lixo, pontos em excesso, raster incorporado. SVGO, SVGOMG e técnicas de otimização manual.">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+
+  <link rel="canonical" href="https://trace-logos.ru/pt-br/blog/kak-optimizirovat-svg/">
+  <link rel="alternate" hreflang="ru" href="https://trace-logos.ru/blog/kak-optimizirovat-svg/">
+  <link rel="alternate" hreflang="en" href="https://trace-logos.ru/en/blog/kak-optimizirovat-svg/">
+  <link rel="alternate" hreflang="x-default" href="https://trace-logos.ru/blog/kak-optimizirovat-svg/">
+  <link rel="alternate" hreflang="es" href="https://trace-logos.ru/es/blog/kak-optimizirovat-svg/">
+  <link rel="alternate" hreflang="pt-BR" href="https://trace-logos.ru/pt-br/blog/kak-optimizirovat-svg/">
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://trace-logos.ru/llms.txt">
+  <link rel="icon" href="/favicon.ico" sizes="32x32 16x16">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Trace Logo's">
+  <meta property="og:title" content="Como otimizar SVG — Corte o tamanho do arquivo 2-10× com perda de qualidade zero">
+  <meta property="og:description" content="Por que SVGs exportados pesam mais do que deveriam — editor de lixo, pontos em excesso, raster incorporado. SVGO, SVGOMG e técnicas de otimização manual.">
+  <meta property="og:url" content="https://trace-logos.ru/pt-br/blog/kak-optimizirovat-svg/">
+  <meta property="og:image" content="https://trace-logos.ru/assets/og/blog/social/kak-optimizirovat-svg.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="article:published_time" content="2026-06-16">
+
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Trace Logo's",
+          "item": "https://trace-logos.ru/pt-br/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://trace-logos.ru/pt-br/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Como otimizar SVG — Corte o tamanho do arquivo 2-10× com perda de qualidade zero",
+          "item": "https://trace-logos.ru/pt-br/blog/kak-optimizirovat-svg/"
+        }
+      ]
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Como otimizar SVG — Corte o tamanho do arquivo 2-10× com perda de qualidade zero",
+      "description": "Por que SVGs exportados pesam mais do que deveriam — editor de lixo, pontos em excesso, raster incorporado. SVGO, SVGOMG e técnicas de otimização manual.",
+      "datePublished": "2026-06-16",
+      "dateModified": "2026-06-16",
+      "url": "https://trace-logos.ru/pt-br/blog/kak-optimizirovat-svg/",
+      "inLanguage": "pt-BR",
+      "image": "https://trace-logos.ru/assets/og/blog/social/kak-optimizirovat-svg.png",
+      "author": {
+        "@type": "Person",
+        "@id": "https://trace-logos.ru/#person-rafael-mansurov",
+        "name": "Rafael Mansurov",
+        "url": "https://t.me/mansurov_rafael",
+        "sameAs": [
+          "https://t.me/mansurov_rafael",
+          "https://github.com/rafael-mansurov"
+        ]
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://trace-logos.ru/#organization",
+        "name": "Trace Logo's"
+      },
+      "mainEntityOfPage": "https://trace-logos.ru/pt-br/blog/kak-optimizirovat-svg/"
+    }
+  ]
+}
+  </script>
+
+  <link rel="stylesheet" href="/css/seo-page.css?v=20261208">
+  <link rel="stylesheet" href="/css/site-header.css?v=20261208">
+  <link rel="stylesheet" href="/css/blog.css?v=20261208">
+  <link rel="stylesheet" href="/css/site-footer.css?v=20261208" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="/css/site-footer.css?v=20261208"></noscript>
+  <link rel="stylesheet" href="/css/code-block.css?v=20261208">
+  <!-- Yandex.RTB -->
+  <script>window.yaContextCb=window.yaContextCb||[]</script>
+  <script src="/js/ads-experiment.min.js?v=20261208"></script>
+  <link rel="stylesheet" href="/css/localized-links.css?v=20261208">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="/pt-br/" aria-label="Trace Logo's — Início" data-i18n-aria="navHomeAria">
+    <span class="brand-logo" aria-hidden="true">
+      <img src="/assets/brand/logo.svg" alt="" width="28" height="28">
+    </span>
+    <span class="brand-name">Trace Logo's</span>
+  </a>
+
+  <form class="seo-search-form" id="seo-search-form" role="search" action="../../logos/" method="get" data-base="../../" data-scope="all">
+    <search-box class="seo-search-wrap">
+      <input id="seo-search" name="q" type="text" placeholder="Buscar logotipos…" data-i18n-placeholder="searchPlaceholder" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="seo-search-dropdown">
+    </search-box>
+    <div class="seo-search-dropdown" id="seo-search-dropdown"></div>
+  </form>
+
+  <nav class="header-nav" aria-label="Seções" data-i18n-aria="navSectionsAria">
+    <a href="/pt-br/logos/" data-i18n="breadcrumbLogos">Logotipos</a>
+    <a href="/pt-br/emoji/" data-i18n="breadcrumbEmoji">Emojis</a>
+    <a href="/pt-br/blog/" data-i18n="blogSection">Blog</a>
+    <a class="nav-figma" href="https://www.figma.com/community/plugin/1643124536537861799/trace-logos" target="_blank" rel="noopener"><svg width="11" height="16" viewBox="0 0 38 57" fill="none" aria-hidden="true"><path d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z" fill="#1ABCFE"/><path d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z" fill="#0ACF83"/><path d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z" fill="#FF7262"/><path d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z" fill="#F24E1E"/><path d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z" fill="#A259FF"/></svg><span data-i18n="navFigmaPlugin">Plugin para Figma</span></a>
+  </nav>
+
+  <a class="btn-github" href="https://github.com/arturablyazov5-glitch/trace-logos" target="_blank" rel="noopener" aria-label="GitHub">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+    </svg>
+    <span>GitHub</span>
+  </a>
+
+  <button type="button" class="mobile-nav-burger" id="mobile-nav-burger" data-i18n-aria="burgerAriaLabel" aria-label="Menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <lang-switcher></lang-switcher>
+</header>
+
+<donate-ticker></donate-ticker>
+
+<div class="mobile-nav-backdrop" id="mobile-nav-backdrop" hidden></div>
+<nav class="mobile-nav-drawer" id="mobile-nav-drawer" aria-label="Menu" data-i18n-aria="burgerAriaLabel" hidden>
+  <div class="mobile-nav-head">
+    <span class="mobile-nav-brand">Trace Logo's</span>
+    <button type="button" class="mobile-nav-close" id="mobile-nav-close" data-i18n-aria="detailCloseAriaLabel" aria-label="Fechar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="mobile-nav-section" id="mobile-nav-toc" hidden>
+    <div class="mobile-nav-label" data-i18n="mobileNavToc">Nesta página</div>
+    <div class="mobile-nav-list" id="mobile-nav-toc-list"></div>
+  </div>
+  <div class="mobile-nav-section">
+    <div class="mobile-nav-label" data-i18n="mobileNavPages">Seções do site</div>
+    <div class="mobile-nav-list">
+      <a href="/pt-br/"><span data-i18n="navHome">Início</span></a>
+      <a href="/pt-br/logos/"><span data-i18n="breadcrumbLogos">Logotipos</span></a>
+      <a href="/pt-br/emoji/"><span data-i18n="breadcrumbEmoji">Emojis</span></a>
+      <a href="/pt-br/#h-collections"><span data-i18n="navCollections">Coleções</span></a>
+      <a href="/pt-br/blog/"><span data-i18n="blogSection">Blog</span></a>
+    </div>
+  </div>
+</nav>
+<!-- lang-switcher.js + search-box.js + mobile-nav.js, bundled into one request
+     by scripts/build-js-bundles.js (CLASSIC_BUNDLES). This file is their single
+     source of truth (see build-tools-headers.js / build-home-sitemap.js) — edit
+     the bundle list there, not this tag. -->
+<script src="/components/site-chrome.min.js?v=20261208" defer></script>
+<!-- js/i18n.js подгружает словарь языка динамическим import() — без этой подсказки
+     запрос уйдёт только после того, как разрешится весь статический граф модулей
+     (лишний round-trip). На /en/ ссылку переписывает enChrome в scripts/lib/en-transform.js. -->
+<link rel="modulepreload" href="/js/i18n-dict-pt-br.min.js?v=20261208">
+<script type="module" src="/components/donate-ticker.min.js?v=20261208"></script>
+<script type="module" src="/js/header-search.min.js?v=20261208"></script>
+
+
+<nav class="breadcrumbs" data-i18n-aria="breadcrumbNavAria" aria-label="Caminho de navegação">
+  <a href="/pt-br/">Trace Logo's</a><span class="sep">/</span>
+  <a href="/pt-br/blog/"><span data-i18n="blogSection">Blog</span></a><span class="sep">/</span>
+  <span class="current" aria-current="page">Como otimizar SVG — Corte o tamanho do arquivo 2-10× com perda de qualidade zero</span>
+</nav>
+
+<main>
+  <div class="blog-layout">
+    <article class="blog-article">
+      <div class="blog-article-cover" style="--cover-gradient:
+    radial-gradient(circle at 12% 20%, hsl(191 88% 52%) 0%, transparent 62%),
+    radial-gradient(circle at 88% 12%, hsl(231 85% 48%) 0%, transparent 62%),
+    radial-gradient(circle at 20% 90%, hsl(281 82% 42%) 0%, transparent 62%),
+    radial-gradient(circle at 85% 85%, hsl(341 85% 46%) 0%, transparent 62%),
+    linear-gradient(135deg, hsl(191 70% 38%) 0%, hsl(341 65% 28%) 100%);" aria-hidden="true"><svg class="blog-article-icon" width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4" /><path d="M3.34 19a10 10 0 1 1 17.32 0" /></svg></div>
+      <header class="blog-article-head">
+        <div class="blog-meta">
+          <time class="blog-date" datetime="2026-06-16">16 de junho de 2026</time>
+          <span class="blog-meta-sep" aria-hidden="true">·</span>
+          <span class="blog-read">10 min de leitura</span>
+	          <span class="blog-meta-sep" aria-hidden="true">·</span>
+	          <span class="blog-views">
+	            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 2px; opacity: 0.8;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+	            199
+	          </span>
+        </div>
+        <h1>Como otimizar SVG — Corte o tamanho do arquivo 2-10× com perda de qualidade zero</h1>
+      </header>
+      <div class="blog-body">
+        <p>SVG conta como um formato leve e permanece um até a exportação. Abra um arquivo exportado de <a href="/pt-br/logos/design/illustrator/" target="_blank" rel="noopener">Illustrator<img class="blog-mention-icon" src="/assets/logos/pngs/apple/26/color/adobe-illustrator.png?v=20261208" alt="" width="20" height="20" loading="lazy" decoding="async"></a> ou <a href="/pt-br/logos/design/figma/" target="_blank" rel="noopener">Figma<img class="blog-mention-icon" src="/assets/logos/svgs/figma.svg?v=20261208" alt="" width="20" height="20" loading="lazy" decoding="async"></a> em um editor de texto: lá você encontrará metadados do editor, comentários de cartões de negócios, coordenadas com oito casas decimais e estilos duplicados em cada uma das quarenta formas. Nenhuma dessas linhas afeta a imagem, mas todas elas viajam para o usuário. Uma exportação típica comprime 2-10×, e nem um único pixel muda na tela. Vamos olhar para onde o peso extra vem e como removê-lo de modo que ele aconteça por si mesmo.</p>
+      <div class="callout callout-note"><div class="callout-head"><svg class="callout-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span>TL;DR</span></div><div class="callout-body"><p>Executar o arquivo através <strong>SVGO</strong> (ou a sua versão web <strong>SVGOMG</strong>) — que cobre 90% do trabalho automaticamente: ele tira metadados, coordenadas redondas, colapsa grupos. Os 10% restantes são manuais: verifique se há raster incorporado, formas invisíveis e texto que não foi convertido para curvas. E para manter o passo de ser esquecido, afiá-lo na construção do projeto.</p></div></div>
+      <h2 id="de-onde-vem-o-peso-extra">De onde vem o peso extra</h2>
+      <p>SVG é um formato de texto, e os editores escrevem nele o que lhes convém; o navegador não tem uso para essas linhas. O lixo acumula‑se de cinco maneiras típicas:</p>
+      <ul>
+      <li><strong>Metadados do editor:</strong> a <code>&lt;metadata&gt;</code> bloco, um &quot;Gerador: Adobe <a href="/pt-br/logos/design/illustrator/" target="_blank" rel="noopener">Illustrator<img class="blog-mention-icon" src="/assets/logos/pngs/apple/26/color/adobe-illustrator.png?v=20261208" alt="" width="20" height="20" loading="lazy" decoding="async"></a>&quot; comentário, privado <code>sodipodi:</code> e <code>inkscape:</code> atributos. O navegador não tem uso para nada disso.</li>
+      <li><strong>Precisão excessiva:</strong> a coordenada <code>12.000000381469727</code> em vez de <code>12</code>. Zero diferença visível, peso tangível uma vez que há milhares de pontos.</li>
+      <li><strong>Grupos e defs vazios:</strong> sobras de camadas, gradientes não utilizados, embalagens sem conteúdo.</li>
+      <li><strong>Estilos duplicados:</strong> <code>fill=&quot;#21A038&quot;</code> em cada uma das 40 formas em vez de uma declaração sobre o grupo.</li>
+      <li><strong>Objetos ocultos:</strong> formas com <code>display:none</code> ou fora da viewBox — traços do processo de desenho que o fez para a exportação.</li>
+      </ul>
+      <p>Observe que todos os cinco são mecânicos: podem ser encontrados e removidos por sinais formais, sem entender a imagem. É por isso que a automação faz a maior parte do trabalho.</p>
+      <div class="blog-ad-slot"><!-- Yandex.RTB R-A-19679616-3 -->
+<div id="yandex_rtb_R-A-19679616-3"></div>
+<script>
+window.yaContextCb.push(() => {
+    Ya.Context.AdvManager.render({
+        "blockId": "R-A-19679616-3",
+        "renderTo": "yandex_rtb_R-A-19679616-3"
+    })
+})
+</script></div>
+      <h2 id="automacao-svgo-e-svgomg">Automação: SVGO e SVGOMG</h2>
+      <p><strong>SVGOMG</strong> é uma interface Web: arraste o arquivo para dentro, mova as teclas, baixe o resultado; o peso antes e depois mostra imediatamente. Para tarefas únicas, é ideal.</p>
+      <p><strong>SVGO</strong> é um utilitário de linha de comando para fluxos de arquivos e compila:</p>
+      <div class="blog-code">
+        <div class="blog-code-head">
+          <span class="blog-code-lang">código</span>
+          <button type="button" class="blog-code-copy" data-copy-label="Copiar" data-copied-label="Copiado">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Copiar</span>
+          </button>
+        </div>
+        <pre><code class="language-">npx svgo logo.svg              # optimize a file
+npx svgo -f ./icons -o ./dist  # a whole folder</code></pre>
+      </div>
+      <p>Os padrões são seguros e não devem ser alterados sem causa. Duas opções requerem cuidados:</p>
+      <ul>
+      <li><strong>Precisão (redondo).</strong> 2–3 dígitos são seguros; um valor de 1 visivelmente distorce detalhes finos e curvas lisas.</li>
+      <li><strong>Remover caixa de visualização.</strong> Deixe‑o desligado: sem um viewBox o arquivo para de escalar via CSS. Essa é a causa clássica de &quot;Eu incorporei o SVG e ele não vai redimensionar&quot;.</li>
+      </ul>
+      <div class="callout callout-warning"><div class="callout-head"><svg class="callout-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg><span>Verifique o resultado com os olhos</span></div><div class="callout-body"><p>Abra o arquivo otimizado ao lado do original e compare detalhes e gradientes finos. Configurações agressivas ocasionalmente quebram arquivos complexos: máscaras, filtros, preenchimentos de padrões. Se algo quebra, dê um passo atrás na precisão.</p></div></div>
+      <h2 id="o-que-a-automacao-nao-pode-fazer">O que a automação não pode fazer</h2>
+      <p>SVGO trabalha na forma do registro, mas não entende o conteúdo. Assim, quatro casos permanecem que precisam de um humano, e o primeiro explica mais &quot;por que meu SVG pesa 800 KB&quot; histórias.</p>
+      <h3>Encontrem a raster lá dentro.</h3>
+      <p>A causa mais comum de enorme peso: uma base64 imagem raster fica dentro do vetor (<code>&lt;image href=&quot;data:image/png…</code>). A extensão é vetor, o conteúdo é raster, com cada limitação de pixel. <code>&lt;image&gt;</code> tag: se estiver lá, o arquivo tem que ser retraído como um vetor honesto, e nenhuma otimização ajudará.</p>
+      <p>A verificação leva segundos: abra o arquivo em um editor de texto e procure pela string <code>data:image</code>. Encontrei‑o, e há um raster dentro carregando quase todo o peso. O mesmo sinal aparece indiretamente no tamanho: um SVG de 800 KB de uma imagem simples fisicamente não pode consistir de coordenadas sozinho, apenas uma imagem codificada por base64 ocupa tanto.</p>
+      <h3>Resolver a questão do texto</h3>
+      <p>A <code>&lt;text&gt;</code> A marca renderiza na fonte do visualizador: nenhuma fonte, e a legenda salta para outra e muda. Para os logotipos, o texto é convertido em curvas (Outline ou Flatten no editor). Isto tem um preço: cada curva de letras leva dezenas de pontos, e as legendas longas inflam o arquivo. Por isso, a regra: logos e ícones vão para curvas, diagramas com dezenas de etiquetas mantêm <code>&lt;text&gt;</code> com fontes do sistema.</p>
+      <h3>Simplificar os caminhos</h3>
+      <p>In <a href="/pt-br/logos/design/figma/" target="_blank" rel="noopener">Figma<img class="blog-mention-icon" src="/assets/logos/svgs/figma.svg?v=20261208" alt="" width="20" height="20" loading="lazy" decoding="async"></a>: selecione a forma → Planeje, e depois apague os pontos excedentes. Na Inkscape: Caminho → Simplifique (Ctrl+L) reduz a contagem de nós com agressividade ajustável. A técnica ajuda especialmente após raster auto‑tracing, que adora colocar um ponto em cada pixel.</p>
+      <h3>Mesclar preenchimentos idênticos</h3>
+      <p>Quarenta formas em uma cor? Agrupar- as e definir <code>fill</code> uma vez no grupo. Recolorar também fica mais simples — o tipo <a href="/pt-br/blog/kak-izmenit-cvet-logotipa/" target="_blank" rel="noopener">editor de cores do logotipo</a> Depende.</p>
+      <p>O mesmo movimento corrige a situação do espelho, onde uma cor é escrita de três maneiras ao mesmo arquivo: <code>fill=&quot;#FF0000&quot;</code>, <code>fill=&quot;red&quot;</code> e <code>style=&quot;fill:rgb(255,0,0)&quot;</code>. O navegador desenha formas idênticas, uma pesquisa de código encontra uma grafia em três, e recolorar por substituição de string funciona a meio caminho. Após a normalização a cor tem uma única grafia em todo o arquivo.</p>
+      <h2 id="o-que-isto-da-em-kilobytes">O que isto dá em kilobytes</h2>
+      <div class="blog-table-wrap"><table class="blog-table"><thead><tr><th>Arquivo</th><th>Antes</th><th>Após SVGO</th><th>Polimento manual</th></tr></thead><tbody><tr><td>Ícone de <a href="/pt-br/logos/design/figma/" target="_blank" rel="noopener">Figma<img class="blog-mention-icon" src="/assets/logos/svgs/figma.svg?v=20261208" alt="" width="20" height="20" loading="lazy" decoding="async"></a></td><td>4 KB</td><td>1.5 KB</td><td>1 KB</td></tr><tr><td>Logotipo de <a href="/pt-br/logos/design/illustrator/" target="_blank" rel="noopener">Illustrator<img class="blog-mention-icon" src="/assets/logos/pngs/apple/26/color/adobe-illustrator.png?v=20261208" alt="" width="20" height="20" loading="lazy" decoding="async"></a></td><td>25 KB</td><td>8 KB</td><td>5 KB</td></tr><tr><td>Auto- trace PNG</td><td>300 KB</td><td>150 KB</td><td>redesenhar → 10 KB</td></tr></tbody></table></div>
+      <p>Kilobytes parecem trivias até que existam trinta ícones em uma página: lá o espaço entre &quot;instante&quot; e &quot;carregamento visível&quot; torna‑se tangível, especialmente no celular. E o SVG em linha vai direto para o HTML, então seu peso é adicionado ao peso de cada página.</p>
+      <h2 id="autopsia-de-arquivo-o-que-e-exactamente-eliminado">Autópsia de arquivo: o que é exactamente eliminado</h2>
+      <p>Para tornar os números da tabela concretos, aqui está uma linha de exportação de ícones típica por linha:</p>
+      <div class="blog-code">
+        <div class="blog-code-head">
+          <span class="blog-code-lang">código</span>
+          <button type="button" class="blog-code-copy" data-copy-label="Copiar" data-copied-label="Copiado">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Copiar</span>
+          </button>
+        </div>
+        <pre><code class="language-">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;            ← not needed for the web
+&lt;!-- Generator: Adobe Illustrator 27.0 --&gt;        ← business-card comment
+&lt;svg xmlns:xlink=&quot;...&quot; xml:space=&quot;preserve&quot;        ← unused attributes
+     width=&quot;24.000000px&quot; height=&quot;24.000000px&quot;&gt;     ← surplus zeros
+  &lt;g id=&quot;Layer_1_copy_2&quot;&gt;                          ← layer name from the editor
+    &lt;path fill=&quot;#FF0000&quot; d=&quot;M12.000000,2.000000    ← 6 decimal places
+      C12.000000,2.000000 11.999999,2.000001...&quot;/&gt;  ← micro-movements of the curve
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+      </div>
+      <p>Após SVGO a essência permanece:</p>
+      <div class="blog-code">
+        <div class="blog-code-head">
+          <span class="blog-code-lang">código</span>
+          <button type="button" class="blog-code-copy" data-copy-label="Copiar" data-copied-label="Copiado">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Copiar</span>
+          </button>
+        </div>
+        <pre><code class="language-">&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 24 24&quot;&gt;
+  &lt;path fill=&quot;red&quot; d=&quot;M12 2C12 2 12 2...&quot;/&gt;
+&lt;/svg&gt;</code></pre>
+      </div>
+      <p>Cada linha de lixo é inofensiva por si só. Mas existem centenas em cada arquivo e dezenas de arquivos — é assim que 4 KB se tornam 1 KB sem nenhuma mudança visível.</p>
+      <h2 id="como-verificar-que-realmente-melhorou">Como verificar que realmente melhorou</h2>
+      <p>O tamanho do arquivo no seu gerenciador é uma medida grosseira: ele não diz nada sobre o que aconteceu com a imagem ou quanto trabalho o navegador ainda tem. Três verificações fecham a pergunta.</p>
+      <p>A primeira é uma comparação visual com um zoom de 400%, onde arredondamentos a um único decimal comem visivelmente arredondamentos e juntas curvas. A segunda é a contagem de nós: abra o arquivo otimizado em <a href="/pt-br/logos/design/figma/" target="_blank" rel="noopener">Figma<img class="blog-mention-icon" src="/assets/logos/svgs/figma.svg?v=20261208" alt="" width="20" height="20" loading="lazy" decoding="async"></a> e veja o número de pontos no contorno. Depois de fazer o auto- rastreamento, podem existir vários milhares deles numa marca simples, e depois um desenho ajuda enquanto as configurações do SVGO não mudam nada. O terceiro é a página Rede no DevTools, onde a coluna Tamanho mostra tanto o tamanho original do arquivo como o que passou pelo fio.</p>
+      <p>Ícones em linha merecem um olhar separado. <code>&lt;path&gt;</code> dentro do HTML torna‑se um nó DOM, então um conjunto de trinta ícones complexos pesa tanto carga e renderização.</p>
+      <h2 id="gzip-e-brotli-o-multiplicador-final">Gzip e Brotli: o multiplicador final</h2>
+      <p>Como o SVG permanece texto, ele comprime lindamente na hora. Um servidor configurado corretamente serve arquivos com Brotli ou Gzip — que é outro 60-80% fora do tamanho transferido em cima de toda a otimização acima. Você pode verificar em DevTools → Rede → a coluna Tamanho: se transferido é muito menor do que o tamanho, a compressão está funcionando.</p>
+      <p>A ordem importa: a compressão funciona em cima da otimização. Um arquivo executado através do SVGO pesa menos depois de Brotli do que um não otimizado após o mesmo Brotli, porque metadados repetidos comprime bem, mas nunca até zero.</p>
+      <h2 id="como-fazer-a-otimizacao-acontecer-por-si-so">Como fazer a otimização acontecer por si só</h2>
+      <p>Tudo acima funciona para um arquivo único. Em um projeto com dezenas de ícones, uma execução manual será eventualmente esquecida, então o passo será conectado ao processo:</p>
+      <ul>
+      <li><strong>Uma configuração no repositório.</strong> An <code>svgo.config.js</code> o arquivo corrige as configurações para toda a equipe — por exemplo, remova o ViewBox e a precisão 3:</li>
+      </ul>
+      <div class="blog-code">
+        <div class="blog-code-head">
+          <span class="blog-code-lang">código</span>
+          <button type="button" class="blog-code-copy" data-copy-label="Copiar" data-copied-label="Copiado">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Copiar</span>
+          </button>
+        </div>
+        <pre><code class="language-">module.exports = {
+  plugins: [
+    { name: 'preset-default',
+      params: { overrides: { removeViewBox: false } } },
+  ],
+};</code></pre>
+      </div>
+      <ul>
+      <li><strong>Um gancho ou passo CI:</strong> executando svgo sobre arquivos alterados no pré-compromisso — então um SVG fisicamente não otimizado não pode entrar no repositório.</li>
+      <li><strong>Colhedores:</strong> Vite e Webpack têm plugins que otimizam SVG em tempo real na importação; em projetos de React SVGR combina otimização com transformar ícones em componentes.</li>
+      <li><strong><a href="/pt-br/logos/design/figma/" target="_blank" rel="noopener">Figma<img class="blog-mention-icon" src="/assets/logos/svgs/figma.svg?v=20261208" alt="" width="20" height="20" loading="lazy" decoding="async"></a> 'plugins'</strong> (Compressor SVGO e similar) otimizar diretamente na exportação — útil para designers entregando arquivos para desenvolvedores.</li>
+      </ul>
+      <p>Um princípio: a otimização tem que acontecer automaticamente. &quot;Lembrar de executar SVGOMG&quot; para de trabalhar para cada equipe ao longo do tempo.</p>
+      <h2 id="quando-a-otimizacao-nao-e-necessaria">Quando a otimização não é necessária</h2>
+      <p>A automação não compensa em todo o lado, e três casos honestamente não são abrangidos pela regra:</p>
+      <ul>
+      <li><strong>Um único logotipo em uma landing page estática</strong> — uma diferença de 3 KB não moverá nenhuma métrica mensurável.</li>
+      <li><strong>SVG para impressão ou para entrega a um designer</strong> — aí a estrutura da camada importa, e a otimização agressiva colapsa‑a. Otimize uma cópia para a web, mantenha a fonte como está.</li>
+      <li><strong>Arquivos que ainda serão editados</strong> — a optimização simplifica irreversivelmente a estrutura: desaparecimento dos nomes, grupos e guias das camadas.</li>
+      </ul>
+      <p>Todas as três exceções reduzem a uma regra: um SVG otimizado é um artefato de produção, como o JS minimizado. A fonte vive separadamente.</p>
+      <div class="blog-ad-slot"><!-- Yandex.RTB R-A-19679616-4 -->
+<div id="yandex_rtb_R-A-19679616-4"></div>
+<script>
+window.yaContextCb.push(() => {
+    Ya.Context.AdvManager.render({
+        "blockId": "R-A-19679616-4",
+        "renderTo": "yandex_rtb_R-A-19679616-4"
+    })
+})
+</script></div>
+      <h2 id="em-suma">Em suma</h2>
+      <p>O peso extra no SVG aparece mecanicamente, na exportação, por isso também é removido mecanicamente: o SVGO com padrões é um passo obrigatório para qualquer arquivo que se dirija para um site. Verifique manualmente quatro coisas: se o raster está lá dentro, o que fazer sobre o texto, se os caminhos são sobrecomplicados após o rastreio, se os preenchimentos são duplicados. E deixe a área de visualização em paz. Acima de tudo, mova a execução para o pré-commit ou o seu empacotador: um passo que você terá de recordar será esquecido.</p>
+      <p>Cada SVG em nosso <a href="/pt-br/logos/" target="_blank" rel="noopener">catálogo de logotipos</a> já está otimizado e normalizado: baixar ou copiar o código sem metadados, sem lixo e sem surpresas dentro.</p>
+      </div>
+      
+
+      <section class="blog-related">
+        <h2 class="blog-related-title" data-i18n="blogRelatedTitle">Você também pode gostar.</h2>
+        <div class="blog-list">
+          <a class="blog-card" href="/pt-br/blog/kak-vstavit-svg-na-sajt/" data-date="2026-06-25" data-views="207">
+        <div class="blog-card-cover" style="--cover-gradient:
+    radial-gradient(circle at 12% 20%, hsl(0 88% 52%) 0%, transparent 62%),
+    radial-gradient(circle at 88% 12%, hsl(40 85% 48%) 0%, transparent 62%),
+    radial-gradient(circle at 20% 90%, hsl(90 82% 42%) 0%, transparent 62%),
+    radial-gradient(circle at 85% 85%, hsl(150 85% 46%) 0%, transparent 62%),
+    linear-gradient(135deg, hsl(0 70% 38%) 0%, hsl(150 65% 28%) 100%);" aria-hidden="true"><div class="blog-card-tags"><span class="blog-card-tag">SVG</span><span class="blog-card-tag">Desenvolvimento Web</span><span class="blog-card-tag">Sítios Web</span></div><svg class="blog-card-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6" /><path d="m8 6-6 6 6 6" /></svg></div>
+        <div class="blog-card-body">
+          <div class="blog-card-meta">
+            <div class="blog-card-date"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 3px; opacity: 0.7;"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>25.06.2026</div>
+            
+          <div class="blog-card-views">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 2px; opacity: 0.7;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            207
+          </div>
+          </div>
+          <div class="blog-card-title">Como incorporar SVG em um site — img, Inline, Fundo e o que escolher</div>
+          
+          <div class="blog-card-cta">Ler o artigo<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </div>
+      </a>
+      <a class="blog-card" href="/pt-br/blog/kak-sdelat-favicon/" data-date="2026-06-18" data-views="262">
+        <div class="blog-card-cover" style="--cover-gradient:
+    radial-gradient(circle at 12% 20%, hsl(138 88% 52%) 0%, transparent 62%),
+    radial-gradient(circle at 88% 12%, hsl(178 85% 48%) 0%, transparent 62%),
+    radial-gradient(circle at 20% 90%, hsl(228 82% 42%) 0%, transparent 62%),
+    radial-gradient(circle at 85% 85%, hsl(288 85% 46%) 0%, transparent 62%),
+    linear-gradient(135deg, hsl(138 70% 38%) 0%, hsl(288 65% 28%) 100%);" aria-hidden="true"><div class="blog-card-tags"><span class="blog-card-tag">Favicon</span><span class="blog-card-tag">Sítios Web</span><span class="blog-card-tag">SVG</span></div><svg class="blog-card-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg></div>
+        <div class="blog-card-body">
+          <div class="blog-card-meta">
+            <div class="blog-card-date"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 3px; opacity: 0.7;"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>18.06.2026</div>
+            
+          <div class="blog-card-views">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 2px; opacity: 0.7;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            262
+          </div>
+          </div>
+          <div class="blog-card-title">Favicons em 2026 — Formatos, Tamanhos e HTML Direito</div>
+          
+          <div class="blog-card-cta">Ler o artigo<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </div>
+      </a>
+      <a class="blog-card" href="/pt-br/blog/kak-umenshit-ves-png/" data-date="2026-08-12" data-views="57">
+        <div class="blog-card-cover" style="--cover-gradient:
+    radial-gradient(circle at 12% 20%, hsl(275 88% 52%) 0%, transparent 62%),
+    radial-gradient(circle at 88% 12%, hsl(315 85% 48%) 0%, transparent 62%),
+    radial-gradient(circle at 20% 90%, hsl(5 82% 42%) 0%, transparent 62%),
+    radial-gradient(circle at 85% 85%, hsl(65 85% 46%) 0%, transparent 62%),
+    linear-gradient(135deg, hsl(275 70% 38%) 0%, hsl(65 65% 28%) 100%);" aria-hidden="true"><div class="blog-card-tags"><span class="blog-card-tag">Como- Como</span><span class="blog-card-tag">Formatos</span><span class="blog-card-tag">Otimização</span></div><svg class="blog-card-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 15 6 6m-6-6v4.8m0-4.8h4.8" /><path d="M9 19.8V15m0 0H4.2M9 15l-6 6" /><path d="M15 4.2V9m0 0h4.8M15 9l6-6" /><path d="M9 4.2V9m0 0H4.2M9 9 3 3" /></svg></div>
+        <div class="blog-card-body">
+          <div class="blog-card-meta">
+            <div class="blog-card-date"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 3px; opacity: 0.7;"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>12.08.2026</div>
+            
+          <div class="blog-card-views">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 2px; opacity: 0.7;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            57
+          </div>
+          </div>
+          <div class="blog-card-title">Como comprimir um PNG sem perder a qualidade — todos os métodos</div>
+          
+          <div class="blog-card-cta">Ler o artigo<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </div>
+      </a>
+      <a class="blog-card" href="/pt-br/blog/ekologichnyj-veb-dizajn/" data-date="2026-07-26" data-views="43">
+        <div class="blog-card-cover" style="--cover-gradient:
+    radial-gradient(circle at 12% 20%, hsl(53 88% 52%) 0%, transparent 62%),
+    radial-gradient(circle at 88% 12%, hsl(93 85% 48%) 0%, transparent 62%),
+    radial-gradient(circle at 20% 90%, hsl(143 82% 42%) 0%, transparent 62%),
+    radial-gradient(circle at 85% 85%, hsl(203 85% 46%) 0%, transparent 62%),
+    linear-gradient(135deg, hsl(53 70% 38%) 0%, hsl(203 65% 28%) 100%);" aria-hidden="true"><div class="blog-card-tags"><span class="blog-card-tag">Desenho</span><span class="blog-card-tag">Otimização</span><span class="blog-card-tag">Tendências</span></div><svg class="blog-card-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" /><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" /></svg></div>
+        <div class="blog-card-body">
+          <div class="blog-card-meta">
+            <div class="blog-card-date"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 3px; opacity: 0.7;"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>26.07.2026</div>
+            
+          <div class="blog-card-views">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 2px; opacity: 0.7;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            43
+          </div>
+          </div>
+          <div class="blog-card-title">Web Design sustentável — Por que o peso de um logotipo importa em 2026</div>
+          
+          <div class="blog-card-cta">Ler o artigo<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </div>
+      </a>
+      <a class="blog-card" href="/pt-br/blog/proverit-logotip-na-unikalnost/" data-date="2026-08-14" data-views="92">
+        <div class="blog-card-cover" style="--cover-gradient:
+    radial-gradient(circle at 12% 20%, hsl(190 88% 52%) 0%, transparent 62%),
+    radial-gradient(circle at 88% 12%, hsl(230 85% 48%) 0%, transparent 62%),
+    radial-gradient(circle at 20% 90%, hsl(280 82% 42%) 0%, transparent 62%),
+    radial-gradient(circle at 85% 85%, hsl(340 85% 46%) 0%, transparent 62%),
+    linear-gradient(135deg, hsl(190 70% 38%) 0%, hsl(340 65% 28%) 100%);" aria-hidden="true"><div class="blog-card-tags"><span class="blog-card-tag">Logotipo</span><span class="blog-card-tag">Direito</span><span class="blog-card-tag">Marca registrada</span></div><svg class="blog-card-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 11 2 2 4-4" /><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg></div>
+        <div class="blog-card-body">
+          <div class="blog-card-meta">
+            <div class="blog-card-date"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 3px; opacity: 0.7;"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>14.08.2026</div>
+            
+          <div class="blog-card-views">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 2px; opacity: 0.7;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            92
+          </div>
+          </div>
+          <div class="blog-card-title">Como verificar um logotipo para a singularidade</div>
+          
+          <div class="blog-card-cta">Ler o artigo<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </div>
+      </a>
+      <a class="blog-card" href="/pt-br/blog/logotip-na-upakovke/" data-date="2026-10-07" data-views="33">
+        <div class="blog-card-cover" style="--cover-gradient:
+    radial-gradient(circle at 12% 20%, hsl(328 88% 52%) 0%, transparent 62%),
+    radial-gradient(circle at 88% 12%, hsl(8 85% 48%) 0%, transparent 62%),
+    radial-gradient(circle at 20% 90%, hsl(58 82% 42%) 0%, transparent 62%),
+    radial-gradient(circle at 85% 85%, hsl(118 85% 46%) 0%, transparent 62%),
+    linear-gradient(135deg, hsl(328 70% 38%) 0%, hsl(118 65% 28%) 100%);" aria-hidden="true"><div class="blog-card-tags"><span class="blog-card-tag">Logotipo</span><span class="blog-card-tag">Embalagem</span><span class="blog-card-tag">Imprimir</span></div><svg class="blog-card-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /><path d="M12 22V12" /><polyline points="3.29 7 12 12 20.71 7" /><path d="m7.5 4.27 9 5.15" /></svg></div>
+        <div class="blog-card-body">
+          <div class="blog-card-meta">
+            <div class="blog-card-date"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 3px; opacity: 0.7;"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>07.10.2026</div>
+            
+          <div class="blog-card-views">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 2px; opacity: 0.7;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            33
+          </div>
+          </div>
+          <div class="blog-card-title">Um Logotipo sobre Embalagem — Como Passar o &quot;teste de prateleira&quot; em meio segundo</div>
+          
+          <div class="blog-card-cta">Ler o artigo<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </div>
+      </a>
+        </div>
+      </section>
+    </article>
+
+    <aside class="blog-sidebar">
+      <nav class="blog-sidebar-nav" aria-label="Neste artigo"><span class="blog-sidebar-label">Neste artigo</span><ol><li><a href="#de-onde-vem-o-peso-extra">De onde vem o peso extra</a></li><li><a href="#automacao-svgo-e-svgomg">Automação: SVGO e SVGOMG</a></li><li><a href="#o-que-a-automacao-nao-pode-fazer">O que a automação não pode fazer</a></li><li><a href="#o-que-isto-da-em-kilobytes">O que isto dá em kilobytes</a></li><li><a href="#autopsia-de-arquivo-o-que-e-exactamente-eliminado">Autópsia de arquivo: o que é exactamente eliminado</a></li><li><a href="#como-verificar-que-realmente-melhorou">Como verificar que realmente melhorou</a></li><li><a href="#gzip-e-brotli-o-multiplicador-final">Gzip e Brotli: o multiplicador final</a></li><li><a href="#como-fazer-a-otimizacao-acontecer-por-si-so">Como fazer a otimização acontecer por si só</a></li><li><a href="#quando-a-otimizacao-nao-e-necessaria">Quando a otimização não é necessária</a></li><li><a href="#em-suma">Em suma</a></li></ol></nav>
+      <div class="blog-progress-wrap">
+      <span class="blog-progress-label">Progresso da leitura</span>
+      <div class="blog-progress-row">
+        <div class="blog-progress" role="progressbar" aria-label="Progresso da leitura" aria-valuemin="0" aria-valuemax="100"><div class="blog-progress-bar"></div></div>
+        <span class="blog-progress-pct">0%</span>
+      </div>
+    </div>
+      <div class="ad-sidebar-slot">
+  <!-- Yandex.RTB R-A-19679616-2 -->
+  <div id="yandex_rtb_R-A-19679616-2"></div>
+  <script>
+  window.yaContextCb.push(() => {
+      Ya.Context.AdvManager.render({
+          "blockId": "R-A-19679616-2",
+          "renderTo": "yandex_rtb_R-A-19679616-2"
+      })
+  })
+  </script>
+</div>
+
+    </aside>
+  </div>
+
+  <div class="catalog-cta">
+    <div class="catalog-cta-text">
+      <span class="catalog-cta-title" data-i18n="blogCtaTitle">Biblioteca Logo e emoji</span>
+      <span class="catalog-cta-sub" data-i18n="blogCtaSub">Baixe SVG/PNG grátis e exporte para Figma</span>
+    </div>
+    <a class="catalog-cta-link" href="/pt-br/logos/">
+      <span data-i18n="seoCatalogOpen">Abrir catálogo</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+
+  <div class="seo-ad-block seo-ad-block-bottom">
+    <!-- Yandex.RTB R-A-19679616-9 -->
+    <div id="yandex_rtb_R-A-19679616-9"></div>
+    <script>
+    window.yaContextCb.push(() => {
+        Ya.Context.AdvManager.render({
+            "blockId": "R-A-19679616-9",
+            "renderTo": "yandex_rtb_R-A-19679616-9",
+            "type": "feed"
+        })
+    })
+    </script>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-cols">
+      <div class="footer-col footer-about">
+        <a class="brand" href="/pt-br/" aria-label="Trace Logo's" style="margin-bottom:14px">
+          <span class="brand-logo" aria-hidden="true">
+            <img src="/assets/brand/logo.svg" alt="" width="30" height="30">
+          </span>
+          <span class="brand-name">Trace Logo's</span>
+        </a>
+        <p data-i18n="footerAbout">Biblioteca aberta de logotipos e emojis. Grátis, sem cadastro e com código aberto.</p>
+        <a class="footer-yandex-counter" href="https://webmaster.yandex.ru/siteinfo/?site=https://trace-logos.ru" aria-label="Índice de qualidade do Yandex" data-i18n-aria="footerYandexCounterAria">
+          <img width="88" height="31" alt="" src="https://yandex.ru/cycounter?https://trace-logos.ru&amp;theme=light&amp;lang=ru">
+        </a>
+      </div>
+
+      <div class="footer-col">
+        <h3 data-i18n="footerColCatalog">Catálogo</h3>
+        <ul>
+          <li><a href="/pt-br/logos/"><span data-i18n="footerAllLogos">Todos os logotipos</span></a></li>
+          <li><a href="/pt-br/emoji/"><span data-i18n="footerEmoji">Emojis</span></a></li>
+          <li><a href="/pt-br/blog/"><span data-i18n="footerBlog">Blog</span></a></li>
+          <li><a href="/pt-br/logos/?s=ai"><span data-i18n="footerAI">IA</span></a></li>
+          <li><a href="/pt-br/logos/?s=bank"><span data-i18n="footerBanks">Bancos</span></a></li>
+          <li><a href="/pt-br/logos/?s=market"><span data-i18n="footerMarketplaces">Marketplaces</span></a></li>
+          <li><a href="/pt-br/logos/?s=social"><span data-i18n="footerSocial">Redes sociais</span></a></li>
+          <li><a href="/pt-br/logos/?s=flag"><span data-i18n="footerFlags">Bandeiras</span></a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 data-i18n="footerColCollections">Coleções</h3>
+        <ul>
+          <!-- COLLECTIONS:START -->
+          <li><a href="/pt-br/collections/russian-banks/"><span data-i18n="footerColl_russian-banks">Logotipos bancários</span></a></li>
+          <li><a href="/pt-br/collections/neural-networks/"><span data-i18n="footerColl_neural-networks">Logotipos de IA</span></a></li>
+          <li><a href="/pt-br/collections/marketplaces/"><span data-i18n="footerColl_marketplaces">Logotipos de marketplaces</span></a></li>
+          <li><a href="/pt-br/collections/payment-systems/"><span data-i18n="footerColl_payment-systems">Sistemas de pagamento</span></a></li>
+          <li><a href="/pt-br/collections/messengers-social/"><span data-i18n="footerColl_messengers-social">Redes sociais e mensageria</span></a></li>
+          <li><a href="/pt-br/collections/google-2026/"><span data-i18n="footerColl_google-2026">Ícones do Google 2026</span></a></li>
+          <li><a href="/pt-br/collections/delivery-taxi/"><span data-i18n="footerColl_delivery-taxi">Entregas e táxis</span></a></li>
+          <li><a href="/pt-br/collections/browsers/"><span data-i18n="footerColl_browsers">Navegadores</span></a></li>
+          <li><a href="/pt-br/collections/cloud-storage/"><span data-i18n="footerColl_cloud-storage">Armazenamento em nuvem</span></a></li>
+          <li><a href="/pt-br/collections/music-streaming/"><span data-i18n="footerColl_music-streaming">Streaming de música</span></a></li>
+          <li><a href="/pt-br/collections/video-streaming/"><span data-i18n="footerColl_video-streaming">Streaming de vídeo</span></a></li>
+          <li><a href="/pt-br/collections/design-tools/"><span data-i18n="footerColl_design-tools">Ferramentas de design</span></a></li>
+          <li><a href="/pt-br/collections/education/"><span data-i18n="footerColl_education">Plataformas de ensino</span></a></li>
+          <li><a href="/pt-br/collections/health-fitness/"><span data-i18n="footerColl_health-fitness">Saúde e exercício</span></a></li>
+          <li><a href="/pt-br/collections/russian-tv-channels/"><span data-i18n="footerColl_russian-tv-channels">Logotipos de canais de TV</span></a></li>
+          <!-- COLLECTIONS:END -->
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 data-i18n="footerColTools">Ferramentas</h3>
+        <ul>
+          <li><a href="https://www.figma.com/community/plugin/1643124536537861799/trace-logos" target="_blank" rel="noopener"><span data-i18n="footerFigmaPlugin">Plugin para Figma</span></a></li>
+          <!-- TOOLS:START -->
+          <li><a href="/pt-br/tools/compress-webp/"><span data-i18n="footerTool_compress-webp">Comprimir a imagem</span></a></li>
+          <li><a href="/pt-br/tools/watermark/"><span data-i18n="footerTool_watermark">Remover marca d'água</span></a></li>
+          <li><a href="/pt-br/tools/merge-pdf/"><span data-i18n="footerTool_merge-pdf">Mesclar PDF</span></a></li>
+          <li><a href="/pt-br/tools/edit-image/"><span data-i18n="footerTool_edit-image">Cortar e girar foto</span></a></li>
+          <li><a href="/pt-br/tools/ios-call-screen/"><span data-i18n="footerTool_ios-call-screen">Tela de chamada do iOS</span></a></li>
+          <!-- TOOLS:END -->
+          <li><a href="/pt-br/tools/extensions/reviews-exporter/"><span data-i18n="footerToolReviewsExporter">Reviews Exporter</span></a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 data-i18n="footerColDevelopers">Para desenvolvedores</h3>
+        <ul>
+          <li><a href="/en/developers/" hreflang="en" data-fallback-language="EN" aria-description="Em inglês"><span data-i18n="footerDevelopersPage">Para desenvolvedores</span></a></li>
+          <li><a href="/logos.json">API · logos.json</a></li>
+          <li><a href="/emoji.json">API · emoji.json</a></li>
+          <li><a href="/llms.txt">llms.txt</a></li>
+          <li><a href="https://github.com/arturablyazov5-glitch/trace-logos" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="https://status.trace-logos.ru" target="_blank" rel="noopener"><span data-i18n="footerServiceStatus">Status do serviço</span></a></li>
+          <li><a href="https://t.me/mansurov_rafael" target="_blank" rel="noopener">@mansurov_rafael</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>Trace Logo's Beta · <span data-i18n="footerCopyrightShort">As imagens podem estar protegidas pelos direitos autorais de seus titulares.</span></span>
+      <span class="footer-bottom-links">
+        <a href="/en/sitemap/" hreflang="en" data-fallback-language="EN" aria-description="Em inglês"><span data-i18n="footerSitemap">Mapa do site</span></a>
+        <a href="/en/partnership/" hreflang="en" data-fallback-language="EN" aria-description="Em inglês"><span data-i18n="footerPartnership">Parceria</span></a>
+        <a href="/en/terms/" hreflang="en" data-fallback-language="EN" aria-description="Em inglês"><span data-i18n="footerTerms">Termos de uso</span></a>
+        <a href="/en/consent/" hreflang="en" data-fallback-language="EN" aria-description="Em inglês"><span data-i18n="footerConsent">Tratamento de dados</span></a>
+        <a href="https://github.com/arturablyazov5-glitch/trace-logos" target="_blank" rel="noopener"><span data-i18n="footerOpenSource">Código aberto</span></a>
+      </span>
+    </div>
+  </div>
+</footer>
+
+
+<script type="module" src="/js/blog-toc.min.js?v=20261208"></script>
+<script type="module" src="/js/blog-code.min.js?v=20261208"></script>
+<script type="module" src="/js/blog-ads.min.js?v=20261208"></script>
+<script type="module" src="/js/promo-banner-track.min.js?v=20261208"></script>
+<script src="/js/blog-track.min.js?v=20261208" async></script>
+</body>
+</html>

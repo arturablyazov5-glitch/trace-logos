@@ -1,33 +1,39 @@
 /**
- * <lang-switcher> — standalone web component, no imports needed.
- * Detects current language from window.__LANG__ or /en/ URL prefix.
- * Navigates to /en/<path> or strips /en prefix on switch.
+ * <lang-switcher> — standalone web component in the classic site chrome.
+ * Spanish is offered on pages with a reciprocal alternate URL.
  */
+const LANGUAGE_NAMES = { ru: 'Русский', en: 'English', es: 'Español', 'pt-br': 'Português (Brasil)' };
+const LANGUAGE_BUTTON_LABELS = { ru: 'Сменить язык', en: 'Switch language', es: 'Cambiar idioma', 'pt-br': 'Alterar idioma' };
+
 class LangSwitcher extends HTMLElement {
   connectedCallback() {
-    this.attachShadow({ mode: 'open' });
+    if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
     this._render();
-    document.addEventListener('langchange', () => this._render());
   }
 
   _getLang() {
-    if (typeof window.__LANG__ === 'string') return window.__LANG__;
-    return location.pathname.startsWith('/en/') ? 'en' : 'ru';
+    const lang = window.__LANG__ ?? document.documentElement.lang.toLowerCase();
+    return Object.hasOwn(LANGUAGE_NAMES, lang) ? lang : 'ru';
+  }
+
+  _alternateFor(lang) {
+    return document.querySelector(`head link[rel="alternate"][hreflang="${lang}" i]`);
   }
 
   _setLang(lang) {
     if (lang === this._getLang()) return;
-    const p = location.pathname;
-    if (lang === 'en') {
-      location.href = '/en' + p + location.search;
-    } else {
-      const stripped = p.startsWith('/en') ? p.slice(3) || '/' : p;
-      location.href = stripped + location.search;
-    }
+    const alternate = this._alternateFor(lang);
+    const path = location.pathname.replace(/^\/(?:en|es|pt-br)(?=\/|$)/, '') || '/';
+    const fallback = lang === 'en' ? '/en' + path : path;
+    const nextUrl = new URL(alternate?.href || fallback, location.href);
+    nextUrl.search = location.search;
+    nextUrl.hash = location.hash;
+    location.href = nextUrl.pathname + nextUrl.search + nextUrl.hash;
   }
 
   _render() {
     const lang = this._getLang();
+    const options = Object.keys(LANGUAGE_NAMES).filter(key => key === 'ru' || key === 'en' || key === lang || this._alternateFor(key));
     this.shadowRoot.innerHTML = `
       <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -68,24 +74,21 @@ class LangSwitcher extends HTMLElement {
           .btn { padding: 0 6px; }
         }
       </style>
-      <button type="button" class="btn" aria-expanded="false" aria-haspopup="listbox" aria-label="Switch language">
+      <button type="button" class="btn" aria-expanded="false" aria-haspopup="listbox" aria-label="${LANGUAGE_BUTTON_LABELS[lang]}">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>
         </svg>
-        <span>${lang === 'en' ? 'English' : 'Русский'}</span>
+        <span>${LANGUAGE_NAMES[lang]}</span>
         <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="m6 9 6 6 6-6"/>
         </svg>
       </button>
       <div class="dropdown hidden" role="listbox">
-        <div class="option ${lang === 'ru' ? 'active' : ''}" data-lang="ru" role="option" aria-selected="${lang === 'ru'}">
-          <span>Русский</span>
-          <svg class="check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-        </div>
-        <div class="option ${lang === 'en' ? 'active' : ''}" data-lang="en" role="option" aria-selected="${lang === 'en'}">
-          <span>English</span>
-          <svg class="check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-        </div>
+        ${options.map(key => `
+          <div class="option ${lang === key ? 'active' : ''}" data-lang="${key}" role="option" aria-selected="${lang === key}">
+            <span lang="${key}">${LANGUAGE_NAMES[key]}</span>
+            <svg class="check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>`).join('')}
       </div>
     `;
 

@@ -44,7 +44,7 @@ if (grid) {
     grid.querySelectorAll('.evar-card').forEach(el => el.classList.toggle('active', el === card));
     if (previewImg) {
       previewImg.src = card.dataset.src;
-      previewImg.alt = card.dataset.vendor || previewImg.alt;
+      previewImg.alt = card.querySelector('img')?.alt || previewImg.alt;
     }
     animateContainerHeight(btnRow, () => updateDlBtn(card));
   });
@@ -87,8 +87,9 @@ if (btnZip && PAGE) {
       const zip = new JSZip();
       for (let i = 0; i < PAGE.zipFiles.length; i++) {
         const { url, name } = PAGE.zipFiles[i];
-        const blob = await fetch(url).then(r => r.blob());
-        zip.file(name, blob);
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`Could not download ${name} (HTTP ${response.status})`);
+        zip.file(name, await response.blob());
         btnZipProg.style.width = Math.round((i + 1) / PAGE.zipFiles.length * 85) + '%';
       }
       const content = await zip.generateAsync({ type: 'blob' });
@@ -100,6 +101,7 @@ if (btnZip && PAGE) {
       setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     } catch (err) {
       console.error(err);
+      showToast(TOASTS.zipError);
     } finally {
       setTimeout(() => {
         btnZip.disabled = false;

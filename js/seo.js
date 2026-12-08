@@ -1,9 +1,11 @@
+import { getLang, isEnglishFallback, localizeSitePath } from './i18n.js';
+
 const seoPageExistsCache = new Map();
 
 let _urlMapPromise = null;
 function loadUrlMap() {
   if (!_urlMapPromise) {
-    const base = repoBase();
+    const base = repoBase().replace(/\/(?:en|es|pt-br)$/, '');
     _urlMapPromise = fetch(base + '/emoji/_url-map.json')
       .then(r => r.ok ? r.json() : {})
       .catch(() => ({}));
@@ -28,7 +30,8 @@ function repoBase() {
 export function seoPageUrlForItem(item) {
   const parts = (item.figma || '').split('/').map(part => slugifyPathPart(part)).filter(Boolean);
   if (parts[0] !== 'icon' || parts.length < 3) return '';
-  return repoBase() + `/logos/${parts.slice(1).join('/')}/`;
+  const path = `/logos/${parts.slice(1).join('/')}/`;
+  return ['es', 'pt-br'].includes(getLang()) ? localizeSitePath(path) : repoBase() + path;
 }
 
 async function seoPageExists(url) {
@@ -48,13 +51,19 @@ export async function updateSeoPageLink(item, activeCardRef) {
 
   if (!pageLinkEl || !btnPageLink) return;
   pageLinkEl.classList.add('hidden');
+  btnPageLink.removeAttribute('hreflang');
+  delete btnPageLink.dataset.fallbackLanguage;
 
   const figmaParts = (item.figma || '').split('/').map(slugifyPathPart).filter(Boolean);
   if (figmaParts[0] === 'emoji') {
     const map = await loadUrlMap();
     const relUrl = map[item.file];
     if (!relUrl || activeCardRef?.() !== item) return;
-    btnPageLink.href = repoBase() + relUrl;
+    btnPageLink.href = ['es', 'pt-br'].includes(getLang()) ? localizeSitePath(relUrl) : repoBase() + relUrl;
+    if (isEnglishFallback(btnPageLink.getAttribute('href'))) {
+      btnPageLink.hreflang = 'en';
+      btnPageLink.dataset.fallbackLanguage = 'EN';
+    }
     pageLinkEl.classList.remove('hidden');
     return;
   }
@@ -62,9 +71,13 @@ export async function updateSeoPageLink(item, activeCardRef) {
   const pageUrl = seoPageUrlForItem(item);
   if (!pageUrl) return;
 
-  const exists = await seoPageExists(pageUrl);
+  const exists = (['es', 'pt-br'].includes(getLang()) && pageUrl.startsWith(`/${getLang()}/`)) || await seoPageExists(pageUrl);
   if (activeCardRef?.() !== item || !exists) return;
 
   btnPageLink.href = pageUrl;
+  if (isEnglishFallback(pageUrl)) {
+    btnPageLink.hreflang = 'en';
+    btnPageLink.dataset.fallbackLanguage = 'EN';
+  }
   pageLinkEl.classList.remove('hidden');
 }

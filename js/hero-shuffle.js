@@ -4,6 +4,8 @@
    Одна забота: «живой» заголовок главной. Данные — logos.json / emoji.json.
    ────────────────────────────────────────────────────────────────────────── */
 
+import { getLang, localizeLogoSearchPath, localizeSitePath } from './i18n.js';
+
 const SWAP_MS = 2600;     // интервал между сменами одной иконки
 const STAGGER_MS = 1300;  // сдвиг фаз логотипа и эмодзи, чтобы не флипали разом
 const FLIP_MS = 300;      // длительность половины флипа (уход / приход)
@@ -18,13 +20,11 @@ const pickDifferent = (arr, current) => {
 };
 
 const PROD_ORIGIN = 'https://trace-logos.ru';
-const IS_EN = /^\/en\//.test(location.pathname);
 const toRelSrc = (src) =>
   src.startsWith(PROD_ORIGIN) ? src.slice(PROD_ORIGIN.length) : src;
 const toLocalUrl = (url) => {
-  let rel = url.startsWith(PROD_ORIGIN) ? url.slice(PROD_ORIGIN.length) : url;
-  if (IS_EN && !rel.startsWith('/en/')) rel = '/en' + rel;
-  return rel;
+  const rel = toRelSrc(url);
+  return /^\/(?:en|es|pt-br)\//.test(rel) ? rel : localizeSitePath(rel);
 };
 
 const preload = (src) => new Promise((res) => {
@@ -91,7 +91,8 @@ function cycle(el, linkEl, catalog, delay, isActive) {
       const src = await resolveImage(next);
       if (!src) return;
       flipTo(el, src);
-      linkEl.setAttribute('href', next.url);
+      linkEl.href = next.url;
+      linkEl.setAttribute('aria-label', next.name);
       current = next;
       flips++;
       if (pool.length < POOL_LIMIT && !pool.includes(next)) pool.push(next);
@@ -116,12 +117,13 @@ export async function initHeroShuffle() {
       fetch('/logos.json').then((r) => r.json()),
       fetch('/emoji.json').then((r) => r.json()),
     ]);
+    const nameFor = item => getLang() === 'ru' ? item.name : (item.name_en || item.name);
     logos = (lr.logos || [])
       .filter((l) => !l.comingSoon && l.pngUrl && l.url)
-      .map((l) => ({ src: lightGuess(l.pngUrl), fallback: l.pngUrl, url: toLocalUrl(l.url) }));
+      .map((l) => ({ src: lightGuess(l.pngUrl), fallback: l.pngUrl, url: localizeLogoSearchPath(toRelSrc(l.url)), name: nameFor(l) }));
     emoji = (er.emoji || [])
       .filter((e) => e.pngUrl && e.url)
-      .map((e) => ({ src: lightGuess(e.pngUrl), fallback: e.pngUrl, url: toLocalUrl(e.url) }));
+      .map((e) => ({ src: lightGuess(e.pngUrl), fallback: e.pngUrl, url: toLocalUrl(e.url), name: nameFor(e) }));
   } catch {
     return; // нет данных — оставляем стартовые иконки как есть
   }
@@ -136,7 +138,10 @@ export async function initHeroShuffle() {
       const src = await resolveImage(next);
       if (!src) return;
       el.src = src;
-      if (link) link.setAttribute('href', next.url);
+      if (link) {
+        link.href = next.url;
+        link.setAttribute('aria-label', next.name);
+      }
     }));
     return;
   }

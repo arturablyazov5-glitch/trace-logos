@@ -347,7 +347,11 @@ function main() {
   // hreflang at a now-404 RU page. The mirror follows the RU structure exactly,
   // so the same expected slug sets apply here.
   cleanup(path.join(ROOT, 'en', 'logos'), expectedLogos, 'EN logo');
+  cleanup(path.join(ROOT, 'es', 'logos'), expectedLogos, 'ES logo');
+  cleanup(path.join(ROOT, 'pt-br', 'logos'), expectedLogos, 'PT-BR logo');
   cleanup(path.join(ROOT, 'en', 'emoji'), expectedEmoji, 'EN emoji');
+  cleanup(path.join(ROOT, 'es', 'emoji'), expectedEmoji, 'ES emoji');
+  cleanup(path.join(ROOT, 'pt-br', 'emoji'), expectedEmoji, 'PT-BR emoji');
 
   // 4. Blog. build-blog.js only WRITES pages for posts currently in blog/posts/ —
   // it never deletes a rendered blog/<slug>/ (or its en/ mirror) whose source .md

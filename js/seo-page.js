@@ -646,7 +646,7 @@ if (reportBtn && reportOverlay) {
     const label = document.getElementById('suggest-file-label');
     const nameEl = document.getElementById('suggest-file-name');
     label.classList.toggle('has-file', !!this.files[0]);
-    nameEl.textContent = this.files[0] ? this.files[0].name : 'Выбрать файл';
+    nameEl.textContent = this.files[0] ? this.files[0].name : t('suggestFileBtn');
   });
 
   reportBtn.addEventListener('click', () => reportOverlay.classList.add('open'));
@@ -658,8 +658,8 @@ if (reportBtn && reportOverlay) {
     reportOverlay.classList.remove('open');
     reportForm.reset();
     document.getElementById('suggest-name').value = PAGE.name;
-    document.getElementById('suggest-comment').value = 'Логотип устарел, прошу обновить';
-    document.getElementById('suggest-file-name').textContent = 'Выбрать файл';
+    document.getElementById('suggest-comment').value = t('suggestDefaultComment');
+    document.getElementById('suggest-file-name').textContent = t('suggestFileBtn');
     document.getElementById('suggest-file-label').classList.remove('has-file');
     reportResult.className = 'suggest-result';
     reportResult.textContent = '';
@@ -676,13 +676,13 @@ if (reportBtn && reportOverlay) {
     if (url && !/^https?:\/\/.+\..+/.test(url)) {
       document.getElementById('suggest-url').classList.add('input-error');
       reportResult.className = 'suggest-result error';
-      reportResult.textContent = 'Введите корректную ссылку (например, https://brand.com).';
+      reportResult.textContent = t('suggestErrorBadUrl');
       return;
     }
     if (file && file.size > 1 * 1024 * 1024) {
       document.getElementById('suggest-file-label').classList.add('file-error');
       reportResult.className = 'suggest-result error';
-      reportResult.textContent = 'Файл слишком большой. Максимум — 1 МБ.';
+      reportResult.textContent = t('suggestErrorFileSize')({ ru: '1 МБ', en: '1 MB', es: '1 MB', 'pt-br': '1 MB' }[getLang()]);
       return;
     }
 
@@ -699,7 +699,7 @@ if (reportBtn && reportOverlay) {
 
       const res = await fetch(WORKER_URL, { method: 'POST', body: fd });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Ошибка сервера');
+      if (!res.ok) throw new Error(data.error || t('suggestErrorServer'));
       if (data.ok) {
         reportForm.style.display = 'none';
         document.getElementById('suggest-modal-titles').style.display = 'none';
@@ -716,7 +716,7 @@ if (reportBtn && reportOverlay) {
       }
     } catch (err) {
       reportResult.className = 'suggest-result error';
-      reportResult.textContent = 'Ошибка отправки. Попробуйте ещё раз.';
+      reportResult.textContent = t('suggestErrorSend');
       reportSubmit.disabled = false;
     }
   });

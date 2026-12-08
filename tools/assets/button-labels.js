@@ -32,8 +32,10 @@
   });
 
   function getCurrentPageKey() {
-    const path = (window.location.pathname || '').split('/').pop();
-    return path || 'index.html';
+    const segments = window.location.pathname.split('/').filter(Boolean);
+    const leaf = segments.pop();
+    const slug = leaf === 'index.html' ? segments.pop() : leaf;
+    return slug && (slug.endsWith('.html') ? slug : `${slug}.html`);
   }
 
   function getPageButtonLabels() {

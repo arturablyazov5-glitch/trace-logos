@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="pt-BR" >
+<head>
+  <!-- Yandex.Metrika counter -->
+  <script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+      m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+      m[i].l=1*new Date();
+      for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}
+      k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window,document,'script','https://mc.yandex.ru/metrika/tag.js?id=109799147','ym');
+    ym(109799147,'init',{ssr:true,webvisor:true,clickmap:true,ecommerce:"dataLayer",referrer:document.referrer,url:location.href,accurateTrackBounce:true,trackLinks:true});
+  </script>
+  <noscript><div><img src="https://mc.yandex.ru/watch/109799147" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+  <!-- /Yandex.Metrika counter -->
+  <!-- cookie-consent.js loads bundled with nav-header partial's site-chrome.min.js
+       (see scripts/build-js-bundles.js CLASSIC_BUNDLES) — every template using
+       this partial also pulls in the nav-header one, which carries the bundle. -->
+  <meta charset="UTF-8">
+  <script>window.__LANG__='pt-br';window.__LOCALIZED_PATHS__=["/","/logos/","/emoji/","/emoji/smileys/","/emoji/people/","/emoji/animals/","/emoji/food/","/emoji/travel/","/emoji/activities/","/emoji/objects/","/emoji/symbols/","/emoji/flags/","/collections/russian-banks/","/collections/neural-networks/","/collections/marketplaces/","/collections/payment-systems/","/collections/messengers-social/","/collections/google-2026/","/collections/delivery-taxi/","/collections/browsers/","/collections/cloud-storage/","/collections/music-streaming/","/collections/video-streaming/","/collections/design-tools/","/collections/education/","/collections/health-fitness/","/collections/russian-tv-channels/","/tools/","/tools/compress-webp/","/tools/watermark/","/tools/merge-pdf/","/tools/edit-image/","/tools/ios-call-screen/","/tools/extensions/reviews-exporter/","/tools/extensions/tilda-helper/","/tools/extensions/taptop-helper/","/tools/extensions/trace-typograf/","/tools/figma-plugins/typograf/","/tools/figma-plugins/photo-editor/","/tools/figma-plugins/clean-layers/","/tools/figma-plugins/style-scanner/","/tools/figma-plugins/pdf-to-svg/","/blog/"];window.__LOCALIZED_LOGOS__=true;window.__LOCALIZED_EMOJI__=true;</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Como fazer emoji personalizado e adesivos no Telegram — Guia completo · Trace Logo's</title>
+  <meta name="description" content="Criando emoji de Telegram personalizado e adesivos: especificações de arquivos, o bot @Stickers, pacotes estáticos e animados, emoji Premium para canais. Passo a passo.">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+
+  <link rel="canonical" href="https://trace-logos.ru/pt-br/blog/kak-sdelat-svoi-emodzi-v-telegram/">
+  <link rel="alternate" hreflang="ru" href="https://trace-logos.ru/blog/kak-sdelat-svoi-emodzi-v-telegram/">
+  <link rel="alternate" hreflang="en" href="https://trace-logos.ru/en/blog/kak-sdelat-svoi-emodzi-v-telegram/">
+  <link rel="alternate" hreflang="x-default" href="https://trace-logos.ru/blog/kak-sdelat-svoi-emodzi-v-telegram/">
+  <link rel="alternate" hreflang="es" href="https://trace-logos.ru/es/blog/kak-sdelat-svoi-emodzi-v-telegram/">
+  <link rel="alternate" hreflang="pt-BR" href="https://trace-logos.ru/pt-br/blog/kak-sdelat-svoi-emodzi-v-telegram/">
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://trace-logos.ru/llms.txt">
+  <link rel="icon" href="/favicon.ico" sizes="32x32 16x16">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Trace Logo's">
+  <meta property="og:title" content="Como fazer emoji personalizado e adesivos no Telegram — Guia completo">
+  <meta property="og:description" content="Criando emoji de Telegram personalizado e adesivos: especificações de arquivos, o bot @Stickers, pacotes estáticos e animados, emoji Premium para canais. Passo a passo.">
+  <meta property="og:url" content="https://trace-logos.ru/pt-br/blog/kak-sdelat-svoi-emodzi-v-telegram/">
+  <meta property="og:image" content="https://trace-logos.ru/assets/og/blog/social/kak-sdelat-svoi-emodzi-v-telegram.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="article:published_time" content="2026-08-11">
+  <meta property="article:modified_time" content="2026-10-10">
+
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Trace Logo's",
+          "item": "https://trace-logos.ru/pt-br/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://trace-logos.ru/pt-br/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Como fazer emoji personalizado e adesivos no Telegram — Guia completo",
+          "item": "https://trace-logos.ru/pt-br/blog/kak-sdelat-svoi-emodzi-v-telegram/"
+        }
+      ]
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Como fazer emoji personalizado e adesivos no Telegram — Guia completo",
+      "description": "Criando emoji de Telegram personalizado e adesivos: especificações de arquivos, o bot @Stickers, pacotes estáticos e animados, emoji Premium para canais. Passo a passo.",
+      "datePublished": "2026-08-11",
+      "dateModified": "2026-10-10",
+      "url": "https://trace-logos.ru/pt-br/blog/kak-sdelat-svoi-emodzi-v-telegram/",
+      "inLanguage": "pt-BR",
+      "image": "https://trace-logos.ru/assets/og/blog/social/kak-sdelat-svoi-emodzi-v-telegram.png",
+      "author": {
+        "@type": "Person",
+        "@id": "https://trace-logos.ru/#person-rafael-mansurov",
+        "name": "Rafael Mansurov",
+        "url": "https://t.me/mansurov_rafael",
+        "sameAs": [
+          "https://t.me/mansurov_rafael",
+          "https://github.com/rafael-mansurov"
+        ]
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://trace-logos.ru/#organization",
+        "name": "Trace Logo's"
+      },
+      "mainEntityOfPage": "https://trace-logos.ru/pt-br/blog/kak-sdelat-svoi-emodzi-v-telegram/"
+    }
+  ]
+}
+  </script>
+
+  <link rel="stylesheet" href="/css/seo-page.css?v=20261208">
+  <link rel="stylesheet" href="/css/site-header.css?v=20261208">
+  <link rel="stylesheet" href="/css/blog.css?v=20261208">
+  <link rel="stylesheet" href="/css/site-footer.css?v=20261208" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="/css/site-footer.css?v=20261208"></noscript>
+  <!-- Yandex.RTB -->
+  <script>window.yaContextCb=window.yaContextCb||[]</script>
+  <script src="/js/ads-experiment.min.js?v=20261208"></script>
+  <link rel="stylesheet" href="/css/localized-links.css?v=20261208">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="/pt-br/" aria-label="Trace Logo's — Início" data-i18n-aria="navHomeAria">
+    <span class="brand-logo" aria-hidden="true">
+      <img src="/assets/brand/logo.svg" alt="" width="28" height="28">
+    </span>
+    <span class="brand-name">Trace Logo's</span>
+  </a>
+
+  <form class="seo-search-form" id="seo-search-form" role="search" action="../../logos/" method="get" data-base="../../" data-scope="all">
+    <search-box class="seo-search-wrap">
+      <input id="seo-search" name="q" type="text" placeholder="Buscar logotipos…" data-i18n-placeholder="searchPlaceholder" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="seo-search-dropdown">
+    </search-box>
+    <div class="seo-search-dropdown" id="seo-search-dropdown"></div>
+  </form>
+
+  <nav class="header-nav" aria-label="Seções" data-i18n-aria="navSectionsAria">
+    <a href="/pt-br/logos/" data-i18n="breadcrumbLogos">Logotipos</a>
+    <a href="/pt-br/emoji/" data-i18n="breadcrumbEmoji">Emojis</a>
+    <a href="/pt-br/blog/" data-i18n="blogSection">Blog</a>
+    <a class="nav-figma" href="https://www.figma.com/community/plugin/1643124536537861799/trace-logos" target="_blank" rel="noopener"><svg width="11" height="16" viewBox="0 0 38 57" fill="none" aria-hidden="true"><path d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z" fill="#1ABCFE"/><path d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z" fill="#0ACF83"/><path d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z" fill="#FF7262"/><path d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z" fill="#F24E1E"/><path d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z" fill="#A259FF"/></svg><span data-i18n="navFigmaPlugin">Plugin para Figma</span></a>
+  </nav>
+
+  <a class="btn-github" href="https://github.com/arturablyazov5-glitch/trace-logos" target="_blank" rel="noopener" aria-label="GitHub">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+    </svg>
+    <span>GitHub</span>
+  </a>
+
+  <button type="button" class="mobile-nav-burger" id="mobile-nav-burger" data-i18n-aria="burgerAriaLabel" aria-label="Menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <lang-switcher></lang-switcher>
+</header>
+
+<donate-ticker></donate-ticker>
+
+<div class="mobile-nav-backdrop" id="mobile-nav-backdrop" hidden></div>
+<nav class="mobile-nav-drawer" id="mobile-nav-drawer" aria-label="Menu" data-i18n-aria="burgerAriaLabel" hidden>
+  <div class="mobile-nav-head">
+    <span class="mobile-nav-brand">Trace Logo's</span>
+    <button type="button" class="mobile-nav-close" id="mobile-nav-close" data-i18n-aria="detailCloseAriaLabel" aria-label="Fechar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="mobile-nav-section" id="mobile-nav-toc" hidden>
+    <div class="mobile-nav-label" data-i18n="mobileNavToc">Nesta página</div>
+    <div class="mobile-nav-list" id="mobile-nav-toc-list"></div>
+  </div>
+  <div class="mobile-nav-section">
+    <div class="mobile-nav-label" data-i18n="mobileNavPages">Seções do site</div>
+    <div class="mobile-nav-list">
+      <a href="/pt-br/"><span data-i18n="navHome">Início</span></a>
+      <a href="/pt-br/logos/"><span data-i18n="breadcrumbLogos">Logotipos</span></a>
+      <a href="/pt-br/emoji/"><span data-i18n="breadcrumbEmoji">Emojis</span></a>
+      <a href="/pt-br/#h-collections"><span data-i18n="navCollections">Coleções</span></a>
+      <a href="/pt-br/blog/"><span data-i18n="blogSection">Blog</span></a>
+    </div>
+  </div>
+</nav>
+<!-- lang-switcher.js + search-box.js + mobile-nav.js, bundled into one request
+     by scripts/build-js-bundles.js (CLASSIC_BUNDLES). This file is their single
+     source of truth (see build-tools-headers.js / build-home-sitemap.js) — edit
+     the bundle list there, not this tag. -->
+<script src="/components/site-chrome.min.js?v=20261208" defer></script>
+<!-- js/i18n.js подгружает словарь языка динамическим import() — без этой подсказки
+     запрос уйдёт только после того, как разрешится весь статический граф модулей
+     (лишний round-trip). На /en/ ссылку переписывает enChrome в scripts/lib/en-transform.js. -->
+<link rel="modulepreload" href="/js/i18n-dict-pt-br.min.js?v=20261208">
+<script type="module" src="/components/donate-ticker.min.js?v=20261208"></script>
+<script type="module" src="/js/header-search.min.js?v=20261208"></script>
+
+
+<nav class="breadcrumbs" data-i18n-aria="breadcrumbNavAria" aria-label="Caminho de navegação">
+  <a href="/pt-br/">Trace Logo's</a><span class="sep">/</span>
+  <a href="/pt-br/blog/"><span data-i18n="blogSection">Blog</span></a><span class="sep">/</span>
+  <span class="current" aria-current="page">Como fazer emoji personalizado e adesivos no Telegram — Guia completo</span>
+</nav>
+
+<main>
+  <div class="blog-layout">
+    <article class="blog-article">
+      <div class="blog-article-cover" style="--cover-gradient:
+    radial-gradient(circle at 12% 20%, hsl(330 88% 52%) 0%, transparent 62%),
+    radial-gradient(circle at 88% 12%, hsl(10 85% 48%) 0%, transparent 62%),
+    radial-gradient(circle at 20% 90%, hsl(60 82% 42%) 0%, transparent 62%),
+    radial-gradient(circle at 85% 85%, hsl(120 85% 46%) 0%, transparent 62%),
+    linear-gradient(135deg, hsl(330 70% 38%) 0%, hsl(120 65% 28%) 100%);" aria-hidden="true"><svg class="blog-article-icon" width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z" /><path d="M15 3v5a1 1 0 0 0 1 1h5" /><path d="M8 13h.01" /><path d="M16 13h.01" /><path d="M10 16s.8 1 2 1c1.3 0 2-1 2-1" /></svg></div>
+      <header class="blog-article-head">
+        <div class="blog-meta">
+          <time class="blog-date" datetime="2026-08-11">11 de agosto de 2026</time>
+          <span class="blog-meta-sep" aria-hidden="true">·</span>
+          <span class="blog-read">9 min de leitura</span>
+	          <span class="blog-meta-sep" aria-hidden="true">·</span>
+	          <span class="blog-views">
+	            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 2px; opacity: 0.8;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+	            4512
+	          </span>
+        </div>
+        <h1>Como fazer emoji personalizado e adesivos no Telegram — Guia completo</h1>
+      </header>
+      <div class="blog-body">
+        <p>In <a href="/pt-br/logos/social/telegram/" target="_blank" rel="noopener">Telegram<img class="blog-mention-icon" src="/assets/logos/svgs/telegram.svg?v=20261208" alt="" width="20" height="20" loading="lazy" decoding="async"></a> Você pode carregar não apenas adesivos, mas seu próprio emoji — pequenas imagens inseridas diretamente no texto de mensagem que também funcionam como reações. Para as marcas é merch livre dentro do mensageiro: seu logotipo como um emoji, reações marcadas em um canal, um pacote adesivo espalhando‑se através de chats. Nós cobrimos três rotas: um adesivo de uma foto direita no aplicativo, um pacote de sua própria arte através do @Stickers bot, e emoji personalizado para um canal.</p>
+      <div class="callout callout-note"><div class="callout-head"><svg class="callout-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span>TL;DR</span></div><div class="callout-body"><p>Um adesivo de uma foto é feito na direita no aplicativo: o painel de adesivo em qualquer bate‑papo → &quot;+&quot; → uma foto → cortar o assunto → adicionar a um pacote. Embalagens de arte pronta, adesivos animados e emoji personalizado passar pelo oficial <strong>@Stickers</strong> bot. adesivos: PNG/WebP com um lado em <strong>512</strong> pixels (estáticos) ou TGS/WebM (animados). Emoji personalizado: os mesmos formatos, <strong>100×100</strong>. Qualquer um pode criar pacotes de graça; <strong>usando</strong> Emoji personalizado em mensagens requer Telegram Premium, embora todos os vêem em posts de canal.</p></div></div>
+      <h2 id="atalhos-vs-emoji-personalizado">Atalhos vs emoji personalizado</h2>
+      <div class="blog-table-wrap"><table class="blog-table"><thead><tr><th></th><th>Adesivos</th><th>Emoji personalizado</th></tr></thead><tbody><tr><td>Tamanho do arquivo</td><td>512×512</td><td>100×100</td></tr><tr><td>Onde eles vivem</td><td>como uma mensagem separada</td><td>texto, reações, status</td></tr><tr><td>Quem pode enviar</td><td>Todos, livres</td><td>Apenas assinantes premium</td></tr><tr><td>Em mensagens de canal</td><td>—</td><td>visível para todos; administradores com Premium podem inserir</td></tr><tr><td>Formatos</td><td>PNG, WebP, TGS, WebM</td><td>o mesmo</td></tr><tr><td>Por embalagem</td><td>até 120</td><td>até 200</td></tr></tbody></table></div>
+      <p>A prática takeaway para marcas: um pacote autocolante é uma ferramenta de alcance em massa (livre para todos), emoji personalizado são uma ferramenta de tyling de canal e status. Emoji como um canal de marketing, veja <a href="/pt-br/blog/emodzi-v-marketinge/" target="_blank" rel="noopener">emoji em marketing</a>.</p>
+      <div class="blog-ad-slot"><!-- Yandex.RTB R-A-19679616-3 -->
+<div id="yandex_rtb_R-A-19679616-3"></div>
+<script>
+window.yaContextCb.push(() => {
+    Ya.Context.AdvManager.render({
+        "blockId": "R-A-19679616-3",
+        "renderTo": "yandex_rtb_R-A-19679616-3"
+    })
+})
+</script></div>
+      <h2 id="como-fazer-um-adesivo-de-telegram-em-seu-telefone-em-um-minuto">Como fazer um adesivo de Telegram em seu telefone em um minuto</h2>
+      <p>A rota mais rápida não precisa de um editor gráfico nem do bot: o Telegram tem um editor de adesivos incorporado. Ele tira qualquer foto da galeria do seu telefone e salva o adesivo acabado diretamente em seu pacote.</p>
+      <ol>
+      <li>Abra qualquer bate‑papo, Mensagens Gravadas, por exemplo, e toque no ícone do adesivo no campo de entrada.</li>
+      <li>No painel de etiquetas, toque <strong>&quot;+&quot;</strong> e escolher uma foto.</li>
+      <li>O editor corta o assunto principal e remove o fundo em uma única torneira.</li>
+      <li>Corrigir as bordas com as ferramentas de apagar e restaurar. O mesmo tela liga um contorno branco que dá à imagem o visual clássico do autocolante.</li>
+      <li>Adicione texto, desenho, emoji ou outros adesivos no topo.</li>
+      <li>Envie o autocolante para o chat ou adicione‑o a um pacote. Para um novo pacote, escolha um nome.</li>
+      <li>Escolha emoji que transmite a emoção do adesivo. Telegrama sugere opções baseadas na imagem, e os emoji escolhidos são como o adesivo é encontrado no painel mais tarde.</li>
+      </ol>
+      <p>Um pacote feito no editor recebe o seu próprio <code>t.me/addstickers/...</code> link para enviar para amigos ou alfinetar em um canal. Mais adesivos vão para o mesmo pacote repetindo os passos.</p>
+      <h2 id="como-fazer-um-adesivo-de-uma-foto-com-um-recorte-limpo">Como fazer um adesivo de uma foto com um recorte limpo</h2>
+      <p>O recorte automático procura o assunto principal e separa- o do fundo. Quanto mais fácil a borda for encontrar, menos você corrige manualmente, então verifique a foto para três coisas antes de abrir o editor:</p>
+      <ul>
+      <li><strong>O assunto é grande e totalmente emoldurado.</strong> Orelhas ou mãos cortadas pela moldura ficar cortada no adesivo.</li>
+      <li><strong>O fundo é contrastante e claro.</strong> Um gato ruivo contra uma parede simples corta mais limpo do que o mesmo gato em um tapete estampado.</li>
+      <li><strong>O tiro é afiado.</strong> Borrões se transformam em um contorno irregular que mostra até mesmo em um pequeno adesivo.</li>
+      </ul>
+      <p>Se o editor escolher o assunto errado ou pegar um pedaço de fundo, faça zoom com dois dedos e apague as sobras à mão. Cabelo, pele e objetos transparentes cortados mais. Para tais fotos, remova o fundo de antemão (<a href="/pt-br/blog/kak-ubrat-fon-s-kartinki/" target="_blank" rel="noopener">como remover um fundo</a>) e abrir um PNG transparente pronto no editor.</p>
+      <h2 id="editor-ou-bot-qual-rota-escolher">Editor ou bot: qual rota escolher</h2>
+      <p>O editor lida com &quot;um adesivo de uma foto em um minuto&quot;. Um pacote de marca de arte desenhada, animação e emoji são construídos através do bot @Stickers.</p>
+      <div class="blog-table-wrap"><table class="blog-table"><thead><tr><th></th><th>Editor de aplicativos</th><th>@Stickers bot</th></tr></thead><tbody><tr><td>Origem</td><td>uma foto da galeria</td><td>PNG pronto, WebP, TGS, arquivos WebM</td></tr><tr><td>Preparação</td><td>nenhum</td><td>arquivos para especificações do Telegram</td></tr><tr><td>Melhor para</td><td>adesivos pessoais de fotos</td><td>pacotes de marca, animação, emoji</td></tr></tbody></table></div>
+      <p>O resto do guia cobre a segunda rota: os arquivos para o bot são preparados com antecedência, e Telegram verifica‑los estritamente.</p>
+      <h2 id="requisitos-em-materia-de-arquivos">Requisitos em matéria de arquivos</h2>
+      <p>O bot aceita apenas arquivos que se encontram <a href="https://core.telegram.org/stickers" target="_blank" rel="noopener">Requisitos oficiais do Telegrama</a> E rejeita o resto com um erro.</p>
+      <p><strong>Adesivos estáticos:</strong> PNG ou WebP, 512×512 pixels (um lado exatamente 512, o outro até 512), fundo transparente. Obtendo transparência: <a href="/pt-br/blog/kak-ubrat-fon-s-kartinki/" target="_blank" rel="noopener">nosso guia</a>; por que não JPG: <a href="/pt-br/blog/png-ili-jpg-chto-luchshe/" target="_blank" rel="noopener">o artigo formatos</a>.</p>
+      <p><strong>Adesivos animados</strong> TGS é animação vetorial do Adobe After Effects, exportado com o plugin Bodymovin‑TG: uma tela 512×512, até 3 segundos, 60 FPS, looped, sob 64 KB. WebM é vídeo VP9 de qualquer editor de vídeo: um lado em 512 pixels, até 3 segundos, até 30 FPS, sob 256 KB e <strong>sem faixa de áudio</strong>. Uma faixa silenciosa ainda conta como áudio, então despi‑la na exportação.</p>
+      <p><strong>Emoji personalizado:</strong> tudo o mesmo, mas em uma tela 100×100. A consequência chave do tamanho pequeno: <strong>nenhum detalhe fino</strong> — um emoji emite em letras minúsculas em texto. <a href="/pt-br/blog/kak-sdelat-favicon/" target="_blank" rel="noopener">porque apenas formas simples sobrevivem a 16 pixels</a>.</p>
+      <h2 id="passo-1-prepare-a-arte" class="step-heading"><span class="step-badge">Passo&nbsp;1</span><span class="step-title">Prepare a arte</span></h2>
+      <ol>
+      <li><strong>Desenhar ou reutilizar.</strong> <a href="/pt-br/logos/design/figma/" target="_blank" rel="noopener">Figma<img class="blog-mention-icon" src="/assets/logos/svgs/figma.svg?v=20261208" alt="" width="20" height="20" loading="lazy" decoding="async"></a> é conveniente (bases em <a href="/pt-br/blog/kak-narisovat-logotip-v-figma/" target="_blank" rel="noopener">como projetar um logotipo na Figma</a>), como é Procreate. Construa a versão emoji de um logotipo a partir da marca compacta, não a marca completa wordmark.</li>
+      <li><strong>Teste a escala.</strong> Encolher o desenho para o tamanho da letra minúscula num telefone: se o objeto parar de ler — simplifique. A regra emoji: um objeto, um significado.</li>
+      <li><strong>O fundo transparente é obrigatório.</strong> Um adesivo com uma caixa branca em volta é a marca de um pacote desleixado; nós cobrimos <a href="/pt-br/blog/kak-ubrat-fon-s-kartinki/" target="_blank" rel="noopener">como remover um fundo</a> separadamente.</li>
+      <li><strong>Exportar</strong>: adesivos — 512×512 PNG/WebP, emoji — 100×100. De Figma: uma moldura do tamanho certo → Exportar PNG.</li>
+      </ol>
+      <div class="callout callout-tip"><div class="callout-head"><svg class="callout-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.2 1 2.5h6c0-1.3.3-1.8 1-2.5A6 6 0 0 0 12 3Z"/></svg><span>Um contorno salva temas escuros</span></div><div class="callout-body"><p>O Telegram tem temas claros e escuros e o seu autocolante deve ler em ambos. A correção clássica — um contorno claro de 6-12 px em torno do assunto (como os autocolantes do próprio Telegram): separa a imagem de qualquer fundo.</p></div></div>
+      <h2 id="passo-2-enviar-atraves-de-stickers" class="step-heading"><span class="step-badge">Passo&nbsp;2</span><span class="step-title">Enviar através de @ Stickers</span></h2>
+      <p>@Stickers é o bot oficial do Telegram, marcado com uma verificação azul ao lado do nome. O bot tem uma mini aplicação onde você cria pacotes de adesivos e emoji e visualiza estatísticas de uso. As mesmas ações funcionam como comandos de texto; aqui está a ordem para eles.</p>
+      <ol>
+      <li>Abrir <strong>@Stickers</strong> e enviar um comando: <strong>/newpack</strong> cria um adesivo estático, <strong>/novovídeo</strong> um pacote de adesivos de vídeo, <strong>/nevemojipack</strong> um conjunto de emoji personalizado.</li>
+      <li>Envie o título do pacote: todos que abrirem o link irão vê-lo.</li>
+      <li>Enviar arquivos um por um <strong>como documentos</strong>, descompactado. Em um telefone: clipe de papel → &quot;Arquivo&quot; → escolha a imagem da galeria ou de arquivos. Enviada como uma foto, a imagem é compactada e perde seu fundo transparente.</li>
+      <li>Depois de cada arquivo, envie um emoji que descreve o adesivo: é assim que o pacote é encontrado no painel.</li>
+      <li>Enviar <strong>/publicar</strong>. O bot oferece para carregar um ícone de pacote 100×100 (skip‑lo com /skip) e pede um nome em latim curto sem espaços, em seguida, retorna um link como <code>t.me/addstickers/...</code> ou <code>t.me/addemoji/...</code>.</li>
+      </ol>
+      <p>Emoji de cor única, como uma marca monocromática, vale a pena fazer adaptativo: enviar o bot <strong>/adaptativo</strong> enquanto cria o conjunto. Nas mensagens, tais emojis tomam a cor do texto, e como status eles tomam a cor do tema do usuário.</p>
+      <div class="callout callout-warning"><div class="callout-head"><svg class="callout-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg><span>O bot rejeita um arquivo</span></div><div class="callout-body"><p>Verifique o arquivo em relação aos requisitos: um lado exatamente 512 pixels (100×100 para emoji); PNG ou formato WebP, JPG não fará; enviado como um documento em vez de uma foto; um WebM não tem faixa de áudio e não funciona mais de 3 segundos. Corrija o arquivo e envie‑o novamente.</p></div></div>
+      <p>Pin o link em seu canal, incorporá-lo em uma publicação ou um <a href="/pt-br/blog/qr-kod-s-logotipom/" target="_blank" rel="noopener">Código QR com um logotipo</a>. Gestão de pacotes também vive no bot: /addsticker, /delsticker, /ordersticker, instalar estatísticas via /packstats.</p>
+      <h2 id="passo-3-transfira-o-emoji-para-o-seu-canal" class="step-heading"><span class="step-badge">Passo&nbsp;3</span><span class="step-title">Transfira o emoji para o seu canal</span></h2>
+      <p>Emoji personalizado brilhar em canais e grupos:</p>
+      <ul>
+      <li><strong>Em postos</strong> Emoji marcado são visíveis para todos os assinantes, Premium ou não (um administrador Premium insere‑os).</li>
+      <li><strong>Reações.</strong> As configurações de canal podem permitir reações personalizadas emoji — seu logotipo em vez de um coração (para canais impulsionados).</li>
+      <li><strong>Estado do Emoji</strong> — Usuários Premium podem definir seu emoji ao lado do nome: o mecânico &quot;usar a mercadoria da marca&quot;.</li>
+      <li><strong>Pacote de emojis de grupo.</strong> Um grupo que atinge o nível de impulso 4 pode escolher um pacote emoji personalizado que todos os membros usam, Premium ou não.</li>
+      </ul>
+      <p>Para o olhar completo do canal — avatar, capa, um estilo coerente — veja <a href="/pt-br/blog/logotip-dlya-telegram-kanala/" target="_blank" rel="noopener">um logotipo para o seu canal de Telegram</a>.</p>
+      <h2 id="armadilhas-juridicas">Armadilhas jurídicas</h2>
+      <p>Carregar logotipos, personagens de desenhos animados ou memes de outras pessoas com heróis reconhecíveis é uma violação: Telegram remove tais pacotes em reclamações de titulares de direitos. O que você pode ou não fazer com as marcas dos outros: <a href="/pt-br/blog/mozhno-li-ispolzovat-chuzhoy-logotip/" target="_blank" rel="noopener">pode usar o logotipo de outra pessoa</a>. Emoji padrão são mais simples: os símbolos Unicode são propriedade comum, mas fornecedores específicos <strong>arte</strong> (Apple, Google) está protegido — não reembalem em adesivos. Compare como o mesmo emoji difere entre os fornecedores em nosso <a href="/pt-br/emoji/" target="_blank" rel="noopener">catálogo emoji</a>, e por que eles diferem em tudo - <a href="/pt-br/blog/pochemu-emodzi-otobrazhayutsya-po-raznomu/" target="_blank" rel="noopener">neste artigo</a>.</p>
+      <div class="blog-ad-slot"><!-- Yandex.RTB R-A-19679616-4 -->
+<div id="yandex_rtb_R-A-19679616-4"></div>
+<script>
+window.yaContextCb.push(() => {
+    Ya.Context.AdvManager.render({
+        "blockId": "R-A-19679616-4",
+        "renderTo": "yandex_rtb_R-A-19679616-4"
+    })
+})
+</script></div>
+      <h2 id="lista-de-verificacao-pre-publicacao">Lista de verificação pré-publicação</h2>
+      <ul>
+      <li>Todos os arquivos no tamanho certo (512×512 / 100×100), transparente, enviado como documentos.</li>
+      <li>Cada item lê em tamanho real em um telefone, em temas claros e escuros.</li>
+      <li>O pack é nomeado para a pesquisa (nome da marca + &quot;stickers&quot; / &quot;emoji&quot;).</li>
+      <li>O link do pacote é fixado no canal e adicionado à sua descrição.</li>
+      <li>Nada no pacote infringe o IP de ninguém.</li>
+      </ul>
+      <p>Se você precisar de fontes emoji de alta resolução para um pacote — o <a href="/pt-br/emoji/" target="_blank" rel="noopener">Catálogo de emojis de logotipos Trace</a> detém mais de 1.900 PNGs, muitos com versões Apple e Google. E sobre de onde emoji veio em primeiro lugar: <a href="/pt-br/blog/chto-takoe-emodzi-i-otkuda-oni/" target="_blank" rel="noopener">o que é emoji</a>.</p>
+      </div>
+      <p class="blog-updated"><time datetime="2026-10-10">Atualizado em 10 de outubro de 2026</time></p>
+
+      <section class="blog-related">
+        <h2 class="blog-related-title" data-i18n="blogRelatedTitle">Você também pode gostar.</h2>
+        <div class="blog-list">
+          <a class="blog-card" href="/pt-br/blog/qr-kod-s-logotipom/" data-date="2026-10-25" data-views="46">
+        <div class="blog-card-cover" style="--cover-gradient:
+    radial-gradient(circle at 12% 20%, hsl(0 88% 52%) 0%, transparent 62%),
+    radial-gradient(circle at 88% 12%, hsl(40 85% 48%) 0%, transparent 62%),
+    radial-gradient(circle at 20% 90%, hsl(90 82% 42%) 0%, transparent 62%),
+    radial-gradient(circle at 85% 85%, hsl(150 85% 46%) 0%, transparent 62%),
+    linear-gradient(135deg, hsl(0 70% 38%) 0%, hsl(150 65% 28%) 100%);" aria-hidden="true"><div class="blog-card-tags"><span class="blog-card-tag">Código QR</span><span class="blog-card-tag">Marcação</span><span class="blog-card-tag">Como- Como</span></div><svg class="blog-card-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1" /><rect width="5" height="5" x="16" y="3" rx="1" /><rect width="5" height="5" x="3" y="16" rx="1" /><path d="M21 16h-3a2 2 0 0 0-2 2v3" /><path d="M21 21v.01" /><path d="M12 7v3a2 2 0 0 1-2 2H7" /><path d="M3 12h.01" /><path d="M12 3h.01" /><path d="M12 16v.01" /><path d="M16 12h1" /><path d="M21 12v.01" /><path d="M12 21v-1" /></svg></div>
+        <div class="blog-card-body">
+          <div class="blog-card-meta">
+            <div class="blog-card-date"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 3px; opacity: 0.7;"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>25.10.2026</div>
+            
+          <div class="blog-card-views">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 2px; opacity: 0.7;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            46
+          </div>
+          </div>
+          <div class="blog-card-title">Como fazer um código QR com um logotipo que ainda verifica</div>
+          
+          <div class="blog-card-cta">Ler o artigo<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </div>
+      </a>
+      <a class="blog-card" href="/pt-br/blog/logotip-dlya-vk-soobshchestva/" data-date="2026-08-16" data-views="414">
+        <div class="blog-card-cover" style="--cover-gradient:
+    radial-gradient(circle at 12% 20%, hsl(138 88% 52%) 0%, transparent 62%),
+    radial-gradient(circle at 88% 12%, hsl(178 85% 48%) 0%, transparent 62%),
+    radial-gradient(circle at 20% 90%, hsl(228 82% 42%) 0%, transparent 62%),
+    radial-gradient(circle at 85% 85%, hsl(288 85% 46%) 0%, transparent 62%),
+    linear-gradient(135deg, hsl(138 70% 38%) 0%, hsl(288 65% 28%) 100%);" aria-hidden="true"><div class="blog-card-tags"><span class="blog-card-tag">Como- Como</span><span class="blog-card-tag">Redes sociais</span><span class="blog-card-tag">Marcação</span></div><svg class="blog-card-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 21a8 8 0 0 0-16 0" /><circle cx="10" cy="8" r="5" /><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" /></svg></div>
+        <div class="blog-card-body">
+          <div class="blog-card-meta">
+            <div class="blog-card-date"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 3px; opacity: 0.7;"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>16.08.2026</div>
+            
+          <div class="blog-card-views">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 2px; opacity: 0.7;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            414
+          </div>
+          </div>
+          <div class="blog-card-title">Logotipo e cobertura para uma comunidade VK — Tamanhos e configuração</div>
+          
+          <div class="blog-card-cta">Ler o artigo<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </div>
+      </a>
+      <a class="blog-card" href="/pt-br/blog/logotip-dlya-youtube-kanala/" data-date="2026-08-16" data-views="1210">
+        <div class="blog-card-cover" style="--cover-gradient:
+    radial-gradient(circle at 12% 20%, hsl(275 88% 52%) 0%, transparent 62%),
+    radial-gradient(circle at 88% 12%, hsl(315 85% 48%) 0%, transparent 62%),
+    radial-gradient(circle at 20% 90%, hsl(5 82% 42%) 0%, transparent 62%),
+    radial-gradient(circle at 85% 85%, hsl(65 85% 46%) 0%, transparent 62%),
+    linear-gradient(135deg, hsl(275 70% 38%) 0%, hsl(65 65% 28%) 100%);" aria-hidden="true"><div class="blog-card-tags"><span class="blog-card-tag">YouTube</span><span class="blog-card-tag">Como- Como</span><span class="blog-card-tag">Marcação</span></div><svg class="blog-card-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" /><path d="m10 15 5-3-5-3z" /></svg></div>
+        <div class="blog-card-body">
+          <div class="blog-card-meta">
+            <div class="blog-card-date"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 3px; opacity: 0.7;"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>16.08.2026</div>
+            
+          <div class="blog-card-views">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 2px; opacity: 0.7;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            1210
+          </div>
+          </div>
+          <div class="blog-card-title">Logotipo e arte do canal do YouTube — Tamanhos e Requisitos para 2026</div>
+          
+          <div class="blog-card-cta">Ler o artigo<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </div>
+      </a>
+      <a class="blog-card" href="/pt-br/blog/logotip-dlya-pechati/" data-date="2026-08-15" data-views="70">
+        <div class="blog-card-cover" style="--cover-gradient:
+    radial-gradient(circle at 12% 20%, hsl(53 88% 52%) 0%, transparent 62%),
+    radial-gradient(circle at 88% 12%, hsl(93 85% 48%) 0%, transparent 62%),
+    radial-gradient(circle at 20% 90%, hsl(143 82% 42%) 0%, transparent 62%),
+    radial-gradient(circle at 85% 85%, hsl(203 85% 46%) 0%, transparent 62%),
+    linear-gradient(135deg, hsl(53 70% 38%) 0%, hsl(203 65% 28%) 100%);" aria-hidden="true"><div class="blog-card-tags"><span class="blog-card-tag">Como- Como</span><span class="blog-card-tag">Imprimir</span><span class="blog-card-tag">Formatos</span></div><svg class="blog-card-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" /><rect x="6" y="14" width="12" height="8" rx="1" /></svg></div>
+        <div class="blog-card-body">
+          <div class="blog-card-meta">
+            <div class="blog-card-date"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 3px; opacity: 0.7;"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>15.08.2026</div>
+            
+          <div class="blog-card-views">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 2px; opacity: 0.7;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            70
+          </div>
+          </div>
+          <div class="blog-card-title">Preparação de um Logotipo para Impressão — CMYK, Pantone e as Impressoras de Arquivos Necessitam</div>
+          
+          <div class="blog-card-cta">Ler o artigo<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </div>
+      </a>
+      <a class="blog-card" href="/pt-br/blog/kogda-pora-menyat-logotip/" data-date="2026-08-14" data-views="39">
+        <div class="blog-card-cover" style="--cover-gradient:
+    radial-gradient(circle at 12% 20%, hsl(190 88% 52%) 0%, transparent 62%),
+    radial-gradient(circle at 88% 12%, hsl(230 85% 48%) 0%, transparent 62%),
+    radial-gradient(circle at 20% 90%, hsl(280 82% 42%) 0%, transparent 62%),
+    radial-gradient(circle at 85% 85%, hsl(340 85% 46%) 0%, transparent 62%),
+    linear-gradient(135deg, hsl(190 70% 38%) 0%, hsl(340 65% 28%) 100%);" aria-hidden="true"><div class="blog-card-tags"><span class="blog-card-tag">Marcação</span><span class="blog-card-tag">Redesenhar</span><span class="blog-card-tag">Negócios</span></div><svg class="blog-card-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 14v2.2l1.6 1" /><path d="M16 2v4" /><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5" /><path d="M3 10h5" /><path d="M8 2v4" /><circle cx="16" cy="16" r="6" /></svg></div>
+        <div class="blog-card-body">
+          <div class="blog-card-meta">
+            <div class="blog-card-date"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 3px; opacity: 0.7;"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>14.08.2026</div>
+            
+          <div class="blog-card-views">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 2px; opacity: 0.7;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            39
+          </div>
+          </div>
+          <div class="blog-card-title">Quando é hora de mudar seu logotipo — 7 sinais honestos</div>
+          
+          <div class="blog-card-cta">Ler o artigo<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </div>
+      </a>
+      <a class="blog-card" href="/pt-br/blog/ikonka-prilozheniya/" data-date="2026-06-11" data-views="435">
+        <div class="blog-card-cover" style="--cover-gradient:
+    radial-gradient(circle at 12% 20%, hsl(328 88% 52%) 0%, transparent 62%),
+    radial-gradient(circle at 88% 12%, hsl(8 85% 48%) 0%, transparent 62%),
+    radial-gradient(circle at 20% 90%, hsl(58 82% 42%) 0%, transparent 62%),
+    radial-gradient(circle at 85% 85%, hsl(118 85% 46%) 0%, transparent 62%),
+    linear-gradient(135deg, hsl(328 70% 38%) 0%, hsl(118 65% 28%) 100%);" aria-hidden="true"><div class="blog-card-tags"><span class="blog-card-tag">Ícones</span><span class="blog-card-tag">Aplicativos</span><span class="blog-card-tag">Desenho</span></div><svg class="blog-card-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2" /><path d="M12 18h.01" /></svg></div>
+        <div class="blog-card-body">
+          <div class="blog-card-meta">
+            <div class="blog-card-date"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 3px; opacity: 0.7;"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>11.06.2026</div>
+            
+          <div class="blog-card-views">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 2px; opacity: 0.7;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            435
+          </div>
+          </div>
+          <div class="blog-card-title">Ícones de aplicação — Tamanhos, Regras e Erros do iOS e Android</div>
+          
+          <div class="blog-card-cta">Ler o artigo<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </div>
+      </a>
+        </div>
+      </section>
+    </article>
+
+    <aside class="blog-sidebar">
+      <nav class="blog-sidebar-nav" aria-label="Neste artigo"><span class="blog-sidebar-label">Neste artigo</span><ol><li><a href="#atalhos-vs-emoji-personalizado">Atalhos vs emoji personalizado</a></li><li><a href="#como-fazer-um-adesivo-de-telegram-em-seu-telefone-em-um-minuto">Como fazer um adesivo de Telegram em seu telefone em um minuto</a></li><li><a href="#como-fazer-um-adesivo-de-uma-foto-com-um-recorte-limpo">Como fazer um adesivo de uma foto com um recorte limpo</a></li><li><a href="#editor-ou-bot-qual-rota-escolher">Editor ou bot: qual rota escolher</a></li><li><a href="#requisitos-em-materia-de-arquivos">Requisitos em matéria de arquivos</a></li><li><a href="#passo-1-prepare-a-arte">Passo 1. Prepare a arte</a></li><li><a href="#passo-2-enviar-atraves-de-stickers">Passo 2. Enviar através de @ Stickers</a></li><li><a href="#passo-3-transfira-o-emoji-para-o-seu-canal">Passo 3. Transfira o emoji para o seu canal</a></li><li><a href="#armadilhas-juridicas">Armadilhas jurídicas</a></li><li><a href="#lista-de-verificacao-pre-publicacao">Lista de verificação pré-publicação</a></li></ol></nav>
+      <div class="blog-progress-wrap">
+      <span class="blog-progress-label">Progresso da leitura</span>
+      <div class="blog-progress-row">
+        <div class="blog-progress" role="progressbar" aria-label="Progresso da leitura" aria-valuemin="0" aria-valuemax="100"><div class="blog-progress-bar"></div></div>
+        <span class="blog-progress-pct">0%</span>
+      </div>
+    </div>
+      <div class="ad-sidebar-slot">
+  <!-- Yandex.RTB R-A-19679616-2 -->
+  <div id="yandex_rtb_R-A-19679616-2"></div>
+  <script>
+  window.yaContextCb.push(() => {
+      Ya.Context.AdvManager.render({
+          "blockId": "R-A-19679616-2",
+          "renderTo": "yandex_rtb_R-A-19679616-2"
+      })
+  })
+  </script>
+</div>
+
+    </aside>
+  </div>
+
+  <div class="catalog-cta">
+    <div class="catalog-cta-text">
+      <span class="catalog-cta-title" data-i18n="blogCtaTitle">Biblioteca Logo e emoji</span>
+      <span class="catalog-cta-sub" data-i18n="blogCtaSub">Baixe SVG/PNG grátis e exporte para Figma</span>
+    </div>
+    <a class="catalog-cta-link" href="/pt-br/logos/">
+      <span data-i18n="seoCatalogOpen">Abrir catálogo</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+
+  <div class="seo-ad-block seo-ad-block-bottom">
+    <!-- Yandex.RTB R-A-19679616-9 -->
+    <div id="yandex_rtb_R-A-19679616-9"></div>
+    <script>
+    window.yaContextCb.push(() => {
+        Ya.Context.AdvManager.render({
+            "blockId": "R-A-19679616-9",
+            "renderTo": "yandex_rtb_R-A-19679616-9",
+            "type": "feed"
+        })
+    })
+    </script>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-cols">
+      <div class="footer-col footer-about">
+        <a class="brand" href="/pt-br/" aria-label="Trace Logo's" style="margin-bottom:14px">
+          <span class="brand-logo" aria-hidden="true">
+            <img src="/assets/brand/logo.svg" alt="" width="30" height="30">
+          </span>
+          <span class="brand-name">Trace Logo's</span>
+        </a>
+        <p data-i18n="footerAbout">Biblioteca aberta de logotipos e emojis. Grátis, sem cadastro e com código aberto.</p>
+        <a class="footer-yandex-counter" href="https://webmaster.yandex.ru/siteinfo/?site=https://trace-logos.ru" aria-label="Índice de qualidade do Yandex" data-i18n-aria="footerYandexCounterAria">
+          <img width="88" height="31" alt="" src="https://yandex.ru/cycounter?https://trace-logos.ru&amp;theme=light&amp;lang=ru">
+        </a>
+      </div>
+
+      <div class="footer-col">
+        <h3 data-i18n="footerColCatalog">Catálogo</h3>
+        <ul>
+          <li><a href="/pt-br/logos/"><span data-i18n="footerAllLogos">Todos os logotipos</span></a></li>
+          <li><a href="/pt-br/emoji/"><span data-i18n="footerEmoji">Emojis</span></a></li>
+          <li><a href="/pt-br/blog/"><span data-i18n="footerBlog">Blog</span></a></li>
+          <li><a href="/pt-br/logos/?s=ai"><span data-i18n="footerAI">IA</span></a></li>
+          <li><a href="/pt-br/logos/?s=bank"><span data-i18n="footerBanks">Bancos</span></a></li>
+          <li><a href="/pt-br/logos/?s=market"><span data-i18n="footerMarketplaces">Marketplaces</span></a></li>
+          <li><a href="/pt-br/logos/?s=social"><span data-i18n="footerSocial">Redes sociais</span></a></li>
+          <li><a href="/pt-br/logos/?s=flag"><span data-i18n="footerFlags">Bandeiras</span></a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 data-i18n="footerColCollections">Coleções</h3>
+        <ul>
+          <!-- COLLECTIONS:START -->
+          <li><a href="/pt-br/collections/russian-banks/"><span data-i18n="footerColl_russian-banks">Logotipos bancários</span></a></li>
+          <li><a href="/pt-br/collections/neural-networks/"><span data-i18n="footerColl_neural-networks">Logotipos de IA</span></a></li>
+          <li><a href="/pt-br/collections/marketplaces/"><span data-i18n="footerColl_marketplaces">Logotipos de marketplaces</span></a></li>
+          <li><a href="/pt-br/collections/payment-systems/"><span data-i18n="footerColl_payment-systems">Sistemas de pagamento</span></a></li>
+          <li><a href="/pt-br/collections/messengers-social/"><span data-i18n="footerColl_messengers-social">Redes sociais e mensageria</span></a></li>
+          <li><a href="/pt-br/collections/google-2026/"><span data-i18n="footerColl_google-2026">Ícones do Google 2026</span></a></li>
+          <li><a href="/pt-br/collections/delivery-taxi/"><span data-i18n="footerColl_delivery-taxi">Entregas e táxis</span></a></li>
+          <li><a href="/pt-br/collections/browsers/"><span data-i18n="footerColl_browsers">Navegadores</span></a></li>
+          <li><a href="/pt-br/collections/cloud-storage/"><span data-i18n="footerColl_cloud-storage">Armazenamento em nuvem</span></a></li>
+          <li><a href="/pt-br/collections/music-streaming/"><span data-i18n="footerColl_music-streaming">Streaming de música</span></a></li>
+          <li><a href="/pt-br/collections/video-streaming/"><span data-i18n="footerColl_video-streaming">Streaming de vídeo</span></a></li>
+          <li><a href="/pt-br/collections/design-tools/"><span data-i18n="footerColl_design-tools">Ferramentas de design</span></a></li>
+          <li><a href="/pt-br/collections/education/"><span data-i18n="footerColl_education">Plataformas de ensino</span></a></li>
+          <li><a href="/pt-br/collections/health-fitness/"><span data-i18n="footerColl_health-fitness">Saúde e exercício</span></a></li>
+          <li><a href="/pt-br/collections/russian-tv-channels/"><span data-i18n="footerColl_russian-tv-channels">Logotipos de canais de TV</span></a></li>
+          <!-- COLLECTIONS:END -->
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 data-i18n="footerColTools">Ferramentas</h3>
+        <ul>
+          <li><a href="https://www.figma.com/community/plugin/1643124536537861799/trace-logos" target="_blank" rel="noopener"><span data-i18n="footerFigmaPlugin">Plugin para Figma</span></a></li>
+          <!-- TOOLS:START -->
+          <li><a href="/pt-br/tools/compress-webp/"><span data-i18n="footerTool_compress-webp">Comprimir a imagem</span></a></li>
+          <li><a href="/pt-br/tools/watermark/"><span data-i18n="footerTool_watermark">Remover marca d'água</span></a></li>
+          <li><a href="/pt-br/tools/merge-pdf/"><span data-i18n="footerTool_merge-pdf">Mesclar PDF</span></a></li>
+          <li><a href="/pt-br/tools/edit-image/"><span data-i18n="footerTool_edit-image">Cortar e girar foto</span></a></li>
+          <li><a href="/pt-br/tools/ios-call-screen/"><span data-i18n="footerTool_ios-call-screen">Tela de chamada do iOS</span></a></li>
+          <!-- TOOLS:END -->
+          <li><a href="/pt-br/tools/extensions/reviews-exporter/"><span data-i18n="footerToolReviewsExporter">Reviews Exporter</span></a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 data-i18n="footerColDevelopers">Para desenvolvedores</h3>
+        <ul>
+          <li><a href="/en/developers/" hreflang="en" data-fallback-language="EN" aria-description="Em inglês"><span data-i18n="footerDevelopersPage">Para desenvolvedores</span></a></li>
+          <li><a href="/logos.json">API · logos.json</a></li>
+          <li><a href="/emoji.json">API · emoji.json</a></li>
+          <li><a href="/llms.txt">llms.txt</a></li>
+          <li><a href="https://github.com/arturablyazov5-glitch/trace-logos" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="https://status.trace-logos.ru" target="_blank" rel="noopener"><span data-i18n="footerServiceStatus">Status do serviço</span></a></li>
+          <li><a href="https://t.me/mansurov_rafael" target="_blank" rel="noopener">@mansurov_rafael</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>Trace Logo's Beta · <span data-i18n="footerCopyrightShort">As imagens podem estar protegidas pelos direitos autorais de seus titulares.</span></span>
+      <span class="footer-bottom-links">
+        <a href="/en/sitemap/" hreflang="en" data-fallback-language="EN" aria-description="Em inglês"><span data-i18n="footerSitemap">Mapa do site</span></a>
+        <a href="/en/partnership/" hreflang="en" data-fallback-language="EN" aria-description="Em inglês"><span data-i18n="footerPartnership">Parceria</span></a>
+        <a href="/en/terms/" hreflang="en" data-fallback-language="EN" aria-description="Em inglês"><span data-i18n="footerTerms">Termos de uso</span></a>
+        <a href="/en/consent/" hreflang="en" data-fallback-language="EN" aria-description="Em inglês"><span data-i18n="footerConsent">Tratamento de dados</span></a>
+        <a href="https://github.com/arturablyazov5-glitch/trace-logos" target="_blank" rel="noopener"><span data-i18n="footerOpenSource">Código aberto</span></a>
+      </span>
+    </div>
+  </div>
+</footer>
+
+
+<script type="module" src="/js/blog-toc.min.js?v=20261208"></script>
+<script type="module" src="/js/blog-code.min.js?v=20261208"></script>
+<script type="module" src="/js/blog-ads.min.js?v=20261208"></script>
+<script type="module" src="/js/promo-banner-track.min.js?v=20261208"></script>
+<script src="/js/blog-track.min.js?v=20261208" async></script>
+</body>
+</html>

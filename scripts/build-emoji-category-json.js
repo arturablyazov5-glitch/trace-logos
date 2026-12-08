@@ -102,7 +102,7 @@ function main() {
     updated: today,
     vendors: ['apple', 'google', 'microsoft'],
     microsoftCount,
-    note: 'Fetch /emoji/{slug}.json for category details. Each emoji has Apple PNG (primary), Google PNG, and Microsoft Fluent Emoji SVG variants.',
+    note: 'Fetch /emoji/{slug}.json for category details. Every emoji has an Apple PNG. Google PNG and Microsoft Fluent Emoji SVG are listed where available.',
     categories: indexCategories,
   };
   const indexPath = path.join(ROOT, 'emoji-index.json');

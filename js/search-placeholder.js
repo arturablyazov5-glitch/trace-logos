@@ -9,13 +9,24 @@ import { initPlaceholderTypewriter } from './placeholder-typewriter.js';
 
 const input = document.getElementById('search');
 if (input) {
-  const IS_EN = window.__LANG__ === 'en';
+  const lang = document.documentElement.lang.toLowerCase();
+  const IS_EN = lang === 'en';
   // Тот же способ определения секции, что и в main.js (_pathSection): первый
-  // сегмент пути, пропуская 'en'.
-  const SECTION = location.pathname.split('/').filter(Boolean).find(s => s !== 'en') ?? 'logos';
+  // сегмент пути, пропуская префикс языка.
+  const SECTION = location.pathname.split('/').filter(Boolean).find(s => !['en', 'es', 'pt-br'].includes(s)) ?? 'logos';
   const IS_EMOJI = SECTION === 'emoji';
 
-  const LOGO_TEMPLATES = IS_EN ? [
+  const LOGO_TEMPLATES = lang === 'pt-br' ? [
+    'Baixar logotipo de {name} em SVG',
+    '{name} em SVG e PNG',
+    'Logotipo vetorial de {name}',
+    'Cores do logotipo de {name}',
+  ] : lang === 'es' ? [
+    'Descargar el logotipo de {name} en SVG',
+    '{name} en SVG y PNG',
+    'Logotipo de {name} en vector',
+    'Colores del logotipo de {name}',
+  ] : IS_EN ? [
     'Logo {name} download SVG',
     '{name} icon ICO',
     '{name} SVG and PNG',
@@ -55,7 +66,7 @@ if (input) {
     IS_EMOJI ? EMOJI_TEMPLATES : LOGO_TEMPLATES,
     () => fetch(`/${SECTION}.json`)
       .then(r => r.json())
-      .then(d => (d[SECTION] || []).map(it => it.name).filter(Boolean))
+      .then(d => (d[SECTION] || []).map(it => lang !== 'ru' ? (it.name_en || it.name) : it.name).filter(Boolean))
       .catch(() => [])
   );
 }

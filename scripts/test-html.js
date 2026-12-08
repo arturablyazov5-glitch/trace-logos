@@ -65,7 +65,7 @@ const fail = msg => { if (WARN_ONLY) { console.warn(`  ! ${msg}`); warns++; } el
 // Папки Figma-плагинов и расширения trace-typograf — исходники продукта
 // (ui.html, popup.html…), их не проверяем. Но внутри лежит лендинг
 // <slug>/index.html: он обычная страница сайта и обязан проходить проверки.
-const LANDING_DIR = /^(?:en\/)?tools\/(?:figma-plugins(?:\/(?!_)[^/]+)?|extensions\/trace-typograf)$/;
+const LANDING_DIR = /^(?:(?:en|es|pt-br)\/)?tools\/(?:figma-plugins(?:\/(?!_)[^/]+)?|extensions\/trace-typograf)$/;
 const isLandingTree = (abs) => LANDING_DIR.test(path.relative(ROOT, abs).split(path.sep).join('/'));
 
 function walkHtml(dir, out = []) {
@@ -84,7 +84,7 @@ function walkHtml(dir, out = []) {
   }
   return out;
 }
-const PRUNE_DIRS_SOURCE = /^(?:en\/)?tools\/(?:figma-plugins|extensions\/trace-typograf)(?:\/|$)/;
+const PRUNE_DIRS_SOURCE = /^(?:(?:en|es|pt-br)\/)?tools\/(?:figma-plugins|extensions\/trace-typograf)(?:\/|$)/;
 
 // Абсолютный URL нашего домена → путь файла на диске.
 function urlToFile(url) {
@@ -96,14 +96,16 @@ function urlToFile(url) {
 
 const attr = (html, re) => { const m = html.match(re); return m ? m[1].trim() : null; };
 
-// /logos/{cat}/{slug}/index.html или /en/logos/{cat}/{slug}/index.html, но не
+// /logos/{cat}/{slug}/index.html и версии /en/ и /es/, но не
 // логотип категории/экосистемы (logos/{slug}/index.html — один сегмент, или
 // logos/ecosystem/{key}/index.html — своя JSON-LD-схема без Organization).
-const LOGO_PAGE_RE = /^(?:en\/)?logos\/([^/]+)\/([^/]+)\/index\.html$/;
+const LOGO_PAGE_RE = /^(?:(?:en|es|pt-br)\/)?logos\/([^/]+)\/([^/]+)\/index\.html$/;
 const isLogoPage = rel => {
   const m = rel.match(LOGO_PAGE_RE);
   return !!m && m[1] !== 'ecosystem';
 };
+
+const logoControlIds = html => Array.from(html.matchAll(/\bid="([^"]+)"/g), match => match[1]).join('\n');
 
 function main() {
   const pages = walkHtml(ROOT);
@@ -115,6 +117,14 @@ function main() {
     if (isVerificationStub(rel)) continue;
     const html = fs.readFileSync(page, 'utf8');
     const at   = msg => fail(`${rel}: ${msg}`);
+
+    if (isLogoPage(rel) && /^(?:es|pt-br)\//.test(rel)) {
+      const source = path.join(ROOT, rel.replace(/^(?:es|pt-br)\//, 'en/'));
+      if (!fs.existsSync(source)) at('нет исходной карточки EN');
+      else if (logoControlIds(html) !== logoControlIds(fs.readFileSync(source, 'utf8'))) {
+        at('набор элементов управления отличается от общей карточки логотипа');
+      }
+    }
 
     // Редирект-стаб (build-redirect-pages.js) — статический эквивалент 301 для
     // GitHub Pages, у которого нет vercel.json redirects. Meta refresh — точный,

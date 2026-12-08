@@ -55,7 +55,7 @@ const STEPS = [
   { file: 'test-data.js', args: ['--pre'],  label: 'Тесты данных: манифесты, ассеты, экосистемы — до сборки' },
   { file: 'build-ecosystem-nav.js',        label: 'Синхронизация блока ECOSYSTEMS в js/data.js с logos/ecosystems.json — до test-js.js/минификации' },
   { file: 'test-ecosystem-sync.js',        label: 'Тест: блок ECOSYSTEMS в js/data.js совпадает с logos/ecosystems.json, иконки существуют' },
-  { file: 'test-i18n.js',                  label: 'Паритет словарей i18n (ru/en) + сверка ключей с вёрсткой — до запекания /en/' },
+  { file: 'test-i18n.js',                  label: 'Паритет словарей i18n (ru/en/es/pt-br) + сверка ключей с вёрсткой — до запекания /en/' },
   { file: 'test-js.js',                    label: 'Синтаксис и граф импортов клиентского JS — до генерации страниц' },
   { file: 'build-js-minify.js',            label: 'JS-минификация (js/*.min.js, components/*.min.js) — источники валидны, дальше страницы ссылаются на .min.js' },
   { file: 'build-js-bundles.js',           label: 'JS-бандлы точек входа (граф импортов → один .min.js) — строго после минификации, перезаписывает .min.js входных модулей' },
@@ -75,7 +75,7 @@ const STEPS = [
   { file: 'build-webp-previews.js',        label: 'WebP-превью для PNG/SVG-логотипов (инкрементально)' },
   { file: 'test-data.js', args: ['--post'], label: 'Тесты артефактов: WebP-превью, OG-картинки' },
   { file: 'build-emoji-seo-pages.js',      label: 'SEO-страницы эмодзи (emoji/<cat>/<slug>/)' },
-  { file: 'build-emoji-category-pages.js', label: 'Страницы категорий эмодзи' },
+  { file: 'build-emoji-category-pages.js', label: 'Категории и статическая сетка каталогов эмодзи' },
   { file: 'build-emoji-json.js',           label: 'emoji.json' },
   { file: 'build-emoji-category-json.js',  label: 'GEO-экспорт для LLM (emoji-index.json, emoji/<slug>.json)' },
   { file: 'build-og-images.js',            label: 'OG-превью логотипов (assets/og/<slug>.png)' },
@@ -101,6 +101,7 @@ const STEPS = [
   { file: 'build-tools-headers.js',        label: 'Единый хедер на страницах tools/*' },
   { file: 'build-extension-zip.js',        label: 'Zip + version.json + чейнджлог для tools/extensions/*/ — после хедера, до EN-зеркала' },
   { file: 'build-en-pages.js',             label: 'EN-зеркало (/en/) — обязательно после всех HTML-билдеров выше' },
+  { file: 'build-es-pages.js',             label: 'Испанские и португальские страницы логотипов и эмодзи' },
   { file: 'test-en-landings.js',           label: 'Тест EN-лендингов: EN-пары tools/landing-en/, без кириллицы, hreflang, canonical, FAQ — сразу после EN-зеркала' },
   { file: 'test-html.js',                  label: 'Тесты разметки: плейсхолдеры, JSON-LD, title/description/canonical/h1, hreflang — после всех страниц' },
   { file: 'test-links.js',                 label: 'Тесты ссылок: битые href/src/content (страницы и ассеты) в готовом HTML — после всех страниц' },
@@ -118,7 +119,7 @@ function runStep({ file, label, args: stepArgs = [] }) {
   const args = [...stepArgs, ...(DRY_RUN ? ['--dry-run'] : [])];
   process.stdout.write(`\n\x1b[36m▶ ${file}\x1b[0m — ${label}\n`);
   const start = process.hrtime.bigint();
-  execFileSync('node', [scriptPath, ...args], { cwd: ROOT, stdio: 'inherit' });
+  execFileSync(process.execPath, [scriptPath, ...args], { cwd: ROOT, stdio: 'inherit' });
   const ms = Number(process.hrtime.bigint() - start) / 1e6;
   return ms;
 }
