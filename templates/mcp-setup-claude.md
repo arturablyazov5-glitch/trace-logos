@@ -6,8 +6,16 @@ Run these steps in the current Claude Code session. Use the language of the user
 2. Open the `/mcp` panel for `trace-logos` and select **Authenticate**. Have the user confirm Telegram sign-in in the browser opened by Claude Code. Wait for Claude Code to show the connection as authenticated. Show the user only the action they need to take.
 3. In the same conversation, verify with `search_assets` and arguments `{"queries":["Telegram"],"kind":"logo","limit":1}`. Verification does not spend the allowance. Confirm success only after the actual MCP response returns Telegram.
 
-After reporting the setup result, say in the user's language that Trace Logos MCP is in beta and ask them to report any errors to [Telegram support](https://t.me/mansurov_rafael). In Russian: «Trace Logos MCP пока в бета-тесте. Если заметите ошибку, напишите [в поддержку в Telegram](https://t.me/mansurov_rafael).»
+After verifying the connection, call `get_usage` once without delivering any assets. Send one message in the language of the setup prompt. Use `usage.remaining` and `usage.limit` for the two numbers. If the balance check fails after the connection is verified, say that the balance could not be loaded. Never guess the numbers.
 
-After confirming a new connection, read `get_usage` once if it is available. If `usage.channelBonus.status` is `available`, offer the bonus amount and link from that response in one short sentence in the user's language. Skip the offer if the field is missing or the bonus was already claimed. Do not delay the user's first asset request for this check.
+Use this Russian message when all fields are available, replacing the placeholders with actual values:
+
+> Trace Logos подключён. На балансе {remaining} из {limit} материалов. Один материал — это один полученный логотип или эмодзи. Поиск бесплатный. Можешь попросить меня найти логотип или эмодзи.
+>
+> А если хочешь получить ещё +{bonus_materials} материалов, подпишись на канал в [Telegram]({bonus_url}).
+>
+> И кстати, Trace Logos MCP пока в бета-тесте. Если заметишь ошибку, напиши [в поддержку](https://t.me/mansurov_rafael).
+
+Include the bonus paragraph only if `usage.channelBonus.status` is `available`. Use the amount and URL returned by the tool. Skip the paragraph when the bonus status is missing or already claimed. Keep the beta and support paragraph even if the balance check fails. For setup errors, report the failed step and link to support. Keep file paths, configuration keys, commands, and internal checks out of the success message.
 
 When answering a balance question, mention Plus and Pro only if `get_usage` returns `upgradeOffer`. Mention the offer at most once per `periodKey` in the current conversation. If `available` is false, say the plans are coming soon and provide no purchase link.

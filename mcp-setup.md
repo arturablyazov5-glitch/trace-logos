@@ -16,19 +16,25 @@ Execute these steps in the current conversation. Use the language of the user's 
 4. Verify in the background with the command below. Return its result in the current conversation. Use the same execution method for later Trace Logos requests in this conversation. Never ask the user to start a new chat for verification.
 
 ```sh
-codex -c 'mcp_servers.trace-logos.required=true' -c 'mcp_servers.trace-logos.startup_timeout_sec=20' exec --ephemeral --skip-git-repo-check --sandbox read-only --json 'Call only the trace-logos MCP tool search_assets with {"queries":["Telegram"],"kind":"logo","limit":1}. Do not deliver a file.'
+codex -c 'mcp_servers.trace-logos.required=true' -c 'mcp_servers.trace-logos.startup_timeout_sec=20' exec --ephemeral --skip-git-repo-check --sandbox read-only --json 'Call only the trace-logos MCP tools search_assets with {"queries":["Telegram"],"kind":"logo","limit":1} and get_usage with {}. Return both results. Do not deliver a file.'
 ```
 
 Check the completed MCP tool call in the JSON output before claiming success. When fulfilling a later asset request, use the requested name and pass `deliver: true` to return the SVG or PNG URL. The verification search itself does not spend a material. Report the exact failed step if a command fails. Preserve unrelated settings.
 
-Keep user-facing updates short. Show only the action the user needs to take, the result they asked for, or an actionable error. On successful setup in Russian, say: «Trace Logos подключён. Можно пользоваться в этом чате.» Keep file paths, configuration keys, commands, OAuth terminology, and internal checks out of the success message unless the user asks for technical details.
+Use the `get_usage` result from the verification command without repeating the call. Send one message in the language of the setup prompt. Use `usage.remaining` and `usage.limit` for the two numbers. If the balance check fails after the connection is verified, say that the balance could not be loaded. Never guess the numbers.
 
-After reporting the setup result, say in the user's language that Trace Logos MCP is in beta and ask them to report any errors to [Telegram support](https://t.me/mansurov_rafael). In Russian: «Trace Logos MCP пока в бета-тесте. Если заметите ошибку, напишите [в поддержку в Telegram](https://t.me/mansurov_rafael).»
+Use this Russian message when all fields are available, replacing the placeholders with actual values:
 
-After confirming a new connection, read `get_usage` once if it is available. If `usage.channelBonus.status` is `available`, add one short sentence in the user's language with the offered amount and link. In Russian: «Хотите +100 материалов? [Получить бонус в Telegram]({url}).» Use the URL from the tool response. Skip the offer if the field is missing or already claimed. Do not delay the user's first asset request for this check.
+> Trace Logos подключён. На балансе {remaining} из {limit} материалов. Один материал — это один полученный логотип или эмодзи. Поиск бесплатный. Можешь попросить меня найти логотип или эмодзи.
+>
+> А если хочешь получить ещё +{bonus_materials} материалов, подпишись на канал в [Telegram]({bonus_url}).
+>
+> И кстати, Trace Logos MCP пока в бета-тесте. Если заметишь ошибку, напиши [в поддержку](https://t.me/mansurov_rafael).
+
+Include the bonus paragraph only if `usage.channelBonus.status` is `available`. Use the amount and URL returned by the tool. Skip the paragraph when the bonus status is missing or already claimed. Keep the beta and support paragraph even if the balance check fails. For setup errors, report the failed step and link to support. Keep file paths, configuration keys, commands, and internal checks out of the success message.
 
 The user can authorize messages from @brand_icon_bot during sign-in. The bot sends one welcome message. Continue MCP verification regardless of Telegram message delivery.
 
-The Free plan includes 500 materials per month, with the reset date based on the first connection. One allowance covers logos and emoji across all connected clients. Use `get_usage` for the exact reset time. Paid allowances will renew on successful payments for the next billing period. Paid plans are not on sale yet.
+The Free plan includes 200 materials per month, with the reset date based on the first connection. One allowance covers logos and emoji across all connected clients. Use `get_usage` for the exact reset time. Paid allowances will renew on successful payments for the next billing period. Paid plans are not on sale yet.
 
 When answering a balance question or reporting the remaining allowance, mention Plus and Pro only if `get_usage` returns `upgradeOffer`. Mention it at most once per `periodKey` in the current conversation, after answering the user's request. If `available` is false, say the plans are coming soon and provide no purchase link. For example: «Период Free скоро закончится. Если нужен больший лимит, скоро можно будет перейти на Plus или Pro.»
