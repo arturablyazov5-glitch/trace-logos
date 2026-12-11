@@ -330,9 +330,11 @@ function buildVariantCard(v, isActive, rel, itemName) {
   const webpRel = webpPreviewRel(v.file);
   const thumbSrc = webpRel ? `${rel}${webpRel}` : src;
   const wide  = isWideVariant(v);
-  const label = variantLabel(v);
+  const defaultLabel = variantLabel(v);
+  const label = v.seoLabel ?? defaultLabel;
+  const mirrorLabel = v.seoLabelEn ? ` data-mirror-label="${esc(defaultLabel)}"` : '';
   const key   = variantKey(v);
-  const altText = itemName ? `${esc(itemName)} — ${esc(label)}` : esc(label);
+  const altText = itemName ? `${esc(itemName)} — ${esc(defaultLabel)}` : esc(defaultLabel);
   const pngAttr = (type === 'svg' && v.pngFile)
     ? ` data-png="${assetSrc(v.pngFile, rel, 'png')}"`
     : '';
@@ -347,14 +349,14 @@ function buildVariantCard(v, isActive, rel, itemName) {
             <span class="variant-preview-wide" aria-hidden="true">
               <img src="${thumbSrc}" alt="${altText}" width="100" height="48" loading="lazy">
             </span>
-            <span class="variant-label">${esc(label)}</span>
+            <span class="variant-label"${mirrorLabel}>${esc(label)}</span>
           </div>`;
   }
   return `<div class="variant-card${activeClass}" data-variant="${key}" data-src="${src}" data-preview="${thumbSrc}" data-type="${type}" data-wide="false"${pngAttr}${macosAttr}>
             <span class="variant-preview-icon" aria-hidden="true">
               <img src="${thumbSrc}" alt="${altText}" width="48" height="48" loading="lazy">
             </span>
-            <span class="variant-label">${esc(label)}</span>
+            <span class="variant-label"${mirrorLabel}>${esc(label)}</span>
           </div>`;
 }
 
@@ -397,10 +399,10 @@ function buildVariantsSection(item, rel, lang = 'ru') {
     macos_styles: item.macos_styles || null,
   };
 
-  const allVariants = [
-    primary,
-    ...rawVariants.map(v => ({ ...v, label: variantLabel(v, lang) })),
-  ];
+  const allVariants = [primary, ...rawVariants].map(v => {
+    const seoLabel = item.seo_variant_labels?.[lang]?.[v.file];
+    return { ...v, label: variantLabel(v, lang), seoLabel, seoLabelEn: lang === 'en' && Boolean(seoLabel) };
+  });
 
   const grid = allVariants.map((v, i) => buildVariantCard(v, i === 0, rel, item.name)).join('\n          ');
 
@@ -698,9 +700,10 @@ function buildRelatedSection(item, siblings, homeRel, assetRel, lang = 'ru') {
   return `
   <section class="catalog-section" aria-label="${label}">
     <h2 class="catalog-section-title" data-i18n="seoRelatedLabel">${label}</h2>
-    <div class="related-grid">
+    <div class="related-grid" id="related-logos">
           ${cards}
     </div>
+    <button class="related-more" type="button" aria-controls="related-logos" hidden data-i18n="relatedMore">${en ? 'Show more' : 'Показать ещё'}</button>
   </section>`;
 }
 
@@ -802,12 +805,10 @@ function buildMetaTableRows(item, lang = 'ru') {
         </tr>`;
 
   const downloadCount = DOWNLOAD_STATS[item.figma] || 0;
-  const downloadsRow = downloadCount > 0
-    ? `<tr class="meta-row">
+  const downloadsRow = `<tr class="meta-row">
           <th scope="row" class="meta-key">${lang === 'en' ? 'Downloaded' : 'Скачано'}</th>
           <td class="meta-val">${lang === 'en' ? `${downloadCount} time${downloadCount === 1 ? '' : 's'}` : `${downloadCount} ${pluralRu(downloadCount, ['раз', 'раза', 'раз'])}`}</td>
-        </tr>`
-    : '';
+        </tr>`;
 
   return `<tr class="meta-row">
           <th scope="row" class="meta-key" data-i18n="seoMetaFormat">Формат</th>
@@ -1279,7 +1280,7 @@ function buildSeoPageData(item, rel, lang = 'ru') {
   defaultType: '${primaryType}',
   defaultWide: ${isFullFile(item.file)},
   figma:       '${item.figma || ''}',
-  macosStyles: ${JSON.stringify(item.macos_styles || null)},
+  macosStyles: ${JSON.stringify(item.macos_styles || null)},${lang === 'en' && item.seo_en?.square_ico_only ? '\n  squareIcoOnly: true,' : ''}
   item:        ${JSON.stringify({ figma: item.figma || '', file: item.file, variants: translatedVariants })},
 };`;
 }
@@ -1474,7 +1475,9 @@ function buildPage({ item, section, section_en, catSlug, ecosystemLookup, readyT
   const fmtVecEn = 'SVG and PNG';
 
   const descRu = isVector ? withVectorTail(item.desc, false) : item.desc;
-  const descEn = isVector ? withVectorTail(item.desc_en, true) : item.desc_en;
+  const seoEn = en ? item.seo_en : undefined;
+  const seoRu = en ? undefined : item.seo_ru;
+  const descEn = seoEn?.description || (isVector ? withVectorTail(item.desc_en, true) : item.desc_en);
   const metaDescRu = descRu || (isVector
     ? `Скачайте векторный логотип ${item.name} в ${fmtVecRu} бесплатно. Официальные цвета, готово для Figma.`
     : `Скачайте логотип ${item.name} в ${fmtStr} бесплатно. Официальные цвета, готово для Figma.`);
@@ -1511,8 +1514,8 @@ function buildPage({ item, section, section_en, catSlug, ecosystemLookup, readyT
   const factLineEn = isVector ? `${nm} — vector logo: ${fmtVecEn}${colorsEn}. `
     : factColors.length ? `${nm} — ${fmtStrEn}${colorsEn}. ` : '';
   const logoDesc = en
-    ? factLineEn + (item.about_en || metaDescEn)
-    : factLineRu + (item.about || metaDescRu);
+    ? (seoEn?.about || factLineEn + (item.about_en || metaDescEn))
+    : (seoRu?.about || factLineRu + (item.about || metaDescRu));
 
   // Search alias: «Логотип Сбера» и «логотип Сбербанка» — разные запросы;
   // title/H1 должны покрывать оба (см. alt_name в category JSON).
@@ -1524,10 +1527,12 @@ function buildPage({ item, section, section_en, catSlug, ecosystemLookup, readyT
   const vecEn    = isVector ? 'vector ' : '';
   // item.title_head — ручной RU-зачин title/OG («Логотип и значок ВК (ВКонтакте)») вместо «Логотип {имя}».
   const titleHeadRu = item.title_head || `Логотип ${nmFull}`;
-  const title    = en ? `${nmFull} Logo — download ${vecEn}${titleFmt} free · Trace Logo's` : `${titleHeadRu}${vecRu} — скачать ${titleFmt} бесплатно · Trace Logo's`;
-  const ogTitle  = en ? `${nmFull} Logo — download ${vecEn}${titleFmt} free`                : `${titleHeadRu}${vecRu} — скачать ${titleFmt} бесплатно`;
-  const twTitle  = en ? `${nmFull} Logo ${titleFmt} — Trace Logo's`                 : `Логотип ${nmFull} ${titleFmt} — Trace Logo's`;
-  const h1       = en ? `${nmFull} Logo` : `Логотип ${nmFull}`;
+  const title    = en
+    ? (seoEn?.exact_title || `${seoEn?.title || `${nmFull} Logo — download ${vecEn}${titleFmt} free`} · Trace Logo's`)
+    : `${titleHeadRu}${vecRu} — скачать ${titleFmt} бесплатно · Trace Logo's`;
+  const ogTitle  = en ? (seoEn?.exact_title || seoEn?.title || `${nmFull} Logo — download ${vecEn}${titleFmt} free`) : `${titleHeadRu}${vecRu} — скачать ${titleFmt} бесплатно`;
+  const twTitle  = en ? (seoEn?.exact_title || `${seoEn?.title || `${nmFull} Logo ${titleFmt}`} — Trace Logo's`) : `Логотип ${nmFull} ${titleFmt} — Trace Logo's`;
+  const h1       = en ? (seoEn?.heading || `${nmFull} Logo`) : `Логотип ${nmFull}`;
   // factColors (up to 2 hex, computed above for factLineRu/En) folded into the
   // hero image's alt — image search / AI image citation reads alt text, not
   // the on-page color swatches, so the same data needs to reach both places.
@@ -1596,7 +1601,7 @@ function buildPage({ item, section, section_en, catSlug, ecosystemLookup, readyT
     CATEGORY_ICON:            categoryIcon(item.figma),
     CATEGORY_NAME:            esc(secLabel),
     H1:                       esc(h1),
-    H1_EN:                    esc(`${item.alt_name_en ? `${item.name_en || item.name} (${item.alt_name_en})` : (item.name_en || item.name)} Logo`),
+    H1_EN:                    esc(seoEn?.heading || `${item.alt_name_en ? `${item.name_en || item.name} (${item.alt_name_en})` : (item.name_en || item.name)} Logo`),
     LOGO_DESC:                logoDesc,
     CATALOG_COUNT:            String(readyTotal),
     CATALOG_CTA_TITLE:        esc(ctaTitle),

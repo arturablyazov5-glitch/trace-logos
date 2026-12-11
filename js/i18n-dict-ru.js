@@ -15,6 +15,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const DICT = {
+  relatedMore: 'Показать ещё',
+  downloadsLabel: 'скачиваний',
+  downloadsThousands: 'к',
   // ── LABELS (data-label) ───────────────────────────────────
   copySvg:        'Скопировать SVG',
   copyPng:        'Скопировать PNG',
@@ -254,7 +257,7 @@ export const DICT = {
   footerEmojiCopyright: 'Эмодзи Apple, Google и Microsoft принадлежат их правообладателям и приведены для ознакомления.',
 
   // ── Site footer (templates/partials/site-footer.html) ────
-  footerAbout:          'Открытая библиотека логотипов и эмодзи. Бесплатно, без регистрации, с открытым исходным кодом.',
+  footerAbout:          'Открытая библиотека логотипов и эмодзи. Бесплатно, без регистрации, с открытым исходным кодом',
   footerColCatalog:     'Каталог',
   footerColCollections: 'Подборки',
   footerColTools:       'Инструменты',

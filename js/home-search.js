@@ -9,7 +9,6 @@ import { highlight, escapeHtml, trackSearchQuery, flushSearchQuery } from './uti
 import { tokenizeQuery, scoreQuery, stripSearchPunctuation } from './search.js';
 import { getLang, isEnglishFallback, localizeLogoSearchPath, localizeSitePath, t } from './i18n.js';
 import { emojiNameFromFeed, loadEmojiNames } from './emoji-names.js';
-import './search-shortcut.js';
 
 const MAX_PER_GROUP = 6;
 

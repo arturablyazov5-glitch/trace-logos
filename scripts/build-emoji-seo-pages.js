@@ -31,6 +31,7 @@ const { localizedRuntime, localizedHreflang, localizeSiteLinks } = require('./li
 const BASE_URL = 'https://trace-logos.ru';
 const ROOT     = path.resolve(__dirname, '..');
 const TEMPLATE = loadTemplate(path.join(ROOT, 'templates', 'emoji-seo-page.html'));
+const PAGE_NOTES = JSON.parse(fs.readFileSync(path.join(ROOT, 'emoji', 'page-notes.json'), 'utf8'));
 const DRY_RUN  = process.argv.includes('--dry-run');
 const DICT     = loadDict();
 const LOCALES  = Object.entries(LOCALIZED_EMOJI_LOCALES);
@@ -236,6 +237,7 @@ function buildPage(item, cat, slug, meaning, lang) {
   const homeRel = lang === 'ru' ? rel : `/${lang}/`;
   const catSlug = cat.slug;
   const pagePath = `/emoji/${catSlug}/${slug}/`;
+  const note = PAGE_NOTES[lang === 'ru' ? pagePath : `/${lang}${pagePath}`];
   const fullUrl = lang === 'ru' ? BASE_URL + pagePath : `${BASE_URL}/${lang}${pagePath}`;
   const char    = emojiChar(item);
   const en      = englishName(item);
@@ -295,8 +297,11 @@ function buildPage(item, cat, slug, meaning, lang) {
     EMOJI_CHAR:     esc(char),
     PREVIEW_SRC:    assetUrlRel(item.file, rel),
     PREVIEW_ALT:    esc(heading),
-    H1:             esc(heading),
-    EMOJI_DESC:     esc(meaning || `${char} ${displayName}${en && lang === 'ru' ? ` · ${en}` : ''}`),
+    H1:             esc(note?.heading || heading),
+    EMOJI_DESC:     esc(note?.lead || meaning || `${char} ${displayName}${en && lang === 'ru' ? ` · ${en}` : ''}`),
+    EMOJI_NOTE:     note?.related
+      ? `\n        <p class="logo-desc">${esc(note.related.text)} ${note.related.links.map(([href, label]) => `<a href="${esc(href)}">${esc(label)}</a>`).join(' · ')}</p>`
+      : '',
     DOWNLOAD_BUTTONS:  buildDownloadButtons(item, variants, rel, lang),
     VARIANT_CARDS:     buildVariantCards(variants, displayName, rel, lang),
     EMOJI_PAGE_DATA:   buildEmojiPageData(variants, rel),

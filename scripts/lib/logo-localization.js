@@ -115,7 +115,9 @@ function localizeLogoPage(source, { item, category }, url, locale, dictionary, c
   const pt = locale.code === 'pt-br';
   const copy = labels[locale.code];
   const name = item.name_en || item.name;
-  const displayName = brandNameFromHeading(source, name);
+  const displayName = item.seo_en?.use_catalog_name_in_mirrors
+    ? name + (item.alt_name_en ? ` (${item.alt_name_en})` : '')
+    : brandNameFromHeading(source, name);
   const localUrl = `${BASE_ORIGIN}/${locale.code}${encodeURI(url)}`;
   const categoryName = dictionary[`sitemapCat_${category}`] || category;
   const metadata = source.match(/<td class="meta-val">([^<]+)<\/td>/)?.[1] || 'PNG';
@@ -137,6 +139,7 @@ function localizeLogoPage(source, { item, category }, url, locale, dictionary, c
   ];
   const faq = [];
   let html = source
+    .replace('\n  squareIcoOnly: true,', '')
     .replace(/<title>[^<]+<\/title>/, () => `<title>${escHtml(title)} · Trace Logo's</title>`)
     .replace(/(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*/g, (_, open) => open + escAttr(description))
     .replace(/(<meta (?:name|property)="(?:og:title|twitter:title)" content=")[^"]*/g, (_, open) => open + escAttr(title))
@@ -156,6 +159,8 @@ function localizeLogoPage(source, { item, category }, url, locale, dictionary, c
     .replace(/(<h2[^>]*class="catalog-section-title"[^>]*>)Other categories(<\/h2>)/g, (_, open, close) => open + copy.otherCategories + close)
     .replace(/(<(?:a|span)\b[^>]*data-section-en="([^"]*)"[^>]*>)([^<]+)(<\/(?:a|span)>)/g,
       (_, open, en, text, close) => open + escHtml(categoryLabels.get(decodeHtml(en)) || decodeHtml(text)) + close)
+    .replace(/<span class="variant-label" data-mirror-label="([^"]*)">[^<]*(<\/span>)/g,
+      (_, label, close) => '<span class="variant-label">' + label + close)
     .replace(/(<span class="variant-label">)([^<]+)(<\/span>)/g,
       (_, open, variant, close) => open + escHtml(copy.variants[decodeHtml(variant)] || decodeHtml(variant)) + close)
     .replace(/id="embed-code"\s+data-page-url="[^"]+"/, `id="embed-code" data-page-url="${escAttr(localUrl)}"`)

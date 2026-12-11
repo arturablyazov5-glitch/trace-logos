@@ -17,6 +17,37 @@ import './donate.js';   // hosting fundraiser modal — self-wires to the `tl:ex
 
 applyLabels(); // single source of button texts → js/labels.js
 applyI18n();   // translate data-i18n / data-i18n-aria / data-i18n-placeholder attrs
+const relatedGrid = document.getElementById('related-logos');
+const relatedMore = document.querySelector('.related-more');
+if (relatedGrid && relatedMore) {
+  const cards = [...relatedGrid.children];
+  let rows = 4;
+  let previousWidth = 0;
+  function showRows(animate = false) {
+    const width = relatedGrid.clientWidth;
+    const cardWidth = cards[0]?.getBoundingClientRect().width || 72;
+    const gap = parseFloat(getComputedStyle(relatedGrid).columnGap) || 0;
+    const columns = Math.max(1, Math.floor((width + gap) / (cardWidth + gap)));
+    const visible = rows * columns;
+    const reveal = () => cards.forEach((card, index) => { card.hidden = index >= visible; });
+    if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      animateContainerHeight(relatedGrid, reveal);
+    } else {
+      reveal();
+    }
+    relatedMore.hidden = visible >= cards.length;
+    previousWidth = width;
+  }
+  showRows();
+  relatedMore.addEventListener('click', () => {
+    rows += 3;
+    showRows(true);
+  });
+  new ResizeObserver(() => {
+    if (relatedGrid.clientWidth !== previousWidth) showRows();
+  }).observe(relatedGrid);
+}
+
 
 // ── Catalog CTA title with count ──────────────────────────────────────────
 const catalogTitleEl = document.querySelector('[data-catalog-count]');
@@ -122,6 +153,8 @@ const btnCopyLbl   = document.getElementById('btn-copy-label');
 const btnDlSvg     = document.getElementById('btn-dl-svg');
 const btnDlPng     = document.getElementById('btn-dl-png');
 const btnDlIco     = document.getElementById('btn-download-ico');
+const btnFaqIco    = document.getElementById('btn-faq-download-ico');
+const squareIcoOnly = PAGE.squareIcoOnly && document.documentElement.lang === 'en';
 const btnDlIcns    = document.getElementById('btn-download-icns');
 const lightbox     = document.getElementById('lightbox');
 const lightboxInner = document.getElementById('lightbox-inner');
@@ -371,6 +404,7 @@ function initPngBtn(src, wide, type, pngSrc) {
     btnDlIco.classList.toggle('hidden', !canDownloadIco);
     btnDlIco.onclick = canDownloadIco ? () => downloadAsIco(ITEM, currentFile()) : null;
   }
+  if (squareIcoOnly) btnFaqIco?.classList.toggle('hidden', wide);
   if (btnDlIcns) {
     btnDlIcns.classList.toggle('hidden', !isSquarePng);
     if (isSquarePng) btnDlIcns.onclick = async () => {
@@ -628,7 +662,10 @@ if (dlGroup && ITEM) {
   dlTrigger.addEventListener('click', e => { e.stopPropagation(); openDownloadModalForCurrent(); });
   // FAQ answer for "how do I download as ICO" ships its own button — reuses
   // the same download path as the (easy-to-miss) dropdown item.
-  document.getElementById('btn-faq-download-ico')?.addEventListener('click', () => downloadAsIco(ITEM, currentFile()));
+  btnFaqIco?.addEventListener('click', () => {
+    if (squareIcoOnly && currentWide) return;
+    downloadAsIco(ITEM, currentFile());
+  });
 }
 
 // ── Report outdated ──

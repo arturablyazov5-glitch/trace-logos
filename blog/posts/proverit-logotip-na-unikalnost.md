@@ -49,17 +49,19 @@ tags_en: Logo, Law, Trademark
 
 ---EN---
 
-Coming up with or generating a logo is only half the job. Before printing it on a sign, a website, and [business cards](../logotip-dlya-vizitki/), it's worth making sure the mark is truly yours and doesn't resemble anyone else's. Otherwise you can invest in a brand and then get a claim from the owner of a similar mark, or discover that a dozen companies already wear the same logo. And this check isn't bureaucracy: uniqueness is the very property a logo exists for, since its task is to distinguish you from others.
+A logo can feel original and still share its outline with another brand. Start with a visual search, then check trademark records in the markets where you plan to use the logo.
 
-:::warning Not legal advice
-This is an overview of self-check methods, not legal advice. For registering a mark and in disputed cases, consult a trademark attorney — they'll run a full search of official databases.
-:::
+1. **Run a reverse image search.** Upload the finished logo and a version with the name removed. Check whether the standalone symbol brings up closer matches.
+2. **Compare the shapes.** Put the strongest matches side by side in black and white. Look for the same silhouette, proportions and arrangement of parts.
+3. **Search official trademark registers.** Check the image and the brand name in [WIPO’s Global Brand Database](https://www.wipo.int/en/web/global-brand-database/index) and the official registers for your target markets. Record the territories, goods or services and status of any close matches.
+
+Visual search uncovers lookalikes. Assessing whether you can use or register the mark calls for a legal review of the relevant markets, goods and services.
 
 ## Why check at all
 
-Before breaking down how to check, it's worth seeing what skipping this step threatens — and it threatens from several sides at once. There's conflict risk: if your mark resembles someone else's registered [trademark](../logotip-i-tovarnyj-znak-raznica/) in the same field, you risk a claim and losing your brand investment. There's registration impossibility: a similar mark simply won't pass registration, and without it a brand isn't protected (how registration works, in [how to register a logo](../kak-zaregistrirovat-logotip/)). There's loss of recognizability: if others wear the same mark, your brand won't stand out from them — and standing out is the point of a logo, see [what a logo is](../chto-takoe-logotip/). And there's reputation: an accusation of copying, even accidental, hurts trust. All four threats are removed by one habit — checking the mark before launch, not after — and it's done in three steps.
+Before breaking down how to check, it's worth seeing what skipping this step threatens — and it threatens from several sides at once. There's conflict risk: if your mark resembles someone else's registered [trademark](../logotip-i-tovarnyj-znak-raznica/) in the same field, you risk a claim and losing your brand investment. An earlier mark may also create obstacles to registration. See [how trademark registration works](../kak-zaregistrirovat-logotip/). There's loss of recognizability: if others wear the same mark, your brand won't stand out from them — and standing out is the point of a logo, see [what a logo is](../chto-takoe-logotip/). And there's reputation: an accusation of copying, even accidental, hurts trust. Checking the mark before launch gives you time to investigate close matches.
 
-To understand why this isn't idle caution, it's enough to imagine an ordinary scenario. A company works under a new mark for a year — prints a sign and business cards, sets up social, builds recognizability — and then gets a letter from another brand's lawyers with a similar registered mark in the same niche. Then there are two paths, and both are expensive: either litigate, or change the logo and all the recognizability built under it. And the most galling part — almost all of this is caught by half an hour of checking before launch. That's exactly why it's done at the start, not when the mark is already on a building.
+To understand why this isn't idle caution, it's enough to imagine an ordinary scenario. A company works under a new mark for a year — prints a sign and business cards, sets up social, builds recognizability — and then gets a letter from another brand's lawyers with a similar registered mark in the same niche. Then there are two paths, and both are expensive: either litigate, or change the logo and all the recognizability built under it. And the most galling part — an early search could have surfaced the closest matches. That's exactly why it's done at the start, not when the mark is already on a building.
 
 ## Step 1. Reverse image search
 
@@ -67,7 +69,7 @@ The first step is the fastest: to find visual twins. For this you upload your lo
 
 ## Step 2. Trademark database check
 
-A reverse search finds visual matches, while legal ones — only trademark databases, state registries of registered marks. In them you check similar images in your class of goods and services, similar names if the logo is textual, and the status — whether the mark is active and who owns it. There's an important nuance here that surprises many: similarity is assessed **within a class**, that is, a field of activity. The same symbol can be legally used in different, non-overlapping niches, so "something similar already exists somewhere" isn't a problem in itself — the problem is if the similar one is in your class. The logo vs trademark difference is covered in [logo vs trademark](../logotip-i-tovarnyj-znak-raznica/).
+A reverse search finds visual matches, while legal ones — only trademark databases, state registries of registered marks. Look for similar images and names, then check the goods and services, territory, owner and status for each close result. A trademark class helps narrow the search. A qualified review can assess whether the goods or services are related across classes. The logo vs trademark difference is covered in [logo vs trademark](../logotip-i-tovarnyj-znak-raznica/).
 
 ## Step 3. Checking for accidental similarity
 

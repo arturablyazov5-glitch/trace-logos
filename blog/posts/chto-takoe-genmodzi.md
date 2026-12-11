@@ -64,35 +64,19 @@ Genmoji — самое большое изменение в мире эмод�
 
 ---EN---
 
-For half a century emoji were a closed club: new symbols are approved by the Unicode Consortium, the process takes years, and wishes like "a capybara in a hat" would never pass. In 2024 [Apple](../../logos/tech/apple/) broke the monopoly: the **Genmoji** feature generates a personal emoji from a text description right on the phone. Here's how it works, the compatibility catch, and what Genmoji mean for the future of emoji.
-
-:::note TL;DR
-**Genmoji** is an Apple Intelligence feature (iOS 18.2+): describe a picture in words ("a dinosaur on a skateboard", "a laughing avocado") — an on-device model generates an emoji-like image in the style of Apple's emoji. Technically it's **not an emoji but a sticker image**: it's not in Unicode, and on older devices and Android it arrives as a picture, not a character. Compatible hardware required (iPhone 15 Pro and newer).
-:::
+Genmoji creates a custom, emoji-sized image from a description in Apple Intelligence. You might ask for a cat in a spacesuit or start with a person from your photo library. An ordinary emoji such as 😊 travels as a standardized Unicode character. A Genmoji travels as an image that compatible apps can display inline with text.
 
 ## How to create a Genmoji
 
-1. Open the emoji keyboard in any input field (Messages, Notes, etc.) on an iPhone with iOS 18.2+ and Apple Intelligence enabled.
-2. Type a description into the emoji search — say, "cat in a spacesuit" — and tap "Create Genmoji".
-3. The model offers several variants; swipe and pick. You can refine the description — "ginger cat", "smiling".
-4. Genmoji can also be built from photos of people in your library — producing an emoji-style character resembling a specific person (a relative of the Memoji mechanic).
-5. The finished Genmoji inserts into text, works as a tapback reaction and lives in your stickers section — the same logic as Telegram stickers.
+1. Open the emoji keyboard in a supported app such as Messages on an iPhone with Apple Intelligence turned on.
+2. Tap the Genmoji button and describe the image you want, for example “a cat in a spacesuit.”
+3. Swipe through the results and tap Add when you find one you like.
 
-Generation is on-device, with no descriptions sent to the cloud — which is why the supported-device list starts at the "Pro" tier: the model needs the horsepower.
+Check the device, software, language and region requirements in [Apple Support](https://support.apple.com/en-us/121115). Apple’s [iPhone guide](https://support.apple.com/guide/iphone/create-your-own-emoji-with-genmoji-iph4e76f5667/27/ios/27) shows the creation steps.
 
-## The main catch: it's not an emoji
+## How Genmoji displays in other apps
 
-A real emoji is a **Unicode character**: 😊 has a code identical on every device on the planet, while each vendor draws its own artwork — we explain [how that works](../pochemu-emodzi-otobrazhayutsya-po-raznomu/) separately. Genmoji aren't in Unicode and never will be — they're images Apple packs into text in a special way:
-
-| | Regular emoji | Genmoji |
-| --- | --- | --- |
-| Technically | a Unicode character | a generated image |
-| On new iPhones | a character in the line | "like an emoji" in the line |
-| On older iPhones/Macs | a character | an image or text with an attachment |
-| On Android/Windows | a character (own artwork) | a plain image attachment |
-| In search, copy-paste | full-fledged text | an image |
-
-The practical consequence: in iPhone↔iPhone chats (on fresh versions) a Genmoji looks magical — embedded in the line like a real emoji. In mixed chats it arrives as a **picture**: not inline but as an attachment. Trivial for personal chats; [business etiquette](../emodzi-v-delovoj-perepiske/) is a reason not to overuse it at work.
+With Unicode emoji, each platform draws the same character in its own style. A Genmoji has its own artwork, so the receiving app needs to handle that image. Supporting apps can place it inline. Other apps may show it as an image, display its description or omit it, depending on how they handle the message. Apple explains these fallback options in [its guide for app developers](https://developer.apple.com/videos/play/wwdc2024/10220/).
 
 ## Why Apple did it and what it changes
 

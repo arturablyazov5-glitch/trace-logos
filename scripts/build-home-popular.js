@@ -39,6 +39,7 @@ const OUT_I18N    = path.join(ROOT, 'logos', '_popular.json');
 const MANIFEST    = path.join(ROOT, 'logos', 'manifest.json');
 const DRY_RUN     = process.argv.includes('--dry-run');
 
+const downloads = JSON.parse(fs.readFileSync(path.join(ROOT, 'logos/download-stats.json'), 'utf8')).downloads;
 const COUNT       = 24;   // 6 cols × 4 rows on the homepage grid
 const TRACK_URL   = 'https://wezryybxxwicysnbmhkz.supabase.co/functions/v1/track';
 
@@ -92,6 +93,10 @@ async function refreshSnapshot() {
 
 // ── Card markup (mirrors the original hand-written homepage cards) ──────────
 function cardHtml(pick) {
+  const count = downloads[pick.figma] ?? 0;
+  const countText = count >= 1000
+    ? `${Math.round(count / 100) / 10}<span data-i18n="downloadsThousands">к</span>`
+    : String(count);
   // Same rule as buildCard()/static-grid: `thumb` swaps the tile image only.
   const file  = pick.thumb || pick.file;
   const isSvg = assetExt(file) === 'svg';
@@ -108,7 +113,10 @@ function cardHtml(pick) {
   }
   return `        <a class="logo-card" href="${esc(pick.url)}">
           ${media}
-          <span class="logo-card-name">${esc(pick.name)}</span>
+          <span class="logo-card-copy">
+            <span class="logo-card-name">${esc(pick.name)}</span>
+            <span class="logo-card-downloads">${countText} <span data-i18n="downloadsLabel">скачиваний</span></span>
+          </span>
         </a>`;
 }
 

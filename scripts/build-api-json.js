@@ -114,6 +114,8 @@ function buildEntry(item, catSlug, catName, includeCategorySlug, includeAbout) {
   const entry = {
     name:      item.name,
     ...(item.name_en ? { name_en: item.name_en } : {}),
+    ...(item.alt_name ? { alt_name: item.alt_name } : {}),
+    ...(item.alt_name_en ? { alt_name_en: item.alt_name_en } : {}),
     tags:      item.tags || '',
     url:       `${BASE_URL}${url}`,
     dateAdded: item.dateAdded,

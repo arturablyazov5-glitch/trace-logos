@@ -101,36 +101,21 @@ SVG перетащили или вставили из буфера → при�
 
 ---EN---
 
-You're building a mockup — the client's logo in the header, bank icons in the payment methods, a partner mark in the footer. A trivial operation, seemingly — yet this is exactly where blurry raster crops with white backgrounds sneak into files. Here's how to insert logos into [Figma](../../logos/design/figma/) properly: vector, recolorable and light.
+Use the same SVG for all three methods below. For example, open the [Lenovo card](../../logos/tech/lenovo/) and choose the wide wordmark. In Figma, the quickest way to check the import is to select a shape inside the logo and enter vector edit mode. Anchor points show you have an editable path.
 
-:::note TL;DR
-The right way is **SVG**: drag the file into [Figma](../../logos/design/figma/), or copy SVG code and hit Ctrl+V — the logo lands as an editable vector. PNG is for when no vector exists. Repeated logos should become components.
-:::
+## Method 1. Drag the SVG file onto the canvas
 
-## Method 1. Drag an SVG file
+Click **Download SVG** on the logo card, then drag the file from your downloads folder onto the canvas. Expand the imported layer in Layers, select a child shape and double-click it to check its anchor points.
 
-Downloaded an SVG? Drag it from the folder onto the canvas. It unfolds into a true vector object: a group of shapes, each with its own fills.
+## Method 2. Paste the SVG content
 
-What you get:
+Click **Copy SVG** for the same variant, or open the SVG in a text editor and copy the full markup from `<svg>` to `</svg>`. Focus the Figma canvas and press Cmd+V on Mac or Ctrl+V on Windows. Select a path in the pasted logo and check that its fill is a color rather than an image fill. [Figma’s guide to copying SVG](https://help.figma.com/hc/en-us/articles/360040030374-Copy-assets-between-design-tools) covers pasting markup from the clipboard.
 
-- **Lossless scaling** — 16 pixels or full-screen, equally crisp.
-- **Recoloring** — select shapes and change the fill: a white version for a dark footer takes two seconds.
-- **A light file** — vectors don't bloat the document the way stacks of PNGs do.
+## Method 3. Insert the SVG from the Trace Logo’s plugin
 
-## Method 2. Paste SVG code from the clipboard
+Open the [Trace Logo’s plugin](https://www.figma.com/community/plugin/1643124536537861799/trace-logos), search for the same brand and choose the same SVG variant. Click its preview to insert it on the canvas. Open the inserted layer in Layers and select a vector path. Change its fill, then undo the change to restore the brand color.
 
-Even faster: if a source offers SVG code (a "copy SVG" button in catalogs, code from DevTools), paste it straight onto the canvas with Ctrl+V/Cmd+V. [Figma](../../logos/design/figma/) recognizes SVG markup in the clipboard and expands it into a vector. No file on disk needed.
-
-This pairs perfectly with logo catalogs: every brand in [ours](../../logos/) has a copy-SVG button — click there, Ctrl+V in [Figma](../../logos/design/figma/), done.
-
-## Method 3. PNG — when there's no choice
-
-A PNG drags in the same way but lands as an image: no recoloring, no clean enlargement. Justified when:
-
-- the logo exists only in raster (a legacy brand, a photo of signage);
-- you specifically need the raster look (an app screenshot in a mockup).
-
-Hygiene: take the PNG at 2× its mockup size minimum, and always with a transparent background — see [the transparency article](../logotip-s-prozrachnym-fonom/) for why.
+If the source only has a PNG, import the largest transparent image you can get. In Figma it will have an image fill and cannot be edited point by point. See the [guide to transparent logos](../logotip-s-prozrachnym-fonom/) for export tips.
 
 ## Logos as components
 
@@ -187,6 +172,6 @@ The structure pays off at the first client rebrand: swapping the master updates 
 
 ## In short
 
-Drag or paste the SVG → componentize if repeated → align by height → export back as SVG. Raster only when a vector doesn't exist in nature.
+Import the SVG as a file, paste its markup, or insert it with the Trace Logo’s plugin. Once you can edit its paths, turn repeated logos into components and export SVG for handoff.
 
 The quick vector source is our [logo catalog](../../logos/): hundreds of brands in SVG with one-click code copy — then Ctrl+V into [Figma](../../logos/design/figma/). For emoji in mockups there's a [separate catalog](../../emoji/) with high-res Apple and Google PNGs.

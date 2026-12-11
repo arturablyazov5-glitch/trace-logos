@@ -101,6 +101,7 @@ const STEPS = [
   { file: 'build-tools-headers.js',        label: 'Единый хедер на страницах tools/*' },
   { file: 'build-extension-zip.js',        label: 'Zip + version.json + чейнджлог для tools/extensions/*/ — после хедера, до EN-зеркала' },
   { file: 'build-en-pages.js',             label: 'EN-зеркало (/en/) — обязательно после всех HTML-билдеров выше' },
+  { file: 'build-mcp.js',                  label: 'MCP: двуязычная страница и промо на главной' },
   { file: 'build-es-pages.js',             label: 'Испанские и португальские страницы логотипов и эмодзи' },
   { file: 'test-en-landings.js',           label: 'Тест EN-лендингов: EN-пары tools/landing-en/, без кириллицы, hreflang, canonical, FAQ — сразу после EN-зеркала' },
   { file: 'test-html.js',                  label: 'Тесты разметки: плейсхолдеры, JSON-LD, title/description/canonical/h1, hreflang — после всех страниц' },

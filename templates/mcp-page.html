@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}} · Trace Logos</title>
+  <meta name="description" content="{{description}}">
+  <link rel="canonical" href="https://trace-logos.ru/mcp/">
+  {{hreflang}}
+  <link rel="icon" href="/favicon.ico" sizes="32x32 16x16">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Trace Logos">
+  <meta property="og:title" content="{{title}} · Trace Logos">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:url" content="https://trace-logos.ru/mcp/">
+  <meta property="og:image" content="https://trace-logos.ru/assets/og/home.png">
+  <meta property="og:locale" content="ru_RU">
+  <link rel="stylesheet" href="/css/seo-page.bundle.css">
+  <link rel="stylesheet" href="/css/page-bg.css">
+  <link rel="stylesheet" href="/assets/fonts/inter.css">
+  <link rel="stylesheet" href="/css/landing-type.css">
+  <link rel="stylesheet" href="/css/mcp.css">
+{{> metrika}}
+</head>
+<body class="mcp-landing">
+{{> nav-header}}
+<main class="mcp-page">
+  <header class="mcp-hero" id="connect" data-endpoint="{{endpoint}}" data-authentication="{{authentication}}">
+    {{orbit}}
+    <div class="mcp-hero-copy">
+      <h1>{{heroHeading}} <span>{{headingAccent}}</span></h1>
+      <p class="mcp-lead">{{description}}</p>
+      <div class="mcp-connect-card">
+        <div class="mcp-connect-head">
+          <div class="mcp-clients" aria-label="{{clientsLabel}}">{{clients}}<button type="button" class="mcp-client" data-client="other" aria-pressed="false" aria-controls="mcp-agent-prompt">{{otherClients}}</button></div>
+          <a id="mcp-client-docs" href="https://developers.openai.com/codex/mcp">{{docs}}</a>
+        </div>
+        {{prompt}}
+      </div>
+      {{> hero-alt-nav}}
+    </div>
+  </header>
+
+  <section class="mcp-section mcp-demonstration" id="demo" aria-labelledby="demo-heading">
+    <div class="mcp-section-head"><h2 id="demo-heading">{{demoHeading}}</h2></div>
+    <div class="mcp-scenarios" role="tablist" aria-label="{{scenarioLabel}}">{{tabs}}</div>
+    {{scenarios}}
+  </section>
+
+  <section class="mcp-section" aria-labelledby="catalog-heading">
+    <div class="mcp-section-head"><h2 id="catalog-heading">{{catalogHeading}}</h2></div>
+    {{catalog}}
+  </section>
+
+  <section class="mcp-section mcp-pricing" aria-labelledby="pricing-heading">
+    <div class="mcp-section-head"><h2 id="pricing-heading">{{pricingHeading}}</h2></div>
+    {{plans}}
+  </section>
+
+  <section class="faq-section" aria-labelledby="faq-title">
+    <h2 class="faq-title" id="faq-title">{{faqTitle}}</h2>
+    <div class="faq-list">{{faq}}</div>
+  </section>
+
+</main>
+{{> site-footer}}
+<script type="module" src="/js/mcp-page.min.js"></script>
+</body>
+</html>

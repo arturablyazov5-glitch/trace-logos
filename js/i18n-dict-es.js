@@ -1,6 +1,9 @@
 // Traducciones al español. Los textos y las funciones deben mantener la paridad con los otros diccionarios.
 
 export const DICT = {
+  relatedMore: 'Mostrar más',
+  downloadsLabel: 'descargas',
+  downloadsThousands: 'k',
   // ── LABELS ───────────────────────────────────────────────
   copySvg:        "Copiar SVG",
   copyPng:        "Copiar PNG",

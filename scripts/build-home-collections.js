@@ -92,8 +92,22 @@ function pickLogos(logos, matches, excludedSlugs = []) {
   return picked;
 }
 
-function thumbnailPath(logo) {
+function readThumbnails() {
+  const { categories } = JSON.parse(fs.readFileSync(path.join(ROOT, 'logos/manifest.json'), 'utf8'));
+  const thumbnails = new Map();
+  for (const category of categories) {
+    const { items } = JSON.parse(fs.readFileSync(path.join(ROOT, 'logos/categories', path.basename(category.file)), 'utf8'));
+    for (const { file, thumb } of items) {
+      if (file && thumb) thumbnails.set(file, thumb);
+    }
+  }
+  return thumbnails;
+}
+
+function thumbnailPath(logo, thumbnails) {
   const asset = (logo.svgUrl || logo.pngUrl || '').replace(BASE_URL, '');
+  const thumb = thumbnails.get(decodeURIComponent(asset.split('/').pop()));
+  if (thumb) return `/assets/logos/${/\.svg$/i.test(thumb) ? 'svgs' : 'pngs'}/${encodeURIComponent(thumb)}`;
   if (logo.svgUrl || !logo.pngUrl) return asset;
   const preview = asset.replace('/pngs/', '/previews/').replace(/\.png$/i, '.webp');
   return fs.existsSync(path.join(ROOT, preview)) ? preview : asset;
@@ -110,10 +124,11 @@ function main() {
     );
   }
 
+  const thumbnails = readThumbnails();
   const tiles = collections.map(c => {
     const picked = pickLogos(logos, c.match, c.exclude);
     const preview = picked.slice(0, 4).map(logo =>
-      `<img src="${thumbnailPath(logo)}" alt="" width="20" height="20" loading="lazy">`
+      `<img src="${thumbnailPath(logo, thumbnails)}" alt="" width="20" height="20" loading="lazy">`
     ).join('');
     const more = picked.length > 4
       ? `<span class="catalog-cat-more" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="3" x2="8" y2="13"/><line x1="3" y1="8" x2="13" y2="8"/></svg></span>`

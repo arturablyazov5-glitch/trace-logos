@@ -150,7 +150,7 @@ export async function initHeroShuffle() {
   // вместо scroll-листенера: событийный, не считает геометрию на каждый кадр
   // скролла. threshold: 0 — «хотя бы 1px виден» достаточно, чтобы не резать
   // анимацию из-за пограничного кадра на границе вьюпорта.
-  const heroEl = logoEl.closest('.hero');
+  const heroEl = logoEl.closest('.hero, .mcp-hero');
   let heroVisible = true; // до первого колбэка наблюдателя считаем видимым — не гасим анимацию на старте
   if (heroEl && 'IntersectionObserver' in window) {
     new IntersectionObserver(

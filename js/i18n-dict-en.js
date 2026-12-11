@@ -15,6 +15,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const DICT = {
+  relatedMore: 'Show more',
+  downloadsLabel: 'downloads',
+  downloadsThousands: 'k',
   // ── LABELS ───────────────────────────────────────────────
   copySvg:        'Copy SVG',
   copyPng:        'Copy PNG',
@@ -254,7 +257,7 @@ export const DICT = {
   footerEmojiCopyright: 'Apple, Google and Microsoft emoji are owned by their respective copyright holders and shown for informational purposes.',
 
   // ── Site footer (templates/partials/site-footer.html) ────
-  footerAbout:          'Open library of logos and emoji. Free, no signup, open source.',
+  footerAbout:          'Open library of logos and emoji. Free, no signup, open source',
   footerColCatalog:     'Catalog',
   footerColCollections: 'Collections',
   footerColTools:       'Tools',

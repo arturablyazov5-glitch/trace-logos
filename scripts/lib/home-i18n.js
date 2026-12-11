@@ -71,8 +71,6 @@ const PAIRS = [
   [`aria-label="Поиск по логотипам и эмодзи"`, `aria-label="Search logos and emoji"`],
   [`aria-label="Результаты поиска"`, `aria-label="Search results"`],
   [`type="submit">Найти</button>`, `type="submit">Find</button>`],
-  [`>или</span>`, `>or</span>`],
-  [`>Перейти сразу в библиотеку</a>`, `>Go straight to the library</a>`],
 
   // ── Section: Popular ────────────────────────────────────────────────────
   [`>Популярные логотипы</h2>`, `>Popular logos</h2>`],
