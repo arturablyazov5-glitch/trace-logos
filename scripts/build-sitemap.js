@@ -28,7 +28,8 @@ const { encodeUrlPath } = require('./lib/url-path');
 const { LANDINGS } = require('./lib/en-landings');
 const { localizedLogoItems } = require('./lib/localized-logo-pages');
 const { emojiCategoryPaths } = require('./build-emoji-category-pages');
-const { catalogPaths, blogPaths, sourceBlogPosts, sections, sitePageFile } = require('./lib/localized-site');
+const { LANGS, DEFAULT } = require('./lib/en-transform');
+const { catalogPaths, mcpPath, blogPaths, sourceBlogPosts, sections, sitePageFile } = require('./lib/localized-site');
 
 const BASE_URL = 'https://trace-logos.ru';
 const ROOT     = path.resolve(__dirname, '..');
@@ -36,11 +37,11 @@ const DRY_RUN  = process.argv.includes('--dry-run');
 const sourcePosts = sourceBlogPosts(ROOT);
 const translatedBlogPaths = blogPaths(ROOT, sourcePosts);
 const localizedCommon = [
-  ...catalogPaths, ...emojiCategoryPaths, ...localizedLogoItems(ROOT).keys(),
+  ...catalogPaths, mcpPath, ...emojiCategoryPaths, ...localizedLogoItems(ROOT).keys(),
   ...sections.filter(url => !isNoIndex(sitePageFile(url, '', ROOT))),
 ];
-const localizedPaths = Object.fromEntries(Object.entries(translatedBlogPaths).map(([lang, blogs]) =>
-  [lang, new Set([...localizedCommon, ...blogs])]));
+const localizedPaths = Object.fromEntries(LANGS.filter(lang => lang !== DEFAULT && lang !== 'en').map(lang =>
+  [lang, new Set([...localizedCommon, ...(translatedBlogPaths[lang] ?? [])])]));
 const TODAY    = new Date().toISOString().slice(0, 10);
 const IMAGE_NS = 'http://www.google.com/schemas/sitemap-image/1.1';
 
@@ -146,7 +147,7 @@ function main() {
   // (см. templates/credits-page.html). Вернуть строку, когда снимем noindex.
   pushPage(`${BASE_URL}/partnership/`, 'yearly', '0.4');
   pushPage(`${BASE_URL}/developers/`, 'monthly', '0.5');
-  pushPage(`${BASE_URL}/mcp/`, 'monthly', '0.6');
+  pushPage(`${BASE_URL}${mcpPath}`, 'monthly', '0.6');
   pushPage(`${BASE_URL}/terms/`,  'yearly',  '0.3');
   pushPage(`${BASE_URL}/consent/`, 'yearly', '0.3');
   pushPage(`${BASE_URL}/icons/`,  'monthly', '0.5');
@@ -204,7 +205,7 @@ function main() {
   });
 
   if (DRY_RUN) {
-    console.log(`[dry-run] sitemap.xml → es:${localizedPaths.es.size} pt-br:${localizedPaths['pt-br'].size}`);
+    console.log(`[dry-run] sitemap.xml → ${Object.entries(localizedPaths).map(([lang, paths]) => `${lang}:${paths.size}`).join(' ')}`);
     return;
   }
   for (const [locale, routes] of Object.entries(localizedPaths)) {
@@ -233,7 +234,8 @@ function main() {
   fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), index, 'utf8');
 
   const total = pageEntries.length + logoEntries.length + emojiEntries.length + enEntries.length + Object.values(localizedEntries).reduce((sum, entries) => sum + entries.length, 0);
-  console.log(`✓ sitemap.xml (index) → pages:${pageEntries.length} logos:${logoEntries.length} emoji:${emojiEntries.length} en:${enEntries.length} es:${localizedEntries.es.length} pt-br:${localizedEntries['pt-br'].length}  total ${total} URLs`);
+  const localizedCounts = Object.entries(localizedEntries).map(([lang, entries]) => `${lang}:${entries.length}`).join(' ');
+  console.log(`✓ sitemap.xml (index) → pages:${pageEntries.length} logos:${logoEntries.length} emoji:${emojiEntries.length} en:${enEntries.length} ${localizedCounts}  total ${total} URLs`);
 }
 
 main();

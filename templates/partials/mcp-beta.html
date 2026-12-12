@@ -1,0 +1,28 @@
+<section class="mcp-beta" aria-labelledby="mcp-beta-title" hidden>
+  <span class="mcp-beta-brand" aria-hidden="true">
+    <img src="/assets/brand/logo.svg" width="48" height="48" alt="">
+    <span class="mcp-beta-price">0&nbsp;₽</span>
+  </span>
+  <div class="mcp-beta-copy">
+    <h2 id="mcp-beta-title" data-i18n="mcpBetaTitle">Логотипы и эмодзи прямо в чате с ИИ</h2>
+    <p class="mcp-beta-free">
+      <span class="mcp-beta-gift" aria-hidden="true">🎁</span>
+      <span data-i18n="mcpBetaFree">200 материалов в месяц бесплатно</span>
+    </p>
+  </div>
+  <a class="mcp-beta-link" href="/mcp/#connect">
+    <span data-i18n="mcpBetaAction">Попробовать MCP</span>
+    {{> mcp-plan-providers}}
+  </a>
+  <button class="mcp-beta-close" type="button" aria-label="Скрыть баннер" data-i18n-aria="thBannerCloseAria"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
+</section>
+<script>
+  (() => {
+    const banner = document.currentScript.previousElementSibling;
+    document.body.append(banner);
+    banner.hidden = false;
+    banner.querySelector('.mcp-beta-close').addEventListener('click', () => {
+      banner.hidden = true;
+    });
+  })();
+</script>

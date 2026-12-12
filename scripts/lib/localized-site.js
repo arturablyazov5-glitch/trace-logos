@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { BASE_ORIGIN, hreflangBlock } = require('./en-transform');
+const { BASE_ORIGIN, LANGS, DEFAULT, bakeI18n, hreflangBlock } = require('./en-transform');
 const { localizedLogoItems } = require('./localized-logo-pages');
 const { loadLocalizedPosts } = require('./blog-locales');
 const { sectionPaths } = require('./localized-collections-tools');
@@ -8,12 +8,13 @@ const { emojiCategoryPaths } = require('../build-emoji-category-pages');
 
 const ROOT = path.join(__dirname, '../..');
 const LANG_INFO = {
-  es: { hreflang: 'es', inEnglish: 'En inglés' },
-  'pt-br': { hreflang: 'pt-BR', inEnglish: 'Em inglês' },
+  es: { inEnglish: 'En inglés' },
+  'pt-br': { inEnglish: 'Em inglês' },
 };
+const mcpPath = '/mcp/';
 const catalogPaths = ['/', '/logos/', '/emoji/'];
 const sections = sectionPaths();
-const navigationPaths = new Set([...catalogPaths, ...emojiCategoryPaths, ...sections]);
+const navigationPaths = new Set([...catalogPaths, ...emojiCategoryPaths, ...sections, mcpPath]);
 const englishFiles = new Map();
 let nestedRoutes;
 
@@ -42,8 +43,8 @@ function localizedRuntime(lang) {
 function localizedHreflang(url) {
   const ruUrl = BASE_ORIGIN + url;
   const enUrl = BASE_ORIGIN + '/en' + url;
-  const localized = Object.entries(LANG_INFO).map(([code, { hreflang }]) =>
-    `<link rel="alternate" hreflang="${hreflang}" href="${BASE_ORIGIN}/${code}${url}">`);
+  const localized = LANGS.filter(code => code !== DEFAULT && code !== 'en').map(code =>
+    `<link rel="alternate" hreflang="${Intl.getCanonicalLocales(code)[0]}" href="${BASE_ORIGIN}/${code}${url}">`);
   return [hreflangBlock(ruUrl, enUrl), ...localized].join('\n  ');
 }
 
@@ -80,7 +81,7 @@ function catalogDestination(url, lang) {
 }
 
 function localizeSiteLinks(html, lang) {
-  const { inEnglish } = LANG_INFO[lang];
+  const inEnglish = LANG_INFO[lang]?.inEnglish || new Intl.DisplayNames(lang, { type: 'language' }).of('en');
   return html.replace(/(<(?:a|form)\b[^>]*?\s(?:href|action))="(\/(?!\/)[^"]*)"/g, (original, attr, href) => {
     const sourcePath = href.replace(/^\/en\//, '/');
     const url = decodeURI(sourcePath.split(/[?#]/, 1)[0]);
@@ -95,7 +96,22 @@ function localizeSiteLinks(html, lang) {
   });
 }
 
+function localizedMirror(html, dictionary, url, code, closeMenu = dictionary.detailCloseAriaLabel) {
+  const locale = new Intl.Locale(code);
+  const { language, region } = locale.maximize();
+  const translated = html
+    .replace('<html lang="en"', `<html lang="${locale.baseName}"`)
+    .replace("<script>window.__LANG__='en';</script>", localizedRuntime(code))
+    .replace(/i18n-dict-(?:ru|en)\.min\.js/g, `i18n-dict-${code}.min.js`)
+    .replace(/content="(?:ru_RU|en_US)"/g, `content="${language}_${region}"`)
+    .replace(/((?:rel="canonical" href|property="og:url" content)="https:\/\/trace-logos\.ru)\/en\//g, `$1/${code}/`)
+    .replace(/\balt="Logo /g, 'alt="Logotipo de ')
+    .replace('aria-label="Закрыть меню"', `aria-label="${closeMenu}"`);
+  return localizeSiteLinks(bakeI18n(withLocalizedAlternates(translated, url), dictionary), code)
+    .replace('</head>', '  <link rel="stylesheet" href="/css/localized-links.css">\n</head>');
+}
+
 module.exports = {
-  catalogPaths, blogPaths, sourceBlogPosts, sections, localizedRuntime, localizedHreflang,
-  withLocalizedAlternates, localizeSiteLinks, sitePageFile,
+  catalogPaths, mcpPath, blogPaths, sourceBlogPosts, sections, localizedRuntime, localizedHreflang,
+  withLocalizedAlternates, localizeSiteLinks, localizedMirror, sitePageFile,
 };

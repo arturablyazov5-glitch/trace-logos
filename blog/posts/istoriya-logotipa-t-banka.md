@@ -41,7 +41,7 @@ tags_en: Logo Histories, Branding, Banks
 
 Осенью 2020 года [Яндекс](../../logos/search/yandex/) договаривался о покупке группы за $5,5 млрд — сделка сорвалась на финальной стадии, а котировки продолжили расти уже без всяких поглощений. В августе 2021‑го капитализация TCS Group впервые превысила $20 млрд: онлайн‑банк стоил дороже [ВТБ](../../logos/bank/vtb/) — второго банка страны по активам. Для сравнения масштаба амбиций: основатель публично рассуждал о будущей оценке в $1 трлн
 
-Знак к этому моменту систематизировали: минималистичный щит‑плашка + название сервиса, единая типографика — по той же логике, по которой [строит знаки своих сервисов Яндекс](../ekosistema-yandeksa-logotipy/). Сегодня в каталоге видна вся семья [экосистемы](../../logos/ecosystem/tinkoff/): [Т‑Инвестиции](../../logos/bank/tinvestments/), [Т‑Мобайл](../../logos/bank/tmobile/), [Т‑Бизнес](../../logos/bank/tbusiness/) — щит один, содержимое меняется.
+Знак к этому моменту систематизировали: минималистичный щит‑плашка + название сервиса, единая типографика — по той же логике, по которой [строит знаки своих сервисов Яндекс](../ekosistema-yandeksa-logotipy/). Сегодня в каталоге видна вся семья [экосистемы](../../logos/ecosystem/tinkoff/): [Т‑Инвестиции](../../logos/bank/tinvestments/), [Т‑Мобайл](../../logos/telecom/tmobile/), [Т‑Бизнес](../../logos/bank/tbusiness/) — щит один, содержимое меняется.
 
 ## Анатомия щита: как устроен знак
 
@@ -125,7 +125,7 @@ In the late 2010s [Tinkoff](../../logos/bank/tbank/) stopped being just a bank. 
 
 In the fall of 2020 [Yandex](../../logos/search/yandex/) negotiated to buy the group for $5.5bn — the deal collapsed at the final stage, and the stock kept climbing without any acquisition. In August 2021 TCS Group's capitalization crossed $20bn for the first time: the online bank was worth more than [VTB](../../logos/bank/vtb/), the country's second-largest bank by assets. For a sense of ambition: the founder publicly mused about a future $1 trillion valuation.
 
-By then the mark had been systematized: a minimal shield badge + the service name, one typographic voice — the same logic [Yandex uses for its service marks](../ekosistema-yandeksa-logotipy/). The whole [ecosystem](../../logos/ecosystem/tinkoff/) family is visible in the catalog: [T-Investments](../../logos/bank/tinvestments/), [T-Mobile](../../logos/bank/tmobile/), [T-Business](../../logos/bank/tbusiness/) — one shield, changing contents.
+By then the mark had been systematized: a minimal shield badge + the service name, one typographic voice — the same logic [Yandex uses for its service marks](../ekosistema-yandeksa-logotipy/). The whole [ecosystem](../../logos/ecosystem/tinkoff/) family is visible in the catalog: [T-Investments](../../logos/bank/tinvestments/), [T-Mobile](../../logos/telecom/tmobile/), [T-Business](../../logos/bank/tbusiness/) — one shield, changing contents.
 
 ## Anatomy of the shield: how the mark works
 

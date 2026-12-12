@@ -71,7 +71,7 @@ a { color: inherit; }
 .home-search { position: relative; max-width: 620px; margin: 0 auto; z-index: 20; }
 .search-form { display: flex; gap: 8px; }
 .search-field {
-  position: relative; flex: 1; display: flex; align-items: center;
+  position: relative; flex: 1; min-width: 0; display: flex; align-items: center;
   background: #161616; border: 0; border-radius: 14px;
   transition: box-shadow .15s;
 }
@@ -79,9 +79,10 @@ a { color: inherit; }
 .search-field svg { position: absolute; left: 16px; opacity: 0.5; pointer-events: none; }
 .search-input {
   flex: 1; background: transparent; border: 0; outline: 0; color: var(--text);
-  font-family: inherit; font-size: 16px; padding: 15px 16px 15px 46px; width: 100%;
+  font-family: inherit; font-size: 16px; padding: 15px 16px 15px 46px; width: 100%; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.search-input::placeholder { color: var(--text-dim); }
+.search-input::placeholder { color: var(--text-dim); text-overflow: ellipsis; }
 .search-input::-webkit-search-cancel-button { display: none; }
 .search-submit {
   background: var(--text); color: #0a0a0a; border: 0; border-radius: 14px;
@@ -136,6 +137,10 @@ a { color: inherit; }
   white-space: nowrap; transition: color .15s;
 }
 .section-link:hover { color: var(--accent); }
+
+@media (max-width: 640px) {
+  .catalog-cats > .catalog-cat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 
 /* ── Popular logos grid ── */
 .logo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }

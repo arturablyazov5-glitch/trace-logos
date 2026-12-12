@@ -1,5 +1,7 @@
 /* Shared MCP launch styles for the landing and the homepage. */
-.mcp-page, .mcp-promo {
+@import url("./mcp-plan-providers.css");
+
+.mcp-page {
   --mcp-ink: var(--text-0);
   --mcp-copy: var(--text-2);
   --mcp-line: var(--border-base, var(--border));
@@ -13,8 +15,8 @@
 }
 .mcp-page { width: min(100% - 64px, 1168px); margin-inline: auto; }
 .mcp-page [hidden] { display: none; }
-.mcp-page a, .mcp-promo a { text-underline-offset: .22em; }
-:is(.mcp-page, .mcp-promo) :is(a, button, select, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.mcp-page a { text-underline-offset: .22em; }
+.mcp-page :is(a, button, select, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .mcp-hero { position: relative; isolation: isolate; text-align: center; padding: clamp(60px, 6.7vw, 106px) 0 clamp(88px, 9vw, 136px); scroll-margin-top: 160px; }
 .mcp-hero-copy { position: relative; max-width: 860px; margin-inline: auto; }
 .mcp-page { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
@@ -25,7 +27,7 @@
   padding: 9px 16px; border: 0; border-radius: 9px; background: var(--mcp-action); color: #fff;
   text-decoration: none; font: inherit; font-size: 14px; font-weight: 650; cursor: pointer;
 }
-.mcp-page .mcp-button:hover, .mcp-promo .mcp-button:hover { filter: brightness(1.1); color: #fff; }
+.mcp-page .mcp-button:hover { filter: brightness(1.1); color: #fff; }
 .mcp-clients { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
 .mcp-connect-card {
   --mcp-connect-ink: #171717;
@@ -76,10 +78,8 @@ button.mcp-client:hover span { text-decoration: underline; text-underline-offset
 .mcp-section { margin: 0 0 clamp(62px, 8.5vw, 112px); scroll-margin-top: 90px; }
 .mcp-page #demo { margin-top: clamp(32px, 5vw, 72px); }
 .mcp-section h2 { margin: 0; color: var(--mcp-ink); text-wrap: balance; }
-.mcp-promo h2 {
-  margin: 0; color: var(--mcp-ink); font-size: clamp(30px, 4vw, 54px); line-height: 1.02; letter-spacing: -.052em; text-wrap: balance;
-}
 .mcp-section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px 26px; flex-wrap: wrap; margin-bottom: 23px; }
+.mcp-section[aria-labelledby="catalog-heading"] > .mcp-section-head { justify-content: center; text-align: center; }
 .mcp-section-head :is(span, p) { color: var(--mcp-copy); line-height: 1.45; max-width: 340px; font-size: 14px; }
 .mcp-page :is(.mcp-section-head h2, .faq-title) { font-size: clamp(24px, 3.2vw, 40px); line-height: 1.12; }
 .mcp-scenarios {
@@ -95,6 +95,7 @@ button.mcp-client:hover span { text-decoration: underline; text-underline-offset
 }
 .mcp-scenarios button:hover { color: #fff; background: #363636; }
 .mcp-scenarios button[aria-selected="true"] { background: #fff; color: #171717; }
+.mcp-tab-short { display: none; }
 .mcp-showcase {
   display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr);
   gap: 12px;
@@ -212,6 +213,7 @@ button.mcp-client:hover span { text-decoration: underline; text-underline-offset
 .mcp-catalog-assets img { display: block; width: 100%; height: auto; border-radius: 27%; }
 .mcp-collection-emoji .mcp-catalog-assets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .mcp-pricing .mcp-section-head { justify-content: center; text-align: center; margin-bottom: 30px; }
+.mcp-pricing-gift { width: 1em; height: 1em; object-fit: contain; vertical-align: -.1em; }
 .mcp-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); }
 .mcp-plan {
   display: flex; flex-direction: column; min-height: 438px; padding: clamp(18px, 2.45vw, 32px);
@@ -264,61 +266,37 @@ button.mcp-client:hover span { text-decoration: underline; text-underline-offset
   text-align: center; text-decoration: none; font: inherit; font-size: 13px; font-weight: 550;
 }
 .mcp-plan-action svg { flex: 0 0 13px; }
-.mcp-plan-providers { display: inline-flex; flex: 0 0 auto; }
-.mcp-plan-providers img { width: 18px; height: 18px; border: 1px solid #fff; border-radius: 50%; object-fit: contain; }
-.mcp-plan-providers img + img { margin-left: -4px; }
 a.mcp-plan-action:hover { background: #eee; }
 .mcp-plan-action:disabled { background: #ffffff1a; color: #fff; }
+.mcp-plan-free > a.mcp-plan-action { position: relative; }
+.mcp-plan-free > a.mcp-plan-action::after {
+  content: "0 ₽" / "";
+  position: absolute;
+  inset-block-start: -8px;
+  inset-inline-end: -7px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--mcp-action);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+.mcp-plan-free > a.mcp-plan-action:is(:hover, :focus-visible)::after { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .mcp-plan-free > a.mcp-plan-action::after {
+    transform: translate(-3px, 4px) scale(.94);
+    transition: opacity .15s, transform .15s;
+  }
+  .mcp-plan-free > a.mcp-plan-action:is(:hover, :focus-visible)::after { transform: none; }
+}
 @media (max-width: 720px) {
   .mcp-plans { grid-template-columns: 1fr; }
   .mcp-plan { min-height: 220px; }
 }
-.section.mcp-promo {
-  position: relative; z-index: 1;
-  display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
-  gap: clamp(24px, 4vw, 58px); align-items: center;
-  margin-top: 56px; padding: clamp(22px, 4vw, 56px);
-  border: 1px solid #332a47; border-radius: 26px;
-  background: linear-gradient(125deg, #191720 16%, #231936 100%);
-}
-.mcp-promo h2 { margin: 0 0 16px; font-size: clamp(30px, 4vw, 58px); }
-.mcp-promo-copy > p { max-width: 36ch; line-height: 1.5; font-size: 15px; color: #cbc3d5; }
-.mcp-promo .mcp-button { margin-top: 24px; padding-inline: 18px; border-radius: 12px; }
-.mcp-promo .mcp-clients { margin-top: 18px; gap: 7px 12px; }
-.mcp-promo .mcp-clients img { width: 18px; height: 18px; }
-.mcp-promo-stage {
-  display: grid; place-items: center; padding: clamp(15px, 3.2vw, 44px);
-  border-radius: 20px; background: radial-gradient(ellipse at 86% 100%, #ede5ff, #d6c3fc 64%, #bca3f3);
-}
-.mcp-promo-example {
-  width: 100%; max-width: 440px; display: grid; gap: 12px;
-}
-.mcp-promo-request {
-  justify-self: end; max-width: 90%; padding: 11px 15px;
-  border-radius: 15px 15px 4px 15px; background: #332455; color: #fff;
-  font-size: 14px; line-height: 1.45;
-}
-.mcp-promo-result {
-  margin: 0; padding: clamp(12px, 2.2vw, 24px);
-  border-radius: 17px 17px 17px 5px; background: #fff; color: #1b1427;
-  box-shadow: 0 12px 30px #4c28802b;
-}
-.mcp-promo-result figcaption {
-  display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 14px; font-weight: 650;
-}
-.mcp-promo-result figcaption img { border-radius: 7px; }
-.mcp-promo-result ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; list-style: none; }
-.mcp-promo-result li {
-  display: grid; justify-items: center; align-content: start; gap: 5px;
-  padding: clamp(6px, 1.2vw, 12px) 4px; background: #f4f0fa; border-radius: 12px;
-  text-align: center; font-size: 11px; font-weight: 600; overflow-wrap: anywhere;
-}
-.mcp-promo-result li img { width: clamp(30px, 4vw, 48px); height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 9px; }
-.mcp-promo-result small { color: #625674; font-size: 10px; font-weight: 500; }
-@media (max-width: 790px) {
-  .section.mcp-promo { grid-template-columns: minmax(0, 1fr); }
-}
-
 @media (max-width: 1100px) { .mcp-orbit span { width: 53px; } }
 @media (max-width: 950px) { .mcp-orbit { display: none; } }
 @media (max-width: 740px) {
@@ -404,14 +382,8 @@ a.mcp-plan-action:hover { background: #eee; }
 @media (max-width: 640px) {
   .mcp-scenarios { gap: 3px; }
   .mcp-scenarios button { padding-inline: 5px; font-size: 12px; }
-  .mcp-scenarios button:not([data-scene="integrations"]) { font-size: 0; }
-  .mcp-scenarios button::after { font-size: 12px; }
-  .mcp-scenarios [data-scene="partners"]::after { content: "Партнёры" / ""; }
-  .mcp-scenarios [data-scene="payments"]::after { content: "Оплата" / ""; }
-  .mcp-scenarios [data-scene="emoji"]::after { content: "Эмодзи" / ""; }
-  :lang(en) .mcp-scenarios [data-scene="partners"]::after { content: "Partners" / ""; }
-  :lang(en) .mcp-scenarios [data-scene="payments"]::after { content: "Payments" / ""; }
-  :lang(en) .mcp-scenarios [data-scene="emoji"]::after { content: "Emoji" / ""; }
+  .mcp-tab-full { display: none; }
+  .mcp-tab-short { display: inline; }
 }
 @media (max-width: 560px) {
   .mcp-connect-card { border-radius: 20px; }
@@ -490,3 +462,13 @@ a.mcp-plan-action:hover { background: #eee; }
 /* The text glyphs sit slightly below their line-box center. */
 .mcp-composer-agent { margin-left: -4px; translate: 0 2px; }
 .mcp-collection strong { font-variant-numeric: tabular-nums; }
+
+.mcp-composer-tools[hidden] { display: none; }
+.mcp-composer-tools[hidden] + .mcp-button { margin-inline-start: auto; }
+
+.mcp-connection-hint {
+  margin: 0 0 8px;
+  color: var(--mcp-connect-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" >
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trace Logos</title>
+<style>
+  :root { color-scheme: light dark; font: 14px/1.45 system-ui, sans-serif; }
+  body { margin: 0; color: CanvasText; background: transparent; padding: 2px; }
+  #assets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 10px; }
+  article { min-width: 0; border: 1px solid color-mix(in srgb, CanvasText 14%, transparent); border-radius: 14px; padding: 10px; }
+  img { display: block; box-sizing: border-box; width: 100%; height: 100px; padding: 16px; object-fit: contain; background: #e9e9ed; border-radius: 9px; }
+  h2 { font-size: 15px; margin: 9px 0 0; overflow-wrap: anywhere; }
+  p { margin: 0; }
+  .files { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .files a { background: color-mix(in srgb, CanvasText 8%, transparent); color: inherit; border-radius: 8px; padding: 6px 9px; text-decoration: none; }
+  .files a:hover { text-decoration: underline; }
+  #status { margin: 8px 0 0; }
+  #status:empty { display: none; }
+</style>
+</head>
+<body>
+<section id="assets" aria-label="Trace Logos"></section>
+<p id="status" role="status"></p>
+<script>
+  const grid = document.getElementById('assets');
+  const status = document.getElementById('status');
+  let ready = false;
+  function post(message) {
+    window.parent.postMessage({ jsonrpc: '2.0', ...message }, '*');
+  }
+  function assetUrl(value, format) {
+    try {
+      const url = new URL(value);
+      if (url.origin === 'https://trace-logos.ru' && !url.username && !url.password &&
+          url.pathname.startsWith('/assets/') && url.pathname.endsWith('.' + format)) return url.href;
+    } catch {}
+  }
+  function render(result) {
+    if (!result) return;
+    const ru = document.documentElement.lang.startsWith('ru');
+    grid.replaceChildren();
+    for (const item of (Array.isArray(result.results) ? result.results : []).slice(0, 12)) {
+      if (item?.status !== 'ok' || typeof item.name !== 'string') continue;
+      const name = (!ru && item.nameEn) || item.name;
+      const urls = { SVG: assetUrl(item.files?.svg, 'svg'), PNG: assetUrl(item.files?.png, 'png') };
+      if (!urls.PNG && !urls.SVG) continue;
+      const card = document.createElement('article');
+      const image = document.createElement('img');
+      image.alt = name;
+      image.referrerPolicy = 'no-referrer';
+      image.src = urls.PNG || urls.SVG;
+      const title = document.createElement('h2');
+      title.textContent = name;
+      const files = document.createElement('div');
+      files.className = 'files';
+      for (const [format, url] of Object.entries(urls)) {
+        if (!url) continue;
+        const link = document.createElement('a');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = format;
+        link.setAttribute('aria-label', (ru ? 'Открыть файл ' : 'Open file ') + name + ' ' + format);
+        if (typeof window.openai?.openExternal === 'function') {
+          link.addEventListener('click', event => {
+            event.preventDefault();
+            window.openai.openExternal({ href: url });
+          });
+        }
+        files.append(link);
+      }
+      card.append(image, title, files);
+      grid.append(card);
+    }
+    const missing = (Array.isArray(result.results) ? result.results : []).filter(item => item?.status !== 'ok').length;
+    status.textContent = result.status === 'quota_exceeded'
+      ? (ru ? 'Лимит материалов исчерпан' : 'Your asset allowance is used up')
+      : !grid.children.length
+        ? (ru ? 'Файлы недоступны' : 'No files available')
+        : missing ? (ru ? 'Часть файлов недоступна' : 'Some files are unavailable') : '';
+  }
+  window.addEventListener('message', event => {
+    if (event.source !== window.parent || event.data?.jsonrpc !== '2.0') return;
+    if (event.data.id === 1 && event.data.result && !ready) {
+      ready = true;
+      const locale = event.data.result.hostContext?.locale;
+      if (typeof locale === 'string') document.documentElement.lang = locale;
+      post({ method: 'ui/notifications/initialized' });
+      return;
+    }
+    if (event.data.method === 'ui/notifications/tool-result') render(event.data.params?.structuredContent);
+  });
+  new ResizeObserver(() => {
+    if (ready) post({ method: 'ui/notifications/size-changed', params: { height: document.body.scrollHeight } });
+  }).observe(document.body);
+  post({ id: 1, method: 'ui/initialize', params: {
+    appInfo: { name: 'Trace Logos', version: '1.0.0' },
+    appCapabilities: {}, protocolVersion: '2026-01-26'
+  } });
+</script>
+</body>
+</html>

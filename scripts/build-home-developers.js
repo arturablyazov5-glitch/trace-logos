@@ -32,9 +32,9 @@ function main() {
 
   const demo = demos(ru);
   const actions = {
-    Vscode: `<a class="dev-action" href="https://marketplace.visualstudio.com/items?itemName=trace-logos.trace-logos" target="_blank" rel="noopener">${t('homeDevInstall')} <span aria-hidden="true">↗</span></a>`,
+    Vscode: `<a class="section-link" href="https://marketplace.visualstudio.com/items?itemName=trace-logos.trace-logos" target="_blank" rel="noopener">${t('homeDevInstall')} <span aria-hidden="true">↗</span></a>`,
     Npm: `<div class="blog-code dev-install"><code>npm i trace-logos</code><button type="button" class="blog-code-copy" data-i18n-aria="homeDevCopyAria" aria-label="${esc(ru.homeDevCopyAria)}"><span data-i18n="developersCopy">${esc(ru.developersCopy)}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>`,
-    Api: `<a class="dev-action" href="/logos.json" target="_blank" rel="noopener">${t('homeDevOpenJson')} <span aria-hidden="true">↗</span></a>`,
+    Api: `<a class="section-link" href="/logos.json" target="_blank" rel="noopener">${t('homeDevOpenJson')} <span aria-hidden="true">↗</span></a>`,
   };
   const cards = CARDS.map(c => `        <article class="dev-product">
           <div class="dev-product-copy"><h3><a href="developers/#${c.anchor}">${t(`homeDev${c.key}Title`)}</a></h3></div>

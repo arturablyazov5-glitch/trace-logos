@@ -123,6 +123,7 @@ function enChrome(html, sourceRelPath) {
     (m, _lang, sp) => `<html lang="en"${sp || ' '}>`);
   html = makePathsAbsolute(html, sourceRelPath);
   html = html.replaceAll('class="mcp-nav-link" href="/mcp/"', 'class="mcp-nav-link" href="/en/mcp/"');
+  html = html.replaceAll('href="/mcp/#connect"', 'href="/en/mcp/#connect"');
   // (?!en\/) — EN-пара лендинга (scripts/lib/en-landings.js) может уже нести
   // /en/ canonical; без защиты получился бы /en/en/. То же с __LANG__.
   html = html.replace(

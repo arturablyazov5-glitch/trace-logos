@@ -1,7 +1,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { loadTemplate } = require('./lib/render');
-const { loadDict, enChrome, bakeI18n, hreflangBlock } = require('./lib/en-transform');
+const { LANGS, DEFAULT, loadDict, enChrome, bakeI18n } = require('./lib/en-transform');
+const { mcpPath, localizedHreflang, localizedMirror } = require('./lib/localized-site');
 const { getLogoReadyCount, getEmojiCount } = require('./lib/counts');
 const locales = require('./lib/mcp-copy');
 
@@ -17,6 +18,8 @@ if (!['none', 'oauth'].includes(authentication)) throw new Error('Invalid MCP au
 const template = loadTemplate(path.join(ROOT, 'templates/mcp-page.html'));
 const heroAltNav = loadTemplate(path.join(ROOT, 'templates/partials/hero-alt-nav.html')).trim();
 const dicts = loadDict();
+const betaBanner = loadTemplate(path.join(ROOT, 'templates/partials/mcp-beta.html')).trim();
+const planProviders = loadTemplate(path.join(ROOT, 'templates/partials/mcp-plan-providers.html')).trim();
 const logoCount = getLogoReadyCount();
 const emojiCount = getEmojiCount();
 
@@ -25,12 +28,13 @@ const emoji = (file, label) => [`/assets/emoji/pngs/apple/${file}.png`, label, '
 const artwork = {
   integrations: [logo('telegram', 'Telegram'), logo('notion', 'Notion'), logo('google-drive', 'Google Drive')],
   partners: [logo('figma', 'Figma'), logo('github', 'GitHub'), logo('spotify', 'Spotify'), logo('youtube', 'YouTube')],
-  payments: [logo('visa', 'Visa'), logo('mastercard', 'Mastercard'), logo('mir', 'Мир')],
+  payments: [logo('visa', 'Visa'), logo('mastercard', 'Mastercard'), logo('mir', 'Mir')],
   emoji: [emoji('party-popper_1f389', '🎉'), emoji('rocket_1f680', '🚀'), emoji('sparkles_2728', '✨')],
 };
 const clients = [
-  ['codex', logo('codex', 'Codex')], ['claude', logo('claude', 'Claude Code')],
-  ['cursor', logo('cursor', 'Cursor')], ['gemini', logo('gemini', 'Gemini CLI')],
+  ['codex', logo('codex', 'Codex')], ['chatgpt', logo('chatgpt', 'ChatGPT')],
+  ['claude', logo('claude', 'Claude Code')], ['cursor', logo('cursor', 'Cursor')],
+  ['gemini', logo('gemini', 'Gemini CLI')],
 ];
 const escape = value => String(value).replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -47,11 +51,10 @@ function image([url, label], decorative = false) {
   return `<img src="${url}" alt="${decorative ? '' : escape(label)}" width="64" height="64" decoding="async">`;
 }
 
-function clientRow(interactive) {
+function clientRow() {
   return clients.map(([id, asset]) => {
     const content = `${image(asset, true)}<span>${asset[1]}</span>`;
-    return interactive ? `<button type="button" class="mcp-client" data-client="${id}" aria-controls="mcp-agent-prompt" aria-pressed="false">${content}</button>`
-      : `<span class="mcp-client">${content}</span>`;
+    return `<button type="button" class="mcp-client" data-client="${id}" aria-controls="mcp-agent-prompt" aria-pressed="false">${content}</button>`;
   }).join('');
 }
 
@@ -61,7 +64,6 @@ function pricing(copy) {
     { name: 'Plus', theme: 'plus', price: 99, previousPrice: 299 },
     { name: 'Pro', theme: 'pro', price: 299, previousPrice: 599 },
   ];
-  const providerIcons = clients.slice(0, 3).map(([, asset]) => image(asset, true)).join('');
   const lockIcon = '<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
   const cards = plans.map(({ name, theme, price, previousPrice }, tier) => {
     const features = [copy.pricingLimits[tier]];
@@ -74,7 +76,7 @@ function pricing(copy) {
       return `<li><span>${escape(label)}</span>${help}</li>`;
     }).join('');
     const action = tier === 0
-      ? `<a class="mcp-plan-action" href="#connect">${escape(copy.pricingConnect)}<span class="mcp-plan-providers" aria-hidden="true">${providerIcons}</span></a>`
+      ? `<a class="mcp-plan-action" href="#connect">${escape(copy.pricingConnect)}${planProviders}</a>`
       : `<button class="mcp-plan-action" type="button" disabled>${lockIcon}${escape(copy.pricingSoon)}</button>`;
     return `<article class="mcp-plan mcp-plan-${theme}">
       <h3>${name}</h3>
@@ -95,21 +97,28 @@ function orbit() {
   return `<div class="mcp-orbit" aria-hidden="true">${tiles.map(asset => `<span>${image(asset, true)}</span>`).join('')}</div>`;
 }
 
-function sampleResult(copy, scenario) {
+function sampleResult(copy, scenario, lang) {
   const [id, , , , title, detail, action] = scenario;
   const assets = artwork[id];
-  const tiles = assets.map(asset => `<li>${image(asset, true)}<span>${escape(asset[1])}</span>${id === 'integrations' ? `<small>${asset[2]}</small>` : ''}</li>`).join('');
+  const tiles = assets.map(asset => `<li>${image(asset, true)}<span>${escape(assetLabel(asset, lang))}</span>${id === 'integrations' ? `<small>${asset[2]}</small>` : ''}</li>`).join('');
   const head = `<h3>${escape(title)}</h3><p>${escape(detail)}</p>`;
   const list = `<ul class="mcp-result-assets">${tiles}</ul>`;
-  if (id === 'payments') return `<div class="mcp-result-inner">${head}${list}<div class="mcp-order"><span>${action}</span><b>1 490 ₽</b></div><span class="mcp-fake-button">${copy.demoPay} 1 490 ₽</span></div>`;
+  if (id === 'payments') {
+    const price = new Intl.NumberFormat(lang, { style: 'currency', currency: 'RUB', currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 }).format(1490);
+    return `<div class="mcp-result-inner">${head}${list}<div class="mcp-order"><span>${escape(action)}</span><b>${price}</b></div><span class="mcp-fake-button">${escape(copy.demoPay)} ${price}</span></div>`;
+  }
   if (id === 'emoji') return `<div class="mcp-result-inner">${image(assets[0], true)}${head}${list}<span class="mcp-fake-button">${action}</span></div>`;
   return `<div class="mcp-result-inner">${head}${list}</div>`;
 }
 
-function scenarioPanels(copy) {
+function assetLabel(asset, lang) {
+  return lang === DEFAULT && asset[1] === 'Mir' ? 'Мир' : asset[1];
+}
+
+function scenarioPanels(copy, lang) {
   return copy.scenarios.map((scenario, index) => {
     const [id, , request, response] = scenario;
-    const files = artwork[id].map(asset => `<li>${image(asset, true)}<span>${escape(asset[1])}</span><small>${asset[2]}</small></li>`).join('');
+    const files = artwork[id].map(asset => `<li>${image(asset, true)}<span>${escape(assetLabel(asset, lang))}</span><small>${asset[2]}</small></li>`).join('');
     return `<div class="mcp-showcase" id="mcp-scene-${id}" data-scenario="${id}" role="tabpanel" aria-labelledby="mcp-tab-${id}"${index ? ' hidden' : ''}>
       <div class="mcp-transcript">
         <p class="mcp-user-request" aria-label="${copy.requestLabel}: ${escape(request)}"><span>${escape(request)}</span></p>
@@ -128,7 +137,7 @@ function scenarioPanels(copy) {
           </button>
         </div>
       </div>
-      <div class="mcp-result mcp-result-${id}">${sampleResult(copy, scenario)}</div>
+      <div class="mcp-result mcp-result-${id}">${sampleResult(copy, scenario, lang)}</div>
     </div>`;
   }).join('\n');
 }
@@ -140,36 +149,15 @@ const popularLogos = JSON.parse(read('logos/_popular.json')).flatMap(item => {
   return src ? [[new URL(src, BASE).pathname, item.name, item.name_en]] : [];
 });
 
-function catalog(copy, prefix, lang) {
+function catalog(copy, lang) {
   const group = (kind, label, count, note, assets, rotation = '') => `<article class="mcp-collection mcp-collection-${kind}">
-    <div><h3>${label}</h3><strong data-mcp-count="${count}">${count.toLocaleString(lang)}</strong><p>${note}</p><a href="${prefix}${kind}/">${copy.catalogAction}</a></div>
+    <div><h3>${escape(label)}</h3><strong data-mcp-count="${count}">${count.toLocaleString(lang)}</strong><p>${escape(note)}</p><a href="/${kind}/">${escape(copy.catalogAction)}</a></div>
     <div class="mcp-catalog-assets"${rotation}>${assets.map(asset => image(asset)).join('')}</div>
   </article>`;
-  const logos = popularLogos.map(([src, ru, en]) => [src, lang === 'en' ? en || ru : ru]);
+  const logos = popularLogos.map(([src, ru, en]) => [src, lang === DEFAULT ? ru : en || ru]);
   const rotation = ` data-popular="${escape(JSON.stringify(logos))}"`;
   return `<div class="mcp-collections">${group('logos', copy.logoCount, logoCount, copy.logosNote, logos.slice(0, 6), rotation)}
     ${group('emoji', copy.emojiCount, emojiCount, copy.emojiNote, [...artwork.emoji, emoji('fire_1f525', '🔥')])}</div>`;
-}
-
-function promo(copy, prefix) {
-  const tiles = artwork.integrations.map(asset => `<li>${image(asset, true)}<span>${escape(asset[1])}</span><small>${asset[2]}</small></li>`).join('');
-  return `<section class="section mcp-promo" aria-labelledby="home-mcp">
-    <div class="mcp-promo-copy">
-      <h2 id="home-mcp">${escape(copy.promoHeading)}</h2>
-      <p>${escape(copy.promoText)}</p>
-      <a class="mcp-button" href="${prefix}mcp/">${escape(copy.connectAction)} <span aria-hidden="true">→</span></a>
-      <div class="mcp-clients">${clientRow(false)}</div>
-    </div>
-    <div class="mcp-promo-stage">
-      <div class="mcp-promo-example">
-        <p class="mcp-promo-request">${escape(copy.promoRequest)}</p>
-        <figure class="mcp-promo-result">
-          <figcaption><img src="/assets/brand/logo.svg" alt="" width="24" height="24"> ${escape(copy.files)}</figcaption>
-          <ul>${tiles}</ul>
-        </figure>
-      </div>
-    </div>
-  </section>`;
 }
 
 async function latestOpus() {
@@ -196,13 +184,15 @@ async function main() {
     .replaceAll('{{status}}', endpoint ? 'available' : 'pending') + '\n');
   write('mcp-setup-claude.md', read('templates/mcp-setup-claude.md').trim() + '\n');
 
-  for (const [lang, copy] of Object.entries(locales)) {
-    const prefix = lang === 'en' ? '/en/' : '/';
+  for (const lang of LANGS) {
+    const copy = locales[lang];
+    if (!copy) throw new Error(`Missing MCP translations for ${lang}`);
+    const prefix = lang === DEFAULT ? '/' : `/${lang}/`;
     const values = {
       ...Object.fromEntries(Object.entries(copy).filter(([, value]) => typeof value === 'string').map(([key, value]) => [key, escape(value)])),
-      REL: '../', HOME_REL: '../', endpoint: endpoint ?? '', authentication, orbit: orbit(), clients: clientRow(true),
-      heroLibraryHref: `${prefix}logos/`,
-      hreflang: hreflangBlock(`${BASE}/mcp/`, `${BASE}/en/mcp/`),
+      REL: '../', HOME_REL: '../', endpoint: endpoint ?? '', authentication, orbit: orbit(), clients: clientRow(),
+      heroLibraryHref: '/logos/',
+      hreflang: localizedHreflang(mcpPath),
       prompt: `<div class="mcp-composer">
         <p class="mcp-composer-message" id="mcp-agent-prompt">${escape(copy.pending)}</p>
         <div class="mcp-composer-toolbar">
@@ -210,31 +200,43 @@ async function main() {
             <span class="mcp-composer-symbol">+</span><span class="mcp-composer-symbol">@</span>
             <span class="mcp-composer-agent"><img class="mcp-agent-spark" src="/assets/brand/mcp-claude-mark.svg" width="17" height="17" alt="">${escape(opus)}<span class="mcp-agent-chevron"></span></span>
           </div>
-          <button class="mcp-button" type="button" data-copy="mcp-agent-prompt" data-copied="${copy.copied}">${copy.copy}</button>
+          <button class="mcp-button" type="button" data-copy="mcp-agent-prompt" data-copied="${escape(copy.copied)}">${escape(copy.copy)}</button>
         </div>
       </div>`,
-      heroHeading: escape(copy.heading).replace(/(Логотипы|Logos)|(эмодзи|emoji)/g, (word, logos) => {
-        const [kind, href, src, label] = logos
-          ? ['logo', `${prefix}logos/social/telegram/`, '/assets/logos/svgs/telegram.svg', 'Telegram']
-          : ['emoji', `${prefix}emoji/activities/party-popper/`, '/assets/emoji/pngs/apple/party-popper_1f389.png', '🎉'];
-        return `<span class="mcp-heading-part">${word} <a class="mcp-heading-icon" href="${href}" aria-label="${label}"><img id="hero-img-${kind}" src="${src}" width="46" height="46" alt=""></a></span>`;
+      heroHeading: escape(copy.heading).replace(/\{(logo|emoji)\}/g, (_, kind) => {
+        const [word, href, src, label] = kind === 'logo'
+          ? [copy.headingLogo, '/logos/social/telegram/', '/assets/logos/svgs/telegram.svg', 'Telegram']
+          : [copy.headingEmoji, '/emoji/activities/party-popper/', '/assets/emoji/pngs/apple/party-popper_1f389.png', '🎉'];
+        return `<span class="mcp-heading-part">${escape(word)} <a class="mcp-heading-icon" href="${href}" aria-label="${label}"><img id="hero-img-${kind}" src="${src}" width="46" height="46" alt=""></a></span>`;
       }),
-      tabs: copy.scenarios.map(([id, label], index) => `<button type="button" id="mcp-tab-${id}" data-scene="${id}" role="tab" aria-controls="mcp-scene-${id}" aria-selected="${!index}" tabindex="${index ? -1 : 0}">${label}</button>`).join(''),
-      scenarios: scenarioPanels(copy),
-      catalog: catalog(copy, prefix, lang),
+      tabs: copy.scenarios.map(([id, label], index) => `<button type="button" id="mcp-tab-${id}" data-scene="${id}" role="tab" aria-label="${escape(label)}" aria-controls="mcp-scene-${id}" aria-selected="${!index}" tabindex="${index ? -1 : 0}"><span class="mcp-tab-full">${escape(label)}</span><span class="mcp-tab-short" aria-hidden="true">${escape(copy.scenarioShortLabels[index])}</span></button>`).join(''),
+      scenarios: scenarioPanels(copy, lang),
+      catalog: catalog(copy, lang),
       plans: pricing(copy),
-      faq: copy.faq.map(([question, answer], index) => `<details class="faq-item">
+      faq: copy.faq.map(([question, answer, action]) => `<details class="faq-item">
         <summary class="faq-q">${escape(question)}</summary>
-        <p class="faq-a">${escape(answer)}${index === 3 ? ` <a href="${prefix}terms/">${copy.terms}</a>` : ''}</p>
+        <p class="faq-a">${escape(answer)}${action ? `<br><a href="${escape(action[1])}">${escape(action[0])}</a>` : ''}</p>
       </details>`).join(''),
     };
     const fillPlaceholders = html => html.replace(/\{\{(\w+)\}\}/g, (_, key) => {
       if (!(key in values)) throw new Error(`Unknown MCP placeholder: ${key}`);
       return values[key];
     });
-    let page = bakeI18n(fillPlaceholders(template), dicts[lang]);
-    if (lang === 'en') page = enChrome(page, 'mcp/index.html');
+    let page = fillPlaceholders(template);
+    if (lang !== DEFAULT) page = enChrome(page, 'mcp/index.html');
+    page = lang === DEFAULT || lang === 'en'
+      ? bakeI18n(page, dicts[lang])
+      : localizedMirror(page, dicts[lang], mcpPath, lang);
     write(`${prefix.slice(1)}mcp/index.html`, page);
+
+    // Other mirrors inherit the banner on the English home and catalog pages.
+    if (lang !== DEFAULT && lang !== 'en') continue;
+    const banner = bakeI18n(betaBanner.replace('href="/mcp/#connect"', `href="${prefix}mcp/#connect"`), dicts[lang]);
+    const catalogFile = `${prefix.slice(1)}logos/index.html`;
+    const catalogPage = read(catalogFile);
+    const catalogMarker = /<!-- MCP-CATALOG:START -->[\s\S]*?<!-- MCP-CATALOG:END -->/;
+    if (!catalogMarker.test(catalogPage)) throw new Error(`Missing MCP banner markers in ${catalogFile}`);
+    write(catalogFile, catalogPage.replace(catalogMarker, () => `<!-- MCP-CATALOG:START -->\n${banner}\n<!-- MCP-CATALOG:END -->`));
 
     const homeFile = `${prefix.slice(1)}index.html`;
     const home = read(homeFile);
@@ -242,12 +244,12 @@ async function main() {
     if (!marker.test(home)) throw new Error(`Missing MCP promo markers in ${homeFile}`);
     const heroMarker = /<!-- HERO-ALT-NAV:START -->[\s\S]*?<!-- HERO-ALT-NAV:END -->/;
     if (!heroMarker.test(home)) throw new Error(`Missing hero navigation markers in ${homeFile}`);
-    const homeHeroNav = fillPlaceholders(heroAltNav);
+    const homeHeroNav = fillPlaceholders(heroAltNav.replace('{{heroLibraryHref}}', `${prefix}logos/`));
     write(homeFile, home
       .replace(heroMarker, () => `<!-- HERO-ALT-NAV:START -->\n${homeHeroNav}\n<!-- HERO-ALT-NAV:END -->`)
-      .replace(marker, () => `<!-- MCP:START -->\n${promo(copy, prefix)}\n<!-- MCP:END -->`));
+      .replace(marker, () => `<!-- MCP:START -->\n${banner}\n<!-- MCP:END -->`));
   }
-  console.log(`${dryRun ? '[dry-run] ' : ''}MCP landing, setup guide and homepage promo: RU + EN`);
+  console.log(`${dryRun ? '[dry-run] ' : ''}MCP landing, setup guides and beta notice: ${LANGS.join(', ')}`);
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });

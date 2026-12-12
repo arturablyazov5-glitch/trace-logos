@@ -10,18 +10,32 @@ const _siteBase = _headerLang === 'ru' ? '/' : `/${_headerLang}/`;
 const _assetsBase = '/';
 
 class SiteHeader extends HTMLElement {
+  _countFrame = 0;
+  _hasCount = false;
+  _onCount = event => this._setCount(event.detail);
+
   connectedCallback() {
-    this.attachShadow({ mode: 'open' });
+    if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
     this.render(HEADER_TEXT[_headerLang].loading);
+    document.addEventListener('logos-count-ready', this._onCount);
     if (typeof window.__logosReadyCount === 'number') {
-      this._countUp(window.__logosReadyCount);
-    } else {
-      const handler = (e) => {
-        this._countUp(e.detail);
-        document.removeEventListener('logos-count-ready', handler);
-      };
-      document.addEventListener('logos-count-ready', handler);
+      this._setCount(window.__logosReadyCount);
     }
+  }
+
+  disconnectedCallback() {
+    document.removeEventListener('logos-count-ready', this._onCount);
+    cancelAnimationFrame(this._countFrame);
+  }
+
+  _setCount(count) {
+    cancelAnimationFrame(this._countFrame);
+    if (this._hasCount) {
+      this.shadowRoot.querySelector('.sidebar-header-sub').textContent = this.iconCountText(count);
+      return;
+    }
+    this._hasCount = true;
+    this._countUp(count);
   }
 
   _countUp(target) {
@@ -38,9 +52,9 @@ class SiteHeader extends HTMLElement {
       const p = Math.min((now - t0) / dur, 1);
       const eased = 1 - Math.pow(1 - p, 3);
       sub.textContent = this.iconCountText(Math.round(eased * target));
-      if (p < 1) requestAnimationFrame(step);
+      if (p < 1) this._countFrame = requestAnimationFrame(step);
     };
-    requestAnimationFrame(step);
+    this._countFrame = requestAnimationFrame(step);
   }
 
   iconCountText(count) {

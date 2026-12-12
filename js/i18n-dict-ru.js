@@ -15,6 +15,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const DICT = {
+  mcpBetaStatus: "MCP · Открытая бета",
+  mcpBetaTitle: "Логотипы и эмодзи прямо в чате с ИИ",
+  mcpBetaText: "Подключите Trace Logos к своему агенту и получайте логотипы и эмодзи из каталога прямо в чате",
+  mcpBetaRequest: "Найди логотипы Telegram, Notion и Google Drive в SVG",
+  mcpBetaAction: "Попробовать MCP",
+  mcpBetaFree: "200 материалов в месяц бесплатно",
   relatedMore: 'Показать ещё',
   downloadsLabel: 'скачиваний',
   downloadsThousands: 'к',
@@ -451,8 +457,8 @@ export const DICT = {
 
   // ── SPA page titles / meta (data-i18n-content) ──────────
   logosTitle:      "Логотипы брендов в векторе — скачать SVG и PNG бесплатно · Trace Logo's",
-  logosMetaDesc:   '2066+ логотипов российских и международных брендов в векторе (SVG) и PNG: банки, маркетплейсы, мессенджеры, экосистемы Яндекс, Сбер, ВК. Скачивайте, редактируйте цвета, экспортируйте в Figma.',
-  logosOgDesc:     '2066+ логотипов брендов в векторе (SVG) и PNG: Яндекс, Сбер, ВК, Ozon, Telegram. Редактируйте цвета и экспортируйте в Figma.',
+  logosMetaDesc:   '2159+ логотипов российских и международных брендов в векторе (SVG) и PNG: банки, маркетплейсы, мессенджеры, экосистемы Яндекс, Сбер, ВК. Скачивайте, редактируйте цвета, экспортируйте в Figma.',
+  logosOgDesc:     '2159+ логотипов брендов в векторе (SVG) и PNG: Яндекс, Сбер, ВК, Ozon, Telegram. Редактируйте цвета и экспортируйте в Figma.',
   emojiTitle:      "Эмодзи Apple, Google и Microsoft PNG — скачать бесплатно · Trace Logo's",
   emojiMetaDesc:   '1918+ эмодзи от Apple, Google и Microsoft в PNG и SVG. Смайлики, жесты, животные, флаги и символы. 1525 вариантов Microsoft Fluent Emoji. Поиск на русском и английском языке. Скачивайте бесплатно.',
   emojiOgDesc:     '1918+ эмодзи от Apple, Google и Microsoft в PNG и SVG. 1525 вариантов Microsoft Fluent Emoji. Смайлики, жесты, животные, флаги. Поиск на русском и английском.',

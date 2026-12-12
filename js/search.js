@@ -2,9 +2,9 @@ import { switchLayout, highlight, fuzzyMatchToken } from './utils.js';
 import { setSectionHidden, loadCardImage, resetContentScroll, updateVirtualizedSections, scheduleVirtualizedSections } from './virtual.js';
 import { animateSectionReflow } from './reflow.js';
 
-let _sectionEls, _searchCount, _ensureSectionCards, _getTotalCards, _updateScrollTopButton, _getDisplayName, _matchesFormat, _onEmptyState;
+let _sectionEls, _searchCount, _ensureSectionCards, _getTotalCards, _updateScrollTopButton, _getDisplayName, _matchesFormat, _updateSectionCount, _onEmptyState;
 
-export function initSearch({ sectionEls, searchCount, ensureSectionCards, getTotalCards, updateScrollTopButton, getDisplayName, matchesFormat, onEmptyState }) {
+export function initSearch({ sectionEls, searchCount, ensureSectionCards, getTotalCards, updateScrollTopButton, getDisplayName, matchesFormat, updateSectionCount, onEmptyState }) {
   _sectionEls = sectionEls;
   _searchCount = searchCount;
   _ensureSectionCards = ensureSectionCards;
@@ -12,6 +12,7 @@ export function initSearch({ sectionEls, searchCount, ensureSectionCards, getTot
   _updateScrollTopButton = updateScrollTopButton;
   _getDisplayName = getDisplayName ?? (item => item.name);
   _matchesFormat = matchesFormat ?? (() => true);
+  _updateSectionCount = updateSectionCount;
   _onEmptyState = onEmptyState ?? (() => {});
 }
 
@@ -213,6 +214,7 @@ export function filterCards(q, { animate = false } = {}) {
       }
 
       section.visibleCards = matchingCards;
+      _updateSectionCount(section);
       section.grid.style.height = '';
       if (section.mounted) { section.grid.replaceChildren(...matchingCards); matchingCards.forEach(loadCardImage); }
     };

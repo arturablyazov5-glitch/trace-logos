@@ -55,7 +55,7 @@
   background: rgba(128, 128, 128, 0.1);
   border: 0;
   border-radius: 8px;
-  padding: 7px 7px 7px 32px;
+  padding: 7px 36px 7px 32px;
   font-size: 13px;
   color: #e5e5e5;
   outline: none;
@@ -64,7 +64,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-#seo-search::placeholder { color: #666; }
+#seo-search:placeholder-shown:not(:focus) { padding-inline-end: 52px; }
+#seo-search::placeholder { color: #666; text-overflow: ellipsis; }
 #seo-search:focus-visible { outline: 2px solid rgba(138, 107, 255, 0.75); outline-offset: 2px; }
 .search-shortcut-kbd {
   position: absolute;
@@ -149,15 +150,15 @@ html[lang="en"] .header-nav a.soon::after { content: 'soon'; }
   align-items: center;
   justify-content: center;
   width: 34px; height: 34px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 0;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.04);
   color: #888888;
   flex-shrink: 0;
   cursor: pointer;
-  transition: border-color .15s, color .15s;
+  transition: color .15s;
 }
-.mobile-nav-burger:hover { border-color: rgba(255, 255, 255, 0.14); color: #fff; }
+.mobile-nav-burger:hover { color: #fff; }
 
 .mobile-nav-backdrop {
   position: fixed; inset: 0;
@@ -218,15 +219,20 @@ html[lang="en"] .header-nav a.soon::after { content: 'soon'; }
 body.mobile-nav-open { overflow: hidden; }
 
 @media (max-width: 640px) {
-  .site-header { padding: 0 16px; }
+  .site-header { padding: 0 16px; justify-content: flex-start; gap: 12px; }
   .seo-search-form { display: none; }
   .header-nav { display: none; }
-  .btn-github span { display: none; }
-  .mobile-nav-burger { display: flex; }
+  .site-header > .btn-github { display: none; }
+  .site-header > lang-switcher { margin-inline-start: auto; }
+  .site-header > .mobile-nav-burger { display: flex; order: 1; }
 }
 
 @media (max-width: 860px) {
   .header-nav a.nav-figma { display: none; }
+}
+
+@media (min-width: 360px) and (max-width: 640px) {
+  .site-header > lang-switcher::part(language-label) { display: inline; }
 }
 
 .mcp-nav-link { display: inline-flex; align-items: center; gap: 5px; }

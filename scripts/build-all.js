@@ -101,7 +101,7 @@ const STEPS = [
   { file: 'build-tools-headers.js',        label: 'Единый хедер на страницах tools/*' },
   { file: 'build-extension-zip.js',        label: 'Zip + version.json + чейнджлог для tools/extensions/*/ — после хедера, до EN-зеркала' },
   { file: 'build-en-pages.js',             label: 'EN-зеркало (/en/) — обязательно после всех HTML-билдеров выше' },
-  { file: 'build-mcp.js',                  label: 'MCP: двуязычная страница и промо на главной' },
+  { file: 'build-mcp.js',                  label: 'Страница MCP на языках сайта и промо на главной' },
   { file: 'build-es-pages.js',             label: 'Испанские и португальские страницы логотипов и эмодзи' },
   { file: 'test-en-landings.js',           label: 'Тест EN-лендингов: EN-пары tools/landing-en/, без кириллицы, hreflang, canonical, FAQ — сразу после EN-зеркала' },
   { file: 'test-html.js',                  label: 'Тесты разметки: плейсхолдеры, JSON-LD, title/description/canonical/h1, hreflang — после всех страниц' },
@@ -111,6 +111,7 @@ const STEPS = [
   { file: 'build-redirects.js',            label: '301-редиректы для перенесённых логотипов (vercel.json ← logos/url-aliases.json) — после test-links.js, проверяет destination на реальных страницах' },
   { file: 'build-redirect-pages.js',       label: 'Физические meta-refresh редирект-страницы (для GitHub Pages, у которого нет vercel.json redirects) — из тех же источников, что build-redirects.js; после cleanup-orphaned-pages.js, который иначе снёс бы их как сирот' },
   { file: 'build-sitemap.js',              label: 'sitemap.xml + sitemap-*.xml — ВСЕГДА последним' },
+  { file: 'test-mcp-locales.js',           label: 'MCP: паритет переводов, разметка, ссылки и карта сайта' },
   { file: 'build-version.js',              label: 'js/version.js (ASSET_VERSION) — cache-buster, самый последний шаг' },
   { file: 'build-cache-bust.js',           label: 'Проштамповать ?v=ASSET_VERSION во все css/js/components ссылки во всех HTML — реально последний шаг' },
 ];

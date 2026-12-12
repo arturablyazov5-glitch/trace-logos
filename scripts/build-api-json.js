@@ -99,16 +99,17 @@ function buildEntry(item, catSlug, catName, includeCategorySlug, includeAbout) {
     .map(v => {
       const ext = assetExt(v.file);
       const label = v.label ?? TYPE_LABELS[v.type] ?? v.type ?? '';
+      const metadata = { label, ...(v.label_en && { labelEn: v.label_en }), ...(v.type && { type: v.type }) };
       const wide = v.type === 'full' || v.type === 'full_en' || isFullFile(v.file);
       // Root-relative asset path in source (e.g. emoji variants: "/assets/emoji/pngs/...")
       if (v.file.startsWith('/assets/')) {
         const url = `${BASE_URL}${v.file}`;
-        return ext === 'png' ? { label, pngUrl: url, wide } : { label, svgUrl: url, wide };
+        return ext === 'png' ? { ...metadata, pngUrl: url, wide } : { ...metadata, svgUrl: url, wide };
       }
       if (ext === 'png') {
-        return { label, pngUrl: `${BASE_URL}/assets/logos/pngs/${v.file}`, wide };
+        return { ...metadata, pngUrl: `${BASE_URL}/assets/logos/pngs/${v.file}`, wide };
       }
-      return { label, svgUrl: `${BASE_URL}/assets/logos/svgs/${v.file}`, wide };
+      return { ...metadata, svgUrl: `${BASE_URL}/assets/logos/svgs/${v.file}`, wide };
     });
 
   const entry = {
@@ -133,6 +134,7 @@ function buildEntry(item, catSlug, catName, includeCategorySlug, includeAbout) {
   // enough for the flat logos.json too; `about` (hand-written history, can run
   // long with inline links) is opt-in per call site to keep logos.json's size
   // in check — see the two buildEntry() call sites below.
+  if (item.brandUrl) entry.brandUrl = item.brandUrl;
   if (item.desc) entry.desc = item.desc;
   if (item.desc_en) entry.desc_en = item.desc_en;
   if (includeAbout) {

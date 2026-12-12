@@ -2,7 +2,7 @@
 // Build Spanish and Brazilian Portuguese mirrors for the site, catalog, and tools.
 const fs = require('fs');
 const path = require('path');
-const { bakeI18n, BASE_ORIGIN, loadDict } = require('./lib/en-transform');
+const { BASE_ORIGIN, loadDict } = require('./lib/en-transform');
 const { translateSpanishHome } = require('./lib/home-es');
 const { translatePortugueseHome } = require('./lib/home-pt-br');
 const { PT_LOGOS } = require('./lib/pt-pages');
@@ -15,7 +15,7 @@ const emojiManifest = require('../emoji/manifest.json');
 const { emojiCategoryPaths, localizedEmojiCategories } = require('./build-emoji-category-pages');
 const { localizeSectionPage, localizedSectionAssets } = require('./lib/localized-collections-tools');
 const {
-  catalogPaths, sections, localizedRuntime, withLocalizedAlternates, localizeSiteLinks,
+  catalogPaths, sections, localizedMirror, withLocalizedAlternates,
   sitePageFile: locationOf,
 } = require('./lib/localized-site');
 
@@ -41,22 +41,6 @@ function writePage(file, html) {
   if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === html) return;
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, html, 'utf8');
-}
-
-function addFallbackStyles(html) {
-  return html.replace('</head>', '  <link rel="stylesheet" href="/css/localized-links.css">\n</head>');
-}
-
-function localizedMirror(html, dictionary, url, locale) {
-  const translated = html
-    .replace('<html lang="en"', `<html lang="${locale.htmlLang}"`)
-    .replace("<script>window.__LANG__='en';</script>", localizedRuntime(locale.code))
-    .replace(/i18n-dict-(?:ru|en)\.min\.js/g, `i18n-dict-${locale.code}.min.js`)
-    .replace(/content="(?:ru_RU|en_US)"/g, `content="${locale.ogLocale}"`)
-    .replace(/((?:rel="canonical" href|property="og:url" content)="https:\/\/trace-logos\.ru)\/en\//g, `$1/${locale.code}/`)
-    .replace(/\balt="Logo /g, 'alt="Logotipo de ')
-    .replace('aria-label="Закрыть меню"', `aria-label="${locale.closeMenu}"`);
-  return addFallbackStyles(localizeSiteLinks(bakeI18n(withLocalizedAlternates(translated, url), dictionary), locale.code));
 }
 
 function localizedHome(home, dictionary, locale) {
@@ -105,26 +89,26 @@ function main() {
       [cat.section_en || cat.section, dictionary[`sitemapCat_${cat.slug}`]]));
     const home = fs.readFileSync(locationOf('/', 'en'), 'utf8');
     writePage(locationOf('/', locale.code),
-      localizedMirror(localizedHome(home, dictionary, locale), dictionary, '/', locale));
+      localizedMirror(localizedHome(home, dictionary, locale), dictionary, '/', locale.code, locale.closeMenu));
     for (const url of catalogPaths.slice(1)) {
       let catalog = fs.readFileSync(locationOf(url, 'en'), 'utf8');
       if (url === '/emoji/') catalog = translateEmojiCatalog(catalog, dictionary, locale);
-      writePage(locationOf(url, locale.code), localizedMirror(catalog, dictionary, url, locale));
+      writePage(locationOf(url, locale.code), localizedMirror(catalog, dictionary, url, locale.code, locale.closeMenu));
     }
 
     for (const [url, html] of localizedEmojiCategories(dictionary, locale.code)) {
-      writePage(locationOf(url, locale.code), localizedMirror(html, dictionary, url, locale));
+      writePage(locationOf(url, locale.code), localizedMirror(html, dictionary, url, locale.code, locale.closeMenu));
     }
 
     for (const [url, entry] of logoItems) {
       const english = fs.readFileSync(locationOf(url, 'en'), 'utf8');
       const translated = localizeLogoPage(english, entry, url, locale, dictionary, categoryLabels);
-      writePage(locationOf(url, locale.code), localizedMirror(translated, dictionary, url, locale));
+      writePage(locationOf(url, locale.code), localizedMirror(translated, dictionary, url, locale.code, locale.closeMenu));
     }
     for (const url of sections) {
       const english = fs.readFileSync(locationOf(url, 'en'), 'utf8');
       const translated = localizeSectionPage(english, url, locale.code);
-      writePage(locationOf(url, locale.code), localizedMirror(translated, dictionary, url, locale));
+      writePage(locationOf(url, locale.code), localizedMirror(translated, dictionary, url, locale.code, locale.closeMenu));
     }
     for (const { pathname, code } of localizedSectionAssets(locale.code)) {
       writePage(path.join(ROOT, locale.code, pathname.slice(1)), code);

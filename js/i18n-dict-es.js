@@ -1,6 +1,12 @@
 // Traducciones al español. Los textos y las funciones deben mantener la paridad con los otros diccionarios.
 
 export const DICT = {
+  mcpBetaStatus: "MCP · Beta abierta",
+  mcpBetaTitle: "Logotipos y emojis en tu chat con IA",
+  mcpBetaText: "Conecta Trace Logos a tu agente y recibe logotipos y emojis del catálogo en el chat",
+  mcpBetaRequest: "Busca los logotipos de Telegram, Notion y Google Drive en SVG",
+  mcpBetaAction: "Probar MCP",
+  mcpBetaFree: "200 recursos gratis al mes",
   relatedMore: 'Mostrar más',
   downloadsLabel: 'descargas',
   downloadsThousands: 'k',

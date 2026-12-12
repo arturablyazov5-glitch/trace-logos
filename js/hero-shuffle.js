@@ -5,6 +5,7 @@
    ────────────────────────────────────────────────────────────────────────── */
 
 import { getLang, localizeLogoSearchPath, localizeSitePath } from './i18n.js';
+import { emojiNameFromFeed, loadEmojiNames } from './emoji-names.js';
 
 const SWAP_MS = 2600;     // интервал между сменами одной иконки
 const STAGGER_MS = 1300;  // сдвиг фаз логотипа и эмодзи, чтобы не флипали разом
@@ -113,17 +114,19 @@ export async function initHeroShuffle() {
 
   let logos, emoji;
   try {
-    const [lr, er] = await Promise.all([
+    const lang = getLang();
+    const [lr, er, emojiNames] = await Promise.all([
       fetch('/logos.json').then((r) => r.json()),
       fetch('/emoji.json').then((r) => r.json()),
+      loadEmojiNames(lang),
     ]);
-    const nameFor = item => getLang() === 'ru' ? item.name : (item.name_en || item.name);
+    const nameFor = item => lang === 'ru' ? item.name : (item.name_en || item.name);
     logos = (lr.logos || [])
       .filter((l) => !l.comingSoon && l.pngUrl && l.url)
       .map((l) => ({ src: lightGuess(l.pngUrl), fallback: l.pngUrl, url: localizeLogoSearchPath(toRelSrc(l.url)), name: nameFor(l) }));
     emoji = (er.emoji || [])
       .filter((e) => e.pngUrl && e.url)
-      .map((e) => ({ src: lightGuess(e.pngUrl), fallback: e.pngUrl, url: toLocalUrl(e.url), name: nameFor(e) }));
+      .map((e) => ({ src: lightGuess(e.pngUrl), fallback: e.pngUrl, url: toLocalUrl(e.url), name: emojiNameFromFeed(e, emojiNames) || nameFor(e) }));
   } catch {
     return; // нет данных — оставляем стартовые иконки как есть
   }

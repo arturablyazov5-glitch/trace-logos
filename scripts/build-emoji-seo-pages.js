@@ -53,11 +53,6 @@ const CATEGORIES = {
   'flags':           { slug: 'flags',      name: 'Флаги',                  nameEn: 'Flags' },
 };
 
-const CATEGORY_ICONS = {
-  smileys: '😀', people: '🧑', animals: '🐶', food: '🍔', travel: '✈️',
-  activities: '⚽', objects: '💡', symbols: '❤️', flags: '🏁',
-};
-
 function esc(str) {
   return String(str || '')
     .replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -292,7 +287,6 @@ function buildPage(item, cat, slug, meaning, lang) {
     BREADCRUMB_CAT:       esc(catName),
     BREADCRUMB_CAT_SLUG:  catSlug,
     BREADCRUMB_CURRENT:   esc(displayName),
-    CATEGORY_ICON:  CATEGORY_ICONS[catSlug] || '🙂',
     CATEGORY_NAME:  esc(catName),
     EMOJI_CHAR:     esc(char),
     PREVIEW_SRC:    assetUrlRel(item.file, rel),

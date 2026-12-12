@@ -1,29 +1,39 @@
 import { initHeroShuffle } from './hero-shuffle.js';
+import { getLang } from './i18n.js';
 
 const setup = document.getElementById('connect');
 const endpoint = setup.dataset.endpoint;
-const english = document.documentElement.lang === 'en';
-const localized = (ru, en) => english ? en : ru;
+const language = getLang();
 const name = 'trace-logos';
+const siteMetrics = endpoint && (language === 'ru' || language === 'en') && location.origin === 'https://trace-logos.ru'
+  ? new URL('/metrics/site', endpoint) : null;
+
+function reportSetup(event, client) {
+  if (!siteMetrics) return;
+  void fetch(siteMetrics, {
+    method: 'POST',
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    keepalive: true,
+    body: JSON.stringify({ event, client, language }),
+  }).catch(() => {});
+}
+
+reportSetup('mcp_page_open');
+
 const guide = 'https://trace-logos.ru/mcp-setup.md';
-const setupPrompt = localized(
-  `Выполни инструкции из файла: сначала прочитай его командой \`curl -fsSL ${guide}\`.`,
-  `Follow the instructions in the file. Read it first with \`curl -fsSL ${guide}\`.`,
-);
 const claudeGuide = 'https://trace-logos.ru/mcp-setup-claude.md';
+const guidePrompt = url => setup.dataset.guidePrompt.replace('{command}', `\`curl -fsSL ${url}\``);
 const config = value => JSON.stringify(value, null, 2);
 
 const clients = {
   codex: {
     docs: 'https://developers.openai.com/codex/mcp',
-    value: setupPrompt,
+    value: guidePrompt(guide),
   },
   claude: {
     docs: claudeGuide,
-    value: localized(
-      `Выполни инструкции из файла: сначала прочитай его командой \`curl -fsSL ${claudeGuide}\`.`,
-      `Follow the instructions in the file. Read it first with \`curl -fsSL ${claudeGuide}\`.`,
-    ),
+    value: guidePrompt(claudeGuide),
   },
   cursor: {
     docs: 'https://cursor.com/docs/mcp',
@@ -33,9 +43,15 @@ const clients = {
     docs: 'https://geminicli.com/docs/tools/mcp-server/',
     value: `gemini mcp add --transport http ${name} ${endpoint}`,
   },
+  chatgpt: {
+    docs: 'https://developers.openai.com/plugins/deploy/connect-chatgpt#add-the-mcp-server',
+    value: endpoint ? new URL('/chatgpt', endpoint).href : '',
+    copyLabel: setup.dataset.copyAddress,
+    hint: setup.dataset.chatgptHint,
+  },
   other: {
     docs: guide,
-    value: setupPrompt,
+    value: guidePrompt(guide),
   },
 };
 
@@ -43,25 +59,37 @@ const clientButtons = [...setup.querySelectorAll('[data-client]')];
 const command = document.getElementById('mcp-agent-prompt');
 const copy = setup.querySelector('.mcp-composer [data-copy]');
 const pending = command.textContent;
+const promptCopyLabel = copy.textContent;
+const composerTools = setup.querySelector('.mcp-composer-tools');
+const connectionHint = document.createElement('p');
+connectionHint.className = 'mcp-connection-hint';
+connectionHint.hidden = true;
+command.before(connectionHint);
+
 const avatars = [...document.querySelectorAll('.mcp-demo-avatar')];
 const demoInputs = document.querySelectorAll('.mcp-demo-composer input');
 
 function updateClient(selectedTab) {
   const { client: id } = selectedTab.dataset;
   const client = clients[id];
+  setup.dataset.selectedClient = id;
   const available = id === 'other' || Boolean(endpoint);
   const logo = selectedTab.querySelector('img');
   const label = selectedTab.textContent.trim();
   const demoPlaceholder = id === 'other'
-    ? localized('Сообщение для агента', 'Message your agent')
-    : localized(`Сообщение для ${label}`, `Message ${label}`);
+    ? setup.dataset.demoOther
+    : setup.dataset.demoClient.replace('{client}', () => label);
   for (const button of clientButtons) {
     button.setAttribute('aria-pressed', String(button === selectedTab));
   }
   document.getElementById('mcp-client-docs').href = client.docs;
   command.textContent = available ? client.value : pending;
+  connectionHint.textContent = client.hint ?? '';
+  connectionHint.hidden = !available || !client.hint;
   copy.hidden = !available;
-  copy.textContent = copy.dataset.copyLabel || copy.textContent;
+  copy.dataset.copyLabel = client.copyLabel ?? promptCopyLabel;
+  copy.textContent = copy.dataset.copyLabel;
+  composerTools.hidden = id === 'chatgpt';
   copy.classList.remove('is-copied');
   for (const input of demoInputs) {
     input.placeholder = demoPlaceholder;
@@ -104,6 +132,7 @@ for (const button of document.querySelectorAll('[data-copy]')) {
   let reset;
   button.addEventListener('click', async () => {
     const source = button.dataset.copy ? document.getElementById(button.dataset.copy) : button.previousElementSibling;
+    const copiedClient = button === copy ? setup.dataset.selectedClient : null;
     try {
       if (navigator.clipboard) {
         await navigator.clipboard.writeText(source.textContent);
@@ -121,6 +150,7 @@ for (const button of document.querySelectorAll('[data-copy]')) {
           field.remove();
         }
       }
+      if (copiedClient) reportSetup('mcp_setup_copy', copiedClient);
       button.textContent = button.dataset.copied;
       button.classList.add('is-copied');
       clearTimeout(reset);

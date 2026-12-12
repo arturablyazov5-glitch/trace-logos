@@ -33,11 +33,17 @@ function init() {
   const form      = document.getElementById('suggest-form');
   const result    = document.getElementById('suggest-result');
   const submitBtn = document.getElementById('suggest-submit');
+  const title     = document.getElementById('suggest-title');
+  const subtitle  = document.querySelector('#suggest-modal-titles .suggest-modal-sub');
+
+  function resetTitles() {
+    title.textContent = t(title.dataset.i18n ?? 'suggestDefaultTitle');
+    subtitle.textContent = t(subtitle.dataset.i18n ?? 'suggestDefaultSub');
+  }
 
   function openModal() {
     _reportMode = false;
-    document.getElementById('suggest-title').textContent = t('suggestDefaultTitle');
-    document.querySelector('#suggest-modal-titles .suggest-modal-sub').textContent = t('suggestDefaultSub');
+    resetTitles();
     overlay.classList.add('open');
     document.getElementById('suggest-name').focus();
   }
@@ -48,8 +54,7 @@ function init() {
     form.reset();
     form.style.display = '';
     document.getElementById('suggest-modal-titles').style.display = '';
-    document.getElementById('suggest-title').textContent = t('suggestDefaultTitle');
-    document.querySelector('#suggest-modal-titles .suggest-modal-sub').textContent = t('suggestDefaultSub');
+    resetTitles();
     document.getElementById('suggest-success').classList.remove('show');
     document.getElementById('suggest-file-name').textContent = t('suggestFileBtn');
     document.getElementById('suggest-file-label').classList.remove('has-file');
@@ -174,4 +179,8 @@ function init() {
   });
 }
 
-document.addEventListener('DOMContentLoaded', init);
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init, { once: true });
+} else {
+  init();
+}

@@ -15,6 +15,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const DICT = {
+  mcpBetaStatus: "MCP · Open beta",
+  mcpBetaTitle: "Logos and emoji right in your AI chat",
+  mcpBetaText: "Connect Trace Logos to your agent to get logos and emoji from the catalog right in your chat",
+  mcpBetaRequest: "Find Telegram, Notion and Google Drive logos in SVG",
+  mcpBetaAction: "Try MCP",
+  mcpBetaFree: "200 free assets per month",
   relatedMore: 'Show more',
   downloadsLabel: 'downloads',
   downloadsThousands: 'k',
@@ -445,8 +451,8 @@ export const DICT = {
 
   // ── SPA page titles / meta (data-i18n-content) ──────────
   logosTitle:      "Vector Brand Logos — download SVG & PNG free · Trace Logo's",
-  logosMetaDesc:   '2066+ vector logos of Russian and international brands (SVG and PNG): banks, marketplaces, messengers, Yandex, Sber, VK ecosystems. Download, edit colors, export to Figma.',
-  logosOgDesc:     '2066+ vector brand logos (SVG and PNG): Yandex, Sber, VK, Ozon, Telegram and others. Edit colors and export to Figma.',
+  logosMetaDesc:   '2159+ vector logos of Russian and international brands (SVG and PNG): banks, marketplaces, messengers, Yandex, Sber, VK ecosystems. Download, edit colors, export to Figma.',
+  logosOgDesc:     '2159+ vector brand logos (SVG and PNG): Yandex, Sber, VK, Ozon, Telegram and others. Edit colors and export to Figma.',
   emojiTitle:      "Apple, Google and Microsoft Emoji PNG — download free · Trace Logo's",
   emojiMetaDesc:   '1918+ emoji from Apple, Google and Microsoft in PNG and SVG. Smileys, gestures, animals, flags and symbols. 1525 Microsoft Fluent Emoji variants. Download free.',
   emojiOgDesc:     '1918+ emoji from Apple, Google and Microsoft in PNG and SVG. 1525 Microsoft Fluent Emoji variants. Smileys, gestures, animals, flags. Search in Russian and English.',

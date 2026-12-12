@@ -42,6 +42,7 @@ const navSections       = document.getElementById('nav-sections');
 const navEcosystems     = document.getElementById('nav-ecosystems');
 const search            = document.getElementById('search');
 const searchCount       = document.getElementById('search-count');
+const formatFilterSlot  = document.getElementById('format-filter-sidebar');
 const detailBackdrop    = document.getElementById('detail-backdrop');
 const detail            = document.getElementById('detail');
 const sidebar           = document.getElementById('sidebar');
@@ -53,7 +54,7 @@ const searchSlotMobile  = document.getElementById('search-slot-mobile');
 const layoutMq = matchMedia('(max-width: 768px)');
 
 // ── Global state ──
-let totalCards = 0;
+let formatTotalCards = 0;
 const sectionEls   = [];
 const ecosystemEls = [];
 // Set by the "Показать ещё" builders below once the sidebar is populated.
@@ -280,6 +281,33 @@ function ensureSectionCards(sectionState) {
 // Remembers the current non-search view so the format filter can re-apply it.
 let currentView = { kind: 'all', value: null };
 
+function updateSectionCount(section) {
+  const readyVisible = section.visibleCards.filter(card => !card._item.comingSoon).length;
+  section.titleCount.textContent = readyVisible;
+}
+
+function updateFormatCounts() {
+  const ecosystemCounts = new Map();
+  formatTotalCards = 0;
+  for (const section of sectionEls) {
+    let categoryCount = 0;
+    for (const item of section.group.items) {
+      if (item.comingSoon || !matchesFormat(item)) continue;
+      categoryCount++;
+      for (const key of new Set(itemEcosystems(item))) {
+        ecosystemCounts.set(key, (ecosystemCounts.get(key) ?? 0) + 1);
+      }
+    }
+    section.navCount.textContent = categoryCount;
+    formatTotalCards += categoryCount;
+  }
+  for (const { key, navCount } of ecosystemEls) {
+    navCount.textContent = ecosystemCounts.get(key) ?? 0;
+  }
+  window.__logosReadyCount = formatTotalCards;
+  document.dispatchEvent(new CustomEvent('logos-count-ready', { detail: formatTotalCards }));
+}
+
 // Renders a section's cards through `cardPredicate` AND the active format
 // filter — the single place both the category/ecosystem views resolve card
 // visibility. Returns the number of cards left visible.
@@ -293,6 +321,7 @@ function renderSectionCards(section, cardPredicate, { animate = false } = {}) {
       if (match) visibleCards.push(card);
     });
     section.visibleCards = visibleCards;
+    updateSectionCount(section);
     section.grid.style.height = '';
     if (section.mounted) { section.grid.replaceChildren(...visibleCards); visibleCards.forEach(loadCardImage); }
   };
@@ -1239,10 +1268,11 @@ const logoAlt = (item, suffix) => {
 };
 
 initVirtual({ sectionEls, content, layoutMq, search, ensureSectionCards, onScrollTopUpdate: updateScrollTopButton });
-initSearch({ sectionEls, searchCount, ensureSectionCards, getTotalCards: () => totalCards, updateScrollTopButton, getDisplayName: displayName, matchesFormat, onEmptyState: handleEmptySearch });
+initSearch({ sectionEls, searchCount, ensureSectionCards, getTotalCards: () => formatTotalCards, updateScrollTopButton, getDisplayName: displayName, matchesFormat, updateSectionCount, onEmptyState: handleEmptySearch });
 // Format filter (SVG / PNG). Re-applies the current search or category/ecosystem
 // view whenever the selected format changes. Slots exist only on the logos page.
 function reapplyView() {
+  updateFormatCounts();
   syncViewToUrl();
   const q = search.value.toLowerCase().trim();
   if (q) { filterCards(q, { animate: true }); return; }
@@ -1284,7 +1314,7 @@ function clearSearchQueryParam() {
   history.replaceState(history.state, '', url.pathname + url.search + url.hash);
 }
 initFilters({
-  slots: [document.getElementById('format-filter-sidebar')],
+  slots: [formatFilterSlot],
   onChange: reapplyView,
   labels: { all: { ru: 'Все', en: 'All', es: 'Todos', 'pt-br': 'Todos' }[_lang] },
 });
@@ -1314,7 +1344,6 @@ Promise.all([loadLogos(_manifestBase), emojiNames]).then(([logos, names]) => {
   for (const group of logos) {
     const readyCount = group.items.filter(item => !item.comingSoon).length;
     readyTotal += readyCount;
-    totalCards += readyCount;
     group.items.forEach(item => {
       if (Object.hasOwn(names, item.file)) item.localizedName = names[item.file];
       allItems.push(item);
@@ -1330,7 +1359,7 @@ Promise.all([loadLogos(_manifestBase), emojiNames]).then(([logos, names]) => {
     const _sectionLabel = staticHeading?.textContent || (translatedSection !== sectionKey
       ? translatedSection
       : (_isInternational && group.section_en) ? group.section_en : group.section);
-    nav.innerHTML = `${categoryIconSvg(group.slug)}<span class="nav-label">${_sectionLabel}</span><span class="count">${readyCount}</span>`;
+    nav.innerHTML = `${categoryIconSvg(group.slug)}<span class="nav-label">${_sectionLabel}</span><span class="count"></span>`;
     navSections.appendChild(nav);
 
     const sec = document.createElement('div');
@@ -1352,7 +1381,7 @@ Promise.all([loadLogos(_manifestBase), emojiNames]).then(([logos, names]) => {
     content.appendChild(sec);
 
     sectionEls.push({
-      nav, sec, grid, group,
+      nav, sec, grid, group, titleCount: count, navCount: nav.querySelector('.count'),
       cards: [], visibleCards: [],
       cardsBuilt: false, mounted: false,
       gridHeight: 0, rowHeight: 0,
@@ -1383,20 +1412,15 @@ Promise.all([loadLogos(_manifestBase), emojiNames]).then(([logos, names]) => {
     collapseCategoriesMore = () => setExpanded(false);
   })();
 
-  const ecosystemCounts = allItems.reduce((acc, item) => {
-    for (const ecoId of itemEcosystems(item)) {
-      acc.set(ecoId, (acc.get(ecoId) || 0) + (item.comingSoon ? 0 : 1));
-    }
-    return acc;
-  }, new Map());
+  const ecosystemKeys = new Set(allItems.flatMap(itemEcosystems));
 
   const ECOSYSTEM_ORDER = [
     'yandex', 'sber', 'vk', 'tinkoff', 'google', 'alfa', 'ozon', 'wildberries',
     'meta', 'apple', 'mts', 'nspk', 'sovcombank', 'openai', 'anthropic', 'microsoft',
     'x5', 'avito', 'kontur', 'adobe', 'PlayStation',
   ];
-  [...ecosystemCounts.entries()]
-    .sort(([a], [b]) => {
+  [...ecosystemKeys]
+    .sort((a, b) => {
       const ai = ECOSYSTEM_ORDER.indexOf(a);
       const bi = ECOSYSTEM_ORDER.indexOf(b);
       if (ai === -1 && bi === -1) return (_ecoLabels[a] || a).localeCompare(_ecoLabels[b] || b, _lang);
@@ -1404,7 +1428,7 @@ Promise.all([loadLogos(_manifestBase), emojiNames]).then(([logos, names]) => {
       if (bi === -1) return -1;
       return ai - bi;
     })
-    .forEach(([key, count]) => {
+    .forEach(key => {
       const nav = document.createElement('div');
       nav.className = 'nav-item';
       nav.dataset.ecosystem = key;
@@ -1412,9 +1436,9 @@ Promise.all([loadLogos(_manifestBase), emojiNames]).then(([logos, names]) => {
       const logoHtml = logoFile
         ? `<img class="nav-logo" src="${svgUrl(logoFile)}" width="16" height="16" alt="" aria-hidden="true">`
         : `<span class="nav-logo nav-logo-initial">${(_ecoLabels[key] || key).slice(0, 1)}</span>`;
-      nav.innerHTML = `${logoHtml}<span class="nav-label">${_ecoLabels[key] || key}</span><span class="count">${count}</span>`;
+      nav.innerHTML = `${logoHtml}<span class="nav-label">${_ecoLabels[key] || key}</span><span class="count"></span>`;
       navEcosystems.appendChild(nav);
-      ecosystemEls.push({ nav, key });
+      ecosystemEls.push({ nav, key, navCount: nav.querySelector('.count') });
     });
 
   (function () {
@@ -1454,12 +1478,9 @@ Promise.all([loadLogos(_manifestBase), emojiNames]).then(([logos, names]) => {
 
   updateVirtualizedSections();
 
-  if (totalCards === 0) {
+  if (readyTotal === 0) {
     document.getElementById('empty-section').classList.add('show');
   }
-
-  window.__logosReadyCount = readyTotal;
-  document.dispatchEvent(new CustomEvent('logos-count-ready', { detail: readyTotal }));
 
   requestIdleCallback
     ? requestIdleCallback(() => sectionEls.forEach(s => ensureSectionCards(s)), { timeout: 2000 })
@@ -1475,7 +1496,11 @@ Promise.all([loadLogos(_manifestBase), emojiNames]).then(([logos, names]) => {
   const ecoParam = _initParams.get('eco') || window.__ECO_SLUG__;
 
   // Pre-select format filter: via ?format=svg|png (shareable link)
-  if (formatParam === 'svg' || formatParam === 'png') setFormat(formatParam);
+  if (formatFilterSlot && (formatParam === 'svg' || formatParam === 'png')) {
+    if (!setFormat(formatParam)) reapplyView();
+  } else {
+    updateFormatCounts();
+  }
 
   // Pre-filter by category: via ?s=<slug> (breadcrumbs) or window.__CAT_SLUG__ (category pages)
   if (sParam) {
