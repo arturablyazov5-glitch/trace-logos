@@ -179,6 +179,62 @@ const PHONE_CASES = CASES.filter(([, label]) => label.startsWith('телефон
     }
   }
 
+  console.log('\n── Буквы в номерах адресов ──');
+  for (const [input, expected] of [
+    ['оф. 202б (отдельный вход)', 'оф.\u00a0202\u00a0Б (отдельный вход)'],
+    ['д.202а/1, кв. 8 б', 'д.\u00a0202\u00a0А/1, кв.\u00a08\u00a0Б'],
+    ['оф. 2026', 'оф.\u00a02026'],
+    ['офис 50 м, второй этаж', 'офис 50\u00a0м, второй этаж'],
+    ['офис 12р.', 'офис 12\u00a0₽'],
+    ['дом 12 в (новом районе)', 'дом 12\u00a0в\u00a0(новом районе)'],
+    ['д. 202в у входа', 'д.\u00a0202в у\u00a0входа'],
+    ['д. 202в, вход', 'д.\u00a0202\u00a0В, вход'],
+    ['ДОМ 12 В ЦЕНТРЕ', 'ДОМ 12\u00a0В\u00a0ЦЕНТРЕ'],
+    ['кв. 23а.smith@example.com', 'кв.\u00a023а.smith@example.com'],
+    ['оф. 202б \uE100', 'оф.\u00a0202б \uE100'],
+    ['д. 202б\nоф. 20', 'д.\u00a0202\u00a0Б\nоф.\u00a020'],
+    ['д.\u2028202б', 'д.\u2028202б'],
+    ['д. 202б, https://example.com/202б', 'д.\u00a0202\u00a0Б, https://example.com/202б'],
+    ['Класс 10Б, артикул 202б', 'Класс 10Б, артикул 202б'],
+  ]) {
+    const node = new FakeText(input);
+    for (let pass = 1; pass <= 2; pass++) {
+      await api.processTextNode(node, { ...OPTS, lineWraps: false });
+      if (node.characters !== expected) {
+        fails++;
+        console.log(`  ❌ ${JSON.stringify(input)} (проход ${pass}): получено ${JSON.stringify(node.characters)}, ожидалось ${JSON.stringify(expected)}`);
+      }
+    }
+  }
+
+  for (const [input, lineWraps] of [['оф. 202б', false], ['оф. 202 б', false], ['Адрес офиса\nоф. 202б', true]]) {
+    const node = new FakeText(input, Array.from(input, (letter) => letter === 'б' ? 'suffix' : 'text'));
+    await api.processTextNode(node, { ...OPTS, lineWraps });
+    if (node.styles[node.characters.lastIndexOf('Б')] !== 'suffix') {
+      fails++;
+      console.log(`  ❌ Потерян стиль буквы в ${JSON.stringify(input)}`);
+    }
+  }
+
+  const concurrentNode = Object.assign(new FakeText('оф. 202б'), { id: 'address' });
+  const results = [];
+  const runtime = {
+    showUI: () => {},
+    on: () => {},
+    loadFontAsync: async () => {},
+    currentPage: { selection: [concurrentNode] },
+    clientStorage: { setAsync: async () => {} },
+    notify: () => {},
+    ui: { postMessage: (msg) => { if (msg.type === 'result') results.push(msg); } },
+  };
+  new Function('figma', '__html__', src)(runtime, '');
+  const run = { type: 'run', opts: { ...OPTS, underline: false, lineWraps: false } };
+  await Promise.all([runtime.ui.onmessage(run), runtime.ui.onmessage(run)]);
+  if (results.length !== 1 || concurrentNode.characters !== 'оф.\u00a0202\u00a0Б') {
+    fails++;
+    console.log(`  ❌ Два одновременных запуска: ${results.length} результатов, ${JSON.stringify(concurrentNode.characters)}`);
+  }
+
   console.log('\n── Реквизиты в отдельных слоях ──');
   for (const [label, input, expected] of [
     ['ИНН', '4909126336', '4909126336'],

@@ -1,26 +1,9 @@
 // Стенд: сравнить текущий DP-дифф с диффом Майерса на РЕАЛЬНЫХ правках типографа.
 const fs = require('fs');
-const path = require('path');
-
-const SRC = require('node:path').join(__dirname, '../code.js');
-const lines = fs.readFileSync(SRC, 'utf8').split('\n');
-
-// Чистые строковые правила: со строки 5 (после figma.showUI) по конец
-// capitalizeListParagraphs/getListParagraphFlags — до блока работы с Figma.
-const pureStart = 4;                 // 0-based → строка 5
-const pureEnd = 332;                 // включительно строка 332
-const pureSrc = lines.slice(pureStart, pureEnd).join('\n');
-
-// Текущий diffHunks (DP) — строки 392..457
-const dpSrc = fs.readFileSync('./dp-reference.txt','utf8');
-
-const sandbox = new Function(`
-  ${pureSrc}
-  ${dpSrc}
-  return { typografize, stripListMarkers, capitalizeListParagraphs, diffHunksDP: diffHunks };
-`)();
-
-const { typografize, diffHunksDP } = sandbox;
+const path = require('node:path');
+const { typografize } = require('../../_shared/typograf-rules.js');
+const dpSrc = fs.readFileSync(path.join(__dirname, 'dp-reference.txt'), 'utf8');
+const diffHunksDP = new Function(`${dpSrc}\nreturn diffHunks;`)();
 
 const diffHunksMyers = require('./live-diff.js');
 

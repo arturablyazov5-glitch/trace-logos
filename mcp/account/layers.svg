@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 268" fill="none">
+  <defs>
+    <linearGradient id="glass" x1="0" x2=".85" y1="0" y2="1">
+      <stop stop-color="#f8eeff"/><stop offset=".2" stop-color="#d3c3ff"/><stop offset=".53" stop-color="#9872ff"/><stop offset=".8" stop-color="#8250ff"/><stop offset="1" stop-color="#c5a5ff"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#cab0ff"/><stop offset=".05" stop-color="#966bff"/><stop offset=".34" stop-color="#5020b6"/><stop offset=".47" stop-color="#8465fa"/><stop offset=".5" stop-color="#ab87ff"/><stop offset=".56" stop-color="#6035ed"/><stop offset=".92" stop-color="#4312a5"/><stop offset="1" stop-color="#9365ff"/>
+    </linearGradient>
+    <linearGradient id="glint" x2="1" y2=".6">
+      <stop stop-color="#fff"/><stop offset=".4" stop-color="#fff" stop-opacity=".08"/><stop offset=".73" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#eddfff"/>
+    </linearGradient>
+    <radialGradient id="shine">
+      <stop stop-color="#dac5ff"/><stop offset="1" stop-color="#a88fff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur" x="-80%" y="-120%" width="260%" height="340%"><feGaussianBlur stdDeviation="13"/></filter>
+    <path id="face" d="M56 70 Q42 63 56 56L145 13 Q160 6 175 13L264 56 Q278 63 264 70L175 113 Q160 120 145 113Z"/>
+    <g id="layer">
+      <path d="M49 63V78Q49 82 56 85L145 128Q160 135 175 128L264 85Q271 82 271 78V63Z" fill="url(#edge)"/>
+      <use xlink:href="#face" fill="url(#glass)" stroke="url(#glint)" stroke-width="1.6"/>
+    </g>
+    <g id="deep">
+      <use xlink:href="#layer"/>
+      <use xlink:href="#face" fill="#3411aa" opacity=".58"/>
+      <ellipse cx="160" cy="61" rx="98" ry="38" fill="#1e0062" filter="url(#blur)"/>
+    </g>
+  </defs>
+  <ellipse cx="160" cy="213" rx="95" ry="26" fill="#160047" filter="url(#blur)"/>
+  <g transform="rotate(-9 160 134)">
+    <use xlink:href="#deep" y="106" opacity=".78"/>
+    <ellipse cx="157" cy="177" rx="113" ry="24" fill="url(#shine)"/>
+    <use xlink:href="#deep" y="59"/>
+    <ellipse cx="157" cy="132" rx="122" ry="25" fill="url(#shine)"/>
+    <use xlink:href="#layer" y="12"/>
+    <g transform="translate(160 75) scale(1 .49) rotate(45)">
+      <rect x="-33" y="-33" width="66" height="66" rx="8" fill="#fff" fill-opacity=".08" stroke="#fff" stroke-width="6"/>
+      <path d="M-25 46H38Q46 46 46 38V-25M-12 59H51Q59 59 59 51V-12" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

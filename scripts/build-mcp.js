@@ -76,7 +76,7 @@ function pricing(copy) {
     }).join('');
     const action = tier === 0
       ? `<a class="mcp-plan-action" href="#connect">${escape(copy.pricingConnect)}${planProviders}</a>`
-      : `<a class="mcp-plan-action" href="/mcp/account/?plan=${theme}">${escape(copy.pricingChoose)} ${name}</a>`;
+      : `<a class="mcp-plan-action" href="/mcp/account/?plan=${theme}">${escape(copy.pricingChoose)} ${name}${planProviders}</a>`;
     return `<article class="mcp-plan mcp-plan-${theme}">
       <h3>${name}</h3>
       <p class="mcp-plan-price">${previousPrice ? `<s><span data-mcp-count="${previousPrice}" style="min-width:${String(previousPrice).length}ch">${previousPrice}</span> ₽</s>` : ''}<strong><span data-mcp-count="${price}" style="min-width:${String(price).length}ch">${price}</span> ₽</strong><span>${escape(copy.pricingPeriod)}</span></p>
@@ -176,6 +176,11 @@ async function latestOpus() {
 }
 
 async function main() {
+  const account = loadTemplate(path.join(ROOT, 'templates/mcp-account.html'))
+    .replaceAll('{{REL}}', '../../').replaceAll('{{HOME_REL}}', '../../')
+    .replaceAll('{{endpoint}}', endpoint ?? '');
+  write('mcp/account/index.html', bakeI18n(account, dicts[DEFAULT]));
+
   const opus = await latestOpus();
   const setup = read('templates/mcp-setup.md').trim();
   write('mcp-setup.md', setup.replaceAll('{{endpoint}}', endpoint ?? '')

@@ -568,46 +568,18 @@ function fixThousandsMillionsPeriod(text) {
   return out;
 }
 
-function fixNumbers(text) {
+function fixNumbers(text, contextualNumbers) {
   let out = fixKopecks(text);
-  out = fixDecimalCurrency(out);
+  if (!contextualNumbers) out = fixDecimalCurrency(out);
   out = fixThousandsMillionsPeriod(out);
-  // Два ПРОТИВОПОЛОЖНЫХ режима ниже, оба обсуждались и подтверждены явно:
-  // — # и % — пробела не должно быть ВООБЩЕ: "# 5" → "#5", "50 %" → "50%".
-  //   Если пробел уже стоял — убирается; если не стоял — ничего вставлять не
-  //   нужно. "#" — глухой маркер-перед-числом, "%" — устойчиво слитная форма,
-  //   не пропущенный пробел, который надо исправлять.
-  // — №/§ — наоборот, неразрывный пробел ВСТАВЛЯЕТСЯ ("№5" → "№ 5"), тем же
-  //   принципом, что и у валют/единиц измерения ниже: это отдельные знаки,
-  //   а не слитные аббревиатуры, и типографски между ними и числом положен
-  //   именно нормальный (неразрывный) пробел, а не отсутствие пробела.
-  // — Валюты (₽/$/€/£, включая "р."/"евро" словом), единицы измерения и
-  //   "10 г./гг./в./вв." (год/годы/век/века) — наоборот, пробел ВСТАВЛЯЕТСЯ,
-  //   даже если его не было вовсе ("100р." → "100 ₽", "10кг" → "10 кг"):
-  //   слитное написание тут почти всегда просто пропущенный пробел, а не
-  //   осознанный стиль. Единственное исключение — символ валюты ПЕРЕД
-  //   числом ("$100", "$ 100", западная манера написания цены) — этот
-  //   случай, наоборот, идёт в первую группу (без пробела вообще): если
-  //   пробел стоял — убирается, если нет — не вставляется. См. отдельное
-  //   правило ниже.
-  // "\s" вместо литерального пробела " " — намеренно: между символом и
-  // числом место пробела иногда уже занято НЕразрывным пробелом (например,
-  // если текст набирали в редакторе с автозаменой, вставляющей NBSP перед
-  // валютой) или другим юникодовым пробельным символом. Литеральный " "
-  // (0x20) такое не матчит вообще, и правило удаления/вставки просто
-  // молча не срабатывает — снаружи выглядит как «пробел не убрался».
-  // "\s?" вместо "\s" в правилах со вставкой — та же замена работает что
-  // при существующем пробеле (любом), что без него, вместо двух похожих regex.
-  // "[^\S\n]" вместо "\s" везде ниже — та же причина, что у "+"/"="/"÷" выше:
-  // "\s" матчит перенос строки, а перенос — граница АБЗАЦА. Число и единица
-  // измерения на разных абзацах ("20\nр.") не должны склеиваться в один абзац —
-  // это ломает applyTypography, который применяет правки строго по абзацам
-  // старого и нового текста (см. баг с "по 9\nпараметрам", где реальный перенос
-  // строки между двумя абзацами полностью пропадал).
+  // Знак номера уже защищён, если опознали документ. Для сайта и
+  // расширения сохраняем прежний формат процента и префикса валюты.
   out = out.replace(/№[^\S\n]*(?=\d)/g, `№${NBSP}`);
-  out = out.replace(/#[^\S\n]+(?=\d)/g, '#');
+  if (!contextualNumbers) out = out.replace(/#[^\S\n]+(?=\d)/g, '#');
   out = out.replace(/§[^\S\n]*(?=\d)/g, `§${NBSP}`);
-  out = out.replace(/(\d)[^\S\n]+%/g, '$1%');
+  out = contextualNumbers
+    ? out.replace(/(\d)[\t\p{Zs}]*(%|‰|‱)(?![\t\p{Zs}]*\d|[\uFE0F\u20E3])/gu, `$1${NBSP}$2`)
+    : out.replace(/(\d)[^\S\n]+%/g, '$1%');
   // "градус"/"градуса"/"градусов" после числа → символ "°", без пробела —
   // тот же принцип, что и у "%" выше: устойчиво слитная форма записи
   // температуры/углов, не пропущенный пробел. Регистронезависимо; граница
@@ -660,9 +632,13 @@ function fixNumbers(text) {
   // только пробел МЕЖДУ "+" и знаком валюты, а не вставляем новый пробел
   // там, где его не было вовсе (между "млрд" и "+").
   out = out.replace(new RegExp(`(тыс\\.|млн|млрд|трлн)(\\+)[^\\S\\n]?(${CURRENCY_SIGNS})`, 'gi'), `$1$2${NBSP}$3`);
-  out = out.replace(new RegExp(`(${CURRENCY_SIGNS})[^\\S\\n]+(?=\\d)`, 'g'), '$1');
+  out = contextualNumbers
+    ? out.replace(/([₽$€£¥₹₸₴₿₺₩])[\t\p{Zs}]*(?=[+−-]?\d)/gu, `$1${NBSP}`)
+      .replace(/(\d)[\t\p{Zs}]*([¥₹₸₴₿₺₩])/gu, `$1${NBSP}$2`)
+    : out.replace(new RegExp(`(${CURRENCY_SIGNS})[^\\S\\n]+(?=\\d)`, 'g'), '$1');
   out = out.replace(new RegExp(`(\\d)[^\\S\\n]?(г\\.|гг\\.|в\\.|вв\\.)(?![${LETTER_CLASS}])`, 'g'), `$1${NBSP}$2`);
-  const unitsAlt = UNITS.slice().sort((a, b) => b.length - a.length).join('|');
+  const contextualUnits = ['[кдсм]?м[²³]', 'мг', 'мл', 'мкл', 'мкс', 'мс', 'Гц', 'кГц', 'МГц', 'ГГц', 'Вт', 'кВт', 'МВт', 'кВт·ч', 'кВт⋅ч', 'кВтч', 'кПа', 'МПа', 'Па', 'об/мин', 'м/с(?:²)?', 'км/ч', 'ккал', 'МБ', 'ГБ', 'ТБ', 'КБ', '°[CСF]'];
+  const unitsAlt = (contextualNumbers ? [...UNITS, ...contextualUnits] : UNITS).slice().sort((a, b) => b.length - a.length).join('|');
   // Граница — цифра ИЛИ "+" сразу после цифры ("1 500+ человек" — "+" здесь
   // значит "и больше", не арифметика): без этого допущения число с "+"
   // просто не находится этим правилом (последний символ перед пробелом —
@@ -745,6 +721,13 @@ function fixNumbers(text) {
   // осознанный компромисс, а не недосмотр.
   // Негативный lookbehind на «#» + hex-символы: иначе цифры внутри цветового кода
   // читаются как число и разбиваются разрядом (#E30611 → «#E30 611»).
+  if (contextualNumbers) {
+    return out
+      .replace(/(?<![\p{L}\p{N}_#.,])\d{1,3}(?:[ \u00A0\u202F]\d{3})+(?![\p{L}\p{N}_])/gu,
+        (m) => m.replace(/[ \u202F]/g, NBSP))
+      .replace(/(?<![\p{L}\p{N}_#.,])\d{5,15}(?![\p{L}\p{N}_])/gu,
+        (m) => m.startsWith('0') ? m : m.replace(/\B(?=(\d{3})+(?!\d))/g, NBSP));
+  }
   out = out.replace(/(?<!#[0-9A-Fa-f]{0,5})\d{1,3}(?: \d{3})+/g, (m) => m.replace(/ /g, NBSP));
   // Ровно 4 цифры подряд НЕ группируем вообще — это диапазон, в котором живут
   // почти все года (1000–2999), а определить по контексту, что число — год,
@@ -838,9 +821,15 @@ function fixInitials(text) {
 // spaceAtStart/spaceAtEnd проверяют, что в гэпе ровно один обычный пробел,
 // стоящий с нужного края (остальное — открывающая/закрывающая пунктуация),
 // и правят только сам пробел внутри гэпа, не трогая пунктуацию рядом.
-function fixShortWords(text) {
-  const tokens = text.match(new RegExp(`[${LETTER_CLASS}0-9]+|[^${LETTER_CLASS}0-9]+`, 'g'));
+function fixShortWords(text, protectedParts) {
+  const wordClass = LETTER_CLASS + '0-9' + (protectedParts ? '\\uE100-\\uE7FF' : '');
+  const tokens = text.match(new RegExp(`[${wordClass}]+|[^${wordClass}]+`, 'g'));
   if (!tokens) return text;
+  const isWordEdge = (char, atStart) => {
+    if (WORD_START_RE.test(char)) return true;
+    const value = protectedParts?.get(char);
+    return !!value && (atStart ? /^(?:[№−+±~]\s*)?\d/u.test(value) : /\d$/u.test(value));
+  };
 
   const spaceAtStart = (gap) => gap[0] === ' ' && gap.indexOf(' ', 1) === -1;
   // Было: `gap.lastIndexOf(' ', gap.length - 2) === -1` — ломалось на самом
@@ -866,14 +855,14 @@ function fixShortWords(text) {
     if (PREP_WORDS.has(lower)) {
       const gap = tokens[i + 1];
       const next = tokens[i + 2];
-      if (gap && spaceAtStart(gap) && next && WORD_START_RE.test(next[0])) {
+      if (gap && spaceAtStart(gap) && next && isWordEdge(next[0], true)) {
         tokens[i + 1] = NBSP + gap.slice(1);
       }
     }
     if (PARTICLE_WORDS.has(lower)) {
       const gap = tokens[i - 1];
       const prev = tokens[i - 2];
-      if (gap && spaceAtEnd(gap) && prev && WORD_START_RE.test(prev[prev.length - 1])) {
+      if (gap && spaceAtEnd(gap) && prev && isWordEdge(prev[prev.length - 1], false)) {
         tokens[i - 1] = gap.slice(0, -1) + NBSP;
       }
     }
@@ -1034,26 +1023,168 @@ const INNER_PLACEHOLDER_COUNT = 0x700;
 const INNER_PLACEHOLDER_RE = /[\uE100-\uE7FF]/g;
 
 function protectUrls(text) {
-  const urls = [];
-  const out = text.replace(URL_RE, (m) => {
-    const trail = URL_TRAILING_PUNCT_RE.exec(m);
-    const core = trail ? m.slice(0, m.length - trail[0].length) : m;
-    const suffix = trail ? trail[0] : '';
-    // Ссылок больше, чем зарезервировано кодпоинтов, — оставляем лишние без
-    // защиты, но не выходим за диапазон. Недостижимо на реальных данных
-    // (1792 ссылки в одном тексте), это страховка, а не рабочая ветка.
-    if (!core || urls.length >= INNER_PLACEHOLDER_COUNT) return m;
-    urls.push(core);
-    return String.fromCodePoint(INNER_PLACEHOLDER_BASE + urls.length - 1) + suffix;
+  const occupied = new Set(text.match(INNER_PLACEHOLDER_RE));
+  const parts = new Map();
+  const tokens = new Map();
+  let next = INNER_PLACEHOLDER_BASE;
+  let full = false;
+
+  function protect(value) {
+    value = value.replace(INNER_PLACEHOLDER_RE, (ch) => parts.get(ch) ?? ch);
+    if (tokens.has(value)) return tokens.get(value);
+    while (occupied.has(String.fromCharCode(next))) next++;
+    if (next >= INNER_PLACEHOLDER_BASE + INNER_PLACEHOLDER_COUNT) {
+      full = true;
+      return value;
+    }
+    const token = String.fromCharCode(next++);
+    parts.set(token, value);
+    tokens.set(value, token);
+    return token;
+  }
+
+  const out = text.replace(URL_RE, (match) => {
+    const suffix = URL_TRAILING_PUNCT_RE.exec(match)?.[0] ?? '';
+    const core = match.slice(0, match.length - suffix.length);
+    return core ? protect(core) + suffix : match;
   });
-  return { text: out, urls };
+  return { text: out, parts, protect, isFull: () => full };
 }
 
-function restoreUrls(text, urls) {
-  if (!urls.length) return text;
-  return text.replace(INNER_PLACEHOLDER_RE, (ch) => {
-    const idx = ch.codePointAt(0) - INNER_PLACEHOLDER_BASE;
-    return idx >= 0 && idx < urls.length ? urls[idx] : ch;
+// Адресный маркер отличает «д. 202б» от артикула или номера класса.
+// Пробел перед одиночной буквой допускаем в конце компонента адреса:
+// «дом 12 в центре» не должен превращаться в «дом 12 В центре».
+const ADDRESS_NUMBER_SUFFIX_RE = /(?<![\p{L}\p{N}_])((?:д\.|дом|вл\.|влад\.|владение|корп\.|корпус|стр\.|строение|оф\.|офис|кв\.|квартира)(?:[\t\p{Zs}]+|(?<=\.)))(\d+(?:\/\d+)*)([\t\p{Zs}]*)([а-яё])(?![\p{L}\p{N}_]|[^\s,;()]*@)/giu;
+const ADDRESS_COMPONENT_END_RE = /^[\t\p{Zs}]*(?:[,.;:()\/]|[\r\n\u2028\u2029]|$)/;
+
+function protectAddressNumberSuffixes(text, protect) {
+  return text.replace(ADDRESS_NUMBER_SUFFIX_RE, (match, prefix, number, gap, letter, offset) => {
+    const upperLetter = letter.toUpperCase();
+    // Эти буквы двусмысленны: они могут обозначать метры, литры, граммы или рубли.
+    if ('МЛГР'.includes(upperLetter)) return match;
+    const componentEnds = ADDRESS_COMPONENT_END_RE.test(text.slice(offset + match.length));
+    // Отдельное «в» может быть предлогом даже перед запятой или скобкой.
+    if (upperLetter === 'В' && (gap || !componentEnds)) return match;
+    if (gap && letter !== upperLetter && !componentEnds) return match;
+    // Защищаем номер от группировки цифр и других числовых правил.
+    return prefix.trimEnd() + NBSP + protect(`${number}${NBSP}${upperLetter}`);
+  });
+}
+
+// Сначала распознаём контекст, затем общий конвейер расставляет тире,
+// пробелы и разряды. Защищённые фрагменты не становятся случайно телефонами,
+// диапазонами или суммами на последующих проходах.
+const TECHNICAL_NUMBER_TEXT_RE = /`{3}[\s\S]*?`{3}|`[^`\r\n]+`|[\p{L}\d.!#$%&'*+/=?^_{|}~\-]+@[\p{L}\d-]+(?:\.[\p{L}\d-]+)+|<\w[^<>\r\n]*>|(?<![\p{L}\p{N}_])(?:v\d+(?:\.\d+)+(?:-[a-z]+\d*)?|\d+(?:[.,]\d+)?e[+-]?\d+|(?:\d+\.){2,}\d+|\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?)?|\d{1,2}\.\d{1,2}[\t\p{Zs}]*[‑–—-][\t\p{Zs}]*\d{1,2}\.\d{1,2}|\d{1,2}\/\d{1,2}\/\d{2,4}|\d{1,2}:\d{2}(?:[-‑–]\d{1,2}:\d{2})?)(?![\p{L}\p{N}_])/giu;
+const DOCUMENT_LABEL = '(?:сч[её]т(?:[-‑]фактура)?|документ|договор|приказ|акт|заявк[аи]|заказ|билет|вагон|пункт|плат[её]жное поручение|сертификат|накладная|квитанция|группа|школа|кабинет|секция)';
+const DOCUMENT_HASH_RE = new RegExp('(?<![\\p{L}\\p{N}_])(' + DOCUMENT_LABEL + ')[\\t\\p{Zs}]+#[\\t\\p{Zs}]*(?=\\d+(?![\\p{L}\\p{N}_]))', 'giu');
+const ORDINAL_SUFFIXES = { ый: 'й', ий: 'й', ой: 'й', ая: 'я', яя: 'я', ое: 'е', ее: 'е', ые: 'е', ие: 'е', ого: 'го', его: 'го', ому: 'му', ему: 'му', ом: 'м', ем: 'м', ым: 'м', им: 'м', ых: 'х', их: 'х' };
+const NUMBER_WORD = '(?:ноль|один|одна|два|две|три|четыре|пять|шесть|семь|восемь|девять|десять|(?:один|две|три|четыр|пят|шест|сем|восем|девят)надцать|двадцать|тридцать|сорок|пятьдесят|шестьдесят|семьдесят|восемьдесят|девяносто|сто|двести|триста|четыреста|пятьсот|шестьсот|семьсот|восемьсот|девятьсот|тысяча)';
+const WRITTEN_NUMBER_RE = new RegExp('№[\\t\\p{Zs}]*(?=' + NUMBER_WORD + '(?![\\p{L}\\p{N}_-]))', 'giu');
+const CARD_LABEL_RE = /(?<![\p{L}\p{N}_])((?:номер[\t\p{Zs}]+(?:банковской[\t\p{Zs}]+)?карты|банковская[\t\p{Zs}]+карта|карта)[\t\p{Zs}]*(?:[:№][\t\p{Zs}]*)?)(\d{4}(?:[-‑–\t\p{Zs}]*\d{4}){3})(?![\p{L}\p{N}_]|[-‑–\t\p{Zs}]+\d)/giu;
+const CARD_LINE_RE = /^([\t\p{Zs}]*)(\d{4}(?:[\t\p{Zs}\-‑–—−]+\d{4}){3})(?=[\t\p{Zs}]*$)/gmu;
+const VERSION_CONTEXT_RE = /(?:^|[^\p{L}])(?:верси[яиюе]|релиз|сборка|раздел|глава|пункт|статья|подпункт|дата|п\.|ст\.|version|ver\.?|release|build|Unicode|Emoji|Web|iOS|iPadOS|macOS|Android|Windows|Chrome|HTML|CSS|HTTP|TLS|USB|Bluetooth|OpenGL|DirectX)[\t\p{Zs}]+$/iu;
+const NUMBER_SIGNS = '[-–—−+±~]';
+const NUMBER_GAP = '[\\t\\p{Zs}]';
+const SIGNED_LIST_VALUE_RE = /^[\t\p{Zs}]*[-–−][\t\p{Zs}]+\d+(?:[.,]\d+)?(?:[\t\p{Zs}]*(?:[%‰₽$€£°]|°[CСF]|кг|мм|см|км|м²|м³))?[\t\p{Zs}]*$/u;
+
+function prepareContextualNumbers(text, protect) {
+  let out = text.replace(TECHNICAL_NUMBER_TEXT_RE, (match, offset, source) => {
+    // У адресного сокращения перед email оставляем видимой первую цифру,
+    // чтобы fixAddressAbbreviations поставила НБСП после точки.
+    const abbr = /([а-яё-]+)\.[\t\p{Zs}]+$/u.exec(source.slice(Math.max(0, offset - 16), offset))?.[1];
+    if (/^\d[^\s]+@/u.test(match) && ADDRESS_PREFIX_ABBR.includes(abbr)) return match[0] + protect(match.slice(1));
+    return protect(match);
+  });
+  out = out
+    .replace(DOCUMENT_HASH_RE, '$1 №')
+    .replace(/(?<![\p{L}\p{N}_])номер[\t\p{Zs}]+(?=\d+(?![\p{L}\p{N}_]|[/.,:–‑-]\d))/giu,
+      (match, offset, source) => /(?:серийный|телефонный|кадастровый|инвентарный)[\t\p{Zs}]+$/iu.test(source.slice(Math.max(0, offset - 32), offset))
+        || /^(?:7|8)(?:[\t\p{Zs}()-]*\d){10}(?!\d)/u.test(source.slice(offset + match.length))
+        ? match
+        : '№')
+    .replace(WRITTEN_NUMBER_RE, 'номер ');
+
+  const formatCard = (digits) => digits.replace(/\D/g, '').match(/\d{4}/g).join(NBSP);
+  out = out
+    .replace(CARD_LABEL_RE, (_m, label, digits) => label.trimEnd() + NBSP + protect(formatCard(digits)))
+    .replace(CARD_LINE_RE, (_m, indent, digits) => indent + protect(formatCard(digits)))
+    .replace(/№[\t\p{Zs}]*\d+(?:[\t\p{Zs}]+\d{3}(?!\d))*(?:[./‑-][\p{L}\d]+)*[\p{L}]?/gu,
+      (match) => protect('№' + NBSP + match.slice(1).replace(/[\t\p{Zs}]/gu, '')))
+    .replace(/(?<![\p{L}\p{N}_])(?:артикул|код|sku|id|серийный номер|модель)(?:[\t\p{Zs}]+|:[\t\p{Zs}]*)([#\p{L}\d][\p{L}\d_.+/#-]*\d[\p{L}\d_.+/#-]*|\d)(?![\p{L}\p{N}_])/giu,
+      (match, id) => match.slice(0, -id.length) + protect(id.replace(/\.$/, '')) + (id.endsWith('.') ? '.' : ''));
+
+  out = out.replace(/(?<![\p{L}\p{N}_-])(\d+)([-‑])(?:х|ух|ёх|ех)(?=[\t\p{Zs}]+(?:лет|месяцев|недель|дней|часов|минут|секунд|раз|человек|штук)(?![\p{L}\p{N}_]))/gu, '$1');
+  out = out.replace(/(?<![\p{L}\p{N}_-])(\d+)([-‑])([а-яё]{2,3})(?![\p{L}\p{N}_-])/gu,
+    (match, digits, hyphen, ending) => ORDINAL_SUFFIXES[ending] ? digits + hyphen + ORDINAL_SUFFIXES[ending] : match);
+  // «5-о» и «5-у» вне фразы могут быть обозначениями или кодами.
+  out = out.replace(/(?<![\p{L}\p{N}_-])(\d+)([-‑])([оу])(?=[\t\p{Zs}]+[а-яё])/gu,
+    (_m, digits, hyphen, ending) => digits + hyphen + (ending === 'о' ? 'го' : 'му'));
+
+  out = out
+    .replace(/(^|[\t\p{Zs}])\([cс]\)(?=[\t\p{Zs}]*(?:\d{4}(?!\d)|$))|^([\t\p{Zs}]*)\([cс]\)(?=[\t\p{Zs}]+\p{Lu})/gmu,
+      (_m, gap, indent) => (gap ?? indent) + '©')
+    .replace(/\((?:tm|тм)\)/giu, '™')
+    .replace(/(?<=[»)”’])[\t\p{Zs}]*(?:TM|ТМ)(?![\p{L}\p{N}_])/gu, ' ™')
+    .replace(/(?<![\p{L}\p{N}_])([кдсм]?м)([23])(?![\p{L}\p{N}_])/gu,
+      (_m, unit, power) => unit + (power === '2' ? '²' : '³'))
+    .replace(/(?<=\d)(?:[\t\p{Zs}]*)([кдсм]?м)([23])(?![\p{L}\p{N}_])/gu,
+      (_m, unit, power) => NBSP + unit + (power === '2' ? '²' : '³'))
+    .replace(/(?<=\d)[\t\p{Zs}]*[oоº][\t\p{Zs}]*(?=[CFС](?![\p{L}\p{N}_]))/gu, NBSP + '°')
+    .replace(/(?<![\p{L}\p{N}_])((?:угол|наклон|поворот|азимут)[\t\p{Zs}]+[-−+]?\d+(?:[.,]\d+)?)[\t\p{Zs}]*[oоº](?![\p{L}\p{N}_])/giu, '$1°')
+    .replace(/(?<![\p{L}\p{N}_+])\+[-−](?=[\t\p{Zs}]*\d)|^[\t\p{Zs}]*\+-[\t\p{Zs}]*$/gmu, '±')
+    .replace(/^([\t\p{Zs}]*\p{Lu}[\p{L}\d]+(?:[\t\p{Zs}]+\p{Lu}[\p{L}\d]+)*)[\t\p{Zs}]+[xXхХ×][\t\p{Zs}]+(\p{Lu}[\p{L}\d]+(?:[\t\p{Zs}]+\p{Lu}[\p{L}\d]+)*)(?=[\t\p{Zs}]*$)/gmu,
+      '$1 × $2');
+
+  return out.replace(/[^\r\n\u2028\u2029]+/g, (line) => {
+    // Без языкового контекста числовой слой считаем русским. Английская
+    // строка и обозначения версий с одной точкой сохраняют свой разделитель.
+    const languageText = line.replace(/(?<=\d)[\t\p{Zs}]*(?:[xX](?=[\t\p{Zs}]*\d)|USD|EUR|RUB|RUR|°[CF])/giu, '');
+    if (/[а-яё]/iu.test(languageText) || !/\p{L}/u.test(languageText)) {
+      line = line.replace(/(?<![\p{L}\p{N}_./#])\d+\.\d+(?!\.\d)(?=(?:[кдсм]?м[²³]|кг|км|см|мм|мл|USD|EUR|RUB|RUR)(?![\p{L}\p{N}_])|[^\p{L}\p{N}_]|$)/giu,
+        (match, offset, source) => VERSION_CONTEXT_RE.test(source.slice(Math.max(0, offset - 64), offset))
+          ? protect(match)
+          : match.replace('.', ','));
+    }
+    return formatArithmetic(line, protect);
+  });
+}
+
+const ARITHMETIC_CHAIN_RE = new RegExp(
+  '(?<![\\p{L}\\p{N}_#./:])[-−+]?\\d+(?:[.,]\\d+)?(?:\\)*' + NUMBER_GAP +
+  '*[+−–—=×÷xXхХ*/-]' + NUMBER_GAP + '*\\(*[-−+]?\\d+(?:[.,]\\d+)?)+(?![\\p{L}\\p{N}_#/:]|[.,]\\d)', 'gu');
+const ARITHMETIC_OPERATOR_RE = new RegExp('(\\d\\)*)' + NUMBER_GAP + '*([+−–—=×÷xXхХ*/-])' + NUMBER_GAP + '*(?=\\(*[-−+]?\\d)', 'gu');
+const UNARY_SIGN_RE = new RegExp('(?<![\\p{L}\\p{N}_.:/#-])(' + NUMBER_SIGNS + ')' + NUMBER_GAP + '*(?=\\d)', 'gu');
+
+function formatArithmetic(line, protect) {
+  line = line.replace(ARITHMETIC_CHAIN_RE, (chain) => {
+    const hasEquality = chain.includes('=');
+    // Вне выражения со знаком равенства «12/24» и «10-20» могут быть
+    // датой, дробью, номером дома или диапазоном.
+    if (chain.includes('/') && !hasEquality && !/[÷*+]/u.test(chain.slice(1))) return protect(chain);
+    if (!hasEquality && /^[-−]\d+(?:[.,]\d+)?[-–—‑][-−]\d+(?:[.,]\d+)?$/u.test(chain)) {
+      return chain.replace(/^[-−]/u, '−').replace(/[-–—‑][-−]/u, NON_BREAKING_HYPHEN + '−');
+    }
+    if (!hasEquality && !/[×÷xXхХ+*−]/u.test(chain.slice(1))) return chain;
+    if (!hasEquality && /^1[\t\p{Zs}]*\+[\t\p{Zs}]*1$/u.test(chain)) return protect('1+1');
+    const formatted = chain.replace(ARITHMETIC_OPERATOR_RE, (_m, digit, op) => {
+      const symbol = /[xXхХ*]/u.test(op) ? '×' : op === '/' ? '÷' : /[-–—]/u.test(op) ? '−' : op;
+      return digit + NBSP + symbol + NBSP;
+    }).replace(/(^|[(\t\p{Zs}])-(?=\d)/gu, '$1−');
+    // Последнее число остаётся видимым правилам единиц измерения.
+    const lastValue = /\d+(?:[.,]\d+)?$/u.exec(formatted)[0];
+    return protect(formatted.slice(0, -lastValue.length)) + lastValue;
+  });
+
+  return line.replace(UNARY_SIGN_RE, (match, sign, offset, source) => {
+    const before = source.slice(0, offset).trimEnd();
+    if (/[+−–—-]$|\d$/u.test(before)) return match;
+    if (sign === '—' || sign === '–' || (sign === '-' && match.length > 1)) {
+      if (before && !/[:=([{«]$/u.test(before)) return match;
+      if (!before && match.length > 1 && !SIGNED_LIST_VALUE_RE.test(source)) return match;
+    }
+    if (sign === '-' && source[offset - 1] === ')') return match;
+    // Не закрываем цифры плейсхолдером: единицы после них ещё надо обработать.
+    return sign === '-' || sign === '–' || sign === '—' ? '−' : sign;
   });
 }
 
@@ -1070,6 +1201,7 @@ function restoreUrls(text, urls) {
 const DEFAULT_OPTS = {
   nbsp: true, dashes: true, quotes: true, ellipsis: true, spaces: true,
   apostrophe: true, colonQuote: true, parenSpace: true,
+  addressNumberSuffix: true, contextualNumbers: true,
   lists: true, underline: true, lineWraps: true,
 };
 
@@ -1092,14 +1224,18 @@ const CONTENT_OPTS = Object.assign({}, DEFAULT_OPTS, {
   apostrophe: false,
   colonQuote: false,
   parenSpace: false,
+  addressNumberSuffix: false, contextualNumbers: false,
 });
 
 function typografize(text, options) {
   const opts = Object.assign({}, DEFAULT_OPTS, options);
-  const { text: protectedText, urls } = protectUrls(text);
-  let out = protectedText;
+  const contextualNumbers = opts.contextualNumbers && opts.nbsp;
+  const breaks = contextualNumbers && text.match(/\r\n|[\r\n\u2028\u2029]/g);
+  const normalized = breaks ? text.replace(/\r\n|[\r\u2028\u2029]/g, '\n') : text;
+  const { text: protectedText, parts, protect, isFull } = protectUrls(normalized);
+  let out = contextualNumbers ? prepareContextualNumbers(protectedText, protect) : protectedText;
   if (opts.ellipsis) { out = fixEllipsis(out); out = fixPunctuationCombos(out); }
-  if (opts.dashes) out = fixDashes(out);
+  if (opts.dashes) out = contextualNumbers ? out.replace(/[^\r\n\u2028\u2029]+/g, fixDashes) : fixDashes(out);
   if (opts.quotes) {
     out = fixQuotes(out);
     if (opts.apostrophe) out = fixApostrophe(out);
@@ -1111,17 +1247,22 @@ function typografize(text, options) {
     out = fixPhone(out);
     out = fixAbbreviations(out);
     out = fixAddressAbbreviations(out);
-    out = fixNumbers(out);
+    if (opts.addressNumberSuffix && !/[\uE100-\uE7FF]/u.test(text)) out = protectAddressNumberSuffixes(out, protect);
+    out = fixNumbers(out, contextualNumbers);
     out = fixIdCodes(out);
     out = fixInitials(out);
-    out = fixShortWords(out);
+    out = fixShortWords(out, contextualNumbers ? parts : undefined);
     out = fixCompoundConjunctions(out);
     out = fixCompoundPrepositions(out);
     out = fixHangingLastWord(out);
     out = fixLegalEntities(out);
   }
-  out = restoreUrls(out, urls);
-  return out;
+  if (isFull()) return text;
+  out = out.replace(INNER_PLACEHOLDER_RE, (ch) => parts.get(ch) ?? ch);
+  if (!breaks) return out;
+  let index = 0;
+  out = out.replace(/\n/g, () => breaks[index++] ?? '\n');
+  return index === breaks.length ? out : text;
 }
 
 // Ручной маркер списка "- текст" (буллет) или "1. текст"/"1) текст"
@@ -1144,7 +1285,7 @@ function typografize(text, options) {
 // не про то, стоит ли создавать список, и решает независимо. Буллета
 // "- текст" эта проверка не касается — дефис в начале строки почти всегда
 // осмысленный маркер даже сам по себе, и был им ещё до этой правки.
-function stripListMarkers(text) {
+function stripListMarkers(text, contextualNumbers = false) {
   const paras = text.split('\n');
   const types = paras.map(() => null); // null | 'UNORDERED' | 'ORDERED'
   const numberedRe = /^(\s*)\d+[.)][ \t]+(?=\S)/;
@@ -1152,7 +1293,7 @@ function stripListMarkers(text) {
 
   const stripped = paras.map((p, i) => {
     const dash = /^(\s*)-[ \t]+(?=\S)/.exec(p);
-    if (dash) {
+    if (dash && !(contextualNumbers && SIGNED_LIST_VALUE_RE.test(p))) {
       types[i] = 'UNORDERED';
       // Ведущий отступ (dash[1]) НЕ сохраняется — раньше он приклеивался
       // обратно перед текстом пункта ("  " + "текст"), и именно этот
