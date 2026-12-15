@@ -1,0 +1,250 @@
+/* Shared cabinet controls */
+#account .ac-space,#account .ws-block,#account .ws-tile {
+  display:grid;gap:16px;min-width:0;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere;scroll-margin-top:90px
+}
+#account .ac-space {container:workspace / inline-size;--line:#ffffff12;--tint:#b8a6ff}
+#account .ac-space[aria-busy=true] {cursor:progress}
+#account .ws-row,#account .ws-head,#account .ac-space form,#account .ws-create {
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap
+}
+#account .ws-head {justify-content:space-between}
+#account .ws-row+.ws-row {border-top:1px solid var(--line);padding-top:16px}
+#account .ws-row p,#account .ws-block>p {font-size:13px;line-height:1.55}
+#account .ac-space small {display:block}
+#account .ac-space .ac-input {flex:1 1 155px;min-width:0;margin:0}
+#account .ac-space .ac-input input::placeholder {color:#aaa9b4}
+#account .ac-space form {scroll-margin-top:84px}
+#account .ac-space form>.ac-btn {min-height:48px}
+#account .ac-space [data-edit=support] {flex-direction:column;align-items:stretch}
+#account .ac-space [data-edit=support] :is(input,textarea) {
+  font:inherit;padding:15px;background:var(--raised);border:0;border-radius:12px;color:white;resize:vertical
+}
+#account .ws-create form {flex:1;min-width:0}
+#account .ws-icon,#account .ws-tool {
+  display:inline-grid;place-items:center;flex:none;width:38px;height:38px;border-radius:12px;
+  color:var(--tint);background:var(--wash,#a088ff1a)
+}
+#account .ws-tool {width:34px;height:34px;background:transparent;color:var(--muted);border-radius:10px}
+#account .ws-tool svg {width:18px;height:18px}
+#account .ws-tool:hover {color:white;background:#ffffff14}
+#account .ws-tool:is([data-ws=delete_file],[data-ws=remove]):hover {background:#f944581a;color:#ff8c9b}
+#account .ac-input .ws-tool {margin-right:-8px}
+#account .ws-option {flex-wrap:nowrap;gap:16px}
+#account .ws-option strong {font-size:15px}
+#account .ac-space [role=switch] {padding:3px;background:#46454d;border-radius:22px;width:44px;flex:none}
+#account .ac-space [role=switch]::after {content:"";display:block;width:20px;height:20px;border-radius:50%;background:white}
+#account .ac-space [role=switch][aria-checked=true] {background:#7352ec}
+#account .ac-space [role=switch][aria-checked=true]::after {margin-left:auto}
+#account .ws-details {background:var(--surface);border-radius:18px}
+#account .ws-details summary {display:flex;align-items:center;gap:12px;padding:19px 22px;cursor:pointer;font-weight:550;list-style:none;border-radius:inherit}
+#account .ws-details:not([open])>.ws-block {display:none}
+#account .ws-details summary::-webkit-details-marker {display:none}
+#account .ws-details summary:hover {background:#ffffff06}
+#account .ws-details summary:focus-visible {outline:2px solid var(--hint);outline-offset:3px}
+#account .ws-details summary svg {color:var(--tint)}
+#account .ws-details summary svg:last-child {color:var(--muted);margin-left:auto}
+#account .ws-details[open] summary svg:last-child {transform:rotate(90deg)}
+#account .ws-details>.ws-block {padding:0 22px 22px}
+#account .ws-details .ac-danger {justify-self:start}
+#account .ws-empty {text-align:center;padding:28px 0}
+#account .ws-empty .ws-icon {margin-bottom:14px;width:48px;height:48px;border-radius:16px}
+#account .ws-pages {justify-content:center;margin-top:16px}
+#account .ws-pages .ac-btn {min-height:38px;padding:8px 13px}
+
+/* Collections */
+#account .ac-space .ws-welcome,#account .ws-drop {
+  background:radial-gradient(ellipse at 50% 0%,#8154f52e,transparent 72%),var(--surface);
+  text-align:center;border-radius:22px;padding:40px 22px 32px
+}
+#account .ws-welcome h2 {font-size:21px;letter-spacing:-.04em}
+#account .ws-welcome p {margin:9px auto 22px;max-width:375px}
+#account .ws-art {display:grid;place-items:end center;height:101px;margin-bottom:26px}
+#account .ws-folder-art,#account .ws-mini-folder {
+  position:relative;display:block;width:114px;height:70px;border-radius:8px 12px 12px 12px;
+  background:linear-gradient(150deg,#9476ff,#5331b3);box-shadow:0 14px 22px -10px #0f072c80
+}
+#account :is(.ws-folder-art,.ws-mini-folder)::before {
+  content:"";position:absolute;left:0;top:-14%;width:48%;height:28%;border-radius:9px 5px 0 0;
+  background:#9274fa;transform:skewX(27deg);transform-origin:bottom
+}
+#account :is(.ws-folder-art,.ws-mini-folder)::after {
+  content:"";position:absolute;inset:23% -3% 0;border-radius:10px 10px 12px 12px;
+  background:linear-gradient(164deg,#c7baff 0%,#a08aff 45%,#7449ef 100%);
+  box-shadow:inset 0 1px 1px #ffffff80;transform:perspective(150px) rotateX(-9deg);transform-origin:bottom
+}
+#account .ws-folder-art img {
+  position:absolute;top:-16px;left:5px;width:46px;height:46px;border-radius:12px;transform:rotate(-17deg);
+  box-shadow:0 0 0 3px #fff,0 6px 16px #21124366;background:white
+}
+#account .ws-folder-art img:nth-child(2) {top:-30px;left:34px;transform:none}
+#account .ws-folder-art img:nth-child(3) {left:65px;transform:rotate(16deg)}
+#account .ws-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(178px,100%),1fr));gap:12px}
+#account .ws-tile,#account .ws-folder {background:var(--surface);padding:16px;border-radius:18px;text-align:left;min-width:0}
+#account .ws-folder {display:flex;flex-direction:column;position:relative;align-items:start;gap:5px;overflow-wrap:anywhere;padding:20px}
+#account .ws-mini-folder {width:44px;height:30px;margin:6px 2px 17px;border-radius:4px 6px 6px 6px}
+#account .ws-mini-folder::before {border-radius:4px 3px 0 0}
+#account .ws-mini-folder::after {border-radius:5px}
+#account .ws-folder>svg {position:absolute;right:16px;top:18px;color:var(--muted)}
+#account .ws-folder:hover {background:#282535}
+#account .ws-folder:hover svg {color:var(--tint)}
+#account .ws-tile {position:relative;gap:5px;align-content:start}
+#account .ws-tile .ws-row {justify-content:space-between;gap:2px}
+#account .ws-asset {display:grid;gap:4px;text-align:center;justify-items:center;min-width:0}
+#account .ws-asset>svg {position:absolute;width:15px;left:12px;top:12px;color:var(--muted)}
+#account a.ws-asset:hover strong,#account a.ws-asset:hover svg {color:var(--tint)}
+#account .ws-tile [data-ws=remove] {position:absolute;top:6px;right:6px}
+#account .ws-tile:has([data-ws=add],.ws-added),#account .ws-file {align-content:stretch;grid-template-rows:1fr auto}
+#account .ws-tile [data-ws=add],#account .ws-added {margin-top:7px;min-height:38px;padding:8px 4px;font-size:13px}
+#account .ws-tile [data-ws=add]:hover {background:#463971}
+#account .ws-added {display:flex;align-items:center;justify-content:center;gap:5px;color:#78deb0}
+#account .ws-thumb {background:#eeedf2;border-radius:12px;height:48px;width:48px;display:grid;place-items:center;color:#767481;padding:7px}
+#account .ws-tile .ws-thumb {height:118px;width:100%;margin-bottom:8px;padding:20px}
+#account .ws-thumb img {display:block;width:100%;height:100%;object-fit:contain;min-width:0;min-height:0}
+#account .ws-thumb.ws-catalog-thumb {background:transparent;padding:0}
+#account .ws-tile .ws-catalog-thumb img {width:78px;height:78px}
+#account .ws-logo img {border-radius:25%}
+
+/* Activity */
+#account .ws-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#account .ws-stat {
+  --wash:#a088ff1c;display:grid;grid-template-columns:1fr auto;align-items:center;
+  padding:20px;border-radius:20px;background:linear-gradient(215deg,var(--wash),transparent 80%),var(--surface)
+}
+#account .ws-stat:nth-child(2) {--wash:#ffaf3917;--tint:#ffc678}
+#account .ws-stat:nth-child(3) {--wash:#41c9ae17;--tint:#72e0c3}
+#account .ws-stat .ws-icon {grid-area:1/2}
+#account .ws-stat strong {font-size:32px;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+#account .ws-stat small {margin-top:5px;grid-column:1/-1}
+#account .ws-tabs {
+  scroll-margin-top:84px;display:flex;background:var(--surface);padding:4px;justify-self:start;margin-top:8px;
+  border-radius:15px;gap:4px
+}
+#account .ws-tabs button {
+  display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;font-weight:550;
+  color:var(--muted);border-radius:11px
+}
+#account .ws-tabs button svg,#account .ws-hint svg {width:17px;height:17px}
+#account .ws-tabs button:hover {color:white}
+#account .ws-tabs [aria-selected=true] {color:white;background:#37353f;box-shadow:0 2px 6px #0002}
+#account .ws-tabs [aria-selected=true] svg {color:var(--tint)}
+#account .ws-feed .ws-hint {display:flex;align-items:center;gap:9px;font-size:13px;margin:0}
+#account .ws-feed .ws-day {
+  font-size:13px;color:var(--tint);font-weight:550;margin:22px 0 2px;
+  display:flex;gap:14px;align-items:center
+}
+#account .ws-day::after {content:"";flex:1;height:1px;background:var(--line)}
+#account .ws-event {display:flex;align-items:center;gap:13px;padding:12px 0}
+#account .ws-event+.ws-event {border-top:1px solid var(--line)}
+#account .ws-event strong {font-size:15px}
+#account .ws-event time {font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
+#account .ws-event>svg {width:17px;height:17px;color:var(--muted)}
+#account a.ws-event:is(:hover,:focus-visible) :is(strong,svg) {color:var(--tint)}
+#account .ws-feed .ac-link {margin-top:16px}
+#account .ws-feed .ac-link:hover {color:#ff979d}
+
+/* Personal SVG library */
+#account .ws-drop {
+  position:relative;display:flex;gap:22px;align-items:center;text-align:left;cursor:pointer;padding:32px 26px;
+  background:radial-gradient(ellipse at 10% 110%,#8657ee33,transparent 70%),var(--surface);
+  border:1px dashed #aa90f970
+}
+#account .ws-drop input {position:absolute;width:1px;height:1px;opacity:0}
+#account .ws-drop:focus-within {outline:2px solid var(--tint);outline-offset:3px}
+#account .ws-drop:is(:hover,.ws-over) {border-color:var(--tint);background-color:#272237}
+#account .ws-drop strong {display:block;margin-bottom:5px;font-size:18px}
+#account .ws-drop .ac-btn {white-space:nowrap;pointer-events:none}
+#account .ws-paper {
+  width:58px;height:72px;margin:5px 7px;display:grid;place-items:center;position:relative;
+  background:linear-gradient(152deg,#dfd9ff,#9480ff);color:#472694;border-radius:10px;
+  box-shadow:inset 0 1px 1px #fff9,0 6px 12px #10063240;transform:rotate(8deg);isolation:isolate
+}
+#account .ws-paper::before {
+  content:"";position:absolute;inset:1px 8px -2px -8px;transform:rotate(-18deg);background:#7956eb;
+  border-radius:10px;z-index:-1
+}
+#account .ws-paper::after {content:"";position:absolute;inset:0;background:inherit;border-radius:inherit;z-index:-1}
+#account .ws-paper svg {width:30px;height:30px}
+#account .ws-background {position:relative;border-radius:12px;align-self:start;margin-bottom:8px}
+#account .ws-background .ws-thumb {margin-bottom:0}
+#account .ws-background[aria-pressed=true] .ws-thumb {background:#0d0d10}
+#account .ws-background>span:last-child {
+  position:absolute;bottom:7px;right:7px;width:15px;height:15px;border-radius:50%;
+  border:1px solid white;box-shadow:0 0 0 1px #0002;background:linear-gradient(120deg,#202026 50%,white 50%)
+}
+#account .ws-background:hover>span:last-child {box-shadow:0 0 0 3px #8a71ed66}
+#account .ws-preview .ws-background {margin-bottom:0}
+#account .ws-preview .ws-thumb {width:82px;height:82px;padding:12px}
+#account .ws-confirm {justify-content:end}
+#account .ws-file {grid-template-rows:auto auto 1fr auto}
+#account .ws-file .ac-link {color:var(--tint);font-size:13px;gap:5px}
+#account .ws-file .ac-link:hover {color:white}
+#account .ws-palette {display:flex;flex-wrap:wrap}
+#account .ws-palette button {width:26px;height:28px;display:grid;place-items:center;border-radius:8px}
+#account .ws-palette button::after {content:"";height:18px;width:18px;border-radius:50%;background:var(--swatch);box-shadow:inset 0 0 0 1px #fff3}
+#account .ws-palette button:hover {background:#fff2}
+#account .ac-space [hidden] {display:none}
+#account .ac-space .ac-note {scroll-margin-top:84px}
+#account .ws-tools {display:flex;flex-wrap:wrap;gap:8px}
+#account .ws-tools details {border-radius:13px;min-width:0}
+#account .ws-tools summary {padding:11px 15px;gap:8px;font-size:13px}
+#account .ws-tools summary svg {width:17px;height:17px}
+#account .ws-tools details[open] {width:100%}
+#account .ws-tools details[open] summary {margin-bottom:4px}
+#account .ws-tools .ws-block {padding:0 15px 15px}
+#account .ws-beta {display:inline-block;font-size:11px;font-weight:500;letter-spacing:0;padding:3px 7px;border-radius:8px;color:var(--tint);background:#a088ff1a;vertical-align:middle;margin-left:4px}
+#account .ws-compact {padding:18px 22px}
+#account .ws-compact .ws-paper {width:40px;height:48px}
+#account .ws-compact .ws-paper svg {width:23px}
+#account .ws-compact strong {font-size:16px}
+#account .ws-compact small:first-of-type {display:none}
+@container workspace (max-width:570px) {
+  #account .ws-details .ac-note {display:grid;grid-template-columns:minmax(0,1fr);padding:14px}
+  #account .ws-details code {font-size:13px;word-break:break-all;user-select:all}
+  #account .ws-stats {gap:7px}
+  #account .ws-stat {padding:14px;border-radius:16px;grid-template-columns:1fr;gap:6px}
+  #account .ws-stat .ws-icon {grid-area:auto;background:none;display:flex;width:auto;height:22px}
+  #account .ws-stat strong {font-size:25px}
+  #account .ws-stat small {font-size:12px;margin:0;line-height:1.25}
+  #account .ws-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #account .ws-tile,#account .ws-folder {padding:13px}
+  #account .ws-tile .ws-catalog-thumb {height:104px}
+  #account .ws-tile .ws-catalog-thumb img {width:66px;height:66px}
+  #account .ws-drop {flex-direction:column;text-align:center;padding:26px 18px;gap:16px}
+  #account .ws-drop .ac-grow {flex:auto}
+  #account .ws-drop .ac-btn {width:100%}
+  #account .ws-option {gap:12px}
+  #account .ws-details summary {padding:18px}
+  #account .ws-details>.ws-block {padding:0 18px 18px}
+  #account .ws-event {gap:10px}
+  #account .ws-event .ws-thumb {width:42px;height:42px}
+  #account .ws-tabs {justify-self:stretch}
+  #account .ws-tabs button {flex:1;padding:10px 6px;font-size:13px}
+  #account .ac-space form>.ac-btn {flex:1 0 auto}
+  #account .ws-head>.ac-btn {width:100%}
+  #account .ws-folder strong {max-width:100%}
+  #account .ws-create {align-items:start}
+  #account .ws-create>.ws-tool {margin-top:6px}
+  #account .ws-row.ws-confirm .ac-btn {flex:1}
+  #account .ac-space :is([data-edit=search],[data-edit=filter])>.ac-btn {flex:0 0 auto}
+  #account .ws-compact {flex-direction:row;text-align:left;gap:10px;padding:15px}
+  #account .ws-compact .ac-btn {width:auto;padding-inline:12px;font-size:13px}
+  #account .ws-compact .ws-paper {display:none}
+  #account .ws-compact small {font-size:12px}
+  #account .ws-folder strong {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
+@container workspace (max-width:400px) {
+  #account .ws-option .ws-icon {display:none}
+  #account .ws-stat {padding:12px 9px}
+  #account .ws-stat small {font-size:11px}
+  #account .ws-tile {padding:10px}
+  #account .ws-file .ac-link {gap:4px;font-size:12px}
+  #account .ws-file .ac-link svg {width:15px}
+  #account .ws-file .ws-tool {width:30px}
+  #account .ac-space form {gap:8px}
+  #account .ac-space .ac-input {gap:7px;padding:0 11px}
+  #account .ws-welcome .ac-btn {width:100%}
+}
+@container workspace (max-width:350px) {
+  #account .ws-tools summary {padding-inline:10px;gap:6px}
+  #account .ws-compact .ac-btn svg {display:none}
+}

@@ -1,3 +1,5 @@
+@import url("./workspace.css");
+
 /* Header, site background and footer use the MCP landing's shared styles. */
 .account-page { --page-glow-opacity:.25; --tl-ticker-h:0px; }
 /* Keep the free-site donation prompt off payment screens. */
@@ -5,6 +7,7 @@
 .account-page lang-switcher { display:none; } /* The cabinet is Russian only. */
 #account {
   --surface:#19191c;
+  --mcp-surface:var(--bg-card);
   --raised:#26262b;
   --muted:#a9a8b2;
   --hint:#b6a3ff;
@@ -23,20 +26,22 @@
 }
 #account [hidden] {display:none}
 #account.ac-solo {display:grid;grid-template-columns:1fr;align-items:center}
-#account :is(button,input,a) {font:inherit;color:inherit;text-decoration:none;letter-spacing:inherit}
-#account :is(button,input) {border:0;background:none}
-#account :is(a,button) {cursor:pointer;transition:background .16s,color .16s,filter .16s}
+#account :is(button,input,a):not(:where(.mcp-plan *, .mcp-plan-action)) {font:inherit;color:inherit;text-decoration:none;letter-spacing:inherit}
+#account :is(button,input):not(:where(.mcp-plan *)) {border:0;background:none}
+#account :is(a,button):not(:where(.mcp-plan *, .mcp-plan-action)) {cursor:pointer;transition:background .16s,color .16s,filter .16s}
 #account :is(a,button,input):focus-visible {outline:2px solid var(--hint);outline-offset:3px}
 #account svg {flex:none}
 #account button:disabled {opacity:.55;cursor:not-allowed}
 #account[inert] button:disabled {cursor:progress}
 #account #app {min-width:0;outline:none;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
-#account h1,#account h2,#account strong {font-weight:620;line-height:1.25;color:white}
+#account h1,#account h2,#account strong:not(:where(.mcp-plan *)) {font-weight:620;line-height:1.25;color:white}
 #account h1 {font-size:clamp(23px,2.1vw,30px);letter-spacing:-.045em}
-#account h2,#account strong {font-size:16px;letter-spacing:-.025em}
-#account p,#account strong+span {margin-top:5px;color:var(--muted);text-wrap:pretty;display:block}
+#account h2,#account strong:not(:where(.mcp-plan *)) {font-size:16px;letter-spacing:-.025em}
+#account p:not(:where(.mcp-plan *)),#account strong+span:not(:where(.mcp-plan *)) {margin-top:5px;color:var(--muted);text-wrap:pretty;display:block}
 #account h1+p {margin-top:9px}
 #account small {font-size:13px;color:var(--muted)}
+#account #ac-buy > small {font-size:12px;line-height:1.45;margin-top:-8px;text-align:center}
+#account #ac-buy > small > span {display:block;margin-bottom:4px}
 #account .ac-panel {background:var(--surface);padding:24px;border-radius:22px;min-width:0}
 #account .ac-line {display:flex;align-items:center;gap:16px}
 #account .ac-grow {flex:1;min-width:0}
@@ -78,7 +83,7 @@
 #account .ac-person strong+span {font-size:12px;margin-top:3px}
 #account .ac-person .ac-icon {width:40px;height:40px;border-radius:50%}
 .ac-bottom {margin-top:18px}
-.ac-bottom a svg:last-child {width:15px;margin-left:auto}
+.ac-bottom a svg:last-child:not(:first-child) {width:15px;margin-left:auto}
 #account .ac-bottom button {text-align:left}
 
 /* Balance and payment method */
@@ -100,8 +105,7 @@
 .ac-legends {justify-content:space-between;font-size:13px;margin-top:10px;color:#cdc4df;gap:8px}
 .ac-art {position:absolute;width:37%;height:80%;right:2%;top:0;z-index:-1;pointer-events:none}
 #account .ac-period {gap:9px;margin-top:28px;color:#ded6f5}
-#account :is(.ac-period,.ac-pro,.ac-result:has(.ac-good)) .ac-primary {background:#f2efff;color:#291c4d}
-#account .ac-period .ac-primary:hover {background:white}
+.ac-period .mcp-plan-action {width:auto;padding-inline:34px;margin-top:0;line-height:1.4}
 .ac-card {width:48px;height:33px;flex:none;border-radius:7px;position:relative;background:linear-gradient(140deg,#c8adff,#7051da 62%,#332661);overflow:hidden}
 .ac-card:before {content:'';position:absolute;inset:8px auto auto 7px;width:10px;height:8px;background:#f8eaca;border-radius:2px}
 .ac-card:after {content:'';position:absolute;background:#fff2;width:47px;height:47px;transform:rotate(35deg);left:27px}
@@ -109,6 +113,8 @@
 #account .ac-order span {font-size:13px}
 
 /* Sign-in, confirmations, checkout and setup */
+#account .ac-payment-time {display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px}
+#account .ac-payment-time b {color:#c4b5fd;font-size:16px;font-variant-numeric:tabular-nums;margin-left:4px}
 #account .ac-form {display:grid;gap:22px;grid-template-columns:minmax(0,1fr);padding:30px}
 #account .ac-login {width:min(100%,414px);justify-self:center;margin:auto}
 #account .ac-login h1,#account .ac-result h1 {font-size:24px}
@@ -119,42 +125,48 @@
 #account .ac-setup-panel p a:is(:hover,:focus-visible) {color:white;text-decoration-thickness:2px}
 #account .ac-foot a,#account small a {color:#e1dcf0;text-decoration:underline;text-underline-offset:3px}
 #account .ac-login .ac-help {margin:0 auto}
-#account.ac-solo .ac-result,#ac-buy {max-width:570px;width:100%;justify-self:center}
+#account.ac-solo .ac-result {max-width:570px;width:100%;justify-self:center}
 #account .ac-result .ac-actions>* {flex:1 1 auto}
 #account .ac-result:has(.ac-good) {background:var(--plan-pro-gradient)}
 #account .ac-result:has(.ac-good) p {color:#e0d9fc}
 #account .ac-input {display:flex;align-items:center;gap:12px;margin-top:8px;background:var(--raised);color:var(--muted);border-radius:12px;padding:0 15px}
 #account .ac-input input {min-height:48px;color:white;width:100%;min-width:0}
+#account .ac-input:focus-within {outline:2px solid var(--hint);outline-offset:3px}
+#account .ac-input input:focus-visible {outline:none}
+#account .ac-note.ac-neutral {background:#292929;color:#e3e3e3}
+#account .ac-privacy a {color:#eee;text-decoration:underline;text-underline-offset:3px}
+#account .ac-privacy a:hover {color:var(--accent-light,#c5b5ff)}
 #account .ac-opt {display:flex;gap:12px;align-items:flex-start;color:#cbcbd1;cursor:pointer}
 #account .ac-opt input {flex:none;accent-color:var(--accent);width:18px;height:18px;margin-top:2px;cursor:pointer}
-.ac-clients,.ac-code {display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-#account .ac-clients button {padding:9px 12px;font-size:13px}
-.ac-clients img {border-radius:5px;object-fit:contain}
-#account .ac-clients [aria-pressed=true] {background:#47377c;color:#fff}
-.ac-code {background:#101012;padding:10px 10px 10px 16px;border-radius:14px}
+#account .ac-privacy > span {font-size:13px;line-height:1.45}
+#account #ac-privacy {
+  appearance:none;
+  background:transparent;
+  border:1px solid #929298;
+  border-radius:4px;
+  display:grid;
+  place-content:center;
+  color:#fff;
+}
+#account #ac-privacy:checked::after {
+  content:"";
+  width:9px;
+  height:5px;
+  border:solid currentColor;
+  border-width:0 0 2px 2px;
+  transform:translateY(-1px) rotate(-45deg);
+}
+#account #ac-privacy:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+.ac-code {display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#101012;padding:10px 10px 10px 16px;border-radius:14px}
 .ac-code code {word-break:break-word;overflow-wrap:anywhere;white-space:pre-wrap;flex:1 1 270px;color:#d1c5ff;font-size:13px}
 #account .ac-code .ac-btn {font-size:13px;min-height:38px;padding:8px 13px}
-.ac-plans {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-#account .ac-plan {display:flex;flex-direction:column;gap:9px;padding:22px}
-#account .ac-plan h2 {font-size:20px}
-#account .ac-plan strong {font-size:27px;letter-spacing:-.04em}
-#account .ac-plan small {font-weight:400;letter-spacing:normal}
-#account .ac-plan p {margin:0 0 18px}
-#account .ac-plan :is(a,span) {margin-top:auto}
-#account .ac-pro {background:var(--plan-pro-gradient)}
-#account .ac-pro :is(small,p) {color:#ded6f5}
 
 @media(max-width:980px) {
   #account {width:calc(100% - 40px);grid-template-columns:208px minmax(0,1fr);gap:16px}
   #account .ac-side {padding:10px}
-  #account .ac-plan {padding:16px}
   #account .ac-balance {padding:24px}
   .ac-figures {width:64%}
   .ac-art {right:0}
-  .ac-plans {grid-template-columns:1fr}
-  #account .ac-plan {display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px}
-  #account .ac-plan p {margin:0}
-  #account .ac-plan :is(a,span) {margin:0}
 }
 @media(max-width:760px) {
   #account {display:block;width:min(100% - 32px,620px);padding:24px 0 52px}
@@ -168,7 +180,7 @@
   #account .ac-side nav a {flex-direction:column;justify-content:center;font-size:12px;padding:8px 3px;gap:5px}
   .ac-bottom {position:absolute;top:9px;right:9px;display:flex;margin:0}
   #account .ac-bottom :is(a,button) {font-size:0;padding:8px;gap:0;min-height:40px}
-  .ac-bottom a svg:last-child {display:none}
+  .ac-bottom a svg:last-child:not(:first-child) {display:none}
   #account .ac-form {padding:22px}
   .ac-art {width:34%;height:65%}
 }
@@ -176,24 +188,20 @@
   #account .ac-panel {border-radius:18px}
   #account .ac-panel:not(.ac-side,.ac-form) {padding:18px}
   #account .ac-line {gap:12px;flex-wrap:wrap}
-  #account .ac-line .ac-btn {width:100%}
+  #account .ac-line :is(.ac-btn,.mcp-plan-action) {width:100%}
   #account .ac-period {margin-top:20px;font-size:13px}
   #account .ac-legends {font-size:12px}
   #account .ac-count {margin:18px 0 22px}
   .ac-art {width:40%;height:50%;right:-2%}
   .ac-figures {width:100%}
   #account .ac-icon {width:40px;height:40px}
-  #account h2,#account strong {font-size:15px}
+  #account h2,#account strong:not(:where(.mcp-plan *)) {font-size:15px}
   #account .ac-login h1,#account .ac-result h1 {font-size:21px}
-  #account p {font-size:13px}
+  #account p:not(:where(.mcp-plan *)) {font-size:13px}
   #account .ac-order>.ac-icon {display:none}
   #account .ac-order>div:last-child {max-width:38%}
-  #account .ac-plan .ac-btn {grid-column:1/-1}
-  #account .ac-plan .ac-status {font-size:12px;text-align:center}
   #account .ac-actions>* {width:100%}
   #account .ac-code .ac-btn {width:100%}
-  .ac-clients {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  #account .ac-clients button {padding:8px;gap:6px;justify-content:flex-start}
   #account .ac-code code {font-size:12px}
   #account .ac-code {padding:12px}
   #account .ac-count {font-size:clamp(35px,10vw,40px)}
@@ -209,7 +217,6 @@
 @media(max-width:350px) {
   #account .ac-art {width:27%;top:4%}
   #account .ac-panel:not(.ac-side) {padding:16px}
-  #account .ac-clients button {font-size:12px}
   #account h1.ac-tier {font-size:13px}
   #account .ac-opt {font-size:13px}
   #account #ac-buy .ac-btn {font-size:13px;gap:6px;padding-inline:8px}
@@ -222,11 +229,7 @@
   #account .ac-side nav {grid-template-columns:1fr}
 }
 #account .ac-plan-title {display:flex;align-items:center;gap:8px;grid-column:1/-1}
-#account .ac-plan-title .ac-status {margin:0;padding:4px 8px;white-space:nowrap;font-size:12px}
-#account .ac-clients {display:flex;flex-wrap:nowrap;overflow-x:auto;border-bottom:1px solid var(--raised)}
-#account .ac-clients [role=tab] {flex:none;border-radius:0;background:transparent;border-bottom:2px solid transparent;white-space:nowrap}
-#account .ac-clients [aria-selected=true] {border-bottom-color:var(--hint);color:var(--hint)}
-#account .ac-setup-panel {display:grid;gap:20px;min-width:0}
+#account .ac-plan-title .ac-status {order:1;margin:0;padding:4px 8px;white-space:nowrap;font-size:12px;font-weight:500;letter-spacing:normal}
 
 /* Static example of the ChatGPT setup dialog. */
 .ac-setup-example {
@@ -308,4 +311,220 @@
   .ac-switch span {padding-inline:6px}
   .ac-url {font-size:12px}
   .ac-pointer svg {width:16px}
+}
+
+#account .ac-checkout {
+  display:grid;
+  grid-template-columns:minmax(0,1.35fr) minmax(270px,1fr);
+  gap:16px;
+}
+#account #ac-buy {min-width:0;align-content:start;padding:clamp(20px,2.4vw,28px)}
+@media(max-width:900px) and (min-width:761px), (max-width:640px) {
+  #account .ac-checkout {grid-template-columns:minmax(0,1fr)}
+}
+
+#account .ac-field-error {margin:6px 0 0;color:#ff9da7;font-size:13px}
+#account .ac-privacy + .ac-field-error {margin-left:30px}
+#account .ac-input:has([aria-invalid="true"]), #account #ac-privacy[aria-invalid="true"] {box-shadow:0 0 0 1px #ff9da7}
+/* Keep the landing's card gutters even with the account sidebar. */
+@container pricing (min-width:673px) {
+  .ac-plans .mcp-plan {padding-inline:clamp(15px,15cqw - 86px,24px)}
+}
+@container pricing (758px <= width < 788px) {
+  .ac-plans .mcp-plan .mcp-plan-features li:first-child {font-size:12.5px;gap:7px}
+}
+#account .ac-plans .mcp-plan-plus:has(.is-on),
+#account .ac-plans:has(.mcp-plan-pro .is-on) .mcp-plan-plus {background:var(--mcp-surface)}
+.ac-plans .ac-downgrade {background:rgb(255 255 255 / 5%);color:white}
+.ac-plans .ac-downgrade:is(:hover,:focus-visible) {
+  background:white;color:#171717;box-shadow:none;translate:none;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .ac-plans a.ac-downgrade {transition:background-color .16s,color .16s}
+}
+.ac-plans .mcp-plan-pro .ac-plan-title::after {margin:0}
+#account .ac-plan-losses li::before {
+  content:'';
+  background:
+    linear-gradient(45deg, transparent 43%, #fff 43% 57%, transparent 57%) center / 7px 7px no-repeat,
+    linear-gradient(-45deg, transparent 43%, #fff 43% 57%, transparent 57%) center / 7px 7px no-repeat,
+    #ed3048;
+}
+#account .ac-checkout > .mcp-plan > h3 {display:none}
+#account .ac-checkout > .mcp-plan > .mcp-plan-price {margin-top:0}
+
+/* Plan changes */
+#account .ac-change {container:change / inline-size;gap:22px}
+.ac-compare {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  position:relative;
+}
+.ac-compare > svg {
+  background:#19191c;
+  position:absolute;
+  top:50%;
+  left:50%;
+  translate:-50% -50%;
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  padding:8px;
+}
+.ac-allowance {
+  display:grid;
+  padding:18px 22px;
+  border-radius:17px;
+  background:#26262b;
+  line-height:1.3;
+}
+.ac-allowance > span:first-child {font-size:15px;font-weight:600}
+.ac-allowance > span:last-child {color:#ffffffbf;font-size:13px}
+.ac-allowance b,.ac-renewal-price {
+  font-size:clamp(28px,5.6cqw,38px);
+  letter-spacing:-.04em;
+  font-weight:650;
+  margin:6px 0 2px;
+  line-height:1.15;
+}
+.ac-cover-pro {background:var(--plan-pro-gradient)}
+.ac-cover-plus {background:linear-gradient(145deg,#17223d,#254e80 72%,#3571af)}
+.ac-change-list {
+  margin:12px 0 0;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px 18px;
+}
+#account .ac-change-list li {padding:0;background:none}
+.ac-plan-transition {
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  background:#ffffff0b;
+  padding:14px 16px;
+  color:#cccbd4;
+  border-radius:14px;
+  font-size:13px;
+}
+.ac-plan-transition svg {color:var(--hint);width:18px;height:18px}
+#account .ac-change .ac-actions > * {flex:1 1 0;min-height:46px}
+.ac-retain-cover {
+  padding:24px;
+  position:relative;
+  border-radius:18px;
+  isolation:isolate;
+  overflow:hidden;
+}
+.ac-retain-cover > div {max-width:72%}
+.ac-retain-cover .ac-art {right:0;top:50%;width:30%;height:100%;translate:0 -50%}
+#account .ac-retain-cover p {color:#ffffffcf;margin:6px 0 0}
+.ac-renewal-price s {font-size:16px;font-weight:500;color:#ffffffb8;letter-spacing:normal}
+.ac-discount {display:inline-flex;font-size:13px;font-weight:550;margin-bottom:14px;background:#d3ffe4;color:#0a5831;padding:5px 10px;border-radius:20px}
+@container change (width < 510px) {
+  .ac-change-list {grid-template-columns:1fr}
+  .ac-allowance {padding:14px}
+  .ac-allowance > span:last-child {font-size:12px;text-wrap:balance}
+  .ac-compare > svg {width:30px;height:30px;padding:6px}
+  .ac-retain-cover {padding:18px}
+  .ac-retain-cover .ac-art {width:25%}
+  .ac-retain-cover > div {max-width:82%}
+  #account .ac-change .ac-actions {flex-direction:column}
+  #account .ac-change .ac-actions > * {flex:auto}
+}
+@container change (width < 355px) {
+  .ac-retain-cover .ac-art {display:none}
+  .ac-retain-cover > div {max-width:100%}
+  .ac-plan-transition {padding:12px}
+}
+
+/* Client setup */
+#account .ac-setup {container:setup / inline-size;padding:clamp(16px,2.4vw,28px);gap:26px}
+.ac-clients {
+  display:grid;
+  grid-template-columns:repeat(5,auto);
+  gap:4px;
+  padding:5px;
+  background:#101012;
+  border-radius:16px;
+}
+#account .ac-clients [role=tab] {
+  background:transparent;
+  font-size:13px;
+  font-weight:550;
+  padding:9px 5px;
+  white-space:nowrap;
+  min-height:40px;
+  color:#bdbcc8;
+  gap:7px;
+  border-radius:12px;
+}
+.ac-clients img {border-radius:6px;object-fit:contain}
+#account .ac-clients [role=tab]:hover {background:#ffffff0e;color:white}
+#account .ac-clients [aria-selected=true] {background:#34313f;color:white}
+.ac-setup-panel ol {list-style:none;padding:0;margin:0}
+.ac-step {
+  position:relative;
+  display:grid;
+  grid-template-columns:30px minmax(0,1fr);
+  gap:14px;
+}
+.ac-step:not(:last-child) {padding-bottom:26px}
+.ac-step:not(:last-child)::before {
+  content:"";
+  position:absolute;
+  left:14px;
+  top:36px;
+  bottom:6px;
+  width:1px;
+  background:#ffffff1a;
+}
+.ac-step-number {
+  display:grid;
+  place-items:center;
+  height:30px;
+  border-radius:50%;
+  background:#392e60;
+  color:#d5c6ff;
+  font-weight:600;
+}
+#account .ac-step h2 {margin-top:5px}
+#account .ac-step p {margin-top:7px}
+.ac-step .ac-code {margin-top:14px}
+.ac-step .ac-code > span {flex:1 1 270px;font-size:13px;color:#edebf6}
+#account .ac-code .ac-btn {background:#322954;color:#e0d7ff}
+#account .ac-code .ac-btn:hover {background:#40336a}
+.ac-setup-guide {margin:12px 0 0}
+.ac-setup-guide summary {
+  display:flex;
+  width:fit-content;
+  max-width:100%;
+  gap:8px;
+  align-items:center;
+  font-size:13px;
+  font-weight:500;
+  color:#c0afff;
+  cursor:pointer;
+  padding:6px 0;
+  list-style:none;
+}
+.ac-setup-guide summary::-webkit-details-marker {display:none}
+.ac-setup-guide summary:hover {color:white}
+.ac-setup-guide summary svg {width:16px;height:16px}
+.ac-setup-guide summary svg:last-child {rotate:90deg}
+.ac-setup-guide[open] summary svg:last-child {rotate:-90deg}
+.ac-setup-guide .ac-setup-example {margin-top:12px}
+@container setup (width < 575px) {
+  .ac-clients {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .ac-clients [role=tab] span {display:none}
+  .ac-clients img {width:23px;height:23px}
+  #account .ac-clients [aria-selected=true] {background:#503b91}
+}
+@container setup (width < 470px) {
+  .ac-step {grid-template-columns:26px minmax(0,1fr);gap:10px}
+  .ac-step-number {height:26px;font-size:13px}
+  .ac-step:not(:last-child)::before {left:12px;top:32px}
+  #account .ac-step h2 {margin-top:3px}
+  #account .ac-code .ac-btn {width:100%}
+  .ac-setup-guide .ac-setup-example {margin-left:-36px;width:calc(100% + 36px);position:relative}
 }

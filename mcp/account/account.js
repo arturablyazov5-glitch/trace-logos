@@ -1,3 +1,4 @@
+import { openWorkspace } from './workspace.js';
 import * as ui from './views.js';
 
 const root = document.querySelector('#account');
@@ -7,16 +8,30 @@ const endpoint = root.dataset.endpoint;
 const params = new URLSearchParams(location.search);
 const demo = params.get('demo') === '1';
 const store = sessionStorage;
+const cabinet = new URL('https://trace-logos.ru/mcp/account/');
+const localPreview = location.origin === 'http://127.0.0.1:4187';
 const b64 = (data) =>
   btoa(String.fromCharCode(...new Uint8Array(data)))
     .replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
-let session = store.getItem('tl-session'), proof = store.getItem('tl-proof');
+const savedSessionKey = 'tl-account-session';
+function readSavedSession() {
+  if (demo) return null;
+  try {
+    const saved = JSON.parse(localStorage.getItem(savedSessionKey));
+    if (typeof saved?.token === 'string' && typeof saved.proof === 'string') return saved;
+  } catch { /* Session storage still works if persistent storage is unavailable. */ }
+  return null;
+}
+const savedSession = readSavedSession();
+let session = savedSession?.token ?? store.getItem('tl-session');
+let proof = savedSession?.proof ?? store.getItem('tl-proof');
 let order = params.get('order') || store.getItem('tl-order');
 let selected = params.get('plan') || store.getItem('tl-plan');
 let state, busy = false, client = 'chatgpt', page = 0, version = 0;
 let origin = 'home';
 const group = {
   home: 'home',
+  collections:'collections',activity:'activity',library:'library',support:'support',
   free: 'plans',
   setup: 'setup',
   plans: 'plans',
@@ -30,7 +45,49 @@ const group = {
 };
 const route = () => Object.hasOwn(group, location.hash.slice(1)) ? location.hash.slice(1) : 'home';
 
+// Telegram may finish the redirect in a different tab of the same browser.
+// Match the Worker's 10-minute OAuth cookie. Never persist the bearer here.
+const pendingKey = 'tl-billing-login';
+const challenge = async value => b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)));
+function pendingLogin() {
+  try {
+    const data = JSON.parse(localStorage.getItem(pendingKey));
+    if (data?.expires > Date.now()) return data;
+    if (data) localStorage.removeItem(pendingKey);
+  } catch { /* Same-tab login still works with sessionStorage. */ }
+}
+
+async function completeLogin(token) {
+  history.replaceState(null, '', location.pathname);
+  const pending = pendingLogin();
+  // This unverified claim only selects the proof. The Worker verifies the
+  // signature, audience, expiration and proof before returning any account data.
+  let hash;
+  try {
+    hash = JSON.parse(atob(token.split('.')[1].replaceAll('-', '+').replaceAll('_', '/'))).proof;
+  } catch { return false; }
+  if (pending?.proof && await challenge(pending.proof) === hash) {
+    proof = pending.proof;
+    order = pending.order;
+    selected = pending.selected;
+    try { localStorage.removeItem(pendingKey); } catch {}
+  } else if (!proof || await challenge(proof) !== hash) return false;
+  session = token;
+  store.setItem('tl-proof', proof);
+  store.setItem('tl-session', token);
+  try {
+    localStorage.setItem(savedSessionKey, JSON.stringify({ token, proof }));
+  } catch { /* Keep this tab signed in. */ }
+  if (order) store.setItem('tl-order', order);
+  else store.removeItem('tl-order');
+  return true;
+}
+
 function reset() {
+  try {
+    localStorage.removeItem(savedSessionKey);
+    localStorage.removeItem(pendingKey);
+  } catch { /* Local storage may be unavailable. */ }
   for (const key of ['tl-proof', 'tl-session', 'tl-order', 'tl-plan']) store.removeItem(key);
   session =
     proof =
@@ -40,12 +97,48 @@ function reset() {
       null;
   history.replaceState(null, '', location.pathname);
 }
+let expiryTimer;
+function scheduleExpiry() {
+  clearTimeout(expiryTimer);
+  const deadline = Date.parse(state?.pendingUntil);
+  if (!state?.pending || !Number.isFinite(deadline)) return;
+  const timer = app.querySelector('[data-countdown]');
+  const tick = () => {
+    const left = deadline - Date.now();
+    if (left > 0) {
+      if (timer) {
+        const seconds = Math.ceil(left / 1000);
+        timer.textContent = [Math.floor(seconds / 60), seconds % 60]
+          .map(n => String(n).padStart(2, '0')).join(':');
+      }
+      expiryTimer = setTimeout(tick, timer ? (left % 1000 || 1000) : left);
+      return;
+    }
+    if (order === state.pending) {
+      order = null;
+      store.removeItem('tl-order');
+      const url = new URL(location.href);
+      url.searchParams.delete('order');
+      history.replaceState(null, '', url);
+    }
+    state = { ...state, pending: null, pendingUntil: null, checkout: null };
+    if (route() !== 'history') render();
+    else if (!busy) historyView();
+  };
+  tick();
+}
+window.addEventListener('pageshow', scheduleExpiry);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) scheduleExpiry();
+});
+
 function show(html, tab) {
   version++;
   nav.hidden = !tab;
   nav.innerHTML = tab ? ui.navigation(state, tab, demo) : '';
   root.classList.toggle('ac-solo', !tab);
   app.innerHTML = html;
+  scheduleExpiry();
   const h = app.querySelector('h1');
   document.title = (h?.textContent || 'Личный кабинет') + ' · Trace Logos';
   window.scrollTo(0, 0);
@@ -53,7 +146,7 @@ function show(html, tab) {
 }
 async function request(op, body = {}) {
   if (demo) throw Error('demo');
-  const r = await fetch(endpoint + '/billing', {
+  const r = await fetch(endpoint + (op === 'workspace' ? '/billing/workspace' : '/billing'), {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + session, 'Content-Type': 'application/json' },
     body: JSON.stringify({ op, proof, ...body }),
@@ -67,12 +160,12 @@ async function request(op, body = {}) {
   return r.json();
 }
 function failure(e) {
-  if (e.message === 'expired') return show(ui.login('Сессия истекла. Войдите заново.'));
+  if (e.message === 'expired') return show(ui.login('Сессия истекла. Войдите заново'));
   if (!state && !session) return show(ui.login('Не удалось открыть Telegram. Повторите вход.'));
-  show(ui.problem(), state ? group[route()] : null);
+  show(ui.problem(state), state ? group[route()] : null);
 }
 function move(to, msg = '') {
-  history.replaceState(null, '', location.pathname + (demo ? '?demo=1' : '') + (to === 'home' ? '' : '#' + to));
+  history.replaceState(null, '', location.pathname + (demo ? location.search : '') + (to === 'home' ? '' : '#' + to));
   render(msg);
 }
 async function historyView() {
@@ -80,9 +173,9 @@ async function historyView() {
   const ticket = version;
   try {
     const data = demo
-      ? { orders: [{ plan: 'plus', state: 'paid', amount: 9900, created_at: Date.now() - 16 * 86400000 }] }
+      ? { orders: [{ plan: 'plus', state: 'paid', amount: ui.plans.plus.price * 100, created_at: Date.now() - 16 * 86400000 }] }
       : await request('history', { page });
-    if (version === ticket) show(ui.operations(data, page), 'profile');
+    if (version === ticket) show(ui.operations(data, page, state), 'profile');
   } catch (e) {
     if (version === ticket || e.message === 'expired') failure(e);
   }
@@ -93,13 +186,21 @@ function render(msg = '') {
   if (screen !== 'history') page = 0;
   let html;
   switch (screen) {
+    case 'activity':
+    case 'library':
+    case 'collections':
+    case 'support': {
+      show('<div class="ac-space"><p role="status">Загружаем…</p></div>', screen);
+      return openWorkspace(app.firstElementChild, screen, state,
+        (action,data) => request('workspace',{action,data}), failure);
+    }
     case 'history':
       return historyView();
     case 'cards':
       html = ui.cards(state);
       break;
     case 'setup':
-      html = ui.setup(endpoint, client);
+      html = ui.setup(endpoint, client, state);
       break;
     case 'profile':
       html = ui.profile(state);
@@ -147,12 +248,27 @@ async function refresh() {
 }
 async function action(key, button) {
   if (key === 'login') {
+    if (location.origin !== cabinet.origin && !localPreview) {
+      if (['plus', 'pro'].includes(selected)) cabinet.searchParams.set('plan', selected);
+      if (order) cabinet.searchParams.set('order', order);
+      cabinet.hash = 'telegram-login';
+      location.assign(cabinet.href);
+      return;
+    }
+    session = null;
+    store.removeItem('tl-session');
+    try { localStorage.removeItem(savedSessionKey); } catch {}
     proof = b64(crypto.getRandomValues(new Uint8Array(32)));
     store.setItem('tl-proof', proof);
     if (order) store.setItem('tl-order', order);
     if (selected && ['plus', 'pro'].includes(selected)) store.setItem('tl-plan', selected);
-    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(proof));
-    location.assign(endpoint + '/billing/login?proof=' + b64(hash));
+    const hash = await challenge(proof);
+    try {
+      localStorage.setItem(pendingKey, JSON.stringify({
+        proof, order, selected, expires: Date.now() + 10 * 60 * 1000,
+      }));
+    } catch { /* Fall back to the original tab. */ }
+    location.assign(endpoint + '/billing/login?proof=' + hash + (localPreview ? '&preview=1' : ''));
     return;
   }
   if (key === 'logout') {
@@ -169,7 +285,7 @@ async function action(key, button) {
     return historyView();
   }
   if (key === 'copy') {
-    const code = app.querySelector('code');
+    const code = button.previousElementSibling;
     const label = button.innerHTML;
     try {
       await navigator.clipboard.writeText(code.textContent);
@@ -189,7 +305,21 @@ async function action(key, button) {
     location.hash = 'unlink';
     return;
   }
-  if (key === 'stop') {
+  if (key === 'show-offer') {
+    return show(ui.checkout(state, route(), true), 'plans');
+  }
+  if (key === 'accept-offer') {
+    const price = state.offerPrice;
+    if (demo) {
+      state.nextPrice = price;
+      state.offerPrice = null;
+    } else state = await request('discount', { id: state.id, price });
+    return move('cards', state.auto && state.nextPrice === price
+      ? 'Скидка 20% применена к ближайшему продлению.'
+      : 'Не удалось применить скидку. Проверьте условия продления.');
+  }
+  if (key === 'stop' || key === 'cancel-plan') {
+    if (key === 'cancel-plan') origin = 'plans';
     if (demo) state.auto = false;
     else state = await request('stop', { id: state.id });
     return move(
@@ -210,10 +340,12 @@ async function action(key, button) {
     );
   }
   if (key === 'pay') {
+    if (!app.querySelector('#ac-privacy')?.checked) return;
     const plan = route();
     if (!['plus', 'pro'].includes(plan)) return;
     state = await request('buy', {
       plan,
+      price: ui.plans[plan].price * 100,
       email: app.querySelector('input[type=email]').value,
       consent: !!app.querySelector('#auto')?.checked,
     });
@@ -252,35 +384,69 @@ root.addEventListener('click', (e) => {
   }
   if (button?.dataset.action) run(button.dataset.action, button);
 });
+function validatePaymentField(field) {
+  const hint = field.form.querySelector('#' + field.id + '-error');
+  const message = field.validity.valid ? '' : field.id === 'ac-privacy'
+    ? 'Подтвердите согласие, чтобы продолжить оплату'
+    : field.validity.valueMissing ? 'Укажите почту для чека' : 'Введите корректный адрес почты';
+  hint.textContent = message;
+  hint.hidden = !message;
+  field.setAttribute('aria-invalid', String(Boolean(message)));
+  return !message;
+}
+root.addEventListener('input', (e) => {
+  const field = e.target;
+  if (field.matches('#ac-buy :is(#ac-email,#ac-privacy)[aria-invalid]')) validatePaymentField(field);
+});
 root.addEventListener('submit', (e) => {
   e.preventDefault();
-  if (e.target.id === 'ac-buy') run('pay', e.target.querySelector('button[type=submit]'));
+  const form = e.target;
+  if (form.id !== 'ac-buy') return;
+  const invalid = [...form.querySelectorAll('input[required]')].filter(field => !validatePaymentField(field));
+  if (invalid.length) return invalid[0].focus();
+  run('pay', form.querySelector('button[type=submit]'));
+});
+window.addEventListener('storage', (event) => {
+  if (!demo && event.key === savedSessionKey && !event.newValue && session) {
+    reset();
+    show(ui.login());
+  }
 });
 window.addEventListener('hashchange', () => {
   if (!busy && state) render();
 });
 
+if (!demo) pendingLogin();
 if (demo) {
+  const selected = params.get('demoPlan');
+  const plan = selected === 'free' || selected === 'pro' ? selected : 'plus';
+  const free = plan === 'free';
+  const { price, limit } = ui.plans[plan];
+  const used = free ? 0 : 158;
   const until = new Date(Date.now() + 14 * 86400000).toISOString();
   state = {
     demo: true,
     enabled: true,
-    credit: 8336,
-    active: true,
-    auto: true,
-    plan: 'plus',
+    offerPrice: free ? null : price * 80,
+    credit: Math.round(price * 100 * (limit - used) / limit),
+    active: !free,
+    auto: !free,
+    plan,
     until,
-    usage: { planId: 'plus', remaining: 842, used: 158, limit: 1000, resetsAt: until },
+    usage: { planId: plan, remaining: limit - used, used, limit, resetsAt: until },
   };
   render();
 } else {
+  const startLogin = location.hash === '#telegram-login' && location.origin === cabinet.origin;
+  if (startLogin) history.replaceState(null, '', location.pathname + location.search);
   if (location.hash.startsWith('#session=')) {
-    session = location.hash.slice(9);
-    store.setItem('tl-session', session);
-    history.replaceState(null, '', location.pathname);
+    if (!await completeLogin(location.hash.slice(9))) {
+      history.replaceState(null, '', location.pathname + '#error');
+    }
   }
   if (!session || !proof || location.hash === '#error') {
     show(ui.login(location.hash === '#error' ? 'Не удалось завершить вход. Повторите попытку.' : ''));
+    if (startLogin) run('login', app.querySelector('[data-action=login]'));
   } else refresh().catch(failure);
 }
 

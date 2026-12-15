@@ -93,8 +93,7 @@ function trashPublished(pin, file, state) {
 }
 
 async function connect(browserUrl) {
-  const browser = await puppeteer.connect({ browserURL: browserUrl, defaultViewport: null,
-    targetFilter: t => t.type() === 'browser' || t.url().startsWith('https://ru.pinterest.com/') });
+  const browser = await puppeteer.connect({ browserURL: browserUrl, defaultViewport: null });
   let page;
   try {
     // Reuse the live session without navigating/focusing/resizing the user's tab.

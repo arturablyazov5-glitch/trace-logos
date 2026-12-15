@@ -36,9 +36,7 @@ const clients = [
   ['claude', logo('claude', 'Claude Code')], ['cursor', logo('cursor', 'Cursor')],
   ['gemini', logo('gemini', 'Gemini CLI')],
 ];
-const escape = value => String(value).replace(/[&<>"']/g, char => ({
-  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-})[char]);
+const { pricing, escape } = require('./lib/mcp-pricing');
 
 function write(file, value) {
   if (dryRun) return;
@@ -56,36 +54,6 @@ function clientRow() {
     const content = `${image(asset, true)}<span>${asset[1]}</span>`;
     return `<button type="button" class="mcp-client" data-client="${id}" aria-controls="mcp-agent-prompt" aria-pressed="false">${content}</button>`;
   }).join('');
-}
-
-function pricing(copy) {
-  const plans = [
-    { name: 'Free', theme: 'free', price: 0, previousPrice: 0 },
-    { name: 'Plus', theme: 'plus', price: 99, previousPrice: 299 },
-    { name: 'Pro', theme: 'pro', price: 299, previousPrice: 599 },
-  ];
-  const cards = plans.map(({ name, theme, price, previousPrice }, tier) => {
-    const features = [copy.pricingLimits[tier]];
-    if (tier > 0) features.push(copy.pricingIncludes[tier - 1]);
-    features.push(...copy.pricingFeatures[tier]);
-    const items = features.map((feature, index) => {
-      const [label, details] = Array.isArray(feature) ? feature : [feature];
-      const id = `mcp-plan-tip-${theme}-${index}`;
-      const help = details ? `<span class="mcp-plan-help"><button type="button" aria-label="${escape(label)}" aria-describedby="${id}">?</button><span id="${id}" role="tooltip">${escape(details)}</span></span>` : '';
-      return `<li><span>${escape(label)}</span>${help}</li>`;
-    }).join('');
-    const action = tier === 0
-      ? `<a class="mcp-plan-action" href="#connect">${escape(copy.pricingConnect)}${planProviders}</a>`
-      : `<a class="mcp-plan-action" href="/mcp/account/?plan=${theme}">${escape(copy.pricingChoose)} ${name}${planProviders}</a>`;
-    return `<article class="mcp-plan mcp-plan-${theme}">
-      <h3>${name}</h3>
-      <p class="mcp-plan-price">${previousPrice ? `<s><span data-mcp-count="${previousPrice}" style="min-width:${String(previousPrice).length}ch">${previousPrice}</span> ₽</s>` : ''}<strong><span data-mcp-count="${price}" style="min-width:${String(price).length}ch">${price}</span> ₽</strong><span>${escape(copy.pricingPeriod)}</span></p>
-      <p class="mcp-plan-description">${escape(copy.pricingDescriptions[tier])}</p>
-      <ul class="mcp-plan-features">${items}</ul>
-      ${action}
-    </article>`;
-  }).join('');
-  return `<div class="mcp-plans">${cards}</div>`;
 }
 
 function orbit() {
@@ -178,6 +146,7 @@ async function latestOpus() {
 async function main() {
   const account = loadTemplate(path.join(ROOT, 'templates/mcp-account.html'))
     .replaceAll('{{REL}}', '../../').replaceAll('{{HOME_REL}}', '../../')
+    .replace('{{checkoutPlans}}', pricing(locales.ru))
     .replaceAll('{{endpoint}}', endpoint ?? '');
   write('mcp/account/index.html', bakeI18n(account, dicts[DEFAULT]));
 
@@ -198,7 +167,9 @@ async function main() {
       heroLibraryHref: '/logos/',
       hreflang: localizedHreflang(mcpPath),
       prompt: `<div class="mcp-composer">
-        <p class="mcp-composer-message" id="mcp-agent-prompt">${escape(copy.pending)}</p>
+        <p class="mcp-composer-message" id="mcp-agent-prompt" data-unavailable="${escape(copy.pending)}">${escape(
+          endpoint ? copy.guidePrompt.replace('{command}', '`curl -fsSL ' + BASE + '/mcp-setup.md`') : copy.pending
+        )}</p>
         <div class="mcp-composer-toolbar">
           <div class="mcp-composer-tools" aria-hidden="true">
             <span class="mcp-composer-symbol">+</span><span class="mcp-composer-symbol">@</span>
@@ -216,7 +187,9 @@ async function main() {
       tabs: copy.scenarios.map(([id, label], index) => `<button type="button" id="mcp-tab-${id}" data-scene="${id}" role="tab" aria-label="${escape(label)}" aria-controls="mcp-scene-${id}" aria-selected="${!index}" tabindex="${index ? -1 : 0}"><span class="mcp-tab-full">${escape(label)}</span><span class="mcp-tab-short" aria-hidden="true">${escape(copy.scenarioShortLabels[index])}</span></button>`).join(''),
       scenarios: scenarioPanels(copy, lang),
       catalog: catalog(copy, lang),
-      plans: pricing(copy),
+      pricingHeading: escape(copy.pricingHeading.replace('{limit}',
+        new Intl.NumberFormat(copy.pricingLocale).format(require('../mcp/plans.json').free.limit))),
+      plans: pricing(copy, planProviders),
       faq: copy.faq.map(([question, answer, action]) => `<details class="faq-item">
         <summary class="faq-q">${escape(question)}</summary>
         <p class="faq-a">${escape(answer)}${action ? `<br><a href="${escape(action[1])}">${escape(action[0])}</a>` : ''}</p>

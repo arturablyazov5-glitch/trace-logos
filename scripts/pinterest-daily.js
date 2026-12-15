@@ -2,6 +2,7 @@
 /** Daily entrypoint. --check launches/checks Yandex and previews the next pin only. */
 const fs = require('fs');
 const path = require('path');
+const puppeteer = require('puppeteer');
 const { spawn } = require('child_process');
 const os = require('os');
 const { main, loadPlan } = require('./pinterest-publish');
@@ -42,6 +43,26 @@ async function startYandex() {
 function stopYandex(child) {
   if (!child) return;
   try { process.kill(child.pid, 'SIGTERM'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
+}
+
+// Only clean up a browser started by this run. Keep one blank tab so
+// Chromium can save the cleaned session before exiting.
+async function closeOwnedYandex(child) {
+  try {
+    const browser = await puppeteer.connect({ browserURL: BROWSER, defaultViewport: null });
+    try {
+      const tabs = await browser.pages();
+      if (tabs.every(tab => tab.url().startsWith('https://ru.pinterest.com/'))) await browser.newPage();
+      for (const tab of tabs) {
+        if (tab.url().startsWith('https://ru.pinterest.com/')) await tab.close();
+      }
+      await browser.close();
+    } finally {
+      await browser.disconnect();
+    }
+  } finally {
+    stopYandex(child);
+  }
 }
 
 function records() {
@@ -114,8 +135,16 @@ async function daily(argv = []) {
     log({ status: 'daily-complete', added, publishedToday, limit: DAY_LIMIT });
   } catch (error) { log({ status: 'daily-failed', message: error.message }); throw error; }
   finally {
-    if (launched) { stopYandex(launched); log({ status: 'browser-stopped', pid: launched.pid }); }
-    fs.closeSync(fd); fs.unlinkSync(lock);
+    try {
+      if (launched) {
+        await closeOwnedYandex(launched);
+        log({ status: 'browser-stopped', pid: launched.pid });
+      }
+    } catch (error) {
+      log({ status: 'browser-cleanup-failed', message: error.message });
+    } finally {
+      fs.closeSync(fd); fs.unlinkSync(lock);
+    }
   }
 }
 

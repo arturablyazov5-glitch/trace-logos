@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Patches the shared header into tools/*.html — hand-written static pages
+ * Patches the shared header into hand-written tools and legal pages
  * (no build pipeline / no JSON manifest, unlike logos/emoji/blog). Same
  * pattern as patchHomepageHeader() in build-home-sitemap.js: single source
  * of truth is templates/partials/nav-header.html, expanded here and spliced
@@ -31,6 +31,9 @@ const DRY_RUN  = process.argv.includes('--dry-run');
 
 // relPath → depth from repo root (used to resolve {{REL}}/{{HOME_REL}})
 const PAGES = [
+  { relPath: 'terms/index.html',                  rel: '../' },
+  { relPath: 'consent/index.html',                rel: '../' },
+  { relPath: 'templates/terms-en.html',           rel: '../' },
   { relPath: 'tools/index.html',                  rel: '../' },
   { relPath: 'tools/compress-webp/index.html',     rel: '../../' },
   { relPath: 'tools/edit-image/index.html',        rel: '../../' },
@@ -107,7 +110,7 @@ function main() {
       console.log(`  ${DRY_RUN ? '[dry-run] would patch' : '✓'} ${rel}`);
     }
   }
-  console.log(`✓ tools/*.html — хедер обновлён (${changed} файлов; страниц ${PAGES.length} + их EN-пары)`);
+  console.log(`✓ Общая шапка — обновлено ${changed} файлов (страниц ${PAGES.length} + их EN-пары)`);
 }
 
 main();

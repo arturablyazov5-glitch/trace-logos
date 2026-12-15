@@ -35,10 +35,9 @@ for (const lang of LANGS) {
     assert.deepEqual(translationShape(value), translationShape(copy[DEFAULT][key]), `${lang}: translation shape for ${key}`);
   }
   assert.deepEqual(strings.scenarios.map(([id]) => id), copy[DEFAULT].scenarios.map(([id]) => id), `${lang}: scenario order`);
-  for (const [key, token] of [['guidePrompt', '{command}'], ['demoClient', '{client}'], ['heading', '{logo}'], ['heading', '{emoji}']]) {
+  for (const [key, token] of [['pricingHeading', '{limit}'], ['pricingLimit', '{limit}'], ['guidePrompt', '{command}'], ['demoClient', '{client}'], ['heading', '{logo}'], ['heading', '{emoji}']]) {
     assert.equal(strings[key].split(token).length, 2, `${lang}: ${key} needs one ${token}`);
   }
-  assert.deepEqual(strings.pricingLimits.map(line => line.replace(/\D/g, '')), ['200', '1000', '5000'], `${lang}: plan allowances`);
   if (dryRun) continue;
 
   const prefix = lang === DEFAULT ? '' : `/${lang}`;

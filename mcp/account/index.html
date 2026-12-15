@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://yandex.ru/cycounter; connect-src 'self' https://mcp.tlgo.workers.dev; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://wezryybxxwicysnbmhkz.supabase.co/storage/v1/object/sign/trace-private-svg/ https://yandex.ru/cycounter; connect-src 'self' https://mcp.tlgo.workers.dev; base-uri 'none'; form-action 'self'">
   <title>Личный кабинет · Trace Logos</title>
   <link rel="icon" href="/favicon.ico">
   <link rel="stylesheet" href="/css/seo-page.bundle.css?v=20261215">
   <link rel="stylesheet" href="/css/page-bg.css?v=20261215">
   <link rel="stylesheet" href="/assets/fonts/inter.css">
+  <link rel="stylesheet" href="/css/mcp-plan-card.css?v=20261215">
   <link rel="stylesheet" href="account.css">
   <script type="module" src="account.js"></script>
 </head>
@@ -95,6 +96,25 @@
     <noscript>Для входа нужен JavaScript.</noscript>
   </div>
 </main>
+<script type="application/json" id="mcp-plan-data">{"free":{"name":"Free","price":0,"previousPrice":0,"limit":200},"plus":{"name":"Plus","price":99,"previousPrice":299,"limit":1000},"pro":{"name":"Pro","price":299,"previousPrice":599,"limit":5000}}</script><template id="checkout-free"><article class="mcp-plan mcp-plan-free">
+      <h3>Free</h3>
+      <p class="mcp-plan-price"><strong><span data-mcp-count="0" style="min-width:1ch">0</span> ₽</strong><span>в месяц</span></p>
+      <p class="mcp-plan-description">Для личных проектов</p>
+      <ul class="mcp-plan-features"><li><span>200 материалов в месяц</span></li><li><span>Весь публичный каталог</span></li><li><span>SVG и PNG</span></li><li><span>Пакетный поиск</span></li><li><span>Все ИИ-агенты</span></li></ul>
+      
+    </article></template><template id="checkout-plus"><article class="mcp-plan mcp-plan-plus">
+      <h3>Plus</h3>
+      <p class="mcp-plan-price"><s><span data-mcp-count="299" style="min-width:3ch">299</span> ₽</s><strong><span data-mcp-count="99" style="min-width:2ch">99</span> ₽</strong><span>в месяц</span></p>
+      <p class="mcp-plan-description">Для регулярного вайбкодинга</p>
+      <ul class="mcp-plan-features"><li><span>1 000 материалов в месяц</span></li><li><span>Все возможности Free</span></li><li><span>Собственные коллекции</span><span class="mcp-plan-help"><button type="button" aria-label="Собственные коллекции" aria-describedby="mcp-plan-tip-plus-2">?</button><span id="mcp-plan-tip-plus-2" role="tooltip">Сохраняйте логотипы и эмодзи в подборки для разных проектов.</span></span></li><li><span>История запросов</span></li><li><span>Статистика использования</span></li><li><span>Приоритет заявок на логотипы</span><span class="mcp-plan-help"><button type="button" aria-label="Приоритет заявок на логотипы" aria-describedby="mcp-plan-tip-plus-5">?</button><span id="mcp-plan-tip-plus-5" role="tooltip">Заявки на добавление недостающих логотипов рассматриваются в приоритетном порядке.</span></span></li></ul>
+      
+    </article></template><template id="checkout-pro"><article class="mcp-plan mcp-plan-pro">
+      <h3>Pro</h3>
+      <p class="mcp-plan-price"><s><span data-mcp-count="599" style="min-width:3ch">599</span> ₽</s><strong><span data-mcp-count="299" style="min-width:3ch">299</span> ₽</strong><span>в месяц</span></p>
+      <p class="mcp-plan-description">Для профессиональной работы</p>
+      <ul class="mcp-plan-features"><li><span>5 000 материалов в месяц</span></li><li><span>Все возможности Plus</span></li><li><span>Собственная библиотека SVG</span><span class="mcp-plan-help"><button type="button" aria-label="Собственная библиотека SVG" aria-describedby="mcp-plan-tip-pro-2">?</button><span id="mcp-plan-tip-pro-2" role="tooltip">Храните свои SVG-файлы в одной библиотеке, чтобы повторно использовать их в проектах.</span></span></li><li><span>Обработка и оптимизация SVG</span><span class="mcp-plan-help"><button type="button" aria-label="Обработка и оптимизация SVG" aria-describedby="mcp-plan-tip-pro-3">?</button><span id="mcp-plan-tip-pro-3" role="tooltip">Оптимизируйте SVG-файлы, чтобы уменьшить их размер и сохранить внешний вид.</span></span></li><li><span>Приватные коллекции</span><span class="mcp-plan-help"><button type="button" aria-label="Приватные коллекции" aria-describedby="mcp-plan-tip-pro-4">?</button><span id="mcp-plan-tip-pro-4" role="tooltip">Храните подборки с ограниченным доступом. Они не видны в публичном каталоге.</span></span></li><li><span>Ранний доступ к функциям</span></li><li><span>Приоритетная поддержка</span></li></ul>
+      
+    </article></template>
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-cols">

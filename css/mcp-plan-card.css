@@ -1,0 +1,219 @@
+/* Shared by the landing, account plans and checkout. */
+.mcp-pricing, .ac-checkout { container: pricing / inline-size; }
+.mcp-plan {
+  display: flex; flex-direction: column; min-width: 0; padding: clamp(20px, 2.3cqw, 26px);
+  color: #e5e5e5; font-size: 16px; line-height: normal; letter-spacing: normal;
+  border-radius: 24px;
+  background: var(--mcp-surface);
+}
+.mcp-plan-plus {
+  background: radial-gradient(ellipse at 100% 0%, var(--mcp-surface), transparent 68%),
+              radial-gradient(ellipse at 2% 115%, #3479c2, transparent 64%),
+              linear-gradient(162deg, #101627 24%, #172b50 77%, #254e80);
+}
+.mcp-plan-pro {
+  background: var(--plan-pro-gradient);
+}
+.mcp-plan h3 { margin: 0; font-size: clamp(21px, 2.1cqw, 27px); letter-spacing: -.035em; line-height: 1.15; }
+.mcp-plan-price { display: flex; align-items: baseline; flex-wrap: wrap; align-content: start; gap: 5px 8px; margin: 14px 0; color: #ffffffb8; font-size: 15px; }
+.mcp-plan-price [data-mcp-count] { display: inline-block; font-variant-numeric: tabular-nums; }
+.mcp-plan-price s [data-mcp-count] { text-decoration: inherit; }
+.mcp-plan-price strong { font-size: clamp(32px, 3.6cqw, 44px); font-weight: 620; letter-spacing: -.04em; line-height: 1; color: #fff; }
+.mcp-plan-description {
+  display: flex; align-items: center; width: 100%;
+  margin: 0 0 16px; padding: 8px 10px; border-radius: 9px;
+  background: rgb(255 255 255 / 5%); color: #ffffffcf;
+  font-size: 13px; line-height: 1.35; text-wrap: balance;
+}
+.mcp-plan-features { padding: 0; margin: 0 0 20px; list-style: none; font-size: 13px; line-height: 1.42; color: #f0eef5; }
+.mcp-plan-features li { position: relative; display: flex; align-items: flex-start; gap: 9px; padding: 10px 0; }
+.mcp-plan-features li + li {
+  background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 10%) 5%, transparent 100%) top / 100% 1px no-repeat;
+}
+.mcp-plan-features li::before {
+  content: '✓'; display: grid; place-items: center; flex: 0 0 15px; height: 15px;
+  box-sizing: border-box; margin-top: 2px; border-radius: 50%; background: #118951;
+  color: #fff; font-size: 10px; line-height: 1;
+}
+.mcp-plan-price > span { font-size: 13px; white-space: nowrap; }
+
+.mcp-plans {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(12px, 1.65cqw, 18px);
+}
+/* Optional preview. Set --plan-outline-width on the grid to enable borders. */
+.mcp-plans > .mcp-plan {
+  box-shadow: inset 0 0 0 var(--plan-outline-width) var(--plan-outline, #ffffff14);
+}
+.mcp-plan-plus { --plan-outline: #80baff47; }
+.mcp-plan-pro { --plan-outline: #c6a9ff61; }
+.mcp-plan-price s { order: 1; margin-left: auto; font-size: 14px; color: #ffffffa8; }
+.mcp-plan .mcp-plan-features li:nth-child(2) { background: none; }
+.mcp-plan .mcp-plan-features li:first-child {
+  color: white;
+  font-size: 1.08em;
+  font-weight: 600;
+  letter-spacing: -.015em;
+  padding-top: 0;
+  padding-bottom: 19px;
+}
+.mcp-plan .mcp-plan-features li:first-child::before {
+  content: '';
+  flex-basis: 18px;
+  height: 18px;
+  margin: 1px -3px 0 0;
+  border-radius: 0;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.mcp-plan-plus li:first-child::before { color: #96ceff; }
+.mcp-plan-pro li:first-child::before { color: #d5bcff; }
+@container pricing (673px <= width < 913px) {
+  .mcp-plans .mcp-plan { padding: 20px 15px 16px; }
+  .mcp-plans .mcp-plan-price { column-gap: 5px; }
+  .mcp-plans .mcp-plan-price strong { font-size: clamp(26px, 3.9cqw, 32px); }
+  .mcp-plans .mcp-plan-price s, .mcp-plans .mcp-plan-price > span { font-size: 12px; }
+  .mcp-plans .mcp-plan-description { font-size: 12px; }
+  .mcp-plans .mcp-plan-action { padding-inline: 6px; font-size: 12px; }
+}
+@container pricing (673px <= width < 758px) {
+  .mcp-plans .mcp-plan-features li:first-child { font-size: 12.5px; gap: 7px; }
+}
+@supports (grid-template-rows: subgrid) {
+  @container pricing (min-width: 673px) {
+    .mcp-plans { --feature-rows: 7; }
+    .mcp-plans > .mcp-plan {
+      display: grid;
+      grid-row: span calc(4 + var(--feature-rows));
+      grid-template-rows: subgrid;
+    }
+    .mcp-plans .mcp-plan-features { grid-row: span var(--feature-rows); }
+    /* Let longer lists flow normally if another feature is added. */
+    .mcp-plans:not(:has(.mcp-plan-features > li:nth-child(8))) .mcp-plan-features {
+      display: grid;
+      grid-template-rows: subgrid;
+    }
+    .mcp-plans .mcp-plan-action { margin-top: 0; }
+  }
+}
+.mcp-plan-help { flex: none; margin: -4px 0 -4px auto; }
+.mcp-plan-help button {
+  display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
+  border: 0; border-radius: 50%; background: radial-gradient(circle, #ffffff1c 9px, transparent 10px);
+  color: #fff; font: inherit; font-size: 11px; line-height: 1; cursor: help;
+}
+.mcp-plan-help [role="tooltip"] {
+  position: absolute; z-index: 2; right: 0; bottom: calc(100% - 8px); width: min(240px, 100%);
+  padding: 10px 12px; border-radius: 8px; background: #fff; color: #171717;
+  box-shadow: 0 4px 16px #0006; visibility: hidden; pointer-events: none;
+  font-size: 12px; line-height: 1.45;
+}
+.mcp-plan-help:is(:hover, :focus-within) [role="tooltip"] { visibility: visible; pointer-events: auto; }
+.mcp-plan-action {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  width: 100%; min-height: 46px; margin-top: auto; padding: 10px 12px;
+  border: 0; border-radius: 13px; background: #fff; color: #171717;
+  text-align: center; text-decoration: none; font: inherit; font-size: 14px; font-weight: 600;
+}
+.mcp-plan-action svg { flex: 0 0 13px; }
+a.mcp-plan-action { position: relative; }
+a.mcp-plan-action:is(:hover, :focus-visible) {
+  box-shadow: 0 6px 16px #0e052733, 0 0 0 4px #ffffff24;
+}
+a.mcp-plan-action:not(.ac-downgrade,[href="#connect"])::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: 10px;
+  width: 16px; height: 16px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16m-7-7 7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0;
+}
+a.mcp-plan-action:not(.ac-downgrade,[href="#connect"]):is(:hover, :focus-visible)::after { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  a.mcp-plan-action { transition: box-shadow .2s, translate .2s; }
+  a.mcp-plan-action:is(:hover, :focus-visible) { translate: 0 -2px; }
+  a.mcp-plan-action:active { translate: 0 0; }
+  a.mcp-plan-action:not(.ac-downgrade,[href="#connect"])::after {
+    translate: -6px 0;
+    transition: opacity .18s, translate .2s;
+  }
+  a.mcp-plan-action:not(.ac-downgrade,[href="#connect"]):is(:hover, :focus-visible)::after { translate: 0; }
+}
+.mcp-plan-action:disabled { background: #ffffff1a; color: #fff; }
+.mcp-plan-free > a.mcp-plan-action[href="#connect"]::after {
+  content: "0 ₽" / "";
+  position: absolute;
+  inset-block-start: -8px;
+  inset-inline-end: -7px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--mcp-action);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+.mcp-plan-free > a.mcp-plan-action[href="#connect"]:is(:hover, :focus-visible)::after { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .mcp-plan-free > a.mcp-plan-action[href="#connect"]::after {
+    transform: translate(-3px, 4px) scale(.94);
+    transition: opacity .15s, transform .15s;
+  }
+  .mcp-plan-free > a.mcp-plan-action[href="#connect"]:is(:hover, :focus-visible)::after { transform: none; }
+}
+@container pricing (width < 673px) {
+  .mcp-plans { grid-template-columns: 1fr; row-gap: 14px; }
+}
+
+.mcp-plans .mcp-plan-pro > h3::after {
+  content: '';
+  display: inline-block;
+  width: .84em;
+  height: .84em;
+  margin-inline-start: .25em;
+  vertical-align: -.03em;
+  background: url("/assets/emoji/previews/apple/fire_1f525.webp") center / contain no-repeat;
+}
+
+@property --pro-glow-x {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 100%;
+}
+
+@property --pro-glow-y {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mcp-plans > .mcp-plan-pro {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .mcp-plans > .mcp-plan-pro::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(ellipse 75% 42% at var(--pro-glow-x) var(--pro-glow-y),
+      rgb(159 114 255 / 54%), transparent);
+    animation: mcp-pro-edge-glow 16s linear infinite;
+  }
+}
+
+@keyframes mcp-pro-edge-glow {
+  0%, 100% { --pro-glow-x: 100%; --pro-glow-y: 100%; }
+  17% { --pro-glow-x: 0%; --pro-glow-y: 100%; }
+  50% { --pro-glow-x: 0%; --pro-glow-y: 0%; }
+  67% { --pro-glow-x: 100%; --pro-glow-y: 0%; }
+}

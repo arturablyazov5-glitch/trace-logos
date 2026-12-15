@@ -1,12 +1,8 @@
 import { icon } from './icons.js';
 
-export const plans = {
-  free: { name: 'Free', price: 0, limit: 200 },
-  plus: { name: 'Plus', price: 99, limit: 1000 },
-  pro: { name: 'Pro', price: 299, limit: 5000 },
-};
+export const plans = JSON.parse(document.getElementById('mcp-plan-data').textContent);
 const fmt = (n) => Number(n).toLocaleString('ru-RU', { useGrouping: 'always' });
-const money = (n) => fmt(n / 100) + ' ₽';
+const money = (n) => (n / 100).toLocaleString('ru-RU', { minimumFractionDigits: n % 100 ? 2 : 0 }) + ' ₽';
 const date = (d, clock = false) =>
   new Date(d).toLocaleString('ru-RU', {
     timeZone: 'Europe/Moscow',
@@ -23,17 +19,21 @@ const btn = (key, label, cls = '') =>
   `<button type="button" class="ac-btn ${cls}" data-action="${key}">${label}</button>`;
 const link = (to, label, cls = '') => `<a class="ac-btn ${cls}" href="#${to}">${label}</a>`;
 const back = (to, title) => link(to, icon('back') + title, 'ac-link');
-export const notice = (text) => text ? `<div class="ac-note" role="status">${text}</div>` : '';
+export const notice = (text, neutral = false) => text ? `<div class="ac-note${neutral ? " ac-neutral" : ""}" role="status">${text}</div>` : '';
 const heading = (title, intro = '') => `<div><h1>${title}</h1>${intro ? `<p>${intro}</p>` : ''}</div>`;
 const row = (path, i, title, caption) =>
   `<a class="ac-panel ac-line ac-item" href="#${path}">${badge(i)}
   <span class="ac-grow"><strong>${title}</strong><span>${caption}</span></span>${icon('next')}</a>`;
-const help = `<a class="ac-help" href="${support}" target="_blank" rel="noopener">${
+const supportAttrs = v => v?.plan === 'pro' ? 'href="#support"' : `href="${support}" target="_blank" rel="noopener"`;
+const help = v => `<a class="ac-help" ${supportAttrs(v)}>${
   icon('help')
-} Написать в поддержку ${icon('external')}</a>`;
+} Написать в поддержку ${v?.plan === 'pro' ? '' : icon('external')}</a>`;
 
 export function navigation(v, tab, demo) {
   const links = [['home', 'home', 'Главная'], ['setup', 'plug', 'Подключение'], ['plans', 'plans', 'Тарифы']];
+  links.splice(1,0,['collections','folder','Коллекции']);
+  if (v.active) links.splice(2,0,['activity','chart','Активность']);
+  if (v.plan==='pro') links.splice(3,0,['library','library','Мои SVG']);
   return `<aside class="ac-panel ac-side">
     <div class="ac-person">${badge('user', 'ac-avatar')}<div><strong>${
     demo ? 'Демо-аккаунт' : name(v)
@@ -43,8 +43,8 @@ export function navigation(v, tab, demo) {
       `<a href="#${key}" ${key === tab ? 'aria-current="page"' : ''}>${icon(i)}${title}</a>`
     ).join('')
   }</nav>
-    <div class="ac-bottom"><a href="${support}" target="_blank" rel="noopener">${icon('help')}Поддержка${
-    icon('external')
+    <div class="ac-bottom"><a ${supportAttrs(v)}>${icon('help')}Поддержка${
+    v.plan==='pro' ? '' : icon('external')
   }</a>
       <button type="button" data-action="logout">${icon('logout')}${
     demo ? 'Выйти из демо' : 'Выйти'
@@ -71,14 +71,14 @@ export function login(msg = '') {
   }
     </section>
     <div class="ac-foot">Впервые здесь? <a href="/mcp/#connect">Как подключить MCP</a></div>
-    ${help}
+    ${help()}
   </div>`;
 }
 
 function payment(v) {
   const title = v.auto ? 'Банковская карта' : 'Нет привязанных карт';
   const caption = v.auto
-    ? (v.renewing ? 'Продление в обработке' : `Автопродление · ${plans[v.plan].price} ₽, ${date(v.until)}`)
+    ? (v.renewing ? 'Продление в обработке' : `Автопродление · ${money(v.nextPrice ?? plans[v.plan].price * 100)}, ${date(v.until)}`)
     : (v.active ? `Автопродление выключено. Тариф действует до ${date(v.until)}.` : 'Карта не сохранена.');
   return `<section class="ac-panel ac-line">
     ${v.auto ? '<span aria-hidden="true" class="ac-card"></span>' : badge('card')}
@@ -107,18 +107,18 @@ function usage(v) {
     <div class="ac-line ac-period">${icon('calendar')}<span class="ac-grow">${title} ${
     date(v.active ? v.until : u.resetsAt)
   }</span>
-    ${link('plans', (v.active ? 'Мой тариф' : 'Выбрать тариф') + icon('arrow'), 'ac-primary')}</div>
+    <a class="mcp-plan-action" href="#plans">${v.active ? 'Мой тариф' : 'Выбрать тариф'}</a></div>
   </section>`;
 }
 const statusBlock = (i, title, desc, buttons, cls = '') =>
   `<section class="ac-panel ac-form ac-result">
   ${badge(i, cls)}${heading(title, desc)}${buttons}</section>`;
-export function problem() {
+export function problem(v) {
   return statusBlock(
     'cross',
     'Не удалось загрузить данные',
     'Проверьте соединение и обновите статус перед повторной оплатой.',
-    btn('refresh', 'Обновить статус', 'ac-primary') + help,
+    btn('refresh', 'Обновить статус', 'ac-primary') + help(v),
     'ac-warn',
   );
 }
@@ -139,7 +139,10 @@ function pending(v) {
       }" data-resume>Продолжить оплату ${icon('external')}</a>`;
     }
   } catch { /* The provider may still be preparing the payment. */ }
-  return `<section class="ac-panel ac-form">${badge('clock')}<div><h2>Ожидаем подтверждения оплаты</h2>
+  const timer = Number.isFinite(Date.parse(v.pendingUntil))
+    ? '<span role="timer" aria-live="off">На оплату осталось <b data-countdown></b></span>'
+    : '';
+  return `<section class="ac-panel ac-form"><div class="ac-payment-time">${badge('clock')}${timer}</div><div><h2>Ожидаем подтверждения оплаты</h2>
     <p>Если вы уже оплатили тариф, проверьте статус. Лимит обновится после подтверждения от ЮKassa.</p></div>
     <div class="ac-actions">${resume}${btn('refresh', 'Проверить статус')}</div></section>`;
 }
@@ -164,7 +167,7 @@ export function overview(v) {
       v.auto ? 'Карта привязана · Автопродление включено' : 'Нет привязанных карт',
     ) + refundRow(v) +
     row('setup', 'plug', 'Подключение MCP', 'Инструкции для ChatGPT, Codex, Claude и других клиентов') +
-    row('history', 'history', 'История операций', 'Платежи и возвраты') + help;
+    row('history', 'history', 'История операций', 'Платежи и возвраты') + help(v);
 }
 export function profile(v) {
   return heading('Профиль', v.demo ? 'Демо-аккаунт' : name(v)) +
@@ -174,11 +177,11 @@ export function profile(v) {
       'Способы оплаты',
       v.auto ? 'Карта привязана · Автопродление включено' : 'Нет привязанных карт',
     ) +
-    row('history', 'history', 'История операций', 'Платежи и возвраты') + refundRow(v) + help;
+    row('history', 'history', 'История операций', 'Платежи и возвраты') + refundRow(v) + help(v);
 }
 export function cards(v) {
   return back('home', 'На главную') + heading('Способы оплаты') + renewal(v) + payment(v) + pending(v) +
-    refundRow(v) + help;
+    refundRow(v) + help(v);
 }
 export function confirmation(v, refund, origin) {
   if (refund && !canReturn(v) || !refund && !v.auto) return cards(v);
@@ -201,42 +204,85 @@ export function tariffs(v) {
   const disabled = !v.enabled || v.pending || v.refunding;
   return heading('Тарифы', 'Лимит общий для всех подключённых клиентов. Поиск бесплатный') + pending(v) +
     notice(!v.enabled ? 'Новые оплаты временно недоступны.' : '') +
-    `<div class="ac-plans">${
+    `<div class="mcp-pricing"><div class="ac-plans mcp-plans">${
       Object.entries(plans).map(([id, p]) => {
         const current = id === v.plan;
         const allowed = !disabled && !current && id !== 'free' &&
           (!v.active || id === 'pro' && v.plan === 'plus');
-        return `<section class="ac-panel ac-plan ${
-          id === 'pro' ? 'ac-pro' : ''
-        }"><div class="ac-plan-title"><h2>${p.name}</h2>${
-          current ? '<span class="ac-status is-on">Ваш тариф</span>' : ''
-        }</div>
-        <strong>${p.price} ₽ <small>/ месяц</small></strong><p>${
-          fmt(current ? v.usage.limit : p.limit)
-        } материалов</p>
-        ${
-          allowed
-            ? link(id, v.active ? 'Перейти на Pro' : 'Выбрать ' + p.name, 'ac-primary')
-            : !current && v.active && (id === 'free' || v.plan === 'pro' && id === 'plus')
-            ? link(id, 'Перейти на ' + p.name)
-            : ''
+        const template = document.getElementById('checkout-' + id);
+        if (!template) return '';
+        const card = template.content.firstElementChild.cloneNode(true);
+        const title = card.querySelector('h3');
+        title.classList.add('ac-plan-title');
+        if (current) title.insertAdjacentHTML('beforeend', '<span class="ac-status is-on">Ваш тариф</span>');
+        const downgrade = !current && v.active && (id === 'free' || v.plan === 'pro' && id === 'plus');
+        if (allowed || downgrade) {
+          const action = document.createElement('a');
+          action.href = '#' + id;
+          action.className = 'mcp-plan-action' + (downgrade ? ' ac-downgrade' : '');
+          action.textContent = downgrade ? 'Перейти на ' + p.name
+            : v.active ? 'Поднять до Pro 🔥' : 'Выбрать ' + p.name;
+          card.append(action);
         }
-      </section>`;
+        return card.outerHTML;
       }).join('')
-    }</div>` + help;
+    }</div></div>` + help(v);
 }
-export function checkout(v, selected) {
-  const p = plans[selected];
-  if (v.active && selected === 'pro' && v.plan === 'plus' && v.auto) {
-    return back('plans', 'К тарифам') +
-      statusBlock(
-        'card',
-        'Переход на Pro',
-        'Сначала отвяжите карту в способах оплаты. Оплаченный доступ Plus сохранится.',
-        link('cards', 'Способы оплаты', 'ac-primary'),
-      );
+
+function cancellation(v, selected, offer) {
+  const target = plans[selected];
+  const plan = plans[v.plan];
+  const expiry = date(v.until);
+  const transition = 'После этого включится Free.' + (selected === 'plus' ? ' Plus можно будет подключить отдельно.' : '');
+  const actions = (left, right) => `<div class="ac-actions">${left}${right}</div>`;
+  const lostTiers = [v.plan, ...(v.plan === 'pro' && selected === 'free' ? ['plus'] : [])];
+  const features = lostTiers.flatMap(tier => [
+    ...document.getElementById('checkout-' + tier).content.querySelectorAll('.mcp-plan-features li > span:first-child'),
+  ].slice(2)).map(label => `<li>${label.outerHTML}</li>`).join('');
+  if (offer) {
+    const discount = v.auto && v.offerPrice;
+    const cancel = v.auto ? btn('cancel-plan', 'Всё равно отменить ' + plan.name) : '';
+    const stay = discount ? btn('accept-offer', 'Получить скидку', 'ac-primary')
+      : link('plans', v.auto ? 'Оставить ' + plan.name : 'Понятно, к тарифам', 'ac-primary');
+    const terms = discount
+      ? `Ближайшее списание — ${expiry}. Дальше — ${plan.price} ₽ в месяц.`
+      : v.auto ? `Ближайшее продление — ${expiry}.`
+      : `${plan.name} действует до ${expiry}. ${transition}`;
+    return `<section class="ac-panel ac-form ac-change ac-retain">
+      <div class="ac-retain-cover ac-cover-${v.plan}">
+        <div>${discount ? '<span class="ac-discount">−20% на следующий месяц</span>' : ''}
+          <h1>Останьтесь на ${plan.name}</h1>
+          ${discount ? `<div class="ac-renewal-price">${money(v.offerPrice)} <s>${plan.price} ₽</s></div>` : ''}
+          <p>${fmt(plan.limit)} материалов в месяц</p>
+        </div>${figure}
+      </div>
+      <div><h2>Что сохранится на ${plan.name}</h2>
+        <ul class="mcp-plan-features ac-change-list">${features}</ul>
+      </div>
+      <div class="ac-plan-transition">${icon('calendar')}<span>${terms}</span></div>
+      ${actions(cancel, stay)}
+    </section>`;
   }
+  const allowance = (tier, current) => `<div class="ac-allowance${current ? ' ac-cover-' + v.plan : ''}">
+    <span>${tier.name}</span><b>${fmt(tier.limit)}</b><span>материалов в месяц</span>
+  </div>`;
+  return `<section class="ac-panel ac-form ac-change">
+    ${heading('Уверены, что хотите перейти на ' + target.name + '?')}
+    <div class="ac-compare">${allowance(plan, true)}${icon('arrow')}${allowance(target, false)}</div>
+    <div><h2>На ${target.name} станут недоступны</h2>
+      <ul class="mcp-plan-features ac-change-list ac-plan-losses">${features}</ul>
+    </div>
+    <div class="ac-plan-transition">${icon('calendar')}<span>${plan.name} действует до ${expiry}. ${transition}</span></div>
+    ${actions(btn('show-offer', 'Да, уверен'), link('plans', 'Назад к тарифам', 'ac-primary'))}
+  </section>`;
+}
+
+export function checkout(v, selected, offer = false) {
+  const p = plans[selected];
   if (v.active && (selected === 'free' || v.plan === 'pro' && selected === 'plus')) {
+    if (!v.renewing) {
+      return back('plans', 'К тарифам') + cancellation(v, selected, offer);
+    }
     return back('plans', 'К тарифам') +
       statusBlock(
         'plans',
@@ -248,33 +294,41 @@ export function checkout(v, selected) {
       );
   }
   if (
-    !v.enabled || v.pending || v.refunding || v.active && (v.plan !== 'plus' || v.auto || selected !== 'pro')
+    !v.enabled || v.pending || v.refunding || v.active && (v.plan !== 'plus' || selected !== 'pro')
   ) return tariffs(v);
-  return back('plans', 'К тарифам') + `<form class="ac-panel ac-form" id="ac-buy">
+  return back('plans', 'К тарифам') + `<div class="ac-checkout"><form class="ac-panel ac-form" id="ac-buy" novalidate>
     ${heading('Оплата ' + p.name, fmt(p.limit) + ' материалов на месяц с момента оплаты')}
     ${
-    v.active
+    v.active && (v.auto || v.credit > 0)
       ? notice(
-        `Спишется ${p.price} ₽ за новый месяц Pro. За остаток Plus вернём до ${
-          money(v.credit)
-        }. Точная сумма зависит от расхода на момент оплаты.`,
+        [
+          v.auto && 'После оплаты Pro автопродление Plus отключится',
+          v.credit > 0 && `За неиспользованные материалы Plus вернём до ${money(v.credit)}`,
+        ].filter(Boolean).join('. '),
+        true,
       )
       : ''
   }
     ${v.demo ? notice('В деморежиме оплата недоступна.') : ''}
-    <label>Почта для чека<span class="ac-input">${icon('mail')}<input type="email" ${
-    v.demo ? 'disabled' : ''
-  } placeholder="name@example.com" required maxlength="254" autocomplete="email"></span></label>
+    <div>
+      <label>Почта для чека<span class="ac-input">${icon('mail')}<input id="ac-email" type="email" placeholder="name@example.com" required maxlength="254" autocomplete="email" aria-describedby="ac-email-error"></span></label>
+      <p class="ac-field-error" id="ac-email-error" hidden></p>
+    </div>
     ${
     v.recurring
       ? `<label class="ac-opt"><input id="auto" type="checkbox">Сохранить карту и ежемесячно списывать ${p.price} ₽ за ${p.name}. Отвязать карту можно в разделе «Способы оплаты».</label>`
-      : '<p>Разовая оплата без сохранения карты.</p>'
+      : ''
   }
-    <small>Сумма возврата зависит от остатка материалов за текущий месяц. <a href="/terms/" target="_blank" rel="noopener">Условия использования</a></small>
+    <div><label class="ac-opt ac-privacy">
+      <input id="ac-privacy" type="checkbox" required aria-describedby="ac-privacy-error">
+      <span>Я согласен(а) на <a href="https://trace-logos.ru/consent/" target="_blank" rel="noopener">обработку персональных данных</a> и принимаю <a href="https://trace-logos.ru/terms/#privacy" target="_blank" rel="noopener">политику конфиденциальности</a></span>
+    </label>
+    <p class="ac-field-error" id="ac-privacy-error" hidden></p></div>
     <button class="ac-btn ac-primary" type="submit" ${v.demo ? 'disabled' : ''}>${
     icon('lock')
   }Оплатить ${p.price} ₽ через ЮKassa</button>
-  </form>`;
+    <small>${v.recurring ? '' : '<span>Разовая оплата без сохранения карты</span>'}<a href="/terms/" target="_blank" rel="noopener">Условия использования</a></small>
+  </form>${document.getElementById("checkout-" + selected).innerHTML}</div>`;
 }
 export function result(v, status) {
   if (status === 'paid') {
@@ -295,7 +349,7 @@ export function result(v, status) {
       'clock',
       'Платёж на проверке',
       'Не оплачивайте тариф повторно. Напишите в поддержку, чтобы уточнить статус.',
-      help + link('home', 'В кабинет'),
+      help(v) + link('home', 'В кабинет'),
     );
   }
   return statusBlock(
@@ -306,7 +360,7 @@ export function result(v, status) {
     'ac-warn',
   );
 }
-export function operations(data, page) {
+export function operations(data, page, v) {
   const labels = {
     paid: 'Оплачено',
     pending: 'Ожидает оплаты',
@@ -331,10 +385,10 @@ export function operations(data, page) {
       : '<div class="ac-panel"><h2>Операций пока нет</h2><p>После первой оплаты здесь появятся сумма и статус платежа.</p></div>') +
     `<div class="ac-actions">${page ? btn('prev', 'Назад') : ''}${
       data.more ? btn('next', 'Далее') : ''
-    }</div>` + help;
+    }</div>` + help(v);
 }
 
-export function setup(endpoint, client) {
+export function setup(endpoint, client, v) {
   const clients = {
     chatgpt: [
       'ChatGPT',
@@ -363,22 +417,33 @@ export function setup(endpoint, client) {
     ],
   };
   const [, instruction, value] = clients[client];
+  const step = (number, title, text, extra = '') => `<li class="ac-step">
+    <span class="ac-step-number" aria-hidden="true">${number}</span>
+    <div><h2>${title}</h2><p>${text}</p>${extra}</div>
+  </li>`;
+  const example = client === 'chatgpt' ? `<details class="ac-setup-guide">
+    <summary>${icon('image')}Пример заполнения в ChatGPT${icon('next')}</summary>
+    ${chatgptExample(value)}
+  </details>` : '';
+  const command = `<div class="ac-code"><code>${value}</code>${btn('copy', icon('copy') + 'Скопировать')}</div>`;
   return heading('Подключение MCP', 'Выберите приложение, в котором хотите получать логотипы и эмодзи.') +
-    `<section class="ac-panel ac-form"><div class="ac-clients" role="tablist" aria-label="Приложения">${
+    `<section class="ac-panel ac-form ac-setup"><div class="ac-clients" role="tablist" aria-label="Приложения">${
       Object.entries(clients).map(([id, [label]]) =>
         `<button type="button" class="ac-btn" role="tab" id="ac-tab-${id}" aria-controls="ac-setup-panel" tabindex="${
           id === client ? 0 : -1
         }" aria-selected="${
           id === client
-        }" data-client="${id}"><img width="20" height="20" alt="" src="/assets/logos/svgs/${id}.svg">${label}</button>`
+        }" data-client="${id}" aria-label="${label}"><img width="20" height="20" alt="" src="/assets/logos/svgs/${id}.svg"><span>${label}</span></button>`
       ).join('')
     }</div>
-    <div class="ac-setup-panel" id="ac-setup-panel" role="tabpanel" aria-labelledby="ac-tab-${client}"><div><h2>1. Добавьте Trace Logos</h2><p>${instruction}</p></div>
-    <div class="ac-code"><code>${value}</code>${btn('copy', icon('copy') + 'Скопировать')}</div>
-    ${client === 'chatgpt' ? chatgptExample(value) : ''}
-    <div><h2>2. Войдите через Telegram</h2><p>При подключении подтвердите доступ с тем же аккаунтом, что и в кабинете.</p></div>
-    <div><h2>3. Проверьте подключение</h2><p>Спросите у ассистента «Сколько материалов осталось в Trace Logos?». Проверка баланса бесплатна.</p></div>
-    </div></section>${help}`;
+    <div class="ac-setup-panel" id="ac-setup-panel" role="tabpanel" aria-labelledby="ac-tab-${client}">
+      <ol>
+        ${step(1, 'Добавьте Trace Logos в ' + clients[client][0], instruction, command + example)}
+        ${step(2, 'Войдите через Telegram', 'Подтвердите доступ с тем же аккаунтом, который используете в кабинете.')}
+        ${step(3, 'Проверьте подключение', 'Отправьте вопрос ассистенту. Проверка баланса бесплатна.',
+          `<div class="ac-code ac-test-prompt"><span>Сколько материалов осталось в Trace Logos?</span>${btn('copy', icon('copy') + 'Скопировать')}</div>`)}
+      </ol>
+    </div></section>${help(v)}`;
 }
 
 function chatgptExample(url) {
