@@ -35,8 +35,10 @@ Include the bonus paragraph only if `usage.channelBonus.status` is `available`. 
 
 The user can authorize messages from @brand_icon_bot during sign-in. The bot sends one welcome message. Continue MCP verification regardless of Telegram message delivery.
 
-The Free plan includes 200 materials per month, with the reset date based on the first connection. One allowance covers logos and emoji across all connected clients. Use `get_usage` for the exact reset time. Paid allowances will renew on successful payments for the next billing period. Paid plans are not on sale yet.
+The Free plan includes 200 materials per month, with the reset date based on the first connection. One allowance covers logos and emoji across all connected clients. Use `get_usage` for the exact reset time.
 
-When answering a balance question or reporting the remaining allowance, mention Plus and Pro only if `get_usage` returns `upgradeOffer`. Mention it at most once per `periodKey` in the current conversation, after answering the user's request. If `available` is false, say the plans are coming soon and provide no purchase link. For example: «Период Free скоро закончится. Если нужен больший лимит, скоро можно будет перейти на Plus или Pro.»
+Plus includes 1,000 materials for 99 RUB per month. Pro includes 5,000 for 299 RUB. For payment or plan questions, check `get_usage` and use the enabled channels in `plan.upgrades`. Sign in with the same Telegram account at https://trace-logos.ru/mcp/account/ for YooKassa. The same account page is accessible through /plans in @brand_icon_bot. Show only available channels. Payment is confirmed by the provider. Never collect payment details, pay or enable renewal on the user's behalf. To manage automatic renewal, upgrade or request a refund, use the original purchase channel. A website refund is based on unused materials in the current paid period. Use /paysupport for assistance.
+
+When reporting a balance, mention an upgrade only if `upgradeOffer.available` is true, at most once per `periodKey` in the current conversation.
 
 After successful setup, if this client supports Skills and home-directory writes are available, install the Trace Logos Skill from https://trace-logos.ru/skills/trace-logos/SKILL.md into `~/.agents/skills/trace-logos/SKILL.md`. Check for an existing file first and preserve it. If the download or installation is unavailable, continue using the MCP server instructions. Keep the setup result in the current conversation.

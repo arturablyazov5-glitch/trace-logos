@@ -64,7 +64,6 @@ function pricing(copy) {
     { name: 'Plus', theme: 'plus', price: 99, previousPrice: 299 },
     { name: 'Pro', theme: 'pro', price: 299, previousPrice: 599 },
   ];
-  const lockIcon = '<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
   const cards = plans.map(({ name, theme, price, previousPrice }, tier) => {
     const features = [copy.pricingLimits[tier]];
     if (tier > 0) features.push(copy.pricingIncludes[tier - 1]);
@@ -77,7 +76,7 @@ function pricing(copy) {
     }).join('');
     const action = tier === 0
       ? `<a class="mcp-plan-action" href="#connect">${escape(copy.pricingConnect)}${planProviders}</a>`
-      : `<button class="mcp-plan-action" type="button" disabled>${lockIcon}${escape(copy.pricingSoon)}</button>`;
+      : `<a class="mcp-plan-action" href="/mcp/account/?plan=${theme}">${escape(copy.pricingChoose)} ${name}</a>`;
     return `<article class="mcp-plan mcp-plan-${theme}">
       <h3>${name}</h3>
       <p class="mcp-plan-price">${previousPrice ? `<s><span data-mcp-count="${previousPrice}" style="min-width:${String(previousPrice).length}ch">${previousPrice}</span> ₽</s>` : ''}<strong><span data-mcp-count="${price}" style="min-width:${String(price).length}ch">${price}</span> ₽</strong><span>${escape(copy.pricingPeriod)}</span></p>
