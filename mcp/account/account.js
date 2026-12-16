@@ -324,7 +324,7 @@ async function action(key, button) {
     else state = await request('stop', { id: state.id });
     return move(
       origin,
-      state.auto ? 'Не удалось отвязать карту. Повторите попытку.' : 'Карта отвязана. Автопродление отключено.',
+      state.auto ? 'Не удалось отключить автопродление. Повторите попытку.' : 'Автопродление отключено.',
     );
   }
   if (demo) return;

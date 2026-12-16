@@ -80,19 +80,19 @@ export function login(msg = '') {
 }
 
 function payment(v) {
-  const title = v.auto ? 'Банковская карта' : 'Нет привязанных карт';
+  const title = v.auto ? 'Сохранённый способ оплаты' : 'Нет сохранённых способов оплаты';
   const caption = v.auto
     ? (v.renewing ? 'Продление в обработке' : `Автопродление · ${money(v.nextPrice ?? plans[v.plan].price * 100)}, ${date(v.until)}`)
-    : (v.active ? `Автопродление выключено. Тариф действует до ${date(v.until)}.` : 'Карта не сохранена.');
+    : (v.active ? `Автопродление выключено. Тариф действует до ${date(v.until)}.` : 'Способ оплаты не сохранён.');
   return `<section class="ac-panel ac-line">
     ${v.auto ? '<span aria-hidden="true" class="ac-card"></span>' : badge('card')}
     <div class="ac-grow"><h2>${title}</h2><p>${caption}</p></div>
-    ${v.auto ? btn('unlink', 'Отвязать карту', 'ac-danger') : ''}
+    ${v.auto ? btn('unlink', 'Отключить автопродление', 'ac-danger') : ''}
   </section>`;
 }
 const renewal = (v) =>
   `<div class="ac-line ac-panel">${badge('clock')}<div class="ac-grow"><h2>Автопродление</h2>
-  <p>${v.auto ? 'Чтобы отключить продление, отвяжите карту.' : 'Автоматических списаний не будет.'}</p></div>
+  <p>${v.auto ? 'Оплата списывается сохранённым способом.' : 'Автоматических списаний не будет.'}</p></div>
   <span class="ac-status ${v.auto ? 'is-on' : ''}">${v.auto ? 'Включено' : 'Выключено'}</span></div>`;
 
 function usage(v) {
@@ -172,7 +172,7 @@ export function overview(v) {
       'cards',
       'card',
       'Способы оплаты',
-      v.auto ? 'Карта привязана · Автопродление включено' : 'Нет привязанных карт',
+      v.auto ? 'Автопродление включено' : 'Нет сохранённых способов оплаты',
     ) + refundRow(v) +
     setupRow() +
     row('history', 'history', 'История операций', 'Платежи и возвраты') + help(v);
@@ -185,7 +185,7 @@ export function profile(v) {
       'cards',
       'card',
       'Способы оплаты',
-      v.auto ? 'Карта привязана · Автопродление включено' : 'Нет привязанных карт',
+      v.auto ? 'Автопродление включено' : 'Нет сохранённых способов оплаты',
     ) +
     row('history', 'history', 'История операций', 'Платежи и возвраты') + refundRow(v) +
     `<div class="ac-profile-actions">${accountActions(v)}</div>`;
@@ -198,16 +198,16 @@ export function confirmation(v, refund, origin) {
   if (refund && !canReturn(v) || !refund && !v.auto) return cards(v);
   return statusBlock(
     refund ? 'history' : 'card',
-    refund ? `Вернуть ${money(v.credit)}?` : 'Отвязать карту?',
+    refund ? `Вернуть ${money(v.credit)}?` : 'Отключить автопродление?',
     refund
       ? `Сумма рассчитана по остатку лимита за текущий месяц. Деньги вернутся на исходный способ оплаты. После возврата включится Free, автопродление отключится.`
-      : `Мы удалим привязку карты и отключим автопродление. ${
+      : `Мы отключим автопродление и удалим сохранённый способ оплаты. ${
         v.renewing
           ? 'Текущий платёж уже в обработке.'
           : `Тариф ${plans[v.plan].name} сохранится до ${date(v.until)}.`
       } Новых списаний не будет.`,
-    `<div class="ac-actions">${link(origin, refund ? 'Отмена' : 'Оставить карту')}${
-      btn(refund ? 'refund' : 'stop', refund ? 'Подтвердить возврат' : 'Отвязать карту', 'ac-danger')
+    `<div class="ac-actions">${link(origin, refund ? 'Отмена' : 'Оставить автопродление')}${
+      btn(refund ? 'refund' : 'stop', refund ? 'Подтвердить возврат' : 'Отключить автопродление', 'ac-danger')
     }</div>`,
   );
 }
@@ -334,8 +334,8 @@ export function checkout(v, selected, offer = false) {
     icon('lock')
   }${v.recurring ? `Подписаться за ${p.price} ₽ в месяц` : `Оплатить ${p.price} ₽ через ЮKassa`}</button>
     <small id="ac-payment-terms">${v.recurring
-    ? 'Сохраним карту для автопродления <a href="/terms/" target="_blank" rel="noopener">на этих условиях</a> с возможностью отключения в «Способах оплаты».'
-    : '<span>Разовая оплата без сохранения карты</span><a href="/terms/" target="_blank" rel="noopener">Условия использования</a>'}</small>
+    ? 'Сохраним способ оплаты для автопродления <a href="/terms/" target="_blank" rel="noopener">на этих условиях</a> с возможностью отключения в «Способах оплаты».'
+    : '<span>Разовая оплата без сохранения способа оплаты</span><a href="/terms/" target="_blank" rel="noopener">Условия использования</a>'}</small>
   </form>${document.getElementById("checkout-" + selected).innerHTML}</div>`;
 }
 export function result(v, status) {
