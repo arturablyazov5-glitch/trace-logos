@@ -1,27 +1,19 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { loadEnv } = require('./load-env');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const ENV_PATH = path.join(ROOT, '.env');
+const holdState = path.resolve(__dirname, '../../.blog-embargo-backup/state.json');
+const blogViewsRequired = () => process.env.TRACE_REQUIRE_BLOG_VIEWS === '1' || fs.existsSync(holdState);
 
-function loadEnv() {
-  if (!fs.existsSync(ENV_PATH)) return {};
-  const env = {};
-  fs.readFileSync(ENV_PATH, 'utf8').split('\n').forEach(line => {
-    const i = line.indexOf('=');
-    if (i !== -1) env[line.slice(0, i).trim()] = line.slice(i + 1).trim();
-  });
-  return env;
-}
-
-async function getBlogViews() {
-  const env = loadEnv();
-  const SUPABASE_URL = env.SUPABASE_URL;
-  const ADMIN_KEY = env.ADMIN_KEY;
+async function getBlogViews({ required = blogViewsRequired() } = {}) {
+  loadEnv();
+  const { SUPABASE_URL, ADMIN_KEY } = process.env;
 
   if (!SUPABASE_URL || !ADMIN_KEY) {
-    console.warn('⚠️ SUPABASE_URL or ADMIN_KEY not found in .env. Using zero views.');
+    const message = 'Для загрузки просмотров блога нужны SUPABASE_URL и ADMIN_KEY в .env или окружении сборки.';
+    if (required) throw new Error(message);
+    console.warn(message);
     return {};
   }
 
@@ -29,13 +21,18 @@ async function getBlogViews() {
 
   try {
     const data = await fetchJson(url, ADMIN_KEY);
-    const views = {};
-    (data.post_views || []).forEach(v => {
-      views[v.slug] = v.count;
-    });
-    return views;
-  } catch (err) {
-    console.error('❌ Error fetching blog views:', err?.message || err);
+    const rows = data.post_views;
+    if (!Array.isArray(rows) || rows.some(row =>
+      typeof row?.slug !== 'string' || !row.slug || !Number.isSafeInteger(row.count) || row.count < 0
+    )) {
+      throw new Error('некорректный формат ответа');
+    }
+    if (!rows.some(row => row.count > 0)) throw new Error('ответ не содержит просмотров');
+    return Object.fromEntries(rows.map(row => [row.slug, row.count]));
+  } catch {
+    const message = 'Не удалось получить корректную статистику просмотров блога из Supabase. Проверьте доступ и ответ track.';
+    if (required) throw new Error(message);
+    console.warn(message);
     return {};
   }
 }
@@ -57,7 +54,7 @@ async function fetchJson(url, adminKey) {
   } catch (err) {
     try {
       const out = execFileSync('curl', [
-        '-sS',
+        '-fsS',
         '--connect-timeout', '20',
         '--max-time', '60',
         '-H', `x-admin-key: ${adminKey}`,
@@ -72,4 +69,4 @@ async function fetchJson(url, adminKey) {
   }
 }
 
-module.exports = { getBlogViews };
+module.exports = { getBlogViews, blogViewsRequired };

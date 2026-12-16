@@ -41,6 +41,7 @@ const COPY = [
   ['>Popular logos</h2>', '>Logotipos populares</h2>'],
   ['The most in-demand brands in the catalog', 'As marcas mais procuradas do catálogo'],
   ['>All logos →</a>', '>Todos os logotipos →</a>'],
+  ['>All tools →</a>', '>Todas as ferramentas →</a>'],
   ['>Logo categories</h2>', '>Categorias de logotipos</h2>'],
   ['sections — from banks to AI', 'categorias, de bancos a inteligência artificial'],
   ['>Open catalog →</a>', '>Abrir o catálogo →</a>'],

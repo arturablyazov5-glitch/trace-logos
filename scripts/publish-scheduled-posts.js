@@ -29,6 +29,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { getBlogViews } = require('./lib/views');
 const { localPublicationDay, promoteLocalBlogTranslations } = require('./lib/blog-locales');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -100,13 +101,17 @@ function readState() {
   }
 }
 
-function runBuild(label) {
+function runBuild(label, { publishing = false } = {}) {
   if (NO_BUILD) {
     console.log(c.y(`\n⚠ --no-build: пропускаю сборку (${label})`));
     return;
   }
   console.log(c.b(`\n▶ npm run build  ${c.dim(`(${label})`)}\n`));
-  const res = spawnSync('npm', ['run', 'build'], { cwd: ROOT, stdio: 'inherit' });
+  const res = spawnSync('npm', ['run', 'build'], {
+    cwd: ROOT,
+    stdio: 'inherit',
+    env: { ...process.env, ...(publishing && { TRACE_REQUIRE_BLOG_VIEWS: '1' }) },
+  });
   if (res.status !== 0) {
     die(
       `сборка упала (exit ${res.status}). Рабочая копия осталась как есть — ` +
@@ -226,7 +231,7 @@ function stripCatalogLinks(text, slugs) {
   return { out, count };
 }
 
-function cmdHold() {
+async function cmdHold() {
   // Проверка ДО любых расчётов: при активном hold будущие посты лежат вне
   // blog/posts, и любая арифметика по датам соврёт («будущих нет» = «план исчерпан»).
   const active = readState();
@@ -250,12 +255,18 @@ function cmdHold() {
     console.log();
     return;
   }
+  if (!NO_BUILD) {
+    const views = await getBlogViews({ required: true });
+    if (!due.some(post => views[post.slug] > 0)) {
+      die('В статистике Supabase нет просмотров ни одной статьи из текущего выпуска.');
+    }
+  }
   const futureSlugs = future.map(post => post.slug);
   if (!NO_BUILD) promoteLocalBlogTranslations(ROOT, due, body =>
     futureSlugs.length ? stripForwardLinks(body, futureSlugs).out : body);
   if (!future.length) {
     console.log(c.g('\n✓ будущих постов нет — прятать нечего, собираю полный набор'));
-    runBuild('полный набор');
+    runBuild('полный набор', { publishing: true });
     console.log(c.g('\n✓ готово. Это последняя пачка: контент-план исчерпан.'));
     console.log(c.dim('  деплой: git add -A && git commit && git push arturablyazov5 main'));
     console.log(c.dim('  restore не нужен — ничего не пряталось\n'));
@@ -307,7 +318,7 @@ function cmdHold() {
   fs.writeFileSync(STATE_FILE, JSON.stringify({ mode: 'held', date: day, held, patched, catalogPatched }, null, 2));
 
   // 3. Сборка (build-all сам гоняет test-data/test-html/test-links и падает на битой ссылке).
-  runBuild('без будущих постов');
+  runBuild('без будущих постов', { publishing: true });
 
   console.log(`\n${c.g('✓ готово к деплою')}`);
   if (todays.length) {
@@ -382,4 +393,4 @@ function cmdRestore() {
 
 const commands = { hold: cmdHold, restore: cmdRestore, status: cmdStatus };
 if (!commands[mode]) die(`неизвестный режим "${mode}". Доступны: hold (по умолчанию), restore, status`);
-commands[mode]();
+Promise.resolve(commands[mode]()).catch(error => die(error.message));

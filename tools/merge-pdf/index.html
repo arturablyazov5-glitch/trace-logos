@@ -18,8 +18,8 @@
   <script defer src="/_vercel/speed-insights/script.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Объединить PDF в один онлайн | Trace Logo's</title>
-  <meta name="description" content="Объединяй много PDF в один файл прямо в браузере. Без сжатия страницы просто копируются в общий файл — качество как в оригиналах.">
+  <title>Объединить PDF в один файл онлайн без потери качества | Trace Logo's</title>
+  <meta name="description" content="Выбери PDF, расставь файлы в нужном порядке и скачай один документ. Сохрани исходное качество страниц или включи сжатие, чтобы уменьшить размер PDF.">
   <meta name="keywords" content="объединить pdf, склеить pdf онлайн, merge pdf, combine pdf, без потери качества">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
 
@@ -41,7 +41,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../css/site-header.css?v=20261215">
+  <link rel="stylesheet" href="../../css/site-header.css?v=20261216">
   <link rel="stylesheet" href="../assets/tools.css?v=20260731">
   <link rel="stylesheet" href="../assets/context-menu-demo.css?v=20260731">
 
@@ -62,6 +62,11 @@
     }
   }
   </script>
+<link rel="stylesheet" href="../../css/site-footer.css?v=20261216">
+  <link rel="stylesheet" href="/css/faq.css?v=20261216">
+<link rel="stylesheet" href="/assets/fonts/inter.css">
+<link rel="stylesheet" href="/tools/assets/workspace.css">
+<link rel="stylesheet" href="/tools/assets/utility-sections.css">
   <link rel="alternate" hreflang="ru" href="https://trace-logos.ru/tools/merge-pdf/">
   <link rel="alternate" hreflang="en" href="https://trace-logos.ru/en/tools/merge-pdf/">
   <link rel="alternate" hreflang="x-default" href="https://trace-logos.ru/tools/merge-pdf/">
@@ -69,7 +74,7 @@
   <link rel="alternate" hreflang="pt-BR" href="https://trace-logos.ru/pt-br/tools/merge-pdf/">
 </head>
 
-<body>
+<body class="file-studio file-pdf">
 
 <!-- HEADER:START -->
 <header class="site-header">
@@ -137,24 +142,22 @@
      by scripts/build-js-bundles.js (CLASSIC_BUNDLES). This file is their single
      source of truth (see build-tools-headers.js / build-home-sitemap.js) — edit
      the bundle list there, not this tag. -->
-<script src="../../components/site-chrome.min.js?v=20261215" defer></script>
+<script src="../../components/site-chrome.min.js?v=20261216" defer></script>
 <!-- js/i18n.js подгружает словарь языка динамическим import() — без этой подсказки
      запрос уйдёт только после того, как разрешится весь статический граф модулей
      (лишний round-trip). На /en/ ссылку переписывает enChrome в scripts/lib/en-transform.js. -->
-<link rel="modulepreload" href="../../js/i18n-dict-ru.min.js?v=20261215">
-<script type="module" src="../../components/donate-ticker.min.js?v=20261215"></script>
-<script type="module" src="../../js/header-search.min.js?v=20261215"></script>
+<link rel="modulepreload" href="../../js/i18n-dict-ru.min.js?v=20261216">
+<script type="module" src="../../components/donate-ticker.min.js?v=20261216"></script>
+<script type="module" src="../../js/header-search.min.js?v=20261216"></script>
 <!-- HEADER:END -->
 
 <div class="wrap">
-  <a href="../" class="back-link">
-    <i data-lucide="arrow-left" style="width:14px;height:14px;stroke-width:1.5" aria-hidden="true"></i>
+  <a data-tools-back href="/tools/#merge-pdf" class="back-link">
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
     Все инструменты
   </a>
   <header class="header">
-    <div class="badge">
-      <i data-lucide="shield-check" class="badge-icon" aria-hidden="true"></i>
-      В&nbsp;браузере</div>
+    <div aria-hidden="true" class="file-symbols"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l5 5v15H6zM14 2v6h5M9 12h7M9 16h6"/></svg></i><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></i></div>
     <h1>Объединить PDF в <span>один</span></h1>
     <p class="subtitle">
       Загрузи несколько PDF и скачаешь один общий файл, где все страницы подряд
@@ -162,18 +165,14 @@
   </header>
 
   <section class="section" id="pdf-tool">
-    <div class="section-label">Онлайн-версия</div>
-    <h2>Склейка PDF без потери качества</h2>
-    <p>Файлы обрабатываются локально на твоём устройстве.</p>
 
     <input type="file" id="fileInput" accept=".pdf,application/pdf" multiple class="is-hidden">
 
     <div class="workspace" id="workspace">
       <div class="upload-zone" id="uploadZone">
         <div class="upload-pick">
-          <i data-lucide="upload" class="upload-icon icon-upload-accent"></i>
+          <img class="drop-art" src="/tools/assets/directory/drop-pdf.svg" width="172" height="116" alt="">
           <p class="upload-title">Перетащи PDF или вставь из буфера</p>
-          <p class="upload-or">или</p>
           <button type="button" class="btn btn-primary" id="uploadPickBtn">Выбрать PDF</button>
           <p class="upload-hint">Поддерживаются PDF. Можно несколько файлов за раз.</p>
         </div>
@@ -322,9 +321,9 @@
   <section class="section">
     <div class="section-label">Альтернатива</div>
     <h2>Объединять PDF из контекстного меню</h2>
-    <p class="mb-20" style="margin-bottom:20px;">macOS Quick Action: правый клик по файлам → “Merge PDFs”. Порядок не берётся как есть — делается числовая сортировка по имени (1,2,3…). Качество сохраняется: страницы копируются.</p>
+    <p class="mb-20">macOS Quick Action: правый клик по файлам → “Merge PDFs”. Порядок не берётся как есть — делается числовая сортировка по имени (1,2,3…). Качество сохраняется: страницы копируются.</p>
 
-    <div class="ctxd-card" style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:32px 24px; display:flex; justify-content:center; align-items:flex-start; margin-bottom:28px;">
+    <div class="ctxd-card">
       <div data-context-menu-demo
            data-action-label="Merge PDFs"
            data-done-sub="PDF объединён и сохранён рядом с оригиналами"></div>
@@ -345,7 +344,7 @@
 
         <div class="details-section">
           <h3>2. Скачай .workflow</h3>
-          <p>Файл появится в “Загрузки”. Дважды кликни по нему и нажми “Установить”. Готово.</p>
+          <p>Распакуй ZIP и перемести Merge PDFs.workflow в папку ~/Library/Services. Действие появится в меню Finder.</p>
 
           <div class="code-block relative" style="position:relative;">
             <div class="code-toolbar">
@@ -367,18 +366,18 @@
 
         <div class="details-section">
           <h3>3. Как пользоваться</h3>
-          <p>В Finder выдели несколько PDF → правый клик → “Quick Actions” → “Merge PDFs”. Готовый файл появится на Desktop в папке <code style="color:var(--cyan);">Merged-PDF/</code>.</p>
+          <p>В Finder выдели несколько PDF → правый клик → “Quick Actions” → “Merge PDFs”. Файл Merged.pdf появится рядом с исходниками. При совпадении имени будет выбран следующий свободный номер.</p>
         </div>
       </div>
     </details>
 
-    <details style="margin-top:12px;" class="details-faq-chevron">
+    <details class="details-faq-chevron">
       <summary>Как встроить в контекстное меню Windows</summary>
       <div class="details-body">
 
         <div class="details-section">
-          <h3>1. Установи одной командой</h3>
-          <p>Открой PowerShell <strong>от имени администратора</strong> и выполни:</p>
+          <h3>1. Установи расширение меню</h3>
+          <p>Установи qpdf и добавь его в PATH. Распакуй ZIP, открой PowerShell в папке с install.ps1 и выполни <code>powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1</code>:</p>
           <div class="code-block" style="position:relative;">
             <div class="code-toolbar">
               <div class="code-toolbar-left">
@@ -387,7 +386,7 @@
                   <div class="dot dot-y"></div>
                   <div class="dot dot-g"></div>
                 </div>
-                <span class="code-filename">windows/install-merge-pdf.ps1</span>
+                <span class="code-filename">install.ps1</span>
               </div>
               <div class="code-toolbar-right" data-paywall-toolbar data-paywall-config="MERGE_PDF_WINDOWS_URL" data-paywall-primary="open" data-paywall-primary-label="Скачать"></div>
             </div>
@@ -407,55 +406,147 @@
           <p>Выполни в PowerShell:</p>
           <div class="cmd">
             <span class="cmd-prompt">$</span>
-            <span class="cmd-text">powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\\MergePDF-ContextMenu\\uninstall-merge-pdf.ps1"</span>
-            <button class="cmd-copy" onclick="copyCmd(this, 'powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$env:LOCALAPPDATA\\MergePDF-ContextMenu\\uninstall-merge-pdf.ps1&quot;')">Копировать</button>
+            <span class="cmd-text">powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\TraceLogos\merge-pdf\uninstall.ps1"</span>
+            <button class="cmd-copy" onclick="copyCmd(this, this.previousElementSibling.textContent)">Копировать</button>
           </div>
         </div>
       </div>
     </details>
   </section>
 
-  <section class="section faq-section">
-    <div class="section-label">Вопросы</div>
-    <h2>Частые вопросы</h2>
+  <section class="faq-section faq-landing" aria-labelledby="faq-title">
+    <h2 class="faq-title" id="faq-title">Частые вопросы</h2>
+    <div class="faq-list">
 
-    <details>
-      <summary>Качество реально не портится?</summary>
-      <div class="details-body">
-        <p>Да. Склейка делается копированием страниц PDF. Мы не конвертируем страницы в картинки и не пересобираем их заново — поэтому визуальные данные и векторная графика сохраняются.</p>
-      </div>
+    <details class="faq-item">
+      <summary class="faq-q">Качество реально не портится?</summary>
+      <p class="faq-a">Да. Склейка делается копированием страниц PDF. Мы не конвертируем страницы в картинки и не пересобираем их заново — поэтому визуальные данные и векторная графика сохраняются.</p>
     </details>
 
-    <details>
-      <summary>Куда уходят файлы?</summary>
-      <div class="details-body">
-        <p>Никуда. Склейка работает локально в браузере. На сервер отправляются только скрипты из CDN.</p>
-      </div>
+    <details class="faq-item">
+      <summary class="faq-q">Куда уходят файлы?</summary>
+      <p class="faq-a">Никуда. Склейка работает локально в браузере. На сервер отправляются только скрипты из CDN.</p>
     </details>
 
-    <details>
-      <summary>Можно ли объединять очень много PDF?</summary>
-      <div class="details-body">
-        <p>Да. Сервис сам делит склейку на этапы, чтобы не упираться в память. В редких случаях с очень большими PDF или тысячами файлов браузер всё равно может ограничить процесс — тогда уже стоит запускать в несколько заходов.</p>
-      </div>
+    <details class="faq-item">
+      <summary class="faq-q">Можно ли объединять очень много PDF?</summary>
+      <p class="faq-a">Да. Сервис сам делит склейку на этапы, чтобы не упираться в память. В редких случаях с очень большими PDF или тысячами файлов браузер всё равно может ограничить процесс — тогда уже стоит запускать в несколько заходов.</p>
     </details>
 
-    <details>
-      <summary>Зачем устанавливать workflow, если есть браузерная версия?</summary>
-      <div class="details-body">
-        <p>Workflow на&nbsp;Mac и пункт в&nbsp;меню Windows работают без&nbsp;браузера — правый клик по&nbsp;файлам и&nbsp;готово. Удобно для&nbsp;быстрой склейки без&nbsp;вкладки. Онлайн-версия лучше, когда нужен порядок страниц, предпросмотр сжатия или работа с&nbsp;очень большим списком PDF в&nbsp;одной сессии.</p>
-      </div>
+    <details class="faq-item">
+      <summary class="faq-q">Зачем устанавливать workflow, если есть браузерная версия?</summary>
+      <p class="faq-a">Workflow на&nbsp;Mac и пункт в&nbsp;меню Windows работают без&nbsp;браузера — правый клик по&nbsp;файлам и&nbsp;готово. Удобно для&nbsp;быстрой склейки без&nbsp;вкладки. Онлайн-версия лучше, когда нужен порядок страниц, предпросмотр сжатия или работа с&nbsp;очень большим списком PDF в&nbsp;одной сессии.</p>
     </details>
+    </div>
   </section>
 
-  <footer class="tools-footer">
-    <span>© Trace Logo's — инструменты для файлов</span>
-    <span class="tools-footer-links">
-      <a href="../">Все инструменты</a>
-      <a href="../../">Главная</a>
-      <a href="../../logos/">Логотипы</a>
-    </span>
-  </footer>
+  <!-- FOOTER:START -->
+<!-- RELATED_TOOLS:START -->
+<link rel="stylesheet" href="/tools/assets/related.css">
+<aside id="related-tools">
+<div class="related-tip"><h2>Как объединить PDF и сохранить поиск по тексту?</h2><p>Расставь документы в нужном порядке и оставь сжатие выключенным. При сжатии страницы превращаются в изображения JPEG. Если исходник уже был сканом без текстового слоя, после объединения поиск в нём не появится.</p></div>
+<h2>Другие инструменты</h2>
+<nav aria-label="Другие инструменты"><a href="/tools/figma-plugins/pdf-to-svg/"><small>Figma</small><strong>Импортировать PDF в Figma</strong><span class="rt-open">Открыть ↗</span><span class="rt-art" aria-hidden="true"><i>PDF</i><i>✳</i></span></a></nav>
+</aside>
+<!-- RELATED_TOOLS:END -->
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-cols">
+      <div class="footer-col footer-about">
+        <a class="brand" href="../../" aria-label="Trace Logo's" style="margin-bottom:14px">
+          <span class="brand-logo" aria-hidden="true">
+            <img src="../../assets/brand/logo.svg" alt="" width="30" height="30">
+          </span>
+          <span class="brand-name">Trace Logo's</span>
+        </a>
+        <p data-i18n="footerAbout">Открытая библиотека логотипов и эмодзи. Бесплатно, без регистрации, с открытым исходным кодом</p>
+        <a class="footer-yandex-counter" href="https://webmaster.yandex.ru/siteinfo/?site=https://trace-logos.ru" aria-label="Яндекс ИКС" data-i18n-aria="footerYandexCounterAria">
+          <img width="88" height="31" alt="" src="https://yandex.ru/cycounter?https://trace-logos.ru&amp;theme=light&amp;lang=ru">
+        </a>
+      </div>
+
+      <div class="footer-col">
+        <h3 data-i18n="footerColCatalog">Каталог</h3>
+        <ul>
+          <li><a href="../../logos/"><span data-i18n="footerAllLogos">Все логотипы</span></a></li>
+          <li><a href="../../emoji/"><span data-i18n="footerEmoji">Эмодзи</span></a></li>
+          <li><a href="../../blog/"><span data-i18n="footerBlog">Блог</span></a></li>
+          <li><a href="../../logos/ai/"><span data-i18n="footerAI">Нейросети</span></a></li>
+          <li><a href="../../logos/bank/"><span data-i18n="footerBanks">Банки</span></a></li>
+          <li><a href="../../logos/market/"><span data-i18n="footerMarketplaces">Маркетплейсы</span></a></li>
+          <li><a href="../../logos/social/"><span data-i18n="footerSocial">Соцсети</span></a></li>
+          <li><a href="../../logos/flag/"><span data-i18n="footerFlags">Флаги</span></a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 data-i18n="footerColCollections">Подборки</h3>
+        <ul>
+          <!-- COLLECTIONS:START -->
+          <li><a href="../../collections/russian-banks/"><span data-i18n="footerColl_russian-banks">Логотипы банков</span></a></li>
+          <li><a href="../../collections/neural-networks/"><span data-i18n="footerColl_neural-networks">Логотипы нейросетей</span></a></li>
+          <li><a href="../../collections/marketplaces/"><span data-i18n="footerColl_marketplaces">Логотипы маркетплейсов</span></a></li>
+          <li><a href="../../collections/payment-systems/"><span data-i18n="footerColl_payment-systems">Платёжные системы</span></a></li>
+          <li><a href="../../collections/messengers-social/"><span data-i18n="footerColl_messengers-social">Соцсети и мессенджеры</span></a></li>
+          <li><a href="../../collections/google-2026/"><span data-i18n="footerColl_google-2026">Иконки Google 2026</span></a></li>
+          <li><a href="../../collections/delivery-taxi/"><span data-i18n="footerColl_delivery-taxi">Доставка и такси</span></a></li>
+          <li><a href="../../collections/browsers/"><span data-i18n="footerColl_browsers">Браузеры</span></a></li>
+          <li><a href="../../collections/cloud-storage/"><span data-i18n="footerColl_cloud-storage">Облачные хранилища</span></a></li>
+          <li><a href="../../collections/music-streaming/"><span data-i18n="footerColl_music-streaming">Музыкальные сервисы</span></a></li>
+          <li><a href="../../collections/video-streaming/"><span data-i18n="footerColl_video-streaming">Видеостриминг</span></a></li>
+          <li><a href="../../collections/design-tools/"><span data-i18n="footerColl_design-tools">Дизайн-инструменты</span></a></li>
+          <li><a href="../../collections/education/"><span data-i18n="footerColl_education">Образовательные платформы</span></a></li>
+          <li><a href="../../collections/health-fitness/"><span data-i18n="footerColl_health-fitness">Здоровье и фитнес</span></a></li>
+          <li><a href="../../collections/russian-tv-channels/"><span data-i18n="footerColl_russian-tv-channels">Логотипы телеканалов</span></a></li>
+          <!-- COLLECTIONS:END -->
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 data-i18n="footerColTools">Инструменты</h3>
+        <ul>
+          <li><a href="https://www.figma.com/community/plugin/1643124536537861799/trace-logos" target="_blank" rel="noopener"><span data-i18n="footerFigmaPlugin">Плагин для Figma</span></a></li>
+          <!-- TOOLS:START -->
+          <li><a href="../../tools/compress-webp/"><span data-i18n="footerTool_compress-webp">Сжать изображение</span></a></li>
+          <li><a href="../../tools/watermark/"><span data-i18n="footerTool_watermark">Убрать водяной знак</span></a></li>
+          <li><a href="../../tools/merge-pdf/"><span data-i18n="footerTool_merge-pdf">Объединить PDF</span></a></li>
+          <li><a href="../../tools/edit-image/"><span data-i18n="footerTool_edit-image">Обрезать и повернуть фото</span></a></li>
+          <li><a href="../../tools/ios-call-screen/"><span data-i18n="footerTool_ios-call-screen">Экран вызова iOS</span></a></li>
+          <li><a href="../../tools/typograph/"><span data-i18n="footerTool_typograph">Типограф онлайн</span></a></li>
+          <li><a href="../../tools/optimize-svg/"><span data-i18n="footerTool_optimize-svg">Оптимизировать SVG</span></a></li>
+          <!-- TOOLS:END -->
+          <li><a href="../../tools/extensions/reviews-exporter/"><span data-i18n="footerToolReviewsExporter">Reviews Exporter</span></a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 data-i18n="footerColDevelopers">Разработчикам</h3>
+        <ul>
+          <li><a class="mcp-nav-link" href="/mcp/">MCP<span class="mcp-nav-dot" aria-hidden="true"></span></a></li>
+          <li><a href="../../developers/"><span data-i18n="footerDevelopersPage">Для разработчиков</span></a></li>
+          <li><a href="../../logos.json">API · logos.json</a></li>
+          <li><a href="../../emoji.json">API · emoji.json</a></li>
+          <li><a href="../../llms.txt">llms.txt</a></li>
+          <li><a href="https://github.com/arturablyazov5-glitch/trace-logos" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="https://status.trace-logos.ru" target="_blank" rel="noopener"><span data-i18n="footerServiceStatus">Статус сервисов</span></a></li>
+          <li><a class="footer-telegram" href="https://t.me/mansurov_rafael" target="_blank" rel="noopener"><img src="/assets/logos/svgs/telegram.svg" alt="" width="14" height="14" loading="lazy">@mansurov_rafael</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>Trace Logo's Beta · <span data-i18n="footerCopyrightShort">Изображения могут быть защищены авторским правом их владельцев.</span></span>
+      <span class="footer-bottom-links">
+        <a href="../../sitemap/"><span data-i18n="footerSitemap">Карта сайта</span></a>
+        <a href="../../partnership/"><span data-i18n="footerPartnership">Партнерство</span></a>
+        <a href="../../terms/"><span data-i18n="footerTerms">Правила использования</span></a>
+        <a href="../../consent/"><span data-i18n="footerConsent">Обработка данных</span></a>
+        <a href="https://github.com/arturablyazov5-glitch/trace-logos" target="_blank" rel="noopener"><span data-i18n="footerOpenSource">Открытый исходный код</span></a>
+      </span>
+    </div>
+  </div>
+</footer>
+<!-- FOOTER:END -->
 </div>
 
 <script src="../assets/config.js?v=20260731"></script>
@@ -2678,5 +2769,7 @@ window.yaContextCb.push(() => {
     })
 })
 </script>
+<script defer src="/tools/assets/catalog-back.js?v=20261216"></script>
+<script type="module" src="/js/pwyw.js?v=20261216"></script>
 </body>
 </html>

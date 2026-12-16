@@ -2,7 +2,7 @@
 // Build Spanish and Brazilian Portuguese mirrors for the site, catalog, and tools.
 const fs = require('fs');
 const path = require('path');
-const { BASE_ORIGIN, loadDict } = require('./lib/en-transform');
+const { BASE_ORIGIN, loadDict, transformToEn } = require('./lib/en-transform');
 const { translateSpanishHome } = require('./lib/home-es');
 const { translatePortugueseHome } = require('./lib/home-pt-br');
 const { PT_LOGOS } = require('./lib/pt-pages');
@@ -13,7 +13,7 @@ const { buildStaticGrid } = require('./lib/static-grid');
 const manifest = require('../logos/manifest.json');
 const emojiManifest = require('../emoji/manifest.json');
 const { emojiCategoryPaths, localizedEmojiCategories } = require('./build-emoji-category-pages');
-const { localizeSectionPage, localizedSectionAssets } = require('./lib/localized-collections-tools');
+const { utilityPaths, localizeSectionPage, localizedSectionAssets } = require('./lib/localized-collections-tools');
 const {
   catalogPaths, sections, localizedMirror, withLocalizedAlternates,
   sitePageFile: locationOf,
@@ -106,8 +106,12 @@ function main() {
       writePage(locationOf(url, locale.code), localizedMirror(translated, dictionary, url, locale.code, locale.closeMenu));
     }
     for (const url of sections) {
-      const english = fs.readFileSync(locationOf(url, 'en'), 'utf8');
-      const translated = localizeSectionPage(english, url, locale.code);
+      // Utility dictionaries use the original Russian body with English navigation.
+      const rel = url.slice(1) + 'index.html';
+      const source = utilityPaths.has(url)
+        ? transformToEn(fs.readFileSync(path.join(ROOT, rel), 'utf8'), rel, dictionaries.en)
+        : fs.readFileSync(locationOf(url, 'en'), 'utf8');
+      const translated = localizeSectionPage(source, url, locale.code);
       writePage(locationOf(url, locale.code), localizedMirror(translated, dictionary, url, locale.code, locale.closeMenu));
     }
     for (const { pathname, code } of localizedSectionAssets(locale.code)) {

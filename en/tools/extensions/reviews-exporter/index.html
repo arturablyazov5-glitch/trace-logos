@@ -44,11 +44,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/site-header.css?v=20261215">
+  <link rel="stylesheet" href="/css/site-header.css?v=20261216">
   <link rel="stylesheet" href="/tools/assets/tools.css?v=20260731">
   <link rel="stylesheet" href="/tools/assets/extensions.css?v=20260905">
-  <link rel="stylesheet" href="/css/site-footer.css?v=20261215">
-  <link rel="stylesheet" href="/css/faq.css?v=20261215">
+  <link rel="stylesheet" href="/css/site-footer.css?v=20261216">
+  <link rel="stylesheet" href="/css/faq.css?v=20261216">
 
   <script type="application/ld+json">
   {
@@ -231,6 +231,8 @@
   }
   </script>
   <link rel="stylesheet" href="/tools/assets/lp-reviews-exporter.css">
+<link rel="stylesheet" href="/tools/assets/product-studio.css">
+<link rel="stylesheet" href="/tools/assets/product-sections.css">
   <link rel="alternate" hreflang="ru" href="https://trace-logos.ru/tools/extensions/reviews-exporter/">
   <link rel="alternate" hreflang="en" href="https://trace-logos.ru/en/tools/extensions/reviews-exporter/">
   <link rel="alternate" hreflang="x-default" href="https://trace-logos.ru/tools/extensions/reviews-exporter/">
@@ -304,16 +306,32 @@
      by scripts/build-js-bundles.js (CLASSIC_BUNDLES). This file is their single
      source of truth (see build-tools-headers.js / build-home-sitemap.js) — edit
      the bundle list there, not this tag. -->
-<script src="/components/site-chrome.min.js?v=20261215" defer></script>
+<script src="/components/site-chrome.min.js?v=20261216" defer></script>
 <!-- js/i18n.js подгружает словарь языка динамическим import() — без этой подсказки
      запрос уйдёт только после того, как разрешится весь статический граф модулей
      (лишний round-trip). На /en/ ссылку переписывает enChrome в scripts/lib/en-transform.js. -->
-<link rel="modulepreload" href="/js/i18n-dict-en.min.js?v=20261215">
-<script type="module" src="/components/donate-ticker.min.js?v=20261215"></script>
-<script type="module" src="/js/header-search.min.js?v=20261215"></script>
+<link rel="modulepreload" href="/js/i18n-dict-en.min.js?v=20261216">
+<script type="module" src="/components/donate-ticker.min.js?v=20261216"></script>
+<script type="module" src="/js/header-search.min.js?v=20261216"></script>
 <!-- HEADER:END -->
 <main class="rx-lp" id="main-content">
-<section class="rx-hero"><div class="rx-hero-copy"><span class="rx-kicker">REVIEWS EXPORTER / CHROME EXTENSION</span><h1>Reviews.<br>In one <em>.md</em></h1><div class="rx-hero-right"><p>Export reviews from Yandex Maps, Avito and Ozon, plus Telegram comments, into a single file — with dates, ratings and reactions.</p><button type="button" class="btn-cta" data-pwyw="reviews-exporter">Download extension <span>↗</span></button><span class="rx-version">Version <!-- VERSION:START -->1.2.0<!-- VERSION:END --> · Pay what you want, including zero</span></div></div>
+<nav class="product-crumbs" aria-label="Tool navigation">
+  <a data-tools-back href="/en/tools/#reviews-exporter">All tools</a>
+  <a href="/en/tools/#h-extensions">Browser extensions</a>
+  <span aria-current="page">Reviews Exporter</span>
+</nav>
+<section class="product-hero rx-hero">
+  <div class="product-intro" data-product="reviews-exporter">
+    <div class="product-pitch">
+      <h1>Reviews.<br>In one <em>.md</em></h1>
+      <p>Export reviews from Yandex Maps, Avito and Ozon, plus Telegram comments, into a single file — with dates, ratings and reactions.</p>
+      <button type="button" class="btn-cta" data-pwyw="reviews-exporter">Download extension <span>↗</span></button>
+      <span class="rx-version">Version <!-- VERSION:START -->1.2.0<!-- VERSION:END --> · Pay what you want, including zero</span>
+    </div>
+    <div class="product-illustration" aria-hidden="true">
+      <img src="/tools/assets/directory/reviews-exporter.svg#hero" width="520" height="280" alt="">
+    </div>
+  </div>
 <div class="rx-export-demo"><div class="rx-demo-top"><img src="/assets/logos/svgs/yandex-maps.svg" alt="" width="18" height="18"><span>Yandex Maps → yandex_reviews.md</span><span>Sample data / demo</span></div><div class="rx-demo-columns"><div class="rx-browser"><div class="rx-browser-title"><span>Business reviews</span><button type="button" id="rx-run">▶ Run demo</button></div><div class="rx-feed" id="rx-feed"><article data-rx-entry="0"><div><span>M</span><b>Marina · sample</b><small>5/5</small></div><p>It’s easy to pick up an order on the way home.</p><span class="rx-feed-meta">August 7 · 👍 2</span></article><article data-rx-entry="1"><div><span>I</span><b>Ilya · sample</b><small>4/5</small></div><p>Delivery is fast, but the packaging could be better.</p><span class="rx-feed-meta">August 6</span></article><article data-rx-entry="2"><div><span>M</span><b>Marina · repeat</b><small>5/5</small></div><p>It’s easy to pick up an order on the way home.</p><span class="rx-feed-meta">August 7 · 👍 2</span></article><article data-rx-entry="3"><div><span>A</span><b>Anna · sample</b><small>5/5</small></div><p>They answered my question before I bought.</p><span class="rx-feed-meta">August 5</span></article><article data-rx-entry="4"><div><span>D</span><b>Denis · sample</b></div><p>👍 👍</p><span class="rx-feed-meta">Emoji only</span></article><article data-rx-entry="5"><div><span>O</span><b>Olga · sample</b></div><span class="rx-feed-meta">Empty review</span></article></div><div class="rx-demo-progress"><div id="rx-progress"></div></div><span id="rx-status" class="rx-demo-status" aria-live="polite">Click “Run demo” — the file will start filling up</span></div><div class="rx-document"><div class="rx-document-bar"><span>↓ yandex_reviews.md</span><span>Markdown</span></div><pre id="rx-live-md"># Reviews
 
 - **Organization:** Sample shop
@@ -342,7 +360,7 @@ It’s easy to pick up an order on the way home.</pre><p id="rx-source-note">Yan
 <section class="rx-manifest rx-reveal"><span class="rx-kicker">LOCAL / IN YOUR BROWSER</span><h2>Your page.<br>Your <em>file.</em></h2><p>Collection happens on your device — no server of its own, no sign-up and no reviews sent to the developer.</p><svg class="rx-orbit" viewBox="0 0 1200 700" fill="none" aria-hidden="true"><ellipse cx="600" cy="350" rx="540" ry="260" stroke="var(--accent)"/><ellipse cx="600" cy="350" rx="530" ry="250" stroke="var(--accent)" transform="rotate(-22 600 350)"/><circle cx="1090" cy="260" r="8" fill="var(--accent)"/></svg></section>
 <section class="rx-install rx-reveal" id="install"><div class="rx-install-visual"><div class="rx-extension-page"><span>Extensions</span><div class="rx-dev-mode">Turn on “Developer mode” <i></i></div><span class="rx-unpacked">Load unpacked</span><div class="rx-folder">↳ reviews-exporter/</div><span class="rx-install-caption">Select the unzipped folder</span></div><button type="button" class="rx-chrome-url" id="rx-copy" aria-label="Copy the chrome://extensions address">chrome://extensions <span>↗</span></button></div><div><span class="rx-kicker">INSTALL IN CHROMIUM</span><h2>Unzip.<br><em>Load it.</em></h2><p>Download the archive with the button above and unzip it.</p><span class="rx-install-browsers">Chrome, Edge, Yandex Browser, Arc, Brave</span></div></section>
 <section class="rx-final rx-reveal"><span class="rx-kicker">REVIEWS EXPORTER</span><h2>Stop scrolling.<br>Time to <em>export.</em></h2><p>Collect the available reviews or comments into a file that stays with you.</p><button type="button" class="btn-cta" data-pwyw="reviews-exporter">Download extension <span>↗</span></button><span class="rx-final-file" aria-hidden="true">.md</span></section>
-<div class="rx-faq-shell" id="faq"><section class="faq-section" aria-labelledby="faq-title"><h2 id="faq-title" class="faq-title">Reviews Exporter FAQ</h2><div class="faq-list"><details class="faq-item"><summary class="faq-q">How do I export reviews from Yandex Maps?</summary><p class="faq-a">Open the business page on <a href="/en/logos/map/yandexmaps/">Yandex Maps</a> and click the extension’s button in the interface: it scrolls the feed to the end by itself and saves the reviews with dates, ratings and reactions to .md. The only limit is how many reviews the platform serves.</p></details><details class="faq-item"><summary class="faq-q">How do I download reviews from Avito?</summary><p class="faq-a">Open a seller’s reviews page or one of their listings on <a href="/en/logos/market/avito/">Avito</a> and click the collect button. The seller’s name goes into the file header.</p></details><details class="faq-item"><summary class="faq-q">How do I export reviews from Ozon, and why can the export be incomplete?</summary><p class="faq-a">Open the product page on <a href="/en/logos/market/ozon/">Ozon</a> and start collection. Ozon serves some reviews only to signed-in users — in that case the file header gets a note about an incomplete export. Sign in and run it again.</p></details><details class="faq-item"><summary class="faq-q">How do I export comments from Telegram?</summary><p class="faq-a">Open the discussion thread under a channel post in the web version of <a href="/en/logos/social/telegram/">Telegram</a> and click the extension’s button. It goes up the thread to the first comment, then down to the end, marks attachments and adds the post’s text, date, views and reactions to the header.</p></details><details class="faq-item"><summary class="faq-q">Where do the collected reviews go?</summary><p class="faq-a">Nowhere. The extension reads the page you already have open and builds the file right on your device. It has no server of its own and needs no sign-up.</p></details><details class="faq-item"><summary class="faq-q">Why .md and not Excel?</summary><p class="faq-a">Markdown opens in any text editor, reads without conversion and fits entirely into an AI model’s context window when you need to boil reviews down to insights. A table is easy to build from it, too.</p></details><details class="faq-item"><summary class="faq-q">How do I install the extension, and which browsers does it work in?</summary><p class="faq-a">It is not in the Chrome Web Store: download the archive, unzip it, turn on “Developer mode” at chrome://extensions and click “Load unpacked”. Any Chromium-based browser works: Chrome, Edge, Yandex Browser, Arc, Brave. Updates are installed manually, and the extension notifies you about a new version.</p></details><details class="faq-item"><summary class="faq-q">Is the extension free?</summary><p class="faq-a">Yes, the price is up to you — you can download it for $0. More free tools are collected in the <a href="/en/tools/">“Tools”</a>.</p></details></div></section><section class="faq-section" aria-labelledby="changelog-title"><h2 id="changelog-title" class="faq-title">Changelog</h2><div class="faq-list"><details class="faq-item"><summary class="faq-q">What changed in each version</summary><div class="rx-history-content"><!-- CHANGELOG:START -->
+<section id="faq" class="faq-section faq-landing" aria-labelledby="faq-title"><h2 id="faq-title" class="faq-title">Reviews Exporter FAQ</h2><div class="faq-list"><details class="faq-item"><summary class="faq-q">How do I export reviews from Yandex Maps?</summary><p class="faq-a">Open the business page on <a href="/en/logos/map/yandexmaps/">Yandex Maps</a> and click the extension’s button in the interface: it scrolls the feed to the end by itself and saves the reviews with dates, ratings and reactions to .md. The only limit is how many reviews the platform serves.</p></details><details class="faq-item"><summary class="faq-q">How do I download reviews from Avito?</summary><p class="faq-a">Open a seller’s reviews page or one of their listings on <a href="/en/logos/market/avito/">Avito</a> and click the collect button. The seller’s name goes into the file header.</p></details><details class="faq-item"><summary class="faq-q">How do I export reviews from Ozon, and why can the export be incomplete?</summary><p class="faq-a">Open the product page on <a href="/en/logos/market/ozon/">Ozon</a> and start collection. Ozon serves some reviews only to signed-in users — in that case the file header gets a note about an incomplete export. Sign in and run it again.</p></details><details class="faq-item"><summary class="faq-q">How do I export comments from Telegram?</summary><p class="faq-a">Open the discussion thread under a channel post in the web version of <a href="/en/logos/social/telegram/">Telegram</a> and click the extension’s button. It goes up the thread to the first comment, then down to the end, marks attachments and adds the post’s text, date, views and reactions to the header.</p></details><details class="faq-item"><summary class="faq-q">Where do the collected reviews go?</summary><p class="faq-a">Nowhere. The extension reads the page you already have open and builds the file right on your device. It has no server of its own and needs no sign-up.</p></details><details class="faq-item"><summary class="faq-q">Why .md and not Excel?</summary><p class="faq-a">Markdown opens in any text editor, reads without conversion and fits entirely into an AI model’s context window when you need to boil reviews down to insights. A table is easy to build from it, too.</p></details><details class="faq-item"><summary class="faq-q">How do I install the extension, and which browsers does it work in?</summary><p class="faq-a">It is not in the Chrome Web Store: download the archive, unzip it, turn on “Developer mode” at chrome://extensions and click “Load unpacked”. Any Chromium-based browser works: Chrome, Edge, Yandex Browser, Arc, Brave. Updates are installed manually, and the extension notifies you about a new version.</p></details><details class="faq-item"><summary class="faq-q">Is the extension free?</summary><p class="faq-a">Yes, the price is up to you — you can download it for $0. More free tools are collected in the <a href="/en/tools/">“Tools”</a>.</p></details></div></section><section class="faq-section faq-landing" aria-labelledby="changelog-title"><h2 id="changelog-title" class="faq-title">Changelog</h2><div class="faq-list"><details class="faq-item"><summary class="faq-q">What changed in each version</summary><div class="rx-history-content"><!-- CHANGELOG:START -->
       <div class="ext-changelog-entry">
         <div class="ext-changelog-head"><span class="ext-changelog-version">v1.2.0</span><span class="ext-changelog-date">2026-08-07</span></div>
         <ul>
@@ -381,9 +399,18 @@ It’s easy to pick up an order on the way home.</pre><p id="rx-source-note">Yan
           <li>Likes/dislikes parsing, export to .md</li>
         </ul>
       </div>
-      <!-- CHANGELOG:END --></div></details></div></section></div>
+      <!-- CHANGELOG:END --></div></details></div></section>
 </main>
 <!-- FOOTER:START -->
+<!-- RELATED_TOOLS:START -->
+<link rel="stylesheet" href="/tools/assets/related.css">
+<aside id="related-tools">
+<div class="related-tip"><h2>How do I export Yandex Maps reviews for analysis?</h2><p>Open the business listing and go to its reviews. Run Reviews Exporter and save the Markdown file. To compare locations, export each branch separately and include its name in the filename.</p></div>
+<h2>Related tools</h2>
+<nav aria-label="Related tools"><a href="/en/tools/extensions/trace-typograf/"><small>Chrome</small><strong>Trace Typograf · Tilda / Taptop</strong><span class="rt-open">Open ↗</span><span class="rt-art" aria-hidden="true"><i>Tt</i><i>«»</i></span></a>
+<a href="/en/tools/figma-plugins/typograf/"><small>Figma</small><strong>Typograf · Figma</strong><span class="rt-open">Open ↗</span><span class="rt-art" aria-hidden="true"><i>Tt</i><i>«»</i></span></a></nav>
+</aside>
+<!-- RELATED_TOOLS:END -->
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-cols">
@@ -447,6 +474,8 @@ It’s easy to pick up an order on the way home.</pre><p id="rx-source-note">Yan
           <li><a href="/en/tools/merge-pdf/"><span data-i18n="footerTool_merge-pdf">Merge PDF</span></a></li>
           <li><a href="/en/tools/edit-image/"><span data-i18n="footerTool_edit-image">Crop &amp; rotate photo</span></a></li>
           <li><a href="/en/tools/ios-call-screen/"><span data-i18n="footerTool_ios-call-screen">iOS call screen</span></a></li>
+          <li><a href="/en/tools/typograph/"><span data-i18n="footerTool_typograph">Online typographer</span></a></li>
+          <li><a href="/en/tools/optimize-svg/"><span data-i18n="footerTool_optimize-svg">Optimize SVG</span></a></li>
           <!-- TOOLS:END -->
           <li><a href="/en/tools/extensions/reviews-exporter/"><span data-i18n="footerToolReviewsExporter">Reviews Exporter</span></a></li>
         </ul>
@@ -481,6 +510,7 @@ It’s easy to pick up an order on the way home.</pre><p id="rx-source-note">Yan
 </footer>
 <!-- FOOTER:END -->
 <script src="/tools/assets/lp-reviews-exporter.js" defer></script>
-<script type="module" src="/js/pwyw.min.js?v=20261215"></script>
+<script type="module" src="/js/pwyw.min.js?v=20261216"></script>
+<script defer src="/tools/assets/catalog-back.js?v=20261216"></script>
 </body>
 </html>

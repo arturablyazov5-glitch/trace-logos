@@ -92,6 +92,18 @@ function pickLogos(logos, matches, excludedSlugs = []) {
   return picked;
 }
 
+function pickListedLogos(logos, slugs, excludedSlugs = []) {
+  const bySlug = new Map(logos.map(logo => [
+    decodeURIComponent(String(logo.url || '')).replace(/^.*\/logos\//, '').replace(/\/+$/, ''),
+    logo,
+  ]));
+  const excluded = new Set(excludedSlugs);
+  return [...new Set(slugs)].filter(slug => !excluded.has(slug))
+    .map(slug => bySlug.get(slug))
+    .filter(logo => logo && (logo.svgUrl || logo.pngUrl) &&
+      !(logo.svgUrl || logo.pngUrl).includes('placeholder'));
+}
+
 function readThumbnails() {
   const { categories } = JSON.parse(fs.readFileSync(path.join(ROOT, 'logos/manifest.json'), 'utf8'));
   const thumbnails = new Map();
@@ -117,7 +129,7 @@ function main() {
   const { collections } = JSON.parse(fs.readFileSync(COLLECTIONS_JSON, 'utf8'));
   const { logos } = JSON.parse(fs.readFileSync(LOGOS_JSON, 'utf8'));
 
-  const missing = collections.filter(c => !Array.isArray(c.match) || !c.home_label || !c.home_label_en);
+  const missing = collections.filter(c => (!Array.isArray(c.logos) && !Array.isArray(c.match)) || !c.home_label || !c.home_label_en);
   if (missing.length) {
     throw new Error(
       `collections.json: у следующих подборок нет match/home_label/home_label_en — ${missing.map(c => c.slug).join(', ')}`
@@ -126,7 +138,9 @@ function main() {
 
   const thumbnails = readThumbnails();
   const tiles = collections.map(c => {
-    const picked = pickLogos(logos, c.match, c.exclude);
+    const picked = Array.isArray(c.logos)
+      ? pickListedLogos(logos, c.logos, c.exclude)
+      : pickLogos(logos, c.match, c.exclude);
     const preview = picked.slice(0, 4).map(logo =>
       `<img src="${thumbnailPath(logo, thumbnails)}" alt="" width="20" height="20" loading="lazy">`
     ).join('');
@@ -156,7 +170,12 @@ function main() {
 
   if (DRY_RUN) {
     console.log(`collections: ${collections.length}`);
-    console.log(collections.map(c => `  ${c.slug} → ${pickLogos(logos, c.match).map(logo => logo.name).join(', ')} / "${c.home_label}" / "${c.home_label_en}"`).join('\n'));
+    console.log(collections.map(c => {
+      const picked = Array.isArray(c.logos)
+        ? pickListedLogos(logos, c.logos, c.exclude)
+        : pickLogos(logos, c.match, c.exclude);
+      return `  ${c.slug} → ${picked.length} / "${c.home_label}" / "${c.home_label_en}"`;
+    }).join('\n'));
     return;
   }
 

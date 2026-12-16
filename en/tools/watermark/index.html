@@ -19,7 +19,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="toolWatermarkPageTitle">Remove watermarks from photos online | Trace Logo's</title>
 <meta name="description" data-i18n-content="toolWatermarkDescription" content="Open a photo, select the watermark, and download the result. Processing stays on your device and requires no signup.">
-<meta name="keywords" content="удалить водяной знак с фото, убрать белый текст с картинки, watermark remover онлайн, python скрипт, macOS, браузер">
+<meta name="keywords" content="remove white watermark from photo, remove light text online">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
 <link rel="canonical" href="https://trace-logos.ru/en/tools/watermark/">
 <meta property="og:type" content="website">
@@ -39,32 +39,41 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/site-header.css?v=20261215">
+<link rel="stylesheet" href="/css/site-header.css?v=20261216">
 <link rel="stylesheet" href="/tools/assets/tools.css?v=20260731">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  "name": "Удалитель водяных знаков",
-  "alternateName": "Удаление водяного знака с\u00a0фото онлайн",
+  "name": "Photo watermark remover",
+  "alternateName": "Remove watermarks from photos online",
   "operatingSystem": "Any",
   "applicationCategory": "MultimediaApplication",
-  "description": "Удаляет белый текст и водяные знаки с\u00a0фотографий прямо в\u00a0браузере — обработка локальная, файлы никуда не\u00a0уходят. Также доступен Python-скрипт для\u00a0пакетной обработки.",
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "RUB" },
-  "url": "https://trace-logos.ru/tools/watermark/",
+  "description": "Remove white text and light watermarks from photos in your browser.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "RUB"
+  },
+  "url": "https://trace-logos.ru/en/tools/watermark/",
   "author": {
     "@type": "Person",
-    "name": "Рафаэль Мансуров"
+    "name": "Rafael Mansurov"
   }
 }
 </script>
+<link rel="stylesheet" href="/css/site-footer.css?v=20261216">
+  <link rel="stylesheet" href="/css/faq.css?v=20261216">
+<link rel="stylesheet" href="/assets/fonts/inter.css">
+<link rel="stylesheet" href="/tools/assets/workspace.css">
+<link rel="stylesheet" href="/tools/assets/utility-sections.css">
   <link rel="alternate" hreflang="ru" href="https://trace-logos.ru/tools/watermark/">
   <link rel="alternate" hreflang="en" href="https://trace-logos.ru/en/tools/watermark/">
   <link rel="alternate" hreflang="x-default" href="https://trace-logos.ru/tools/watermark/">
   <link rel="alternate" hreflang="es" href="https://trace-logos.ru/es/tools/watermark/">
   <link rel="alternate" hreflang="pt-BR" href="https://trace-logos.ru/pt-br/tools/watermark/">
 </head>
-<body>
+<body class="file-studio file-watermark">
 
 <!-- HEADER:START -->
 <header class="site-header">
@@ -132,58 +141,54 @@
      by scripts/build-js-bundles.js (CLASSIC_BUNDLES). This file is their single
      source of truth (see build-tools-headers.js / build-home-sitemap.js) — edit
      the bundle list there, not this tag. -->
-<script src="/components/site-chrome.min.js?v=20261215" defer></script>
+<script src="/components/site-chrome.min.js?v=20261216" defer></script>
 <!-- js/i18n.js подгружает словарь языка динамическим import() — без этой подсказки
      запрос уйдёт только после того, как разрешится весь статический граф модулей
      (лишний round-trip). На /en/ ссылку переписывает enChrome в scripts/lib/en-transform.js. -->
-<link rel="modulepreload" href="/js/i18n-dict-en.min.js?v=20261215">
-<script type="module" src="/components/donate-ticker.min.js?v=20261215"></script>
-<script type="module" src="/js/header-search.min.js?v=20261215"></script>
+<link rel="modulepreload" href="/js/i18n-dict-en.min.js?v=20261216">
+<script type="module" src="/components/donate-ticker.min.js?v=20261216"></script>
+<script type="module" src="/js/header-search.min.js?v=20261216"></script>
 <!-- HEADER:END -->
 
 <div class="wrap">
 
-  <a href="/en/tools/" class="back-link">
-    <i data-lucide="arrow-left" style="width:14px;height:14px;stroke-width:1.5" aria-hidden="true"></i>
-    Все инструменты
+  <a data-tools-back href="/en/tools/#watermark" class="back-link">
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+    All tools
   </a>
 
   <!-- HEADER -->
   <header class="header">
+    <div aria-hidden="true" class="file-symbols"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20l-3-3a2 2 0 0 1 0-3L13 3a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-9 9H5zM7 9l8 8M12 20h9"/></svg></i><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3Q9 11 2 12q7 1 8 9 1-8 8-9-7-1-8-9zM19 3v5M16.5 5.5h5"/></svg></i></div>
     <div class="badge">
       <i data-lucide="shield-check" class="badge-icon" aria-hidden="true"></i>
-      <span>При первом открытии страницы нужен интернет</span>
+      <span>Internet access required on first use</span>
     </div>
-    <h1>Убрать водяной знак с&nbsp;фото</h1>
+    <h1>Remove a watermark from a photo</h1>
     <p class="subtitle">
-      Загрузи фото и водяной знак исчезнет прямо в&nbsp;браузере.
-      Файлы никуда не уходят, всё происходит на&nbsp;твоём устройстве.
+      Upload a photo and select the area containing the watermark.
     </p>
   </header>
 
   <!-- SECTION 01: BROWSER TOOL -->
   <section class="section" id="browser-tool">
-    <div class="section-label">Онлайн-версия</div>
-    <h2>Удалить в&nbsp;браузере</h2>
-    <p>Выдели зону с&nbsp;водяным знаком, подстрой параметры и скачай результат.</p>
 
     <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.webp,.bmp,.gif,.heic,.heif,image/jpeg,image/png,image/webp,image/bmp,image/gif,image/heic,image/heif" multiple class="is-hidden">
 
     <!-- Upload zone -->
     <div class="upload-zone cv-loading" id="uploadZone">
       <div class="upload-pick">
-        <i data-lucide="upload" class="upload-icon icon-upload-accent"></i>
-        <p class="upload-title">Перетащи фото или вставь из&nbsp;буфера</p>
-        <p class="upload-or">или</p>
-        <button type="button" class="btn btn-primary" id="uploadPickBtn">Выбрать файлы</button>
-        <p class="upload-hint">JPG · PNG · WEBP · BMP · HEIC. Можно несколько фото за&nbsp;раз</p>
+        <img class="drop-art" src="/tools/assets/directory/drop-watermark.svg" width="172" height="116" alt="">
+        <p class="upload-title">Drop a photo or paste from the clipboard</p>
+        <button type="button" class="btn btn-primary" id="uploadPickBtn">Choose files</button>
+        <p class="upload-hint">JPG · PNG · WEBP · BMP · HEIC. Select multiple photos at once.</p>
       </div>
       <p class="upload-notice" id="uploadNotice"></p>
       <div class="cv-status" id="cvStatus">
         <div data-webp-loader></div>
         <div class="cv-status-head">
           <span class="cv-dot"></span>
-          <span id="cvStatusText">Загрузка модели…</span>
+          <span id="cvStatusText">Loading model…</span>
         </div>
         <div class="cv-progress-track" aria-hidden="true">
           <div class="cv-progress-fill" id="cvProgressFill"></div>
@@ -200,10 +205,10 @@
       <div class="canvas-split">
         <div class="canvas-panel">
           <div class="canvas-toolbar">
-            <div class="canvas-label" id="leftCanvasLabel">Оригинал (тяни за&nbsp;углы)</div>
+            <div class="canvas-label" id="leftCanvasLabel">Original (drag corners)</div>
             <div class="region-icon-group">
-              <button type="button" class="region-icon-btn" id="addRegionBtn" title="Добавить зону" aria-label="Добавить зону">+</button>
-              <button type="button" class="region-icon-btn" id="removeRegionBtn" title="Удалить выбранную зону" aria-label="Удалить зону">−</button>
+              <button type="button" class="region-icon-btn" id="addRegionBtn" title="Add area" aria-label="Add area">+</button>
+              <button type="button" class="region-icon-btn" id="removeRegionBtn" title="Remove selected area" aria-label="Remove area">−</button>
             </div>
           </div>
           <div class="editor-viewport" id="leftEditorViewport">
@@ -212,70 +217,70 @@
           </div>
         </div>
         <div class="canvas-panel">
-          <div class="canvas-label" id="rightCanvasLabel">РЕЗУЛЬТАТ</div>
+          <div class="canvas-label" id="rightCanvasLabel">RESULT</div>
           <canvas id="rightCanvas"></canvas>
           <div class="preview-skeleton-overlay skel-surface" id="rightPreviewSkeleton" aria-hidden="true"></div>
-          <div class="processing-overlay" id="processing">Обработка…</div>
+          <div class="processing-overlay" id="processing">Processing…</div>
         </div>
       </div>
 
       <div class="slider-row">
         <div class="slider-group">
           <div class="slider-label">
-            ЧУВСТВИТЕЛЬНОСТЬ К БЕЛОМУ
+            WHITE THRESHOLD
             <span id="thrVal">180</span>
           </div>
           <input type="range" id="thrSlider" min="1" max="255" value="180">
-          <div class="slider-help-text">Чем выше, тем меньше захватывается. Начни с&nbsp;180</div>
+          <div class="slider-help-text">Higher values select fewer pixels. Start at 180.</div>
         </div>
         <div class="slider-group">
           <div class="slider-label">
-            МЯГКОСТЬ КРАЯ
+            EDGE SOFTNESS
             <span id="radVal">10</span>
           </div>
           <input type="range" id="radSlider" min="1" max="20" value="10">
-          <div class="slider-help-text">Чем больше значение, тем плавнее переход по&nbsp;краю зоны</div>
+          <div class="slider-help-text">Increase to soften the transition at the edge.</div>
         </div>
       </div>
 
       <div class="action-row">
-        <button class="btn btn-ghost" id="skipBtn">Пропустить фото</button>
-        <button class="btn btn-ghost" id="resetBtn">Начать заново</button>
+        <button class="btn btn-ghost" id="skipBtn">Skip photo</button>
+        <button class="btn btn-ghost" id="resetBtn">Start over</button>
         <button class="btn btn-primary" id="downloadBtn">
           <i data-lucide="download" style="width:13px;height:13px;stroke-width:2" aria-hidden="true"></i>
-          Скачать
+          Download
         </button>
       </div>
-      <p class="action-hint">Превью может быть чуть размытым и это нормально. Скачанный файл в&nbsp;оригинальном разрешении</p>
+      <p class="action-hint">The preview may look slightly blurry. Check the downloaded image for detail.</p>
     </div>
   </section>
 
   <!-- SECTION 02: TERMINAL ALTERNATIVE -->
   <section class="section">
-    <div class="section-label">Альтернатива</div>
-    <h2>Запустить в&nbsp;терминале</h2>
-    <p class="mb-20">Если нужна пакетная обработка или работа без&nbsp;браузера</p>
+    <div class="section-label">Alternative</div>
+    <h2>Run in Terminal</h2>
+    <p class="mb-20">Use the Python script to process a batch without a browser.</p>
 
     <details class="details-faq-chevron">
-      <summary>Показать инструкции</summary>
+      <summary>Show instructions</summary>
       <div class="details-body">
 
         <!-- 02a: Install -->
         <div class="details-section">
-          <h3>Установи зависимости</h3>
-          <p>Открой Терминал, вставь команду и нажми ENTER.</p>
+          <h3>Install dependencies</h3>
+          <p>Open Terminal, paste the command and press Enter.</p>
           <div class="cmd">
             <span class="cmd-prompt"><i data-lucide="terminal" class="icon-terminal-sm" aria-hidden="true"></i></span>
             <span class="cmd-text">brew install python && pip3 install opencv-python numpy --break-system-packages</span>
-            <button class="cmd-copy" onclick="copyCmd(this, 'brew install python && pip3 install opencv-python numpy --break-system-packages')">Копировать</button>
+            <button class="cmd-copy" onclick="copyCmd(this, 'brew install python && pip3 install opencv-python numpy --break-system-packages')">Copy</button>
           </div>
-          <p class="run-note">Если используешь виртуальное окружение, устанавливай зависимости внутри&nbsp;него — флаг <code style="font-family:var(--mono);color:var(--cyan);font-size:12px;">--break-system-packages</code> тогда не нужен.</p>
+          <p class="run-note">In a virtual environment, install without <code style="font-family:var(--mono);color:var(--cyan);font-size:12px;">--break-system-packages</code> .</p>
         </div>
 
         <!-- 02b: Download + Code -->
         <div class="details-section">
-          <h3>Скачай скрипт</h3>
-          <p>Нажми «Скачать .py» и файл сохранится в&nbsp;«Загрузки».</p>
+          <h3>Download the script</h3>
+          <p>Click Download .py to save the script to Downloads.</p>
 
           <div class="code-block relative">
             <div class="code-toolbar">
@@ -287,7 +292,7 @@
                 </div>
                 <span class="code-filename">remove_watermark.py</span>
               </div>
-              <div class="code-toolbar-right" data-paywall-toolbar data-paywall-config="PAYWALL_URL" data-paywall-primary="link" data-paywall-primary-label="Скачать .py" data-paywall-primary-id="dlScriptBtn"></div>
+              <div class="code-toolbar-right" data-paywall-toolbar data-paywall-config="PAYWALL_URL" data-paywall-primary="link" data-paywall-primary-label="Download .py" data-paywall-primary-id="dlScriptBtn"></div>
             </div>
             <pre class="preview-readonly paywall-decoy-pre" data-paywall-decoy-pre data-paywall-decoy-config="PAYWALL_URL"></pre>
             <div data-paywall data-paywall-config="PAYWALL_URL" data-paywall-section-id="buy-python-script" data-paywall-cta-id="paywallCta"></div>
@@ -296,60 +301,59 @@
 
         <!-- 02c: Run -->
         <div class="details-section">
-          <h3>Как запустить</h3>
-          <p>Открой Терминал и вставь команду ниже. Нажми ENTER — эта команда перейдёт в&nbsp;«Загрузки» и запустит скрипт. В&nbsp;появившемся окне выбери папку с&nbsp;фото, не&nbsp;отдельный файл.</p>
+          <h3>Run the script</h3>
+          <p>Paste the command into Terminal and press Enter. It runs the script from Downloads. Select a folder of photos when prompted.</p>
           <div class="cmd">
             <span class="cmd-prompt"><i data-lucide="terminal" class="icon-terminal-sm" aria-hidden="true"></i></span>
             <span class="cmd-text">cd ~/Downloads && python3 remove_watermark.py</span>
-            <button class="cmd-copy" onclick="copyCmd(this, 'cd ~/Downloads && python3 remove_watermark.py')">Копировать</button>
+            <button class="cmd-copy" onclick="copyCmd(this, 'cd ~/Downloads && python3 remove_watermark.py')">Copy</button>
           </div>
           <p class="run-note">
-            Скрипт сохраняет обработанные фото в&nbsp;папку <code style="font-family:var(--mono);color:var(--cyan);font-size:12px;">cleaned/</code> внутри&nbsp;выбранной папки.
-            Уже обработанные файлы пропускаются автоматически.
+            The script saves processed photos to <code style="font-family:var(--mono);color:var(--cyan);font-size:12px;">cleaned/</code> inside the selected folder and skips previously processed files.
           </p>
         </div>
 
         <!-- 02d: Controls -->
         <div class="details-section">
-          <h3>Управление</h3>
-          <p>Перед&nbsp;каждым фото открывается окно. Слева — оригинал с&nbsp;выделением зоны, справа — результат в&nbsp;реальном времени.</p>
+          <h3>Controls</h3>
+          <p>Each photo opens in a window with the original on the left and a preview on the right.</p>
 
           <div class="controls controls-spaced">
             <div class="control-row">
-              <div class="control-key">Drag: углы</div>
-              <div class="control-desc">Изменить размер зоны удаления</div>
+              <div class="control-key">Drag corners</div>
+              <div class="control-desc">Resize area</div>
             </div>
             <div class="control-row">
-              <div class="control-key">Drag: середина</div>
-              <div class="control-desc">Переместить зону целиком</div>
+              <div class="control-key">Drag center</div>
+              <div class="control-desc">Move area</div>
             </div>
             <div class="control-row">
               <div class="control-key">Threshold</div>
-              <div class="control-desc">Порог яркости — выше = только самые белые пиксели</div>
+              <div class="control-desc">Brightness threshold. Increase to select only the brightest pixels.</div>
             </div>
             <div class="control-row">
               <div class="control-key">Radius</div>
-              <div class="control-desc">Радиус inpainting (рекомендуется 10-15)</div>
+              <div class="control-desc">Inpainting radius (try 10–15)</div>
             </div>
             <div class="control-row">
               <div class="control-key"><kbd>ENTER</kbd>&nbsp;/&nbsp;<kbd>SPACE</kbd></div>
-              <div class="control-desc">Обработать это фото и перейти к&nbsp;следующему</div>
+              <div class="control-desc">Process photo and continue</div>
             </div>
             <div class="control-row">
               <div class="control-key"><kbd>+</kbd>&nbsp;/&nbsp;<kbd>=</kbd></div>
-              <div class="control-desc">Добавить ещё одну зону удаления</div>
+              <div class="control-desc">Add another area</div>
             </div>
             <div class="control-row">
               <div class="control-key"><kbd>-</kbd>&nbsp;/&nbsp;<kbd>_</kbd></div>
-              <div class="control-desc">Удалить выбранную зону (минимум одна остаётся)</div>
+              <div class="control-desc">Remove selected area (keep at least one)</div>
             </div>
             <div class="control-row">
               <div class="control-key"><kbd>S</kbd></div>
-              <div class="control-desc">Пропустить текущее фото без&nbsp;обработки (работает только в&nbsp;терминале)</div>
+              <div class="control-desc">Skip photo (Terminal only)</div>
             </div>
             <div class="control-row">
               <div class="control-key"><kbd>ESC</kbd></div>
-              <div class="control-desc">Выйти из&nbsp;программы</div>
+              <div class="control-desc">Quit</div>
             </div>
           </div>
         </div>
@@ -358,62 +362,151 @@
     </details>
   </section>
 
-  <section class="section faq-section">
-    <div class="section-label">Вопросы</div>
-    <h2>Частые вопросы</h2>
+  <section class="faq-section faq-landing" aria-labelledby="faq-title">
+    <h2 class="faq-title" id="faq-title">Frequently asked questions</h2>
+    <div class="faq-list">
 
-    <details>
-      <summary>Фото обрабатываются на&nbsp;сервере или у&nbsp;меня на&nbsp;устройстве?</summary>
-      <div class="details-body">
-        <p>Всё происходит прямо в&nbsp;браузере — файлы никуда не&nbsp;уходят. Движок обработки подтягивается один раз при&nbsp;открытии страницы и дальше работает только у&nbsp;тебя локально. Интернет нужен только для&nbsp;загрузки самого инструмента. Попробуй: загрузи фото и&nbsp;отключи wi-fi — всё продолжит работать.</p>
-      </div>
+    <details class="faq-item">
+      <summary class="faq-q">Where are my photos processed?</summary>
+      <p class="faq-a">Your browser processes photos locally. Files stay on your device.</p>
     </details>
 
-    <details>
-      <summary>Зачем нужен VPN?</summary>
-      <div class="details-body">
-        <p>При&nbsp;первом открытии часть кода подгружается по&nbsp;сети с&nbsp;внешних серверов — в&nbsp;некоторых регионах без&nbsp;VPN запрос может не&nbsp;пройти. Если загрузка зависла, включи VPN и обнови страницу. Сама обработка фото при&nbsp;этом остаётся полностью на&nbsp;твоём устройстве.</p>
-      </div>
+    <details class="faq-item">
+      <summary class="faq-q">Why might I need a VPN?</summary>
+      <p class="faq-a">The first visit requires downloading resources. Check your connection if the download fails.</p>
     </details>
 
-    <details>
-      <summary>Работает ли инструмент на&nbsp;телефоне?</summary>
-      <div class="details-body">
-        <p>Работает на&nbsp;iPhone и Android в&nbsp;Safari и Chrome. На&nbsp;экране меньше места — зону удаления удобнее двигать пальцем за&nbsp;середину, а не за&nbsp;углы. Большие фото (от&nbsp;20 МП) обрабатываются чуть дольше из-за&nbsp;ограничений памяти телефона.</p>
-      </div>
+    <details class="faq-item">
+      <summary class="faq-q">Does this work on mobile?</summary>
+      <p class="faq-a">Use Safari on iPhone or Chrome on Android. Large images may take longer.</p>
     </details>
 
-    <details>
-      <summary>Почему знак убрался не полностью?</summary>
-      <div class="details-body">
-        <p>Инструмент убирает белые и светлые пиксели. Если знак цветной или полупрозрачный — опусти ползунок «Чувствительность к&nbsp;белому» ниже 180. Если знак на&nbsp;светлом фоне — результат будет хуже: алгоритм не отличит знак от&nbsp;фона. В&nbsp;таких случаях лучше подойдёт Python-скрипт с&nbsp;ручной настройкой зоны.</p>
-      </div>
+    <details class="faq-item">
+      <summary class="faq-q">Why is part of the watermark still visible?</summary>
+      <p class="faq-a">The tool targets white and light pixels. Try lowering the threshold and narrowing the selected area to protect nearby details.</p>
     </details>
 
-    <details>
-      <summary>В&nbsp;чём разница между&nbsp;браузерной версией и Python-скриптом?</summary>
-      <div class="details-body">
-        <p>Браузер — быстрый старт без&nbsp;установки, подходит для&nbsp;одного-двух фото. Python-скрипт — для&nbsp;пакетной обработки: загружаешь папку с&nbsp;сотнями фото и он проходит по&nbsp;каждому с&nbsp;одними настройками. Скрипт также работает без&nbsp;интернета и VPN. <a href="#buy-python-script">Купить скрипт за&nbsp;100 ₽</a>.</p>
-      </div>
+    <details class="faq-item">
+      <summary class="faq-q">How does the Python script differ?</summary>
+      <p class="faq-a">The browser tool requires no installation. The script works with folders of photos on your computer. <a href="#buy-python-script">Buy script for ₽100</a>.</p>
     </details>
 
-    <details>
-      <summary>Какие форматы поддерживаются?</summary>
-      <div class="details-body">
-        <p>JPG, PNG, WEBP, BMP, GIF и HEIC (фото с&nbsp;iPhone). Скачанный файл сохраняется в&nbsp;том же формате, что и оригинал. GIF сохраняется как PNG — анимация не&nbsp;переносится. <a href="#browser-tool">Загрузи первое&nbsp;фото</a> и убедись сам — это займёт 10&nbsp;секунд.</p>
-      </div>
+    <details class="faq-item">
+      <summary class="faq-q">Which formats are supported?</summary>
+      <p class="faq-a">JPG, PNG, WebP, BMP, GIF and HEIC. Animated GIFs are saved as still images. <a href="#browser-tool">Upload a photo</a> to try it.</p>
     </details>
+    </div>
   </section>
 
   <!-- FOOTER -->
-  <footer class="tools-footer">
-    <span>© Trace Logo's — инструменты для файлов</span>
-    <span class="tools-footer-links">
-      <a href="/en/tools/">Все инструменты</a>
-      <a href="/en/">Главная</a>
-      <a href="/en/logos/">Логотипы</a>
-    </span>
-  </footer>
+  <!-- FOOTER:START -->
+<!-- RELATED_TOOLS:START -->
+<link rel="stylesheet" href="/tools/assets/related.css">
+<aside id="related-tools">
+<div class="related-tip"><h2>How can I remove white text without losing highlights?</h2><p>On your own photo, select each line separately to limit the background inside the selection. Raise the white threshold if highlights disappear. Compare the edges with the original before downloading.</p></div>
+<h2>Related tools</h2>
+<nav aria-label="Related tools"><a href="/en/tools/edit-image/"><small>Web</small><strong>Crop and flip a photo</strong><span class="rt-open">Open ↗</span><span class="rt-art" aria-hidden="true"><i>⌗</i><i>9:16</i></span></a>
+<a href="/en/tools/compress-webp/"><small>Web</small><strong>Convert JPG and PNG to WebP</strong><span class="rt-open">Open ↗</span><span class="rt-art" aria-hidden="true"><i>JPG</i><i>WebP</i></span></a></nav>
+</aside>
+<!-- RELATED_TOOLS:END -->
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-cols">
+      <div class="footer-col footer-about">
+        <a class="brand" href="/en/" aria-label="Trace Logo's" style="margin-bottom:14px">
+          <span class="brand-logo" aria-hidden="true">
+            <img src="/assets/brand/logo.svg" alt="" width="30" height="30">
+          </span>
+          <span class="brand-name">Trace Logo's</span>
+        </a>
+        <p data-i18n="footerAbout">Open library of logos and emoji. Free, no signup, open source</p>
+        <a class="footer-yandex-counter" href="https://webmaster.yandex.ru/siteinfo/?site=https://trace-logos.ru" aria-label="Yandex SQI" data-i18n-aria="footerYandexCounterAria">
+          <img width="88" height="31" alt="" src="https://yandex.ru/cycounter?https://trace-logos.ru&amp;theme=light&amp;lang=ru">
+        </a>
+      </div>
+
+      <div class="footer-col">
+        <h3 data-i18n="footerColCatalog">Catalog</h3>
+        <ul>
+          <li><a href="/en/logos/"><span data-i18n="footerAllLogos">All logos</span></a></li>
+          <li><a href="/en/emoji/"><span data-i18n="footerEmoji">Emoji</span></a></li>
+          <li><a href="/en/blog/"><span data-i18n="footerBlog">Blog</span></a></li>
+          <li><a href="/en/logos/ai/"><span data-i18n="footerAI">AI</span></a></li>
+          <li><a href="/en/logos/bank/"><span data-i18n="footerBanks">Banks</span></a></li>
+          <li><a href="/en/logos/market/"><span data-i18n="footerMarketplaces">Marketplaces</span></a></li>
+          <li><a href="/en/logos/social/"><span data-i18n="footerSocial">Social</span></a></li>
+          <li><a href="/en/logos/flag/"><span data-i18n="footerFlags">Flags</span></a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 data-i18n="footerColCollections">Collections</h3>
+        <ul>
+          <!-- COLLECTIONS:START -->
+          <li><a href="/en/collections/russian-banks/"><span data-i18n="footerColl_russian-banks">Bank logos</span></a></li>
+          <li><a href="/en/collections/neural-networks/"><span data-i18n="footerColl_neural-networks">AI logos</span></a></li>
+          <li><a href="/en/collections/marketplaces/"><span data-i18n="footerColl_marketplaces">Marketplace logos</span></a></li>
+          <li><a href="/en/collections/payment-systems/"><span data-i18n="footerColl_payment-systems">Payment systems</span></a></li>
+          <li><a href="/en/collections/messengers-social/"><span data-i18n="footerColl_messengers-social">Social &amp; messengers</span></a></li>
+          <li><a href="/en/collections/google-2026/"><span data-i18n="footerColl_google-2026">Google icons 2026</span></a></li>
+          <li><a href="/en/collections/delivery-taxi/"><span data-i18n="footerColl_delivery-taxi">Delivery &amp; taxi</span></a></li>
+          <li><a href="/en/collections/browsers/"><span data-i18n="footerColl_browsers">Browsers</span></a></li>
+          <li><a href="/en/collections/cloud-storage/"><span data-i18n="footerColl_cloud-storage">Cloud storage</span></a></li>
+          <li><a href="/en/collections/music-streaming/"><span data-i18n="footerColl_music-streaming">Music streaming</span></a></li>
+          <li><a href="/en/collections/video-streaming/"><span data-i18n="footerColl_video-streaming">Video streaming</span></a></li>
+          <li><a href="/en/collections/design-tools/"><span data-i18n="footerColl_design-tools">Design tools</span></a></li>
+          <li><a href="/en/collections/education/"><span data-i18n="footerColl_education">Education platforms</span></a></li>
+          <li><a href="/en/collections/health-fitness/"><span data-i18n="footerColl_health-fitness">Health &amp; fitness</span></a></li>
+          <li><a href="/en/collections/russian-tv-channels/"><span data-i18n="footerColl_russian-tv-channels">TV channel logos</span></a></li>
+          <!-- COLLECTIONS:END -->
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 data-i18n="footerColTools">Tools</h3>
+        <ul>
+          <li><a href="https://www.figma.com/community/plugin/1643124536537861799/trace-logos" target="_blank" rel="noopener"><span data-i18n="footerFigmaPlugin">Figma plugin</span></a></li>
+          <!-- TOOLS:START -->
+          <li><a href="/en/tools/compress-webp/"><span data-i18n="footerTool_compress-webp">Compress image</span></a></li>
+          <li><a href="/en/tools/watermark/"><span data-i18n="footerTool_watermark">Remove watermark</span></a></li>
+          <li><a href="/en/tools/merge-pdf/"><span data-i18n="footerTool_merge-pdf">Merge PDF</span></a></li>
+          <li><a href="/en/tools/edit-image/"><span data-i18n="footerTool_edit-image">Crop &amp; rotate photo</span></a></li>
+          <li><a href="/en/tools/ios-call-screen/"><span data-i18n="footerTool_ios-call-screen">iOS call screen</span></a></li>
+          <li><a href="/en/tools/typograph/"><span data-i18n="footerTool_typograph">Online typographer</span></a></li>
+          <li><a href="/en/tools/optimize-svg/"><span data-i18n="footerTool_optimize-svg">Optimize SVG</span></a></li>
+          <!-- TOOLS:END -->
+          <li><a href="/en/tools/extensions/reviews-exporter/"><span data-i18n="footerToolReviewsExporter">Reviews Exporter</span></a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3 data-i18n="footerColDevelopers">For developers</h3>
+        <ul>
+          <li><a class="mcp-nav-link" href="/en/mcp/">MCP<span class="mcp-nav-dot" aria-hidden="true"></span></a></li>
+          <li><a href="/en/developers/"><span data-i18n="footerDevelopersPage">For developers</span></a></li>
+          <li><a href="/logos.json">API · logos.json</a></li>
+          <li><a href="/emoji.json">API · emoji.json</a></li>
+          <li><a href="/llms.txt">llms.txt</a></li>
+          <li><a href="https://github.com/arturablyazov5-glitch/trace-logos" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="https://status.trace-logos.ru" target="_blank" rel="noopener"><span data-i18n="footerServiceStatus">Service status</span></a></li>
+          <li><a class="footer-telegram" href="https://t.me/mansurov_rafael" target="_blank" rel="noopener"><img src="/assets/logos/svgs/telegram.svg" alt="" width="14" height="14" loading="lazy">@mansurov_rafael</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>Trace Logo's Beta · <span data-i18n="footerCopyrightShort">Images may be protected by their owners' copyright.</span></span>
+      <span class="footer-bottom-links">
+        <a href="/en/sitemap/"><span data-i18n="footerSitemap">Sitemap</span></a>
+        <a href="/en/partnership/"><span data-i18n="footerPartnership">Partnership</span></a>
+        <a href="/en/terms/"><span data-i18n="footerTerms">Terms of use</span></a>
+        <a href="/en/consent/"><span data-i18n="footerConsent">Data processing</span></a>
+        <a href="https://github.com/arturablyazov5-glitch/trace-logos" target="_blank" rel="noopener"><span data-i18n="footerOpenSource">Open source</span></a>
+      </span>
+    </div>
+  </div>
+</footer>
+<!-- FOOTER:END -->
 
 </div>
 
@@ -472,14 +565,14 @@
   }
   function startOpenCvProgressAnimation() {
     if (cvProgressTimer) return;
-    setOpenCvProgress(2, 'Загрузка модели…');
+    setOpenCvProgress(2, "Loading model…");
     cvProgressTimer = setInterval(() => {
       const elapsed = Date.now() - cvLoadStartedAt;
       const t = Math.min(1, elapsed / CV_MIN_LOADING_MS);
       // Мягкое ускорение в начале и замедление к финалу.
       const eased = 1 - Math.pow(1 - t, 3);
       const progress = 2 + eased * 94; // до 96% без резких скачков
-      setOpenCvProgress(progress, t > 0.72 ? 'Почти готово…' : 'Загрузка модели…');
+      setOpenCvProgress(progress, t > 0.72 ? "Almost ready…" : "Loading model…");
       if (t >= 1) {
         clearInterval(cvProgressTimer);
         cvProgressTimer = null;
@@ -501,7 +594,7 @@
       cvProgressTimer = null;
     }
     cvReady = true;
-    setOpenCvProgress(100, 'Модель готова');
+    setOpenCvProgress(100, "Model ready");
     const s = document.getElementById('cvStatus');
     if (s) {
       s.classList.remove('cv-status-failed');
@@ -554,7 +647,7 @@
         const s = document.getElementById('cvStatus');
         if (s) {
           s.className = 'cv-status cv-status-failed';
-          s.innerHTML = '<p>Не удалось загрузить обработку фото. Проверь интернет; иногда мешают VPN или блокировка рекламы. Попробуй другой браузер.</p><button type="button" class="btn btn-primary" id="cvRetryBtn">Повторить</button>';
+          s.innerHTML = "<p>Could not load the image processor. Check your connection.</p><button type=\"button\" class=\"btn btn-primary\" id=\"cvRetryBtn\">Retry</button>";
           const rb = document.getElementById('cvRetryBtn');
           if (rb) rb.addEventListener('click', () => location.reload());
         }
@@ -634,7 +727,7 @@
   const resetBtnEl = document.getElementById('resetBtn');
   if (resetBtnEl) resetBtnEl.textContent = labelOf('resetBtn', resetBtnEl.textContent);
   const downloadBtnEl = document.getElementById('downloadBtn');
-  if (downloadBtnEl) downloadBtnEl.lastChild.nodeValue = ` ${labelOf('downloadBtn', 'Скачать')}`;
+  if (downloadBtnEl) downloadBtnEl.lastChild.nodeValue = ` ${labelOf('downloadBtn', "Download")}`;
 
 
   function updateSkipButtonVisibility() {
@@ -775,7 +868,7 @@
             out.push(new File([blob], name, { type: 'image/jpeg' }));
           });
         } catch (err) {
-          showUploadNotice('Этот снимок в\u00a0HEIC не открылся. Сохрани как JPEG в\u00a0«Фото» или выбери другой файл.');
+          showUploadNotice("Cannot open this HEIC photo. Save as JPEG.");
         }
       } else {
         out.push(file);
@@ -825,31 +918,31 @@
     if (!input.files.length) return;
     if (!cvReady) {
       input.value = '';
-      showUploadNotice('Подожди, пока загрузится модель.');
+      showUploadNotice("Wait for the model to load.");
       return;
     }
     clearUploadNotice();
     const selected = Array.from(input.files).filter(isSupportedImage);
     if (!selected.length) {
       input.value = '';
-      showUploadNotice('Такой файл здесь не поддерживается. Нужно обычное фото (JPEG, PNG и т.п.).');
+      showUploadNotice("Unsupported file. Choose an image.");
       return;
     }
     if (selected.some(isHeicLike)) {
-      showUploadNotice('Открываем снимок с\u00a0iPhone (HEIC)… Первый раз чуть дольше, нужен интернет.', 'info');
+      showUploadNotice("Opening iPhone photo (HEIC)… The first load takes longer.", 'info');
     }
     try {
       const prepared = await prepareImageFiles(selected);
       if (!prepared.length) {
         input.value = '';
-        showUploadNotice('Ни один файл не удалось открыть.');
+        showUploadNotice("No files could be opened.");
         return;
       }
       clearUploadNotice();
       loadFiles(prepared);
     } catch (err) {
       input.value = '';
-      showUploadNotice('Не удалось открыть HEIC. Проверь интернет или сохрани снимок как JPEG в\u00a0«Фото».');
+      showUploadNotice("Cannot open HEIC. Check your connection or save as JPEG.");
     } finally {
       input.value = '';
     }
@@ -864,28 +957,28 @@
     e.preventDefault();
     uploadZone.classList.remove('dragover');
     if (!cvReady) {
-      showUploadNotice('Подожди, пока загрузится модель.');
+      showUploadNotice("Wait for the model to load.");
       return;
     }
     clearUploadNotice();
     const f = Array.from(e.dataTransfer.files).filter(isSupportedImage);
     if (!f.length) {
-      showUploadNotice('Не нашел подходящих файлов в\u00a0выбранном наборе. Нужны JPG, PNG, WEBP, BMP, GIF или HEIC.');
+      showUploadNotice("No supported images found.");
       return;
     }
     if (f.some(isHeicLike)) {
-      showUploadNotice('Открываем снимок с\u00a0iPhone (HEIC)… Первый раз чуть дольше, нужен интернет.', 'info');
+      showUploadNotice("Opening iPhone photo (HEIC)… The first load takes longer.", 'info');
     }
     try {
       const prepared = await prepareImageFiles(f);
       if (!prepared.length) {
-        showUploadNotice('Ни один файл не удалось открыть.');
+        showUploadNotice("No files could be opened.");
         return;
       }
       clearUploadNotice();
       loadFiles(prepared);
     } catch (err) {
-      showUploadNotice('Не удалось открыть HEIC. Проверь интернет или сохрани снимок как JPEG в\u00a0«Фото».');
+      showUploadNotice("Cannot open HEIC. Check your connection or save as JPEG.");
     }
   });
 
@@ -898,23 +991,23 @@
     if (fromClip.length) {
       e.preventDefault();
       if (!cvReady) {
-        showUploadNotice('Подожди, пока загрузится модель.');
+        showUploadNotice("Wait for the model to load.");
         return;
       }
       clearUploadNotice();
       if (fromClip.some(isHeicLike)) {
-        showUploadNotice('Открываем снимок с\u00a0iPhone (HEIC)… Первый раз чуть дольше, нужен интернет.', 'info');
+        showUploadNotice("Opening iPhone photo (HEIC)… The first load takes longer.", 'info');
       }
       try {
         const prepared = await prepareImageFiles(fromClip);
         if (!prepared.length) {
-          showUploadNotice('Ни один файл не удалось открыть.');
+          showUploadNotice("No files could be opened.");
           return;
         }
         clearUploadNotice();
         loadFiles(prepared);
       } catch (err) {
-        showUploadNotice('Не удалось открыть HEIC. Проверь интернет или сохрани снимок как JPEG в\u00a0«Фото».');
+        showUploadNotice("Cannot open HEIC. Check your connection or save as JPEG.");
       }
       return;
     }
@@ -961,7 +1054,7 @@
     };
     imgEl.onerror = () => {
       URL.revokeObjectURL(url);
-      showUploadNotice('Не удалось открыть файл. Попробуй другое фото.');
+      showUploadNotice("Could not open file. Try another photo.");
     };
     imgEl.src = url;
   }
@@ -1171,7 +1264,7 @@
 
         mask.delete(); rgba.delete();
       } catch(e) {
-        showUploadNotice('Не удалось обработать фото. Попробуй ещё раз.');
+        showUploadNotice("Could not process photo. Try again.");
       } finally {
         setRightPreviewLoading(false);
       }
@@ -1263,7 +1356,7 @@
 
         canvasToBlobSameFormat(dlCanvas, dlOpt, (blob, ext, flags) => {
           if (!blob || flags.fail) {
-            showUploadNotice('Не удалось сохранить. Попробуй другое фото или другой браузер.');
+            showUploadNotice("Cannot save. Try another image or browser.");
             finishBtn();
             mask.delete(); result.delete(); rgba.delete();
             return;
@@ -1283,16 +1376,16 @@
             editorWrap.style.display = 'none';
             uploadZone.style.display = 'flex';
             fileInput.value = '';
-            let msg = `Готово! Обработано файлов: ${files.length}. Можно загрузить новую партию.`;
-            if (flags.fallbackPng) msg += ' Один файл сохранён как PNG — так надёжнее выходит из\u00a0браузера.';
-            if (flags.gifAsPng) msg += ' Анимированный GIF сохранён как обычная картинка (PNG): движение не переносится.';
+            let msg = `Done! Files processed: ${files.length}. You can upload a new batch.`;
+            if (flags.fallbackPng) msg += " One file was saved as PNG for compatibility.";
+            if (flags.gifAsPng) msg += " Animated GIF saved as a still PNG.";
             showUploadNotice(msg, 'success');
           }
           finishBtn();
           mask.delete(); result.delete(); rgba.delete();
         });
       } catch(e) {
-        showUploadNotice('Не удалось скачать. Попробуй ещё раз.');
+        showUploadNotice("Download failed. Try again.");
         btn.disabled = false;
       }
     });
@@ -1307,13 +1400,13 @@
       editorWrap.style.display = 'none';
       uploadZone.style.display = 'flex';
       fileInput.value = '';
-      showUploadNotice('Готово: пачка закончилась (последнее фото пропущено). Можно загрузить новые файлы.', 'success');
+      showUploadNotice("Batch complete. Last photo skipped.", 'success');
     }
     const toolSection = document.getElementById('browser-tool');
     if (toolSection) toolSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   document.getElementById('resetBtn').addEventListener('click', () => {
-    if (!confirm('Все загруженные сейчас файлы исчезнут из\u00a0редактора. Продолжить?')) return;
+    if (!confirm("This will clear the editor. Continue?")) return;
     resetEditorState();
     editorWrap.style.display = 'none';
     uploadZone.style.display = 'flex';
@@ -1499,7 +1592,7 @@
     const s = document.getElementById('cvStatus');
     if (s) {
       s.className = 'cv-status cv-status-failed';
-      s.innerHTML = '<p>Не удалось загрузить обработку фото. Проверь интернет; иногда мешают VPN или блокировка рекламы. Попробуй другой браузер.</p><button type="button" class="btn btn-primary" id="cvRetryBtn">Повторить</button>';
+      s.innerHTML = "<p>Could not load the image processor. Check your connection.</p><button type=\"button\" class=\"btn btn-primary\" id=\"cvRetryBtn\">Retry</button>";
       const rb = document.getElementById('cvRetryBtn');
       if (rb) rb.addEventListener('click', () => loadOpenCvScript(true));
     }
@@ -1542,5 +1635,7 @@
   });
 </script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.462.0/dist/umd/lucide.min.js" integrity="sha384-8nT3SpButyvenpAdKYPJzXdSz3zidMGduMoaMvwjKnAWVv238n6P1mhveiJJQWrV" crossorigin="anonymous" defer onload="window.lucide&&window.lucide.createIcons()"></script>
+<script defer src="/tools/assets/catalog-back.js?v=20261216"></script>
+<script type="module" src="/js/pwyw.js?v=20261216"></script>
 </body>
 </html>

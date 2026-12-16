@@ -438,6 +438,8 @@ export const DICT = {
   'footerTool_merge-pdf':       'Merge PDF',
   'footerTool_edit-image':      'Crop & rotate photo',
   'footerTool_ios-call-screen': 'iOS call screen',
+  'footerTool_typograph':       'Online typographer',
+  'footerTool_optimize-svg':    'Optimize SVG',
   // TOOLS:END
 
   // Chrome extension (tools/extensions/reviews-exporter/), not a
@@ -620,6 +622,7 @@ export const DICT = {
 
   // ── Pay what you want: pre-download modal + /thanks/ page ──
   pwywEyebrow:      'Pay what you want',
+  pwywFixedText: "The file will be available once payment is confirmed.",
   pwywText:         'Take it for free — put 0 in and download. If the tool saves you time, put in any amount: it goes to development and hosting.',
   pwywPresetsAria:  'Quick amount',
   pwywAmountLabel:  'How much to pay',
@@ -636,6 +639,8 @@ export const DICT = {
   pwywErrorTooSmall:     'The fee would eat that. Put in more, or leave 0.',
   pwywErrorTooLarge:     'That amount is too large.',
   pwywErrorProduct:      'Product not found.',
+  pwywPriceChanged: "The price changed. Review the amount before paying.",
+  pwywErrorPaymentsUnavailable: "Payments are temporarily unavailable. Please try again later.",
   pwywErrorPaymentsOff:  'Payments are not wired up yet. You can take the file for free right now.',
   pwywErrorNetwork:      'The network is not responding. Try again.',
   pwywErrorGeneric:      'Something went wrong. Try again.',
@@ -647,9 +652,11 @@ export const DICT = {
   thanksTextFree:    'Grab the archive. You can support the project any time — the button is on the product page.',
   thanksTextPaid:    'Your support came through. The archive is below — the link lasts 15 minutes, reload the page for a fresh one.',
   thanksPending:     'Waiting for the payment provider to confirm. It usually takes a few seconds — this page refreshes itself.',
-  thanksFailed:      'The payment did not go through and nothing was charged. Try again, or take the file for free.',
+  thanksFailed: "The payment was not completed. Return to the product page to try again.",
   thanksExpired:     'This link has expired. Open the product page and hit Download again.',
   thanksUnknown:     'Order not found. Open the product page and hit Download again.',
+  thanksTelegram: "Get it in Telegram",
+  thanksTelegramError: "Could not open Telegram. Try again or download the file here.",
   thanksDownload:    'Download the archive',
   thanksBackLink:    'All tools',
   thanksPageTitle:   'Download — Trace Logo\'s',

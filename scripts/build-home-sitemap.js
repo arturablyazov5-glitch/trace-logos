@@ -170,6 +170,15 @@ function main() {
     collLinks = cols.map(c => ({ name: c.h1 || c.title, name_en: c.h1_en || c.title_en, href: `${REL}collections/${c.slug}/` }));
   } catch {}
 
+  const toolLinks = [
+    ...require('../tools.json').tools.map(t => ({
+      name: t.label, name_en: t.label_en, href: `${REL}tools/${t.slug}/`,
+    })),
+    ...require('../products.json').products.filter(p => p.page?.startsWith('/tools/')).map(p => ({
+      name: p.title, name_en: p.title_en, href: REL + p.page.slice(1),
+    })),
+  ];
+
   // Разделы — статические страницы (без отдельных статей блога)
   const sectionLinks = [
     { name: 'Главная', name_en: 'Home', href: REL },
@@ -196,6 +205,7 @@ function main() {
       group(logosTitle, `${REL}logos/`, localized(logoLinks)),
       group(emojiTitle, `${REL}emoji/`, localized(emojiLinks)),
       group(collectionsTitle, null, localized(collLinks)),
+      group(lang === 'ru' ? 'Инструменты' : 'Tools', `${REL}tools/`, localized(toolLinks)),
       group(sectionsTitle, null, localized(sectionLinks)),
     ].join('\n');
     const html = TEMPLATE.replace(/\{\{(\w+)\}\}/g, (_, k) => {

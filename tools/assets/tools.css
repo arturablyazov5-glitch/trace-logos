@@ -2011,14 +2011,14 @@ input[type="range"]:hover::-webkit-slider-thumb {
 }
 
 /* ── DETAILS ── */
-details {
+details:not(.faq-item) {
   border: 1px solid var(--border2);
   border-radius: 8px;
   overflow: hidden;
   background: var(--surface);
 }
 
-details summary {
+details:not(.faq-item) summary {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -2035,9 +2035,9 @@ details summary {
   transition: background 0.15s;
 }
 
-details summary::-webkit-details-marker { display: none; }
+details:not(.faq-item) summary::-webkit-details-marker { display: none; }
 
-details summary:hover {
+details:not(.faq-item) summary:hover {
   background: rgba(138, 107, 255,0.05);
 }
 
@@ -2068,7 +2068,7 @@ details[open] .details-chevron {
   transform: rotate(90deg);
 }
 
-details summary::after {
+details:not(.faq-item) summary::after {
   content: '';
   flex: 1;
   height: 1px;
@@ -2118,60 +2118,6 @@ details[open] .details-body {
 }
 
 .details-section p:last-child {
-  margin-bottom: 0;
-}
-
-/* ── FAQ DETAILS ── */
-.faq-section details {
-  border-radius: 12px;
-}
-
-.faq-section details + details {
-  margin-top: 8px;
-}
-
-.faq-section details summary {
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--text);
-  padding: 14px 16px;
-  gap: 12px;
-  justify-content: space-between;
-}
-
-.faq-section details summary::before {
-  display: none;
-}
-
-.faq-section details summary::after {
-  content: '+';
-  display: block;
-  flex: 0 0 auto;
-  width: auto;
-  height: auto;
-  background: none;
-  font-size: 18px;
-  line-height: 1;
-  color: var(--text-mid);
-  transition: transform 0.15s;
-}
-
-.faq-section details[open] summary::after {
-  transform: rotate(45deg);
-}
-
-.faq-section .details-body {
-  padding: 0 16px 14px;
-  border-top: none;
-  gap: 10px;
-}
-
-.faq-section .details-body p {
-  font-size: 13px;
-  line-height: 1.65;
-  color: var(--text-mid);
   margin-bottom: 0;
 }
 

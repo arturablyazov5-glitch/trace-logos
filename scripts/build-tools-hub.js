@@ -24,7 +24,7 @@ function build(html, lang = 'ru') {
       const description = card.match(/<(?:p|div) class="(?:ext-desc|ff-desc|tool-desc)">([\s\S]*?)<\/(?:p|div)>/)?.[1];
       if (!name || !description || !card.includes(`id="${id}"`)) throw new Error(`Incomplete tool card: ${id}`);
       const href = card.match(/^\s*<a\b[^>]*href="([^"]+)"/)?.[1]
-        || card.match(/<a class="ext-btn" href="((?:extensions|figma-plugins)\/[^"]+)"/)?.[1]
+        || card.match(/<a class="ext-btn" href="((?:\/en\/tools\/)?(?:extensions|figma-plugins)\/[^"]+)"/)?.[1]
         || card.match(/href="(https:\/\/www\.figma\.com\/community\/plugin\/[^\"]+)"/)?.[1]
         || `#${id}`;
       const item = {
@@ -45,7 +45,7 @@ function build(html, lang = 'ru') {
   if (!tools.length || new Set(tools.map(t => t.item['@id'])).size !== tools.length) throw new Error('Empty or duplicate tools');
   const faq = [...html.matchAll(/<details class="faq-item">\s*<summary class="faq-q">([\s\S]*?)<\/summary>\s*<p class="faq-a">([\s\S]*?)<\/p>\s*<\/details>/g)]
     .map(([, q, a]) => ({ '@type': 'Question', name: text(q), acceptedAnswer: { '@type': 'Answer', text: text(a) } }));
-  const date = html.match(/<time datetime="(\d{4}-\d{2}-\d{2})">/)?.[1];
+  const date = html.match(/data-reviewed="(\d{4}-\d{2}-\d{2})"/)?.[1];
   if (!date || !faq.length) throw new Error('Missing content review date or FAQ');
   const graph = {
     '@context': 'https://schema.org', '@graph': [

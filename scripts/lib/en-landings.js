@@ -30,6 +30,8 @@ const LANDINGS = [
   'tools/extensions/tilda-helper/index.html',
   'tools/extensions/taptop-helper/index.html',
   'tools/extensions/trace-typograf/index.html',
+  'tools/figma-plugins/trace-logos/index.html',
+  'tools/figma-plugins/plates-to-component/index.html',
   'tools/figma-plugins/typograf/index.html',
   'tools/figma-plugins/photo-editor/index.html',
   'tools/figma-plugins/clean-layers/index.html',

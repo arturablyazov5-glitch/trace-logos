@@ -76,6 +76,7 @@ const PAIRS = [
   [`>Популярные логотипы</h2>`, `>Popular logos</h2>`],
   [`>Самые востребованные бренды каталога</div>`, `>The most in-demand brands in the catalog</div>`],
   [`>Все логотипы →</a>`, `>All logos →</a>`],
+  [`>Все инструменты →</a>`, `>All tools →</a>`],
 
   // ── Section: Categories ─────────────────────────────────────────────────
   // Tile names are NOT hardcoded here — see loadCategoryPairs() below,

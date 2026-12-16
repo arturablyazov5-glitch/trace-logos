@@ -10,8 +10,8 @@
  *   logos.json                  — built logo list (name, url, svgUrl/pngUrl)
  *   templates/collection-page.html
  *
- * Each collection picks logos from logos.json whose name matches any `match`
- * substring (case-insensitive). JSON-LD: BreadcrumbList + CollectionPage + ItemList + FAQPage.
+ * Collections use explicit `logos` slugs when provided, otherwise names matching
+ * a `match` substring (case-insensitive). JSON-LD: BreadcrumbList + CollectionPage + ItemList + FAQPage.
  *
  * Run AFTER build-api-json.js (needs a fresh logos.json).
  *
@@ -39,7 +39,17 @@ function esc(str) {
 const relPath = u => (u || '').replace(BASE_URL + '/', '');
 const norm = s => (s || '').toLowerCase().replace(/ё/g, 'е');
 
-function pickLogos(logos, matches, excludedSlugs = []) {
+function pickLogos(logos, matches = [], excludedSlugs = [], selectedSlugs) {
+  if (selectedSlugs) {
+    const bySlug = new Map(logos.map(l => [String(l.url || '').replace(/^.*\/logos\//, '').replace(/\/+$/, ''), l]));
+    return selectedSlugs.map(slug => {
+      const logo = bySlug.get(slug);
+      if (!logo || !(logo.svgUrl || logo.pngUrl) || (logo.svgUrl || logo.pngUrl).includes('placeholder')) {
+        throw new Error(`Collection logo not found or unavailable: ${slug}`);
+      }
+      return logo;
+    });
+  }
   const wants = matches.map(norm);
   const excluded = new Set(excludedSlugs);
   const seen = new Set();
@@ -211,7 +221,7 @@ function main() {
   let written = 0;
 
   for (const col of collections) {
-    const items = pickLogos(logos, col.match, col.exclude);
+    const items = pickLogos(logos, col.match, col.exclude, col.logos);
     const fullUrlRu = `${BASE_URL}/collections/${col.slug}/`;
     const fullUrlEn = `${BASE_URL}/en/collections/${col.slug}/`;
 

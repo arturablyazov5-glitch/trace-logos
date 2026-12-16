@@ -24,6 +24,7 @@ const fs   = require('fs');
 const path = require('path');
 const { loadDict, transformToEn } = require('./lib/en-transform');
 const { translateHome } = require('./lib/home-i18n');
+const { englishUtility } = require('./lib/localized-collections-tools');
 const { translateToolsHub } = require('./lib/tools-hub-i18n');
 const { build: buildToolsHub } = require('./build-tools-hub');
 const { PAIR_DIR_NAME, pairFileFor } = require('./lib/en-landings');
@@ -112,7 +113,7 @@ function findHtmlFiles(dir, rel = '') {
     // RU→EN string map before the generic chrome/bake pass.
     const base      = relPath === 'index.html' ? translateHome(html)
       : relPath === 'tools/index.html' ? translateToolsHub(html) : html;
-    let processed = transformToEn(base, relPath, EN);
+    let processed = englishUtility(transformToEn(base, relPath, EN), '/' + relPath.replace(/index\.html$/, ''));
     if (relPath === 'tools/index.html') processed = buildToolsHub(processed, 'en');
 
     if (DRY_RUN || pair) console.log(`→ en/${relPath}${pair ? ' (EN-пара)' : ''}`);

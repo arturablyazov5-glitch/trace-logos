@@ -423,6 +423,8 @@ export const DICT = {
   'footerTool_watermark':       "Quitar marca de agua",
   'footerTool_merge-pdf':       "Combinar PDF",
   'footerTool_edit-image':      "Recortar y girar fotos",
+  'footerTool_typograph': 'Tipógrafo en línea',
+  'footerTool_optimize-svg': 'Optimizar SVG',
   'footerTool_ios-call-screen': "Pantalla de llamada de iOS",
   // TOOLS:END
 
@@ -606,6 +608,7 @@ export const DICT = {
 
   // ── Pay what you want: pre-download modal + /thanks/ page ──
   pwywEyebrow:      "Paga lo que quieras",
+  pwywFixedText: "El archivo estará disponible cuando se confirme el pago.",
   pwywText:         "Escribe 0 para descargar gratis. Si la herramienta te ahorra tiempo, puedes elegir cuánto aportar para cubrir el desarrollo y el alojamiento.",
   pwywPresetsAria:  "Importes sugeridos",
   pwywAmountLabel:  "Importe del aporte",
@@ -622,6 +625,8 @@ export const DICT = {
   pwywErrorTooSmall:     "La comisión consumiría ese importe. Introduce una cantidad mayor o deja el importe en 0.",
   pwywErrorTooLarge:     "El importe supera el máximo permitido.",
   pwywErrorProduct:      "No se encontró el producto.",
+  pwywPriceChanged: "El precio cambió. Revisa el importe antes de pagar.",
+  pwywErrorPaymentsUnavailable: "El pago no está disponible en este momento. Inténtalo más tarde.",
   pwywErrorPaymentsOff:  "Los pagos aún no están disponibles. Puedes descargar el archivo gratis.",
   pwywErrorNetwork:      "La red no responde. Inténtalo de nuevo.",
   pwywErrorGeneric:      "Ha ocurrido un error. Inténtalo de nuevo.",
@@ -633,9 +638,11 @@ export const DICT = {
   thanksTextFree:    "Descarga el archivo comprimido. Puedes apoyar el proyecto en cualquier momento con el botón de la página del producto.",
   thanksTextPaid:    "Hemos recibido tu aporte. Puedes descargar el archivo aquí abajo. El enlace dura 15 minutos. Recarga la página para generar otro.",
   thanksPending:     "Estamos esperando la confirmación del proveedor de pagos. Suele tardar unos segundos. La página se actualizará sola.",
-  thanksFailed:      "No se completó el pago ni se realizó ningún cargo. Inténtalo de nuevo o descarga el archivo gratis.",
+  thanksFailed: "El pago no se completó. Vuelve a la página del producto para intentarlo de nuevo.",
   thanksExpired:     "El enlace ha caducado. Abre la página del producto y pulsa Descargar de nuevo.",
   thanksUnknown:     "No se encontró el pedido. Abre la página del producto y pulsa Descargar de nuevo.",
+  thanksTelegram: "Recibir en Telegram",
+  thanksTelegramError: "No se pudo abrir Telegram. Inténtalo otra vez o descarga el archivo aquí.",
   thanksDownload:    "Descargar el archivo comprimido",
   thanksBackLink:    "Todas las herramientas",
   thanksPageTitle:   "Descarga — Trace Logo’s",

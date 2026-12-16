@@ -11,7 +11,9 @@ const { tools } = require('../../tools.json');
 const TOOL_ASSETS = [
   'button-labels.js', 'context-menu-demo-data.js', 'context-menu-demo.js',
   'instructions.js', 'paywall-component.js', 'utils.js',
-  ...LANDINGS.map(({ slug }) => `lp-${slug}.js`),
+  // Static plugin guides have no client-side demo to translate.
+  ...LANDINGS.filter(({ slug }) => !['trace-logos', 'plates-to-component'].includes(slug))
+    .map(({ slug }) => `lp-${slug}.js`),
 ];
 const TOOL_ASSET_PATH = /^\/tools\/assets\/([^/?]+)(?:\?[^"]*)?$/;
 
@@ -106,6 +108,12 @@ function rewriteScript(code, translate, includeEnglish = false, iosPreview = fal
   // The iOS utility exports a mock-up in the language selected by the user.
   // Localize its controls, keeping the screenshot's RU and EN labels intact.
   const previewRanges = iosPreview ? [...code.matchAll(/const (?:ACTIVE_LABELS|LANGS) = \{[\s\S]*?^  \};/gm)] : [];
+  // This function already selects its copy at runtime from document.lang.
+  // Keep the language table intact while translating other instruction labels.
+  const multilingualRanges = [...code.matchAll(/^  function ensureFaqLastQuestion\(\) \{[\s\S]*?^  \}/gm)];
+  if (code.includes('Legacy downloads use the shared checkout.')) {
+    multilingualRanges.push(...code.matchAll(/^  const copy = \{[\s\S]*?^  \};/gm));
+  }
   let previous;
   let token = scanner.getToken();
   while (token.type.label !== 'eof') {
@@ -115,7 +123,8 @@ function rewriteScript(code, translate, includeEnglish = false, iosPreview = fal
       const key = next.type.label === ':' && (previous?.type.label === '{' || previous?.type.label === ',');
       const control = /^(?:use (?:strict|asm)$|\([\w-]+:)/.test(text ?? '');
       const displayEnglish = includeEnglish && !control && /(?:[A-Z][a-z]+ |\s[A-Za-z]{2,}|…)/u.test(text ?? '');
-      const previewLabel = previewRanges.some(match => token.start >= match.index && token.end <= match.index + match[0].length);
+      const previewLabel = [...previewRanges, ...multilingualRanges]
+        .some(match => token.start >= match.index && token.end <= match.index + match[0].length);
       if (typeof text === 'string' && !previewLabel && (displayEnglish || /\p{Script=Cyrillic}/u.test(text))
         && !key && !/^[#./][^\s]*$/.test(text)) {
         const attributeOrMarkup = /<\/?[a-zA-Z][^>]*>/.test(text);
@@ -271,7 +280,7 @@ function localizeToolHeading(html, url, localeCode) {
     open + content.replace(HTML_TOKEN, token => {
       if (token.startsWith('<') || !token.trim()) return token;
       const leading = token.match(/^\s*/)[0];
-      const trailing = token.match(/\s*$/)[0];
+      const trailing = /&nbsp;$/.test(token) ? ' ' : token.match(/\s*$/)[0];
       return leading + escHtml(segments[index++] ?? token.trim()) + trailing;
     }) + close);
   if (index !== segments.length) throw new Error(`Unexpected heading structure in ${url}`);
@@ -297,4 +306,17 @@ function localizedSectionAssets(localeCode) {
   }));
 }
 
-module.exports = { sectionPaths, localizeSectionPage, localizedSectionAssets, collectSectionPhrases, collectSectionAssetPhrases };
+const utilityPaths = new Set(tools.map(({ slug }) => `/tools/${slug}/`));
+function englishUtility(html, url) {
+  if (!utilityPaths.has(url)) return html;
+  const phrases = localizedCopy('en');
+  const result = transformSection(html, url, 'en', key => phrases[key]);
+  if (url !== '/tools/ios-call-screen/') return result;
+  return result.replace('toggle-btn active" data-lang="ru"', 'toggle-btn" data-lang="ru"')
+    .replace('toggle-btn" data-lang="en"', 'toggle-btn active" data-lang="en"')
+    .replace("renderActiveActions('ru')", "renderActiveActions('en')")
+    .replace('id="l-msg">Сообщение', 'id="l-msg">Message')
+    .replace('id="l-rmnd">Напомнить', 'id="l-rmnd">Remind Me');
+}
+
+module.exports = { utilityPaths, englishUtility, sectionPaths, localizeSectionPage, localizedSectionAssets, collectSectionPhrases, collectSectionAssetPhrases };

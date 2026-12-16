@@ -1,213 +1,94 @@
-/**
- * 1) Оверлей «замок + кнопка оплаты»: <div data-paywall data-paywall-config="KEY" …></div>
- * 2) Кнопки «Копировать» + основная в тулбаре code-block:
- *    <div class="code-toolbar-right" data-paywall-toolbar …></div>
- * 3) Заглушка вместо «кода» под paywall (Windows install, macOS .workflow и т.п.):
- *    <pre class="preview-readonly paywall-decoy-pre" data-paywall-decoy-pre
- *         data-paywall-decoy-config="KEY"></pre>
- *    KEY — то же поле APP_CONFIG, что у соседнего data-paywall (ссылка в тексте ведёт туда).
- * Остальное: «Копировать» в тулбаре тоже открывает URL из APP_CONFIG.
- *
- * Иконки — Lucide (<i data-lucide>), как на остальных страницах. Скрипт грузится
- * с defer и на onload вызывает createIcons(); до этого в DOM лежат плейсхолдеры <i>.
- */
-(function (global) {
+/* Legacy downloads use the shared checkout. Inactive products remain unavailable. */
+(function () {
   'use strict';
 
-  var DEFAULT_LABEL = "Comprar por 100 ₽";
-
-  var LUCIDE_TOOLBAR_ICON_STYLE = 'width:13px;height:13px;stroke-width:2';
-
-  function lucideIcon(name, style, className) {
-    var i = document.createElement('i');
-    i.setAttribute('data-lucide', name);
-    i.setAttribute('aria-hidden', 'true');
-    if (style) i.setAttribute('style', style);
-    if (className) i.className = className;
-    return i;
-  }
-
-  function paintPaywallLucideIcons() {
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
-    }
-  }
-
-  /** Общий текст под размытием вместо фейкового превью скрипта / workflow; ссылка в конце из APP_CONFIG. */
   var PAYWALL_DECOY_STORY_BEFORE_LINK =
     "Este é um exemplo da interface. Você pode obter o script pelo botão acima.\n\n" +
     "O script processa fotos localmente. Você pode adaptar o código e continuar a usá-lo offline. Ele custa 100 rublos.\n\n" +
     "Agradecemos pelo apoio. ";
 
-  function safeId(raw) {
-    if (!raw) return '';
-    var s = String(raw).trim();
-    if (!/^[a-zA-Z][\w-]*$/.test(s)) return '';
-    return s;
+  const copy = {
+    ru: ['Купить за', 'Пока недоступно', 'Копировать', 'Скачать'],
+    en: ['Buy for', 'Unavailable for now', 'Copy', 'Download'],
+    es: ['Comprar por', 'No disponible por ahora', 'Copiar', 'Descargar'],
+    'pt-br': ['Comprar por', 'Indisponível no momento', 'Copiar', 'Baixar'],
+  };
+  const labels = copy[document.documentElement.lang.toLowerCase()] || copy.ru;
+  const registry = fetch('/products.json').then(r => {
+    if (!r.ok) throw Error('Product registry unavailable');
+    return r.json();
+  }).catch(() => ({ products: [] }));
+
+  function icon(name) {
+    const i = document.createElement('i');
+    i.dataset.lucide = name;
+    i.setAttribute('aria-hidden', 'true');
+    i.style.cssText = 'width:13px;height:13px;stroke-width:2';
+    return i;
   }
 
-  function openPaywallUrl(url) {
-    var win = window.open(url, '_blank', 'noopener,noreferrer');
-    if (win) win.opener = null;
+  function productFor(key, data) {
+    const id = typeof APP_CONFIG !== 'undefined' && APP_CONFIG.LEGACY_PRODUCTS?.[key];
+    return data.products?.find(p => p.id === id && p.active !== false
+      && Number.isFinite(p.fixedAmount) && p.fixedAmount > 0);
   }
 
-  function initPaywallDecoyPres() {
-    if (typeof APP_CONFIG === 'undefined') return;
+  function checkoutButton(product, className, label, iconName) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = className;
+    if (product) button.dataset.pwyw = product.id;
+    else button.disabled = true;
+    if (iconName) button.append(icon(iconName));
+    button.append(document.createTextNode(product ? label || `${labels[0]} ${product.fixedAmount} ₽` : labels[1]));
+    return button;
+  }
 
-    var nodes = document.querySelectorAll('pre[data-paywall-decoy-pre]:not([data-paywall-decoy-done])');
-    for (var i = 0; i < nodes.length; i++) {
-      var el = nodes[i];
-      var key = el.getAttribute('data-paywall-decoy-config');
-      if (!key || !Object.prototype.hasOwnProperty.call(APP_CONFIG, key)) continue;
-      var url = APP_CONFIG[key];
-      if (typeof url !== 'string' || !url) continue;
-
-      el.setAttribute('data-paywall-decoy-done', '1');
+  function initPaywallDecoyPres(data) {
+    document.querySelectorAll('pre[data-paywall-decoy-pre]:not([data-paywall-decoy-done])').forEach(el => {
+      const product = productFor(el.dataset.paywallDecoyConfig, data);
+      el.dataset.paywallDecoyDone = '1';
       el.setAttribute('aria-hidden', 'true');
-      el.textContent = '';
-
-      el.appendChild(document.createTextNode(PAYWALL_DECOY_STORY_BEFORE_LINK));
-
-      var a = document.createElement('a');
-      a.href = url;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.className = 'paywall-decoy-cta';
-      a.textContent = "Comprar o script por 100 ₽";
-      el.appendChild(a);
-
-      el.appendChild(document.createTextNode('.'));
-    }
+      el.textContent = PAYWALL_DECOY_STORY_BEFORE_LINK;
+    });
   }
 
-  function initPaywallToolbars() {
-    if (typeof APP_CONFIG === 'undefined') return;
-
-    var nodes = document.querySelectorAll('[data-paywall-toolbar]:not([data-paywall-toolbar-done])');
-    for (let i = 0; i < nodes.length; i++) {
-      let el = nodes[i];
-      let key = el.getAttribute('data-paywall-config');
-      if (!key || !Object.prototype.hasOwnProperty.call(APP_CONFIG, key)) continue;
-      let url = APP_CONFIG[key];
-      if (typeof url !== 'string' || !url) continue;
-
-      var mode = (el.getAttribute('data-paywall-primary') || 'disabled').trim().toLowerCase();
-      if (mode !== 'disabled' && mode !== 'open' && mode !== 'link') mode = 'disabled';
-
-      var primaryLabel = el.getAttribute('data-paywall-primary-label');
-      if (primaryLabel == null || primaryLabel === '') {
-        primaryLabel = mode === 'open' ? "Baixar" : "Baixar .workflow";
-      }
-
-      el.setAttribute('data-paywall-toolbar-done', '1');
-      el.textContent = '';
-
-      var copyBtn = document.createElement('button');
-      copyBtn.type = 'button';
-      copyBtn.className = 'btn btn-ghost';
-      copyBtn.setAttribute('aria-label', "Copiar");
-      copyBtn.appendChild(lucideIcon('copy', LUCIDE_TOOLBAR_ICON_STYLE));
-      copyBtn.appendChild(document.createTextNode(" Copiar"));
-      copyBtn.addEventListener('click', function () {
-        openPaywallUrl(url);
-      });
-      el.appendChild(copyBtn);
-
-      var primaryEl;
-      if (mode === 'disabled') {
-        primaryEl = document.createElement('a');
-        primaryEl.className = 'btn btn-primary';
-        primaryEl.href = '#';
-        primaryEl.setAttribute('aria-disabled', 'true');
-        primaryEl.appendChild(lucideIcon('download', LUCIDE_TOOLBAR_ICON_STYLE));
-        primaryEl.appendChild(document.createTextNode(' ' + primaryLabel));
-        primaryEl.addEventListener('click', function (e) {
-          e.preventDefault();
-          return false;
-        });
-      } else if (mode === 'open') {
-        primaryEl = document.createElement('button');
-        primaryEl.type = 'button';
-        primaryEl.className = 'btn btn-primary';
-        primaryEl.appendChild(lucideIcon('download', LUCIDE_TOOLBAR_ICON_STYLE));
-        primaryEl.appendChild(document.createTextNode(' ' + primaryLabel));
-        primaryEl.addEventListener('click', function () {
-          openPaywallUrl(url);
-        });
-      } else {
-        primaryEl = document.createElement('a');
-        primaryEl.className = 'btn btn-primary';
-        primaryEl.href = url;
-        primaryEl.target = '_blank';
-        primaryEl.rel = 'noopener noreferrer';
-        primaryEl.appendChild(lucideIcon('download', LUCIDE_TOOLBAR_ICON_STYLE));
-        primaryEl.appendChild(document.createTextNode(' ' + primaryLabel));
-        var pid = safeId(el.getAttribute('data-paywall-primary-id'));
-        if (pid) primaryEl.id = pid;
-      }
-      el.appendChild(primaryEl);
-    }
+  function initPaywallToolbars(data) {
+    document.querySelectorAll('[data-paywall-toolbar]:not([data-paywall-toolbar-done])').forEach(el => {
+      const product = productFor(el.dataset.paywallConfig, data);
+      el.dataset.paywallToolbarDone = '1';
+      el.replaceChildren();
+      el.append(checkoutButton(product, 'btn btn-ghost', labels[2], 'copy'));
+      const primary = checkoutButton(product, 'btn btn-primary', labels[3], 'download');
+      if (el.dataset.paywallPrimary === 'disabled') primary.disabled = true;
+      el.append(primary);
+    });
   }
 
-  function initPaywallBlocks() {
-    if (typeof APP_CONFIG === 'undefined') return;
-
-    var nodes = document.querySelectorAll('[data-paywall]:not([data-paywall-rendered])');
-    for (var i = 0; i < nodes.length; i++) {
-      var el = nodes[i];
-      var key = el.getAttribute('data-paywall-config');
-      if (!key || !Object.prototype.hasOwnProperty.call(APP_CONFIG, key)) continue;
-      var url = APP_CONFIG[key];
-      if (typeof url !== 'string' || !url) continue;
-
-      var sectionId = safeId(el.getAttribute('data-paywall-section-id'));
-      var ctaId = safeId(el.getAttribute('data-paywall-cta-id'));
-      var labelAttr = el.getAttribute('data-paywall-label');
-      var label = labelAttr != null && labelAttr !== '' ? labelAttr : DEFAULT_LABEL;
-
-      el.setAttribute('data-paywall-rendered', '1');
-
-      var overlay = document.createElement('div');
+  function initPaywallBlocks(data) {
+    document.querySelectorAll('[data-paywall]:not([data-paywall-rendered])').forEach(el => {
+      const product = productFor(el.dataset.paywallConfig, data);
+      el.dataset.paywallRendered = '1';
+      const overlay = document.createElement('div');
       overlay.className = 'paywall-overlay';
       overlay.style.display = 'flex';
-      if (sectionId) overlay.id = sectionId;
-
-      overlay.appendChild(
-        lucideIcon(
-          'lock',
-          'width:32px;height:32px;color:rgba(255,255,255,0.85);stroke-width:1.8',
-          'paywall-lock-icon'
-        )
-      );
-
-      var a = document.createElement('a');
-      a.href = url;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.className = 'btn btn-primary paywall-cta';
-      if (ctaId) a.id = ctaId;
-      a.textContent = label;
-      overlay.appendChild(a);
-
-      el.parentNode.replaceChild(overlay, el);
-    }
+      if (/^[a-zA-Z][\w-]*$/.test(el.dataset.paywallSectionId || '')) overlay.id = el.dataset.paywallSectionId;
+      overlay.append(icon('lock'));
+      const button = checkoutButton(product, 'btn btn-primary paywall-cta');
+      if (/^[a-zA-Z][\w-]*$/.test(el.dataset.paywallCtaId || '')) button.id = el.dataset.paywallCtaId;
+      overlay.append(button);
+      el.replaceWith(overlay);
+    });
   }
 
-  function bootPaywall() {
-    initPaywallDecoyPres();
-    initPaywallToolbars();
-    initPaywallBlocks();
-    paintPaywallLucideIcons();
+  async function bootPaywall() {
+    const data = await registry;
+    initPaywallDecoyPres(data);
+    initPaywallToolbars(data);
+    initPaywallBlocks(data);
+    window.lucide?.createIcons?.();
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bootPaywall);
-  } else {
-    bootPaywall();
-  }
-
-  global.initPaywallDecoyPres = initPaywallDecoyPres;
-  global.initPaywallToolbars = initPaywallToolbars;
-  global.initPaywallBlocks = initPaywallBlocks;
-  global.bootPaywall = bootPaywall;
-})(typeof window !== 'undefined' ? window : this);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootPaywall, { once: true });
+  else bootPaywall();
+})();

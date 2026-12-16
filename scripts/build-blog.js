@@ -19,7 +19,7 @@
 const fs   = require('fs');
 const path = require('path');
 const { loadTemplate, expandIncludes } = require('./lib/render');
-const { getBlogViews } = require('./lib/views'); // Actually I named it blog-views.js, let me fix it or rename the file.
+const { getBlogViews, blogViewsRequired } = require('./lib/views');
 const { loadDict, transformToEn, hreflangBlock } = require('./lib/en-transform');
 const { iconSvg, coverGradient, pickIcon } = require('./lib/blog-cover');
 const { extractBrandColors } = require('./lib/brand-colors');
@@ -929,6 +929,8 @@ function blogCardTagsHtml(tags) {
   return `<div class="blog-card-tags">${tags.map(t => `<span class="blog-card-tag">${esc(t)}</span>`).join('')}</div>`;
 }
 
+const { blogTool } = require('./lib/blog-tools');
+
 function relatedCard(p, i, lang, views = {}, prefix = '../') {
   const coverStyle = p.cover
     ? `background-image: url('${esc(p.cover)}'); background-size: cover; background-position: center;`
@@ -1054,6 +1056,7 @@ function writeLocalizedPost(post, posts, vars, lang, allSlugs, views) {
       mainEntityOfPage: postUrl,
     }]),
     BODY: parsed.body,
+    RELATED_TOOL: blogTool(post.slug, lang),
     SIDEBAR: buildSidebar(parsed.headings, lang),
     RELATED_POSTS: relatedCardsHtml(pickRelated(post, posts), lang, views),
     WIDGET_CSS: assets.head,
@@ -1125,6 +1128,9 @@ async function main() {
       body_en: body_en || null,
     };
   }).sort((a, b) => b.date.localeCompare(a.date));   // newest first
+  if (blogViewsRequired() && !posts.some(post => views[post.slug] > 0)) {
+    throw new Error('В статистике Supabase нет просмотров ни одной статьи из текущего выпуска.');
+  }
 
   const localizedPosts = loadLocalizedPosts(ROOT, posts);
   const localizedBySlug = Object.fromEntries(Object.entries(localizedPosts).map(([lang, entries]) =>
@@ -1210,6 +1216,7 @@ async function main() {
       COVER_STYLE: coverStyle,
       COVER_ICON: coverIcon,
       BODY: ruBody,
+      RELATED_TOOL: blogTool(p.slug, 'ru'),
       SIDEBAR: buildSidebar(ruHeadings, 'ru'),
       RELATED_POSTS: relatedCardsHtml(related, 'ru', views),
       WIDGET_CSS: assets.head,
@@ -1265,6 +1272,7 @@ async function main() {
       VIEWS: views[p.slug] || 0,
       JSON_LD: enJsonLd,
       BODY: enBody,
+      RELATED_TOOL: blogTool(p.slug, 'en'),
       SIDEBAR: buildSidebar(enHeadings, 'en'),
       RELATED_POSTS: relatedCardsHtml(related, 'en', views),
     };

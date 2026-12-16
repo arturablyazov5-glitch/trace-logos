@@ -520,3 +520,33 @@
 @media (max-width: 560px) {
   .blog-timeline-logo { height: 48px; width: calc(100% - 6px); margin: 0 3px 12px; padding: 6px 8px; }
 }
+
+#related-tool {
+  --art-source:'JPG'; --art-output:'WebP';
+  margin:36px 0; padding:0; border-radius:22px; overflow:hidden;
+  background:radial-gradient(ellipse at 88% 110%,#784bee,transparent 62%),#161723;
+}
+#related-tool:has([href*="edit-image"]) {--art-source:'4:3';--art-output:'1:1'}
+#related-tool:has([href*="pdf-to-svg"]) {--art-source:'PDF';--art-output:'SVG'}
+#related-tool:has([href*="clean-layers"]) {--art-source:'◇';--art-output:'✦'}
+#related-tool:has([href*="merge-pdf"]) {--art-source:'+';--art-output:'PDF'}
+#related-tool a {
+  color:white; position:relative; isolation:isolate; min-height:202px;
+  padding:30px 34% 30px 30px!important; font-size:clamp(20px,2.4vw,27px); line-height:1.16; letter-spacing:-.03em;
+}
+#related-tool .callout-head { color:#bbaaff; font-size:14px; letter-spacing:0; margin-bottom:13px; }
+#related-tool a>span[aria-hidden] {background:white;color:#282041;display:grid;place-items:center;width:34px;height:34px;flex-shrink:0;border-radius:50%;font-size:20px}
+#related-tool a:before,#related-tool a:after {
+  content:var(--art-source); position:absolute; right:15%; top:17%; width:14%; max-width:90px; aspect-ratio:1;
+  background:linear-gradient(145deg,#fff,#e7e6ff);color:#322891; font-size:clamp(16px,2vw,24px);font-weight:800;
+  display:grid;place-items:center; border-radius:22%; transform:rotate(-13deg);box-shadow:0 12px 26px #0004;transition:transform .2s;
+}
+#related-tool a:after {content:var(--art-output); top:auto;bottom:15%;right:6%;transform:rotate(12deg);background:linear-gradient(145deg,#5fcaff,#2244ec);color:white}
+#related-tool a:hover:after {transform:translateY(-5px) rotate(6deg)}
+@media(max-width:560px){
+  #related-tool a{padding:22px 22px 22px 20px!important;min-height:180px}
+  #related-tool a>span:first-child{width:72%}
+  #related-tool a:before,#related-tool a:after {font-size:13px;width:17%}
+  #related-tool a:after{bottom:22%}
+  #related-tool a>span[aria-hidden]{display:none}
+}

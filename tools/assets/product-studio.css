@@ -1,0 +1,127 @@
+/* Each product keeps its live demo below the shared illustrated introduction. */
+main:has(>.product-crumbs) {
+  --product-width:1080px;
+  --product-gutter:clamp(16px,3vw,32px);
+  --product-radius:24px;
+  --product-max:min(var(--product-width),100vw - var(--product-gutter) * 2);
+  font-family:Inter,system-ui,sans-serif;
+}
+main .product-crumbs {
+ display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+ width:var(--product-max);max-width:100%;margin:0 auto;padding:36px 0 24px;
+ font:500 14px/1.35 Inter,system-ui,sans-serif;letter-spacing:-.012em;color:#d9d4e9
+}
+main .product-crumbs a {
+ display:inline-flex;align-items:center;gap:12px;
+ font:inherit;letter-spacing:inherit;text-decoration:none;color:#b5b0c6
+}
+main .product-crumbs a::after {
+ content:"";width:6px;height:6px;border:solid #77728a;border-width:1.5px 1.5px 0 0;
+ transform:rotate(45deg);margin:0 2px
+}
+main .product-crumbs a:hover {color:white}
+main .product-crumbs a:focus-visible {outline:2px solid #aa90ff;outline-offset:3px}
+main .product-crumbs [aria-current] {font-weight:600;color:#eeeafc}
+main.plugin-page .product-crumbs {max-width:calc(var(--maxw) - 48px)}
+main:has(.product-hero) .product-hero {
+ box-sizing:border-box;position:relative;width:var(--product-max);max-width:100%;
+ height:auto;min-height:0;padding:0;margin-inline:auto;display:block
+}
+main:has(.product-hero) .product-hero>.pe-container {width:100%;max-width:none;padding:0}
+main .product-intro {
+ --hue:#6045d6;--deep:#291c52;--wash:#422990;
+ position:relative;isolation:isolate;display:grid;grid-template-columns:52% 48%;align-items:center;overflow:hidden;
+ width:100%;margin:0 auto 34px;border-radius:var(--product-radius);color:#fff;
+ background:radial-gradient(ellipse 52% 120% at 86% 85%,var(--hue),transparent),linear-gradient(112deg,var(--deep),var(--wash) 65%,var(--hue))
+}
+.product-intro[data-product="taptop-helper"] {--hue:#307cee;--deep:#121e44;--wash:#234f9e}
+.product-intro[data-product="tilda-helper"] {--hue:#ec594c;--deep:#38152a;--wash:#8e3438}
+.product-intro[data-product="typograf"] {--hue:#3a57de;--deep:#1b194a;--wash:#202e98}
+.product-intro[data-product="reviews-exporter"] {--hue:#f1993a;--deep:#321725;--wash:#a45122}
+.product-intro[data-product="clean-layers"] {--hue:#149f9e;--deep:#0f2735;--wash:#125769}
+.product-intro[data-product="pdf-to-svg"] {--hue:#e44255;--deep:#381632;--wash:#942844}
+.product-intro[data-product="photo-editor"] {--hue:#ff8078;--deep:#2f1844;--wash:#9a4456}
+.product-intro[data-product="style-scanner"] {--hue:#9865f6;--deep:#221839;--wash:#6035b4}
+.product-intro[data-product="trace-typograf"] {--hue:#ac66ed;--deep:#291849;--wash:#5c2889}
+main .product-pitch {padding:clamp(32px,4vw,54px) 0 clamp(32px,4vw,54px) clamp(30px,4vw,52px);position:relative;z-index:2;min-width:0}
+main .product-hero .product-pitch h1 {
+ font:750 clamp(42px,5vw,62px)/1.01 Inter,system-ui,sans-serif;letter-spacing:-.052em;
+ color:white;padding:0;margin:0;max-width:none;overflow-wrap:anywhere;text-wrap:balance;text-align:left
+}
+main .product-pitch h1 :is(em,span) {font:inherit;color:#fff;letter-spacing:inherit}
+main .product-hero .product-pitch>p {
+ font:450 clamp(15px,1.52vw,17px)/1.5 Inter,system-ui,sans-serif;letter-spacing:-.012em;
+ color:#f0edff;max-width:440px;margin:18px 0 26px;text-align:left;text-wrap:pretty
+}
+main .product-hero .product-pitch .btn-cta {
+ display:inline-flex;align-items:center;justify-content:center;gap:10px;width:fit-content;
+ max-width:100%;min-height:46px;height:auto;padding:14px 19px;margin:0;white-space:normal;
+ font:600 14px/1.25 Inter,system-ui,sans-serif;letter-spacing:-.01em;cursor:pointer;
+ color:#1e1b31;background:white;border-radius:13px;border:0;text-decoration:none;box-shadow:none;
+ transition:transform .18s,background .18s
+}
+main .product-hero .product-pitch .btn-cta:hover {transform:translateY(-2px);background:#efeaff}
+main .product-hero .product-pitch .btn-cta span {color:inherit}
+.product-pitch .rx-version {display:block;margin:14px 0 0;color:#ffebda;font:500 12px/1.4 Inter,system-ui,sans-serif}
+/* The SVG fragment leaves the catalog background out of the larger illustration. */
+.product-illustration {
+ align-self:stretch;position:relative;min-width:0;display:grid;place-items:center;
+}
+.product-illustration::before {
+ content:"";position:absolute;inset:0 0 0 -12%;
+ background:linear-gradient(90deg,#ffffff17 1px,transparent 1px),linear-gradient(#ffffff17 1px,transparent 1px);
+ background-size:34px 34px;mask-image:linear-gradient(90deg,transparent,#000 58%);
+}
+.product-illustration img {
+ position:relative;display:block;width:110%;max-width:none;height:auto;object-fit:contain;
+}
+main .product-hero :is(.cl-hero-workspace,.th-editor,.ty-hero-stage,.pdf-hero-product,.pe-hero-product,.ss-product,.rx-export-demo,.tt-hero-stage) {
+ width:100%;max-width:100%;margin:0 auto;transform:none;position:relative;left:auto;top:auto;
+ border:0;border-radius:var(--product-radius);box-shadow:0 20px 70px #100a292e
+}
+main .product-hero .tt-hero-stage {padding:0 0 64px}
+main .product-hero .tt-hero-editor {width:100%;border-radius:var(--product-radius);border:0;transform:none}
+main .product-hero .tt-hero-popup {left:auto;right:6%;bottom:18px;transform:rotate(2deg)}
+main .product-hero .tt-orbit-glyph {display:none}
+main:has(.product-hero)>section:not(.product-hero,.faq-section) :is(h2,h3) {font-family:Inter,system-ui,sans-serif;letter-spacing:-.04em}
+main:has(.product-hero)>section:not(.product-hero,.faq-section) .btn-cta {border-radius:13px;letter-spacing:-.01em}
+main:has(.product-hero)>section:is([class*="-final"],[class*="-install"],[class*="-manifest"]) {
+ min-height:0;max-width:var(--product-max);margin-inline:auto;padding-block:clamp(52px,7vw,100px)
+}
+main:has(.product-hero)>section:is([class*="-final"],[class*="-manifest"]) {border-radius:var(--product-radius)}
+main:has(.product-hero)>section:is([class*="-final"]) {background:radial-gradient(ellipse at 50% 140%,#603ece,transparent 70%),#171424}
+main:has(.product-hero)>section:not(.product-hero) h2:not(.faq-title) {font-size:clamp(32px,4.4vw,54px);line-height:1.09}
+@media(min-width:761px) and (max-width:1020px){
+ main .product-hero .product-pitch h1 {font-size:clamp(35px,4.7vw,48px)}
+
+}
+@media(max-width:760px) {
+ main:has(>.product-crumbs) {--product-radius:20px;--product-gutter:14px}
+ main .product-crumbs {padding:24px 0 18px;font-size:12px;gap:6px 9px}
+ main .product-crumbs a {gap:8px}
+ main.plugin-page .product-crumbs {max-width:calc(100% - 28px)}
+ main .product-intro {
+  grid-template-columns:1fr;margin-bottom:20px;
+  background:radial-gradient(ellipse 85% 50% at 70% 8%,var(--hue),transparent),linear-gradient(165deg,var(--wash),var(--deep) 85%);
+ }
+ main .product-pitch {padding:24px}
+ main .product-hero .product-pitch h1 {font-size:clamp(34px,7.6vw,48px);text-wrap:balance}
+ main .product-hero .product-pitch>p {font-size:15px;margin:13px 0 19px}
+ .product-illustration {grid-row:1;padding-top:16px}
+ .product-illustration::before {inset:0;mask-image:linear-gradient(#000 45%,transparent)}
+ .product-illustration img {width:min(100%,480px)}
+ main .product-hero .tt-hero-popup {right:3%;max-width:94%;transform:none}
+}
+
+/* These demos used to overlap the next section by up to 110px. */
+main:has(.product-hero) .product-hero+section {
+ margin-top:0;padding-top:clamp(54px,7vw,100px);padding-bottom:clamp(44px,6vw,84px)
+}
+main:has(.product-hero)>section:is([class*="-final"],[class*="-install"],[class*="-manifest"]) {
+ margin-block:clamp(28px,4vw,62px)
+}
+main:has(.product-hero) .product-hero+section>div:first-child {margin-top:0}
+main:has(.product-hero) .th-transfer-story {padding-top:clamp(30px,7vw,100px)}
+@media(max-width:760px) {
+ main:has(.product-hero) .th-transfer-story {padding-top:16px}
+}

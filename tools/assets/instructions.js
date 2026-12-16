@@ -232,29 +232,29 @@
   }
 
   function ensureFaqLastQuestion() {
-    // В разных страницах есть одинаковый "последний вопрос" в FAQ.
-    // Подставляем его автоматически, чтобы не дублировать HTML.
-    const telegramHref = APP_CONFIG.TELEGRAM_URL;
-    const telegramLinkSelector = `a[href="${telegramHref}"]`;
-
-    const detailsHtml = `
-      <details data-faq-last="1">
-        <summary>Не нашёл ответ на&nbsp;свой вопрос?</summary>
-        <div class="details-body">
-          <p>Пиши мне в&nbsp;Telegram — <a href="${telegramHref}" target="_blank" rel="noopener noreferrer">@mansurov_rafael</a>. Отвечаю быстро.</p>
-        </div>
-      </details>
-    `.trim();
-
-    const faqSections = Array.from(document.querySelectorAll('section.faq-section'));
-    faqSections.forEach((section) => {
-      if (!section) return;
-      if (section.querySelector(telegramLinkSelector)) return; // уже вставлен
-      const wrapper = document.createElement('div');
-      wrapper.innerHTML = detailsHtml;
-      const newDetails = wrapper.firstElementChild;
-      if (!newDetails || newDetails.tagName !== 'DETAILS') return;
-      section.appendChild(newDetails);
+    const labels = {
+      ru: ['Не нашёл ответ на свой вопрос?', 'Написать в Telegram ↗'],
+      en: ['Couldn’t find an answer?', 'Write on Telegram ↗'],
+      es: ['¿No encontraste respuesta?', 'Escribir en Telegram ↗'],
+      'pt-br': ['Não encontrou uma resposta?', 'Escrever no Telegram ↗']
+    };
+    const [question, action] = labels[document.documentElement.lang.toLowerCase()] || labels.ru;
+    const sections = [...document.querySelectorAll('section.faq-section')];
+    sections.forEach(section => {
+      section.querySelectorAll('[data-faq-last]').forEach(item => item.remove());
+      if (section.querySelector('.studio-contact')) return;
+      const link = document.createElement('a');
+      link.className = 'studio-contact';
+      if (!document.getElementById('ask')) link.id = 'ask';
+      link.href = APP_CONFIG.TELEGRAM_URL;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      const text = document.createElement('span');
+      text.textContent = question;
+      const label = document.createElement('strong');
+      label.textContent = action;
+      link.append(text, label);
+      section.append(link);
     });
   }
 

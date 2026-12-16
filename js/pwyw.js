@@ -5,14 +5,8 @@
 //     <button data-pwyw="reviews-exporter">Скачать</button>
 // Всё остальное — сумма, пресеты, email, обращение к бэкенду — здесь.
 //
-// Ноль — валидная сумма и главный сценарий: человек забирает файл бесплатно
-// одним кликом, почту у него не спрашиваем. Email нужен только платящим,
-// потому что его требует invoice в lava.top.
-//
-// Продукт без своего оффера в lava.top (lavaOfferId пуст в products.json) не
-// принимает платежи через checkout: любая сумма больше нуля тогда означает «хочу
-// поддержать» — страница поддержки открывается в новой вкладке, а файл человек
-// получает сразу, как при нуле. Платёж по-прежнему добровольный.
+// Добровольная оплата и товары с фиксированной ценой проходят через ЮKassa.
+// Email запрашиваем для платного заказа.
 //
 // Файла на странице нет и быть не может: продукт лежит в приватном бакете
 // Supabase Storage, ссылку выдаёт функция checkout по токену заказа. Поэтому
@@ -23,28 +17,18 @@
 // не добавлять в статические лендинги.
 // ─────────────────────────────────────────────────────────────────────────────
 import { t, getLang } from './i18n.js';
-// Единая ссылка на страницу поддержки (lava.top) — та же, что у «Поддержать» по сайту.
-import { supportUrl } from './donate.js';
-
 const ENDPOINT = 'https://wezryybxxwicysnbmhkz.supabase.co/functions/v1/checkout';
 const REGISTRY = '/products.json';
 const THANKS   = '/thanks/';
 
-const CURRENCY_SIGN = { RUB: '₽', USD: '$', EUR: '€' };
-
 let overlay = null;
 let lastFocused = null;
 let registry = null;      // products.json, загружается один раз
-let current = null;       // { id, title, donation } — продукт открытой модалки
-
-function currency() {
-  return getLang() === 'ru' ? 'RUB' : 'USD';
-}
+let checkoutAttempt = null;
+let current = null;       // { id, title, fixedAmount } — продукт открытой модалки
 
 function formatAmount(value) {
-  const cur = currency();
-  const sign = CURRENCY_SIGN[cur] || '';
-  return cur === 'RUB' ? `${value} ${sign}` : `${sign}${value}`;
+  return `${value} ₽`;
 }
 
 async function loadRegistry() {
@@ -122,7 +106,8 @@ function buildDom() {
 
 function renderPresets() {
   const box = overlay.querySelector('.pw-presets');
-  const list = (registry?.presets?.[currency()]) || [];
+  const list = current?.fixedAmount ? [] : (registry?.presets?.RUB || []);
+  box.hidden = list.length === 0;
   box.innerHTML = list
     .map((v) => `<button type="button" class="pw-preset" data-amount="${v}">${formatAmount(v)}</button>`)
     .join('');
@@ -135,6 +120,7 @@ function renderPresets() {
 }
 
 function readAmount() {
+  if (current?.fixedAmount) return current.fixedAmount;
   const raw = overlay.querySelector('.pw-amount').value.replace(',', '.').trim();
   const n = Number(raw);
   return Number.isFinite(n) && n > 0 ? n : 0;
@@ -146,14 +132,11 @@ function syncAmountUi() {
   const amount = readAmount();
   const paying = amount > 0;
 
-  const donation = paying && current?.donation;
-  overlay.querySelector('.pw-field-email').hidden = !paying || donation;
-  overlay.querySelector('.pw-amount-hint').textContent = donation ? t('pwywDonateHint') : t('pwywZeroHint');
-  overlay.querySelector('.pw-submit').textContent = donation
-    ? t('pwywDonateCta')
-    : paying
-      ? `${t('pwywPayCta')} ${formatAmount(amount)}`
-      : t('pwywFreeCta');
+  overlay.querySelector('.pw-field-email').hidden = !paying;
+  overlay.querySelector('.pw-amount-hint').hidden = Boolean(current?.fixedAmount);
+  overlay.querySelector('.pw-submit').textContent = paying
+    ? `${t('pwywPayCta')} ${formatAmount(amount)} · ЮKassa`
+    : t('pwywFreeCta');
 
   const value = String(overlay.querySelector('.pw-amount').value).replace(',', '.').trim();
   overlay.querySelectorAll('.pw-preset').forEach((btn) => {
@@ -173,20 +156,20 @@ function showError(msg) {
 async function onSubmit(e) {
   e.preventDefault();
   const submit = overlay.querySelector('.pw-submit');
+  if (submit.disabled) return;
   const amount = readAmount();
   const email = overlay.querySelector('.pw-email').value.trim();
 
-  const donation = amount > 0 && current.donation;
-
-  if (amount > 0 && !donation && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+  if (amount > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
     showError(t('pwywErrorEmail'));
     overlay.querySelector('.pw-email').focus();
     return;
   }
 
-  // Вкладку открываем синхронно, пока жив клик: после await браузер счёл бы
-  // это всплывающим окном и заблокировал.
-  if (donation) window.open(supportUrl(), '_blank', 'noopener');
+  const key = JSON.stringify([current.id, amount, email]);
+  if (checkoutAttempt?.key !== key) {
+    checkoutAttempt = { key, requestId: crypto.randomUUID() };
+  }
 
   submit.disabled = true;
   const label = submit.textContent;
@@ -197,33 +180,40 @@ async function onSubmit(e) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
+        requestId: checkoutAttempt.requestId,
         product: current.id,
-        amount: donation ? 0 : amount,
-        currency: currency(),
-        email: amount > 0 && !donation ? email : undefined,
+        amount,
+        currency: 'RUB',
+        provider: 'yookassa',
+        email: amount > 0 ? email : undefined,
         lang: getLang(),
       }),
     });
     const data = await res.json().catch(() => ({}));
 
     if (res.ok && data.paymentUrl) { location.href = data.paymentUrl; return; }
-    if (res.ok && data.token)      { location.href = `${THANKS}?t=${encodeURIComponent(data.token)}`; return; }
+    if (res.ok && data.token)      { location.href = `${THANKS}?${new URLSearchParams({ t: data.token, lang: getLang() })}`; return; }
 
-    // Платёжка ещё не подключена — честно говорим об этом и оставляем рабочим
-    // бесплатный путь, вместо того чтобы упереть человека в тупик.
     if (res.status === 503 && data.error === 'payments_disabled') {
-      overlay.querySelector('.pw-amount').value = '0';
-      syncAmountUi();               // сбрасывает ошибку — поэтому текст ставим после
-      showError(t('pwywErrorPaymentsOff'));
+      showError(t('pwywErrorPaymentsUnavailable'));
       return;
     }
 
+    if (res.status === 409 && data.error === 'price_changed' && Number(data.amount) > 0) {
+      current.fixedAmount = Number(data.amount);
+      overlay.querySelector('.pw-amount').value = String(current.fixedAmount);
+      overlay.querySelector('.pw-amount').readOnly = true;
+      renderPresets();
+      syncAmountUi();
+      showError(t('pwywPriceChanged'));
+      return;
+    }
     showError(errorText(data.error));
   } catch (_) {
     showError(t('pwywErrorNetwork'));
   } finally {
     submit.disabled = false;
-    submit.textContent = label;
+    if (submit.textContent === t('pwywSending')) submit.textContent = label;
   }
 }
 
@@ -251,19 +241,22 @@ export async function openPwyw(productId) {
   }
 
   const product = (reg.products || []).find((p) => p.id === productId);
-  if (!product) return;
+  if (!product || product.active === false) return;
 
   current = {
     id: product.id,
     title: getLang() === 'en' ? (product.title_en || product.title) : product.title,
-    donation: !product.lavaOfferId,
+    fixedAmount: product.fixedAmount,
   };
 
   if (!overlay) buildDom();
 
   overlay.querySelector('.pw-title').textContent = current.title;
-  overlay.querySelector('.pw-currency').textContent = CURRENCY_SIGN[currency()] || '';
-  overlay.querySelector('.pw-amount').value = '0';
+  overlay.querySelector('.pw-text').textContent = t(current.fixedAmount ? 'pwywFixedText' : 'pwywText');
+  overlay.querySelector('.pw-currency').textContent = '₽';
+  const amountInput = overlay.querySelector('.pw-amount');
+  amountInput.value = String(current.fixedAmount || 0);
+  amountInput.readOnly = Boolean(current.fixedAmount);
   overlay.querySelector('.pw-email').value = '';
   renderPresets();
   syncAmountUi();

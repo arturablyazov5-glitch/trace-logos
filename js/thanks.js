@@ -4,10 +4,7 @@
 // ссылку на него отдаёт функция checkout — по токену заказа, а не по факту того,
 // что браузер сюда пришёл.
 //
-// Сюда попадают оба сценария из js/pwyw.js: и «взял бесплатно» (заказ сразу free),
-// и «вернулся после оплаты» (заказ pending, пока не придёт вебхук payment.success
-// от lava.top). Поэтому pending — не ошибка, а нормальное промежуточное состояние,
-// которое доопрашивается.
+// Платный заказ ожидает подтверждения провайдера перед выдачей.
 // ─────────────────────────────────────────────────────────────────────────────
 import { t } from './i18n.js';
 
@@ -42,10 +39,50 @@ function show({ heading, text, downloadUrl, spinner }) {
   }
 }
 
+function addTelegramDelivery(token) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'thanks-btn';
+  button.textContent = t('thanksTelegram');
+  const error = document.createElement('p');
+  error.setAttribute('role', 'alert');
+
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    error.textContent = '';
+    try {
+      const response = await fetch(`${ENDPOINT}?action=telegram-ticket`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token }),
+      });
+      if (!response.ok) throw new Error('telegram_ticket_unavailable');
+      const { telegramUrl } = await response.json();
+      const url = new URL(telegramUrl);
+      if (url.origin !== 'https://t.me' || url.pathname !== '/brand_icon_bot') {
+        throw new Error('unexpected_telegram_url');
+      }
+      location.assign(url.href);
+    } catch {
+      error.textContent = t('thanksTelegramError');
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  const action = $('#thanks-action');
+  action.append(button, error);
+  action.hidden = false;
+}
+
 async function load(token) {
   let res, data;
   try {
-    res = await fetch(`${ENDPOINT}?token=${encodeURIComponent(token)}`);
+    res = await fetch(`${ENDPOINT}?action=status`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token }),
+    });
     data = await res.json().catch(() => ({}));
   } catch (_) {
     show({ heading: t('thanksHeadingProblem'), text: t('pwywErrorNetwork') });
@@ -70,7 +107,8 @@ async function load(token) {
     });
     // Файл не должен требовать второго клика — но и не должен подменять кнопку:
     // если браузер заблокирует автозагрузку, кнопка остаётся на месте.
-    if (data.downloadUrl) setTimeout(() => { location.href = data.downloadUrl; }, 400);
+    if (paid && data.telegramDeliveryAvailable) addTelegramDelivery(token);
+    else if (data.downloadUrl) setTimeout(() => { location.href = data.downloadUrl; }, 400);
     return;
   }
 

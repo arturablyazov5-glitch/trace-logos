@@ -1,0 +1,94 @@
+/* The four file editors share their opening screen with the SVG studio. */
+.file-studio {
+  --sans:Inter,system-ui,sans-serif;
+  --page-glow-opacity:.34;
+  --file-hue:linear-gradient(140deg,#ac89ff,#6035e0);
+  font-family:var(--sans);
+}
+.file-webp {--file-hue:linear-gradient(145deg,#38dfce,#008f83)}
+.file-pdf {--file-hue:linear-gradient(145deg,#ff849f,#ed2846)}
+.file-watermark {--file-hue:linear-gradient(145deg,#ffb665,#f74a2e)}
+.file-studio>.wrap {width:100%;max-width:1100px;padding:52px 24px 0}
+.file-studio .back-link {
+  display:flex;align-items:center;justify-content:center;gap:7px;width:fit-content;
+  margin:0 auto 20px;font:500 14px/1.45 var(--sans);letter-spacing:0;color:#b6b2c7;text-decoration:none
+}
+.file-studio .back-link:hover {color:white}
+.file-studio .header {position:relative;text-align:center;margin:0 auto 34px;animation:none}
+.file-studio .header h1 {
+  margin:0 auto 16px;max-width:84%;font-size:clamp(36px,4.8vw,60px);font-weight:750;
+  letter-spacing:-.047em;line-height:1.07;text-wrap:balance
+}
+.file-studio .header h1 span,.file-watermark .header h1 {
+  color:#b79eff;background:linear-gradient(112deg,#cebfff,#9878ff 48%,#84bdff);
+  background-clip:text;-webkit-text-fill-color:transparent
+}
+.file-studio .header .subtitle {font-size:clamp(16px,1.5vw,18px);font-weight:450;color:#c6c3d3;line-height:1.5;max-width:590px;text-wrap:balance;margin:auto}
+.file-studio .header .badge {order:2;text-transform:none;font-size:13px;font-weight:450;letter-spacing:0;border:0;background:none;color:#b3b0c1;margin:10px 0 0;padding:0}
+.file-watermark .header {display:flex;flex-direction:column;align-items:center}
+.file-symbols {position:absolute;inset:0;pointer-events:none}
+.file-symbols i {
+ position:absolute;display:grid;place-items:center;left:2%;top:3%;width:clamp(46px,6vw,64px);aspect-ratio:1;color:white;
+ border-radius:27%;transform:rotate(-13deg);background:var(--file-hue);
+ box-shadow:inset 0 2px 3px #fff5,inset 0 -4px 4px #0002,0 12px 26px #0006
+}
+.file-symbols i:last-child {left:auto;right:2%;top:22%;transform:rotate(12deg);background:linear-gradient(140deg,#ab87ff,#623de8)}
+.file-edit .file-symbols i:last-child {background:linear-gradient(135deg,#ff9a54,#ff402e)}
+.file-symbols svg {width:58%;height:auto}
+.file-studio .section {animation:none;max-width:100%;margin:0 auto 62px}
+.file-studio .section:not(:has(.workspace)):not(.faq-section) {max-width:824px}
+.file-studio .section:not(:has(.workspace))>.section-label {display:none}
+.file-studio .section:not(:has(.workspace)):not(.faq-section)>h2 {font-size:clamp(26px,3vw,34px);line-height:1.15;letter-spacing:-.04em}
+.file-studio .workspace {min-height:0}
+.file-studio .upload-zone {
+  width:100%;max-width:824px;min-height:314px;margin:auto;border:12px solid #fff;
+  border-radius:26px;padding:24px 22px 30px;background:#f5f4fb;color:#191825;gap:0;
+  box-shadow:0 20px 60px #08041570,0 0 105px #7955ff40
+}
+.file-studio .upload-zone::before {
+  content:"";position:absolute;inset:0;border:2px dashed #d3cced;border-radius:17px;pointer-events:none
+}
+.file-studio .upload-zone.dragover {background:#e4ddff}
+.file-studio .upload-zone.dragover::before {border-color:#7952ff}
+.file-studio .upload-zone:not(.cv-loading,.cv-failed,.batch-loading) .upload-pick {max-height:640px;overflow:visible}
+.file-studio .upload-pick {gap:0;max-width:100%}
+.file-studio .drop-art {display:block;width:154px;height:auto;margin-bottom:12px;flex-shrink:0;pointer-events:none}
+.file-studio .upload-title {font:700 clamp(19px,2.1vw,23px)/1.25 var(--sans);letter-spacing:-.036em;color:#1d1b32;text-wrap:balance}
+.file-studio .upload-hint {margin:14px auto 0;color:#69647e;font-size:13px;letter-spacing:0;line-height:1.45;text-wrap:balance}
+.file-studio #uploadPickBtn {
+  font:600 14px/1.3 var(--sans);letter-spacing:0;text-transform:none;margin-top:22px;padding:14px 23px;
+  min-height:46px;color:white;background:#6b48ed;border:0;border-radius:99px;box-shadow:none
+}
+.file-studio #uploadPickBtn:hover {background:#5931e3;transform:translateY(-1px)}
+.file-studio .upload-zone :is(.batch-progress,.cv-status-head,.cv-status-failed,.cv-status-failed p,.upload-notice) {color:#42385c}
+.file-studio .upload-zone {--text:#211b37;--text-mid:#514b6c;--text-dim:#665c7d;--blue:#6b48ed;--surface2:#dfdcf1}
+.file-studio .editor-wrap {max-width:1000px;margin:auto}
+.file-studio .editor-wrap :is(.controls-panel,.canvas-panel,.merge-editor-panel) {border:0;border-radius:18px;background:#19191e}
+.file-studio .editor-wrap .btn {border-radius:11px;font-weight:600;letter-spacing:0;text-transform:none}
+.file-studio .editor-wrap .btn-primary {background:#6944ed;color:white}
+@media(max-width:760px){
+ .file-studio>.wrap {padding:38px 14px 0}
+ .file-studio .header h1 {max-width:100%;font-size:clamp(32px,7vw,42px)}
+ .file-studio .header .subtitle {font-size:15px}
+ .file-symbols i,.file-symbols i:last-child {width:36px;top:-50px}
+ .file-studio .upload-zone {padding:21px 14px 26px;border-width:9px;border-radius:22px}
+ .file-studio .upload-hint {font-size:12px}
+ .file-studio .drop-art {width:134px}
+ .file-studio .section {margin-bottom:46px}
+}
+/* The crop panel must also fit after an image is opened. */
+.file-edit .controls-top-bar {flex-wrap:wrap;gap:10px}
+.file-edit .img-size-info {white-space:nowrap}
+.file-edit .controls-top-bar>div {max-width:100%;flex-wrap:wrap}
+.file-edit .controls-panel .btn-tool {min-height:34px;border-radius:9px}
+@media(max-width:550px){
+ .file-edit .controls-panel {padding:14px}
+ .file-edit .controls-top-bar>div {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ .file-edit #ratioSelect {grid-column:1/-1;width:100%}
+ .file-edit .controls-top-bar button {white-space:normal;justify-content:center;padding-inline:5px}
+}
+.file-watermark #cvStatus.cv-status-failed {
+  margin:auto;max-width:min(100%,440px);padding:24px;
+  color:#552440;background:transparent;font-size:14px
+}
+.file-watermark #cvStatus.cv-status-failed button {border-radius:24px;padding:12px 20px}

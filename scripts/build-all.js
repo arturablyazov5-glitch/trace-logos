@@ -103,6 +103,7 @@ const STEPS = [
   { file: 'build-en-pages.js',             label: 'EN-зеркало (/en/) — обязательно после всех HTML-билдеров выше' },
   { file: 'build-mcp.js',                  label: 'Страница MCP на языках сайта и промо на главной' },
   { file: 'build-es-pages.js',             label: 'Испанские и португальские страницы логотипов и эмодзи' },
+  { file: 'build-related-tools.js',        label: 'Инструкции и ссылки между инструментами на всех языках' },
   { file: 'test-en-landings.js',           label: 'Тест EN-лендингов: EN-пары tools/landing-en/, без кириллицы, hreflang, canonical, FAQ — сразу после EN-зеркала' },
   { file: 'test-html.js',                  label: 'Тесты разметки: плейсхолдеры, JSON-LD, title/description/canonical/h1, hreflang — после всех страниц' },
   { file: 'test-links.js',                 label: 'Тесты ссылок: битые href/src/content (страницы и ассеты) в готовом HTML — после всех страниц' },
