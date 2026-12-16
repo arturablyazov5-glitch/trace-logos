@@ -73,10 +73,11 @@
 /* Account navigation */
 #account-nav {position:sticky;top:84px;min-width:0}
 #account .ac-side {padding:14px}
-.ac-side nav,.ac-bottom {display:grid;gap:4px}
-#account .ac-side :is(a,button),.ac-person {display:flex;align-items:center;gap:12px}
-#account .ac-side :is(a,button) {color:var(--muted);padding:12px 14px;border-radius:12px;font-weight:500;min-height:46px}
-#account .ac-side :is(a,button):hover {color:white;background:#202025}
+.ac-tabbar {display:none}
+.ac-sidebar-links,.ac-bottom {display:grid;gap:4px}
+#account :is(.ac-sidebar-links,.ac-bottom) :is(a,button),.ac-person {display:flex;align-items:center;gap:12px}
+#account :is(.ac-sidebar-links,.ac-bottom) :is(a,button) {color:var(--muted);padding:12px 14px;border-radius:12px;font-weight:500;min-height:46px}
+#account :is(.ac-sidebar-links,.ac-bottom) :is(a,button):hover {color:white;background:#202025}
 #account .ac-side [aria-current=page] {background:#2a263c;color:#c5b6ff}
 #account .ac-person {padding:9px 7px 22px}
 #account .ac-person strong {display:block;overflow-wrap:anywhere;font-size:14px}
@@ -85,6 +86,17 @@
 .ac-bottom {margin-top:18px}
 .ac-bottom a svg:last-child:not(:first-child) {width:15px;margin-left:auto}
 #account .ac-bottom button {text-align:left}
+#account .ac-profile {display:flex;align-items:center;justify-content:space-between;gap:12px}
+#account .ac-profile .ac-person {padding:0;min-width:0}
+#account .ac-profile .ac-status {background:#3a3150;color:#d4c6ff}
+#account .ac-profile-actions .ac-bottom {margin-top:0;gap:8px}
+#account .ac-profile-actions .ac-bottom :is(a,button) {background:var(--surface);color:white;padding-inline:18px}
+#account .ac-profile-actions .ac-bottom button {color:#ffadb3}
+#account .ac-profile-actions .ac-bottom :is(a,button):hover {background:var(--raised)}
+
+@media(min-width:761px) {
+  #account #app > a[href="#library"] {display:none}
+}
 
 /* Balance and payment method */
 #account .ac-balance {
@@ -169,18 +181,30 @@
   .ac-art {right:0}
 }
 @media(max-width:760px) {
+  html:has(#account-nav:not([hidden])) {
+    --ac-bar-height:calc(68px + env(safe-area-inset-bottom,0px));
+    scroll-padding-bottom:calc(var(--ac-bar-height) + 12px);
+  }
+  .account-page {padding-bottom:var(--ac-bar-height,0px)}
+  .account-page #cookie-consent {bottom:calc(var(--ac-bar-height,0px) + 12px)}
   #account {display:block;width:min(100% - 32px,620px);padding:24px 0 52px}
-  #account-nav {position:static;margin-bottom:14px}
-  #account .ac-side {padding:12px}
-  #account .ac-person {padding:0 6px 12px;gap:9px;max-width:calc(100% - 72px)}
-  #account .ac-person .ac-icon {width:34px;height:34px}
-  #account .ac-person strong+span {margin-top:1px}
-  .ac-side {position:relative}
-  .ac-side nav {grid-template-columns:1fr 1.4fr 1fr 1fr;gap:1px}
-  #account .ac-side nav a {flex-direction:column;justify-content:center;font-size:12px;padding:8px 3px;gap:5px}
-  .ac-bottom {position:absolute;top:9px;right:9px;display:flex;margin:0}
-  #account .ac-bottom :is(a,button) {font-size:0;padding:8px;gap:0;min-height:40px}
-  .ac-bottom a svg:last-child:not(:first-child) {display:none}
+  #account .ac-side {display:none}
+  #account-nav {
+    position:fixed;inset:auto 0 0;z-index:50;
+    background:var(--raised);box-shadow:0 -4px 20px #0003;
+    padding:6px env(safe-area-inset-right,0px) calc(6px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px);
+  }
+  .ac-tabbar {display:grid;grid-auto-flow:column;grid-auto-columns:1fr;max-width:620px;margin:auto}
+  #account .ac-tabbar a {
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    min-height:56px;font-size:clamp(11px,3vw,12px);font-weight:550;line-height:1.25;
+    color:#bcbac6;border-radius:12px;touch-action:manipulation;
+  }
+  #account .ac-tabbar svg {box-sizing:content-box;width:21px;height:21px;padding:4px 14px;border-radius:20px}
+  #account .ac-tabbar [aria-current] {color:#ccbdff}
+  #account .ac-tabbar [aria-current] svg {background:#4b3b78;color:#ede7ff;stroke-width:2}
+  #account .ac-tabbar a:active {background:#ffffff0d}
+  #account .ac-tabbar a:focus-visible {outline-offset:-2px}
   #account .ac-form {padding:22px}
   .ac-art {width:34%;height:65%}
 }
@@ -207,11 +231,8 @@
   #account .ac-count {font-size:clamp(35px,10vw,40px)}
 }
 @media(max-width:380px) {
-  #account .ac-side nav a {font-size:11px}
   #account .ac-count {font-size:clamp(29px,9vw,34px)}
   #account .ac-art {width:35%;right:0;top:2%}
-  #account .ac-person {max-width:calc(100% - 65px)}
-  #account .ac-person strong {font-size:13px}
   #account .ac-figures .ac-legends {font-size:11px}
 }
 @media(max-width:350px) {
@@ -220,14 +241,9 @@
   #account h1.ac-tier {font-size:13px}
   #account .ac-opt {font-size:13px}
   #account #ac-buy .ac-btn {font-size:13px;gap:6px;padding-inline:8px}
-  #account .ac-side nav a {font-size:10px}
   #account .ac-line:has(.ac-status) .ac-icon {display:none}
 }
 
-#account .ac-side nav {grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(min-width:761px) {
-  #account .ac-side nav {grid-template-columns:1fr}
-}
 #account .ac-plan-title {display:flex;align-items:center;gap:8px;grid-column:1/-1}
 #account .ac-plan-title .ac-status {order:1;margin:0;padding:4px 8px;white-space:nowrap;font-size:12px;font-weight:500;letter-spacing:normal}
 
@@ -439,13 +455,18 @@
 }
 
 /* Client setup */
-#account .ac-setup {container:setup / inline-size;padding:clamp(16px,2.4vw,28px);gap:26px}
+#account .ac-setup {
+  container:setup / inline-size;
+  padding:clamp(16px,2.4vw,28px);
+  gap:26px;
+  --setup-control:var(--raised);
+}
 .ac-clients {
   display:grid;
   grid-template-columns:repeat(5,auto);
   gap:4px;
   padding:5px;
-  background:#101012;
+  background:var(--setup-control);
   border-radius:16px;
 }
 #account .ac-clients [role=tab] {
@@ -461,7 +482,7 @@
 }
 .ac-clients img {border-radius:6px;object-fit:contain}
 #account .ac-clients [role=tab]:hover {background:#ffffff0e;color:white}
-#account .ac-clients [aria-selected=true] {background:#34313f;color:white}
+#account .ac-clients [aria-selected=true] {background:#3a364a;color:white}
 .ac-setup-panel ol {list-style:none;padding:0;margin:0}
 .ac-step {
   position:relative;
@@ -490,10 +511,12 @@
 }
 #account .ac-step h2 {margin-top:5px}
 #account .ac-step p {margin-top:7px}
-.ac-step .ac-code {margin-top:14px}
+.ac-step .ac-code {margin-top:14px;background:var(--setup-control)}
 .ac-step .ac-code > span {flex:1 1 270px;font-size:13px;color:#edebf6}
 #account .ac-code .ac-btn {background:#322954;color:#e0d7ff}
 #account .ac-code .ac-btn:hover {background:#40336a}
+#account .ac-setup .ac-code .ac-btn {background:#443867}
+#account .ac-setup .ac-code .ac-btn:hover {background:#51437c}
 .ac-setup-guide {margin:12px 0 0}
 .ac-setup-guide summary {
   display:flex;

@@ -135,7 +135,7 @@ document.addEventListener('visibilitychange', () => {
 function show(html, tab) {
   version++;
   nav.hidden = !tab;
-  nav.innerHTML = tab ? ui.navigation(state, tab, demo) : '';
+  nav.innerHTML = tab ? ui.navigation(state, tab) : '';
   root.classList.toggle('ac-solo', !tab);
   app.innerHTML = html;
   scheduleExpiry();
@@ -169,13 +169,13 @@ function move(to, msg = '') {
   render(msg);
 }
 async function historyView() {
-  show('<p>Загружаем операции…</p>', 'profile');
+  show('<p>Загружаем операции…</p>', group.history);
   const ticket = version;
   try {
     const data = demo
       ? { orders: [{ plan: 'plus', state: 'paid', amount: ui.plans.plus.price * 100, created_at: Date.now() - 16 * 86400000 }] }
       : await request('history', { page });
-    if (version === ticket) show(ui.operations(data, page, state), 'profile');
+    if (version === ticket) show(ui.operations(data, page, state), group.history);
   } catch (e) {
     if (version === ticket || e.message === 'expired') failure(e);
   }
@@ -347,7 +347,7 @@ async function action(key, button) {
       plan,
       price: ui.plans[plan].price * 100,
       email: app.querySelector('input[type=email]').value,
-      consent: !!app.querySelector('#auto')?.checked,
+      consent: app.querySelector('#ac-buy')?.hasAttribute('data-recurring') === true,
     });
     if (state.pending) {
       order = state.pending;
@@ -375,6 +375,14 @@ async function run(key, button) {
     app.removeAttribute('aria-busy');
   }
 }
+nav.addEventListener('click', (e) => {
+  const link = e.target.closest('.ac-tabbar a');
+  if (link && link.hash === location.hash && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+    e.preventDefault();
+    window.scrollTo(0, 0);
+    app.focus({ preventScroll: true });
+  }
+});
 root.addEventListener('click', (e) => {
   const button = e.target.closest('button');
   if (button?.dataset.client) {
@@ -427,6 +435,7 @@ if (demo) {
   state = {
     demo: true,
     enabled: true,
+    recurring: true,
     offerPrice: free ? null : price * 80,
     credit: Math.round(price * 100 * (limit - used) / limit),
     active: !free,

@@ -29,27 +29,31 @@ const help = v => `<a class="ac-help" ${supportAttrs(v)}>${
   icon('help')
 } Написать в поддержку ${v?.plan === 'pro' ? '' : icon('external')}</a>`;
 
-export function navigation(v, tab, demo) {
-  const links = [['home', 'home', 'Главная'], ['setup', 'plug', 'Подключение'], ['plans', 'plans', 'Тарифы']];
-  links.splice(1,0,['collections','folder','Коллекции']);
-  if (v.active) links.splice(2,0,['activity','chart','Активность']);
-  if (v.plan==='pro') links.splice(3,0,['library','library','Мои SVG']);
+const person = v => `<div class="ac-person">${badge('user', 'ac-avatar')}<div><strong>${
+  v.demo ? 'Демо-аккаунт' : name(v)
+}</strong><span>${v.demo ? 'Без списаний' : 'Личный кабинет'}</span></div></div>`;
+const accountActions = v => `<div class="ac-bottom">
+  <a ${supportAttrs(v)}>${icon('help')}Поддержка${v.plan === 'pro' ? '' : icon('external')}</a>
+  <button type="button" data-action="logout">${icon('logout')}${v.demo ? 'Выйти из демо' : 'Выйти'}</button>
+</div>`;
+
+export function navigation(v, tab) {
+  const links = [
+    ['home', 'home', 'Главная'],
+    ['collections', 'folder', 'Коллекции'],
+  ];
+  if (v.active) links.push(['activity', 'chart', 'Активность']);
+  if (v.plan === 'pro') links.push(['library', 'library', 'Мои SVG']);
+  links.push(['setup', 'plug', 'Подключение'], ['plans', 'plans', 'Тарифы']);
+  const mobile = links.filter(([key]) => key !== 'setup' && key !== 'library');
+  const mobileTab = mobile.some(([key]) => key === tab) ? tab : 'profile';
+  mobile.push(['profile', 'user', 'Профиль']);
+  const menu = (items, current, cls) => `<nav class="${cls}" aria-label="Личный кабинет">${items.map(
+    ([key, i, title]) => `<a href="#${key}"${key === current ? ' aria-current="page"' : ''}>${icon(i)}${title}</a>`
+  ).join('')}</nav>`;
   return `<aside class="ac-panel ac-side">
-    <div class="ac-person">${badge('user', 'ac-avatar')}<div><strong>${
-    demo ? 'Демо-аккаунт' : name(v)
-  }</strong><span>${demo ? 'Без списаний' : 'Личный кабинет'}</span></div></div>
-    <nav aria-label="Личный кабинет">${
-    links.map(([key, i, title]) =>
-      `<a href="#${key}" ${key === tab ? 'aria-current="page"' : ''}>${icon(i)}${title}</a>`
-    ).join('')
-  }</nav>
-    <div class="ac-bottom"><a ${supportAttrs(v)}>${icon('help')}Поддержка${
-    v.plan==='pro' ? '' : icon('external')
-  }</a>
-      <button type="button" data-action="logout">${icon('logout')}${
-    demo ? 'Выйти из демо' : 'Выйти'
-  }</button></div>
-  </aside>`;
+    ${person(v)}${menu(links, tab, 'ac-sidebar-links')}${accountActions(v)}
+  </aside>${menu(mobile, mobileTab, 'ac-tabbar')}`;
 }
 
 export function login(msg = '') {
@@ -158,26 +162,33 @@ function refundRow(v) {
     : '';
 }
 
+const setupRow = () => row('setup', 'plug', 'Подключение MCP', 'Инструкции для ChatGPT, Codex, Claude и других клиентов');
+const libraryRow = v => v.plan === 'pro' ? row('library', 'library', 'Мои SVG', 'Личная библиотека') : '';
+
 export function overview(v) {
   return usage(v) + pending(v) +
+    libraryRow(v) +
     row(
       'cards',
       'card',
       'Способы оплаты',
       v.auto ? 'Карта привязана · Автопродление включено' : 'Нет привязанных карт',
     ) + refundRow(v) +
-    row('setup', 'plug', 'Подключение MCP', 'Инструкции для ChatGPT, Codex, Claude и других клиентов') +
+    setupRow() +
     row('history', 'history', 'История операций', 'Платежи и возвраты') + help(v);
 }
 export function profile(v) {
-  return heading('Профиль', v.demo ? 'Демо-аккаунт' : name(v)) +
+  return heading('Профиль') +
+    `<div class="ac-panel ac-profile">${person(v)}<span class="ac-status">${plans[v.plan].name}</span></div>` +
+    setupRow() + libraryRow(v) +
     row(
       'cards',
       'card',
       'Способы оплаты',
       v.auto ? 'Карта привязана · Автопродление включено' : 'Нет привязанных карт',
     ) +
-    row('history', 'history', 'История операций', 'Платежи и возвраты') + refundRow(v) + help(v);
+    row('history', 'history', 'История операций', 'Платежи и возвраты') + refundRow(v) +
+    `<div class="ac-profile-actions">${accountActions(v)}</div>`;
 }
 export function cards(v) {
   return back('home', 'На главную') + heading('Способы оплаты') + renewal(v) + payment(v) + pending(v) +
@@ -296,7 +307,7 @@ export function checkout(v, selected, offer = false) {
   if (
     !v.enabled || v.pending || v.refunding || v.active && (v.plan !== 'plus' || selected !== 'pro')
   ) return tariffs(v);
-  return back('plans', 'К тарифам') + `<div class="ac-checkout"><form class="ac-panel ac-form" id="ac-buy" novalidate>
+  return back('plans', 'К тарифам') + `<div class="ac-checkout"><form class="ac-panel ac-form" id="ac-buy"${v.recurring ? ' data-recurring' : ''} novalidate>
     ${heading('Оплата ' + p.name, fmt(p.limit) + ' материалов на месяц с момента оплаты')}
     ${
     v.active && (v.auto || v.credit > 0)
@@ -314,20 +325,17 @@ export function checkout(v, selected, offer = false) {
       <label>Почта для чека<span class="ac-input">${icon('mail')}<input id="ac-email" type="email" placeholder="name@example.com" required maxlength="254" autocomplete="email" aria-describedby="ac-email-error"></span></label>
       <p class="ac-field-error" id="ac-email-error" hidden></p>
     </div>
-    ${
-    v.recurring
-      ? `<label class="ac-opt"><input id="auto" type="checkbox">Сохранить карту и ежемесячно списывать ${p.price} ₽ за ${p.name}. Отвязать карту можно в разделе «Способы оплаты».</label>`
-      : ''
-  }
     <div><label class="ac-opt ac-privacy">
       <input id="ac-privacy" type="checkbox" required aria-describedby="ac-privacy-error">
       <span>Я согласен(а) на <a href="https://trace-logos.ru/consent/" target="_blank" rel="noopener">обработку персональных данных</a> и принимаю <a href="https://trace-logos.ru/terms/#privacy" target="_blank" rel="noopener">политику конфиденциальности</a></span>
     </label>
     <p class="ac-field-error" id="ac-privacy-error" hidden></p></div>
-    <button class="ac-btn ac-primary" type="submit" ${v.demo ? 'disabled' : ''}>${
+    <button class="ac-btn ac-primary" type="submit" aria-describedby="ac-payment-terms" ${v.demo ? 'disabled' : ''}>${
     icon('lock')
-  }Оплатить ${p.price} ₽ через ЮKassa</button>
-    <small>${v.recurring ? '' : '<span>Разовая оплата без сохранения карты</span>'}<a href="/terms/" target="_blank" rel="noopener">Условия использования</a></small>
+  }${v.recurring ? `Подписаться за ${p.price} ₽ в месяц` : `Оплатить ${p.price} ₽ через ЮKassa`}</button>
+    <small id="ac-payment-terms">${v.recurring
+    ? 'Сохраним карту для автопродления <a href="/terms/" target="_blank" rel="noopener">на этих условиях</a> с возможностью отключения в «Способах оплаты».'
+    : '<span>Разовая оплата без сохранения карты</span><a href="/terms/" target="_blank" rel="noopener">Условия использования</a>'}</small>
   </form>${document.getElementById("checkout-" + selected).innerHTML}</div>`;
 }
 export function result(v, status) {
