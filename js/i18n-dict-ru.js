@@ -20,7 +20,7 @@ export const DICT = {
   mcpBetaText: "Подключите Trace Logos к своему агенту и получайте логотипы и эмодзи из каталога прямо в чате",
   mcpBetaRequest: "Найди логотипы Telegram, Notion и Google Drive в SVG",
   mcpBetaAction: "Попробовать MCP",
-  mcpBetaFree: "200 материалов в месяц бесплатно",
+  mcpBetaFree: "50 материалов в месяц бесплатно",
   relatedMore: 'Показать ещё',
   downloadsLabel: 'скачиваний',
   downloadsThousands: 'к',

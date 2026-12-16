@@ -6,7 +6,7 @@ export const DICT = {
   mcpBetaText: "Conecte o Trace Logos ao seu agente e receba logotipos e emojis do catálogo no chat",
   mcpBetaRequest: "Encontre os logotipos do Telegram, Notion e Google Drive em SVG",
   mcpBetaAction: "Experimentar o MCP",
-  mcpBetaFree: "200 recursos grátis por mês",
+  mcpBetaFree: "50 recursos grátis por mês",
   relatedMore: 'Mostrar mais',
   downloadsLabel: 'downloads',
   downloadsThousands: 'k',

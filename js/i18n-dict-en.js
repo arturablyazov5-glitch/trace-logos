@@ -20,7 +20,7 @@ export const DICT = {
   mcpBetaText: "Connect Trace Logos to your agent to get logos and emoji from the catalog right in your chat",
   mcpBetaRequest: "Find Telegram, Notion and Google Drive logos in SVG",
   mcpBetaAction: "Try MCP",
-  mcpBetaFree: "200 free assets per month",
+  mcpBetaFree: "50 free assets per month",
   relatedMore: 'Show more',
   downloadsLabel: 'downloads',
   downloadsThousands: 'k',
