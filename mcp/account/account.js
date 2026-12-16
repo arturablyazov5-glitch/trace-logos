@@ -138,6 +138,8 @@ function show(html, tab) {
   nav.innerHTML = tab ? ui.navigation(state, tab) : '';
   root.classList.toggle('ac-solo', !tab);
   app.innerHTML = html;
+  const receiptEmail = app.querySelector('#ac-email');
+  if (receiptEmail && state?.receiptEmail) receiptEmail.value = state.receiptEmail;
   scheduleExpiry();
   const h = app.querySelector('h1');
   document.title = (h?.textContent || 'Личный кабинет') + ' · Trace Logos';
