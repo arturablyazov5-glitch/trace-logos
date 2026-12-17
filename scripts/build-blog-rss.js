@@ -41,6 +41,7 @@ function escXml(str) {
 
 // ISO date → RFC-822, 09:00 MSK
 function toRfc822(iso) {
+  if (iso.includes('T')) return new Date(iso).toUTCString();
   const [y, mo, d] = iso.split('-').map(Number);
   const date = new Date(Date.UTC(y, mo - 1, d));
   const day = DAYS_EN[date.getUTCDay()];
@@ -97,7 +98,7 @@ function main() {
         slug,
         title: meta.title || slug,
         description: meta.description || stripMd(body).slice(0, 200),
-        date: meta.date || '1970-01-01',
+        date: meta.published_at || meta.date || '1970-01-01',
         body,
       };
     })
