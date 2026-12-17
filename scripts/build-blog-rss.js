@@ -92,7 +92,8 @@ function main() {
     .filter(f => f.endsWith('.md'))
     .map(f => {
       const raw = fs.readFileSync(path.join(POSTS_DIR, f), 'utf8');
-      const { meta, body } = parseFrontmatter(raw);
+      const { meta, body: bilingualBody } = parseFrontmatter(raw);
+      const [body] = bilingualBody.split(/^---EN---[ \t]*\r?$/m, 1);
       const slug = meta.slug || path.basename(f, '.md');
       return {
         slug,
