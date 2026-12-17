@@ -440,20 +440,15 @@ function parseFrontmatter(raw) {
   return { meta, body: parts[0], body_en: parts[1] || null };
 }
 
-// A link's href, when it's an author-relative path into the catalog
-// ("../../logos/cat/slug/"), points at a real item in loadLogoIndex() — reuse
-// that lookup (same one `icon-row` etc. use) to render a tiny brand icon right
-// after the link text, inside the same <a> so it's part of the click target
-// too, not just decoration next to it. Absolute/EN-mirror hrefs aren't
-// produced yet at this render stage (transformToEn runs on the finished
-// HTML), so a plain relative-path match is enough. Returns '' for anything
-// that isn't a catalog logo link.
+// Reuse the catalog asset for links authored as relative paths or site URLs.
 function catalogMentionIcon(href) {
-  const m = href.match(/^(?:\.\.\/)*logos\/([a-z0-9-]+\/[a-z0-9-]+)\/?$/i);
-  if (!m) return '';
-  const item = loadLogoIndex().get(m[1]);
+  const relativeHref = href.startsWith(BASE_URL + '/') ? href.slice(BASE_URL.length) : href;
+  const match = relativeHref.match(/^((?:\.\.\/)*|\/(?:en\/|es\/|pt-br\/)?)logos\/([a-z0-9-]+\/[a-z0-9-]+)\/?$/i);
+  if (!match) return '';
+  const [, prefix, key] = match;
+  const item = loadLogoIndex().get(key);
   if (!item) return '';
-  const relPrefix = href.slice(0, href.indexOf('logos/'));
+  const relPrefix = prefix.startsWith('/') ? '/' : prefix;
   const file = item.thumb || item.file;
   return `<img class="blog-mention-icon" src="${assetUrl(file, relPrefix)}" alt="" width="20" height="20" loading="lazy" decoding="async">`;
 }
@@ -1064,7 +1059,7 @@ function writeLocalizedPost(post, posts, vars, lang, allSlugs, views) {
     DATA_BASE: '/',
     TITLE: esc(`${post.seo_title || post.title} · Trace Logo's`),
     BYLINE: byline(post, lang),
-    GUEST_COVER: post.author ? articleCover(vars.COVER_STYLE, vars.COVER_ICON, post.cover, post.cover_alt) : '',
+    ARTICLE_COVER: articleCover(vars.COVER_STYLE, vars.COVER_ICON, post.cover, post.cover_alt),
     OG_IMAGE_ALT: ogImageAlt(post.cover_alt),
     META_DESC: esc(post.description),
     H1: esc(post.title),
@@ -1227,8 +1222,7 @@ async function main() {
       DATA_BASE: rel,
       TITLE: esc(`${p.seo_title || p.title} · Trace Logo's`),
       BYLINE: byline(p, 'ru'),
-      ARTICLE_COVER: p.author ? '' : articleCover(coverStyle, coverIcon, p.cover, p.cover_alt),
-      GUEST_COVER: p.author ? articleCover(coverStyle, coverIcon, p.cover, p.cover_alt) : '',
+      ARTICLE_COVER: articleCover(coverStyle, coverIcon, p.cover, p.cover_alt),
       OG_IMAGE_ALT: ogImageAlt(p.cover_alt),
       META_DESC: esc(p.description),
       CANONICAL_URL: fullUrl,
@@ -1298,7 +1292,7 @@ async function main() {
       DATA_BASE: '/',
       TITLE: esc(`${p.seo_title_en || p.title_en} · Trace Logo's`),
       BYLINE: byline(p, 'en'),
-      GUEST_COVER: p.author ? articleCover(coverStyle, coverIcon, p.cover, p.cover_alt_en) : '',
+      ARTICLE_COVER: articleCover(coverStyle, coverIcon, p.cover, p.cover_alt_en),
       OG_IMAGE_ALT: ogImageAlt(p.cover_alt_en),
       META_DESC: esc(p.description_en),
       OG_TITLE: esc(p.title_en),
