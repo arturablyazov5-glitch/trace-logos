@@ -32,6 +32,7 @@ for (const lang of LANGS) {
   const strings = copy[lang];
   assert.deepEqual(Object.keys(strings).sort(), Object.keys(copy[DEFAULT]).sort(), `${lang}: translation keys`);
   for (const [key, value] of Object.entries(strings)) {
+    if (key === 'headingPrefix' && value === '') continue; // Only the Russian headline has a separate first line.
     assert.deepEqual(translationShape(value), translationShape(copy[DEFAULT][key]), `${lang}: translation shape for ${key}`);
   }
   assert.deepEqual(strings.scenarios.map(([id]) => id), copy[DEFAULT].scenarios.map(([id]) => id), `${lang}: scenario order`);

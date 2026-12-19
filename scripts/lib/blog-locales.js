@@ -1,5 +1,4 @@
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 
 const LOCALES = {
@@ -36,7 +35,10 @@ function localPublicationDay() {
   return `${fields.year}-${fields.month}-${fields.day}`;
 }
 
-const privateTranslationsDir = path.join(os.homedir(), '.local', 'share', 'trace-logos', 'blog-translations');
+function privateTranslationsDir(root) {
+  return process.env.TRACE_BLOG_TRANSLATIONS_DIR ||
+    path.resolve(root, '..', '.ssd-archive', 'local-share', 'trace-logos', 'blog-translations');
+}
 
 function readTranslations(directory, lang) {
   const file = path.join(directory, `${lang}.json`);
@@ -57,7 +59,7 @@ function loadLocalizedPosts(root, posts) {
   const due = posts.filter(post => post.date <= day);
   return Object.fromEntries(Object.keys(LOCALES).map(lang => {
     const translations = {
-      ...readTranslations(privateTranslationsDir, lang),
+      ...readTranslations(privateTranslationsDir(root), lang),
       ...readTranslations(path.join(root, 'blog', 'translations'), lang),
     };
     const localized = due.filter(post => Object.hasOwn(translations, post.slug)).map(post => {
@@ -74,7 +76,7 @@ function promoteLocalBlogTranslations(root, posts, sanitizeBody) {
   const directory = path.join(root, 'blog', 'translations');
   const changes = [];
   for (const lang of Object.keys(LOCALES)) {
-    const pending = readTranslations(privateTranslationsDir, lang);
+    const pending = readTranslations(privateTranslationsDir(root), lang);
     const published = readTranslations(directory, lang);
     const eligible = posts.filter(({ slug, date }) =>
       date <= day && Object.hasOwn(pending, slug) && !Object.hasOwn(published, slug));

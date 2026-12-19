@@ -48,12 +48,14 @@ async function upsertProducts(products) {
     // NULL, и checkout по нему отвечает payments_disabled.
     lava_offer_id: p.lavaOfferId || null,
     active: p.active !== false,
+    fixed_amount: p.fixedAmount ?? null,
     updated_at: new Date().toISOString(),
   }));
 
   if (DRY_RUN) {
     rows.forEach((r) => console.log(`  [dry-run] upsert ${r.id} → ${r.storage_object}`
-      + (r.lava_offer_id ? '' : ' (без оффера — платежи выключены)')));
+      + (r.active ? '' : ' (неактивен)')
+      + (r.fixed_amount === null ? '' : ` (фикс. цена ${r.fixed_amount} RUB)`)));
     return;
   }
 
@@ -72,7 +74,8 @@ async function upsertProducts(products) {
 }
 
 async function uploadFile(product) {
-  const local = path.join(DIST, `${product.id}.zip`);
+  const extension = path.extname(product.downloadName) || '.zip';
+  const local = path.join(DIST, `${product.id}${extension}`);
   if (!fs.existsSync(local)) {
     console.warn(`  ⚠ ${product.id}: нет ${path.relative(ROOT, local)} — сначала node scripts/build-extension-zip.js`);
     return;
@@ -93,13 +96,15 @@ async function uploadFile(product) {
   // стабильно на архивах от ~1 МБ. curl с явным --http1.1 проходит без сбоев;
   // маленький JSON-запрос выше (upsertProducts) fetch'ем не задет, там дело
   // именно в размере тела, а не в окружении в целом.
-  const url = `${SUPABASE_URL}/storage/v1/object/${BUCKET}/${product.storageObject}`;
+  const objectPath = [BUCKET, ...product.storageObject.split('/')].map(encodeURIComponent).join('/');
+  const url = `${SUPABASE_URL}/storage/v1/object/${objectPath}`;
+  const contentType = extension === '.zip' ? 'application/zip' : 'application/octet-stream';
   const res = spawnSync('curl', [
     '-sS', '-m', '120', '--http1.1',
     '-X', 'POST', url,
     '-H', `apikey: ${SERVICE_KEY}`,
     '-H', `Authorization: Bearer ${SERVICE_KEY}`,
-    '-H', 'Content-Type: application/zip',
+    '-H', `Content-Type: ${contentType}`,
     '-H', 'x-upsert: true',
     '--data-binary', `@${local}`,
     '-w', '\n%{http_code}',
@@ -131,7 +136,10 @@ async function main() {
   }
 
   console.log('Файлы:');
-  for (const p of products) await uploadFile(p);
+  for (const p of products) {
+    if (p.active === false) continue;
+    await uploadFile(p);
+  }
 
   console.log(`\n✓ products синхронизированы${DRY_RUN ? ' [dry-run]' : ''}`);
 }

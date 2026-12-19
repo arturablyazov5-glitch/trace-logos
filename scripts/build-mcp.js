@@ -178,6 +178,7 @@ async function main() {
           <button class="mcp-button" type="button" data-copy="mcp-agent-prompt" data-copied="${escape(copy.copied)}">${escape(copy.copy)}</button>
         </div>
       </div>`,
+      heroHeadingPrefix: `<span class="mcp-heading-accent">${escape(copy.headingPrefix)}</span> `,
       heroHeading: escape(copy.heading).replace(/\{(logo|emoji)\}/g, (_, kind) => {
         const [word, href, src, label] = kind === 'logo'
           ? [copy.headingLogo, '/logos/social/telegram/', '/assets/logos/svgs/telegram.svg', 'Telegram']
