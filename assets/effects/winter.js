@@ -1,10 +1,14 @@
+import { mountWinterToggle } from './winter-toggle.js';
+import { playFarewell } from './winter-farewell.js';
+
 // Set to false to disable the snow and robot everywhere.
 const WINTER_ENABLED = true;
 
-if (WINTER_ENABLED) initWinter();
+if (WINTER_ENABLED) mountWinterToggle(initWinter);
 
 function initWinter() {
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const listeners = new AbortController();
+  const { signal } = listeners;
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:110';
@@ -13,7 +17,7 @@ function initWinter() {
   const targets = [
     '.search-field', '.search-submit', '.logo-card', '.catalog-cat',
     '.tool-card', '.dev-demo', '.ff-btn', '.blog-card', '.emoji-strip',
-    '#content .card[id]:not(.coming-soon) .icon-wrap', '#detail .detail-preview',
+    '#content .card[id]:not(.coming-soon) .icon-wrap',
     '.detail-actions .btn', '.btn-support', '.btn-row .btn',
     '.variant-card', '.ecosystem-card', '.embed-box', '.color-swatch',
     '.related-card', '.related-more', '.howto-step', '.howto-cta',
@@ -24,6 +28,7 @@ function initWinter() {
   const banks = new WeakMap();
   const flakes = [];
   const dust = [];
+  let lastSurfaces = [];
   let width, height, frame, lastTime;
   let pointer = null;
 
@@ -84,7 +89,13 @@ function initWinter() {
     settled.style.height = height + 'px';
     const count = Math.min(380, Math.ceil(width * height / 3900));
     flakes.length = Math.min(count, flakes.length);
-    while (flakes.length < count) flakes.push(newFlake(random(0, height)));
+    // Let the first snowfall enter from above, staggered by its natural travel time.
+    while (flakes.length < count) {
+      const flake = newFlake(-4);
+      flake.wait = flakes.length < 5 ? random(0, 0.6) : random(0, height) / flake.speed;
+      flake.fade = 0;
+      flakes.push(flake);
+    }
   }
 
   function newFlake(y) {
@@ -186,14 +197,14 @@ function initWinter() {
   }
 
   const visibleDepth = 0.05;
-  function drawBank({ element, fixed, left, step, level, edge, y }) {
+  function drawBank({ element, fixed, left, step, level, edge, y }, opacity = 1) {
     const ctx = fixed ? canvas.getContext('2d') : layer;
     // Overlapping soft lobes fade individually at the thin ends of a drift.
     for (let i = 0; i < level.length; i++) {
       const amount = level[i];
       if (amount < visibleDepth) continue;
       const x = left + (i + 0.5) * step;
-      ctx.globalAlpha = Math.min(0.96, amount * 0.85);
+      ctx.globalAlpha = opacity * Math.min(0.96, amount * 0.85);
       ctx.beginPath();
       ctx.ellipse(x, edge[i] - amount / 2 + 0.25, step, amount / 2 + 0.4, 0, 0, 2 * Math.PI);
       ctx.fill();
@@ -214,7 +225,7 @@ function initWinter() {
     const unit = sheet.naturalWidth / 1254;
     const scale = buildSize / 627;
     ctx.save();
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = opacity;
     ctx.translate(x, y);
     ctx.scale(figure.direction, 1);
     ctx.drawImage(sheet, 947 * unit, 810 * unit, 270 * unit, 350 * unit,
@@ -224,7 +235,7 @@ function initWinter() {
 
   const sheets = ['walk.png', 'jump.png', 'shovel.png', 'jets.webp', 'arrival.webp', 'wave.webp',
     'slip.webp', 'held.webp', 'crash.webp', 'tea.webp', 'warm.webp', 'shake.webp',
-    'buried.webp', 'snowman.webp'].map(name => {
+    'buried.webp', 'snowman.webp', 'summer.webp'].map(name => {
     const image = new Image();
     image.src = new URL(name, import.meta.url);
     return image;
@@ -1048,6 +1059,10 @@ function initWinter() {
     grip.style.transform = 'translate(' + Math.round(robot.x - 21) + 'px,' +
       Math.round(robot.y - (prone ? 45 : 58)) + 'px)' + (prone ? ' scale(1.45,0.6)' : '');
     drawExhaust(pose, dt);
+    drawPose(pose);
+  }
+
+  function drawPose(pose, x = robot.x, y = robot.y, direction = robot.direction, zoom = 1, tilt = 0) {
     const sheet = sheets[Math.floor(pose / 4)];
     const cell = sheet.naturalWidth / 2;
     const row = Math.floor(pose % 4 / 2);
@@ -1055,13 +1070,15 @@ function initWinter() {
     const scale = size / 627;
     ctx.save();
     ctx.globalAlpha = 1;
-    ctx.translate(Math.round(robot.x), Math.round(robot.y));
+    ctx.translate(x, y);
+    ctx.rotate(tilt);
+    ctx.scale(zoom, zoom);
     if (drag) {
       ctx.translate(-drag.dx, -drag.dy);
       ctx.rotate(drag.angle + 0.085 * Math.sin(robot.elapsed * 6));
       ctx.translate(drag.dx, drag.dy);
     }
-    ctx.scale(robot.direction, 1);
+    ctx.scale(direction, 1);
     if (robot.mode === 'throw') {
       ctx.translate(0, -26);
       ctx.rotate(clamp(robot.vy / 1800, -0.45, 0.55));
@@ -1107,6 +1124,10 @@ function initWinter() {
     }
     for (let i = 0; i < flakes.length; i++) {
       const f = flakes[i];
+      if (f.wait > 0) {
+        f.wait -= dt;
+        continue;
+      }
       const oldY = f.y;
       if (pointer) {
         const dx = f.x - pointer.x;
@@ -1144,6 +1165,7 @@ function initWinter() {
       if (f.depth > 0.9) dot(f.x, f.y, f.radius * 1.8, f.alpha * f.fade * 0.12);
       dot(f.x, f.y, f.radius, f.alpha * f.fade * (0.85 + 0.15 * Math.sin(time + f.phase)));
     }
+    lastSurfaces = surfaces;
     for (const surface of surfaces) drawBank(surface);
     updateRobot(surfaces, dt);
     for (let i = dust.length - 1; i >= 0; i--) {
@@ -1163,12 +1185,10 @@ function initWinter() {
 
   function sync() {
     cancelAnimationFrame(frame);
-    if (motion.matches || document.hidden) clearPointer();
-    if (motion.matches) {
-      for (const sheet of [canvas, settled, grip]) sheet.remove();
+    if (document.hidden) {
+      clearPointer();
       return;
     }
-    if (document.hidden) return;
     document.body.append(settled, canvas, grip);
     resize();
     lastTime = performance.now();
@@ -1272,24 +1292,43 @@ function initWinter() {
       gustY = Math.max(-700, Math.min(700, (event.clientY - pointer.y) * 1000 / dt));
     }
     pointer = next;
-  }, { passive: true });
+  }, { passive: true, signal });
   window.addEventListener('pointerdown', event => {
     if (!event.isPrimary) return;
     swipe = null;
     pointer = pointerSample(event);
     pulse = 1;
-  }, { passive: true });
-  document.addEventListener('pointerleave', () => { if (!drag) clearPointer(); });
+  }, { passive: true, signal });
+  document.addEventListener('pointerleave', () => { if (!drag) clearPointer(); }, { signal });
   window.addEventListener('pointercancel', event => {
     if (!drag || drag.id === event.pointerId) clearPointer();
-  });
-  window.addEventListener('blur', clearPointer);
+  }, { signal });
+  window.addEventListener('blur', clearPointer, { signal });
   window.addEventListener('pointerup', event => {
     releaseRobot(event);
     if (event.pointerType === 'touch') clearPointer();
-  });
-  window.addEventListener('resize', resize);
-  document.addEventListener('visibilitychange', sync);
-  motion.addEventListener('change', sync);
+  }, { signal });
+  window.addEventListener('resize', resize, { signal });
+  document.addEventListener('visibilitychange', sync, { signal });
   sync();
+  return (trigger, onFinish) => {
+    cancelAnimationFrame(frame);
+    listeners.abort();
+    observer.disconnect();
+    catalogChanges.disconnect();
+    clearPointer();
+    grip.remove();
+    settled.remove();
+    if (!trigger || !canvas.isConnected || document.hidden) {
+      canvas.remove();
+      return;
+    }
+    // The farewell uses the final on-screen positions, with no more document observers.
+    robot.mode = 'depart';
+    const surfaces = lastSurfaces.map(bank => ({ ...bank, fixed: true }));
+    return playFarewell({
+      ctx, width, height, trigger, onFinish, robot, drawPose, flakes, dust,
+      surfaces, drawBank, snowmen, dot, random, summer: sheets[14], shovel: sheets[2], ready,
+    });
+  };
 }

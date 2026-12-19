@@ -1,0 +1,80 @@
+.winter-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #81dfb1;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color .38s;
+}
+.winter-toggle[aria-checked="true"] { color: #cec4ff; }
+.winter-toggle svg { transition: transform .22s ease-out, filter .38s; }
+.winter-toggle[aria-checked="true"] svg { filter: drop-shadow(0 0 4px #987fff73); }
+.winter-toggle path { transition: stroke .38s, stroke-width .38s; }
+.winter-toggle[aria-checked="false"] path { stroke-width: 1.55; }
+.winter-toggle[aria-checked="false"] path:nth-child(4) { stroke: #f3bf83; stroke-width: 2; }
+.winter-toggle:active svg { transform: scale(.85); }
+.winter-toggle:focus-visible { outline: 2px solid #ad9aff; outline-offset: 3px; }
+.winter-toggle::after {
+  content: attr(data-hint);
+  position: absolute;
+  top: calc(100% + 9px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: 500 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: white;
+  padding: 6px 10px;
+  background: #25242e;
+  border: 1px solid #ffffff14;
+  border-radius: 8px;
+  box-shadow: 0 4px 14px #0004;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .12s;
+}
+.winter-toggle:focus-visible::after { opacity: 1; }
+@media (hover: hover) {
+  .winter-toggle:hover:not(:active) svg { transform: scale(1.12); }
+  .winter-toggle:hover::after { opacity: 1; transition-delay: .25s; }
+}
+@media (min-width: 641px) and (max-width: 1100px) {
+  .site-header:has(.winter-toggle) { gap: 8px; padding-inline: 16px; }
+  .site-header:has(.winter-toggle) .seo-search-form { margin-inline: 4px; }
+  .winter-toggle + lang-switcher::part(language-label) { display: none; }
+}
+@media (min-width: 641px) and (max-width: 720px) {
+  .site-header:has(.winter-toggle) .btn-github span,
+  .site-header:has(.winter-toggle) .search-shortcut-kbd { display: none; }
+}
+/* Keep the search field usable between the two fixed catalog sidebars. */
+@media (min-width: 769px) and (max-width: 1050px) {
+  .topbar:has(.winter-toggle) { padding-inline: 12px; gap: 8px; }
+  .topbar:has(.winter-toggle) #suggest-btn-desktop { width: 34px; padding: 0; justify-content: center; }
+  .topbar:has(.winter-toggle) #suggest-btn-desktop span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}
+@media (max-width: 640px) {
+  .site-header > .winter-toggle { margin-inline-start: auto; }
+  .site-header > .winter-toggle + lang-switcher { margin-inline-start: 0; }
+}
+@media (max-width: 460px) {
+  .site-header > .winter-toggle + lang-switcher::part(language-label) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winter-toggle, .winter-toggle *, .winter-toggle::after { transition: none; }
+}
