@@ -36,7 +36,7 @@ export function mountWinterToggle(start) {
   const [name, turnOff, turnOn] = labels[document.documentElement.lang.toLowerCase()] ?? labels.en;
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = new URL('./winter-toggle.css', import.meta.url);
+  css.href = new URL('./toggle.css', import.meta.url);
   document.head.append(css);
 
   // The catalog has separate desktop and mobile headers. Some category pages have no language menu.
