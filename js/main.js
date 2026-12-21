@@ -581,7 +581,7 @@ async function selectVariant(vDef, vcEl, item, allVariants, colorEditingDisabled
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': file })]);
         triggerConfetti(btnCopyPng);
         showToast(TOASTS.copiedPng);
-        trackExport(item.figma, 'copy-png', vDef.file);
+        trackExport(item.figma, 'copy-png', vDef.file, item.name, btnCopyPng);
       } catch (e) {
         btnCopyPng.disabled = false;
         showToast(TOASTS.copyPngError);
@@ -592,7 +592,7 @@ async function selectVariant(vDef, vcEl, item, allVariants, colorEditingDisabled
       const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: baseName + suffix + '.png' });
       a.click(); URL.revokeObjectURL(a.href);
       showToast(TOASTS.downloaded(baseName + suffix + '.png'));
-      trackExport(item.figma, 'png', vDef.file);
+      trackExport(item.figma, 'png', vDef.file, item.name, btnDownloadPng);
     };
     if (btnDownloadIco) btnDownloadIco.onclick = () => downloadAsIco(item, vDef.file);
     if (btnDownloadIcns) btnDownloadIcns.onclick = async () => {
@@ -694,7 +694,7 @@ async function selectVariant(vDef, vcEl, item, allVariants, colorEditingDisabled
 
   btnCopy.onclick = () => {
     navigator.clipboard.writeText(svgForFigma(getExportSvg(), item, isSquare))
-      .then(() => { triggerConfetti(btnCopy); showToast(TOASTS.copiedSvg); trackExport(item.figma, 'copy-svg', vDef.file); })
+      .then(() => { triggerConfetti(btnCopy); showToast(TOASTS.copiedSvg); trackExport(item.figma, 'copy-svg', vDef.file, item.name, btnCopy); })
       .catch(() => showToast(TOASTS.copyError));
   };
   btnDownloadSvg.onclick = () => {
@@ -702,7 +702,7 @@ async function selectVariant(vDef, vcEl, item, allVariants, colorEditingDisabled
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: baseName + suffix + '.svg' });
     a.click(); URL.revokeObjectURL(a.href);
     showToast(TOASTS.downloaded(baseName + suffix + '.svg'));
-    trackExport(item.figma, 'svg', vDef.file);
+    trackExport(item.figma, 'svg', vDef.file, item.name, btnDownloadSvg);
   };
   btnCopyPng.onclick = async () => {
     btnCopyPng.disabled = true;
@@ -711,7 +711,7 @@ async function selectVariant(vDef, vcEl, item, allVariants, colorEditingDisabled
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': new File([blob], `${item.name}.png`, { type: 'image/png' }) })]);
       triggerConfetti(btnCopyPng);
       showToast(TOASTS.copiedPng);
-      trackExport(item.figma, 'copy-png', activePngFile || item.file);
+      trackExport(item.figma, 'copy-png', activePngFile || item.file, item.name, btnCopyPng);
     } catch (e) {
       showToast(TOASTS.copyPngError);
     } finally {
@@ -723,7 +723,7 @@ async function selectVariant(vDef, vcEl, item, allVariants, colorEditingDisabled
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(pngBlob), download: baseName + suffix + '.png' });
     a.click(); URL.revokeObjectURL(a.href);
     showToast(TOASTS.downloaded(baseName + suffix + '.png'));
-    trackExport(item.figma, 'png', activePngFile || item.file);
+    trackExport(item.figma, 'png', activePngFile || item.file, item.name, btnDownloadPng);
   };
 }
 

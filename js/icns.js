@@ -907,7 +907,7 @@ async function doDownload() {
     a.click();
     URL.revokeObjectURL(a.href);
     showToast(TOASTS.downloaded(name + '.icns'));
-    trackExport(source.item?.figma, 'icns');
+    trackExport(source.item?.figma, 'icns', undefined, source.item?.name);
     close();
   } catch (err) {
     showToast(TOASTS.icnsError);

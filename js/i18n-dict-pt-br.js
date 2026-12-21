@@ -1,6 +1,13 @@
 // Traducciones al español. Los textos y las funciones deben mantener la paridad con los otros diccionarios.
 
 export const DICT = {
+  "milestone.round": "Um número redondo!",
+  "milestone.jubilee": "Um marco no catálogo",
+  "milestone.sequence": "Seis dígitos em sequência!",
+  "milestone.unit": "downloads e cópias",
+  "milestone.copied": "Com sua cópia do logotipo {brand}, chegamos a esse número. Obrigado!",
+  "milestone.embed": "Você copiou o código de {brand} e chegamos a esse número. Obrigado!",
+  "milestone.thanks": "Com seu download de {brand}, chegamos a esse número. Obrigado!",
   mcpBetaStatus: "MCP · Beta aberta",
   mcpBetaTitle: "Logotipos e emojis direto no seu chat com IA",
   mcpBetaText: "Conecte o Trace Logos ao seu agente e receba logotipos e emojis do catálogo no chat",

@@ -311,6 +311,6 @@ export async function downloadFormat(item, file, isSquare, format, size, radiusP
   a.click();
   URL.revokeObjectURL(a.href);
   showToast(TOASTS.downloaded(name));
-  trackExport(item.figma, format, file);
+  trackExport(item.figma, format, file, item.name);
   return blob.size;
 }

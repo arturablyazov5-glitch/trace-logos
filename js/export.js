@@ -152,7 +152,7 @@ export async function downloadAsIco(item, file = item.file) {
   a.click();
   URL.revokeObjectURL(a.href);
   showToast(TOASTS.downloaded(baseName + '.ico'));
-  trackExport(item.figma, 'ico', file);
+  trackExport(item.figma, 'ico', file, item.name);
 }
 
 // Approximates the ZIP's final size without building it: fetches each variant's PNG bytes
@@ -306,7 +306,7 @@ export async function downloadAllAsZip(item) {
     a.click();
     URL.revokeObjectURL(a.href);
     showToast(TOASTS.downloaded(baseName + '.zip'));
-    trackExport(item.figma, 'zip', '');
+    trackExport(item.figma, 'zip', '', item.name);
   } catch (err) {
     console.error(err);
     showToast(TOASTS.zipError);

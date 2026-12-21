@@ -439,7 +439,7 @@ btnCopy.addEventListener('click', function() {
     .then(() => {
       triggerConfetti(btnCopy);
       showToast(TOASTS.copiedSvg);
-      trackExport(PAGE.figma, 'copy-svg', currentFile());
+      trackExport(PAGE.figma, 'copy-svg', currentFile(), PAGE.name, btnCopy);
       btnCopyLbl.textContent = LABELS.copied;
       btnCopy.disabled = true;
       if (copyTimer) clearTimeout(copyTimer);
@@ -465,7 +465,7 @@ function downloadPngFromSvg(svgUrl, filename, square) {
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 10000);
       showToast(TOASTS.downloaded(filename));
-      trackExport(PAGE.figma, filename.endsWith('.png') ? 'png' : 'svg', currentFile());
+      trackExport(PAGE.figma, filename.endsWith('.png') ? 'png' : 'svg', currentFile(), PAGE.name, btnDlPng);
     });
 }
 
@@ -539,7 +539,7 @@ if (embedCode) {
     try {
       await navigator.clipboard.writeText(embedCode.textContent);
     } catch { showToast(TOASTS.copyError); return; }
-    trackExport(PAGE.figma, 'embed', currentFile());
+    trackExport(PAGE.figma, 'embed', currentFile(), PAGE.name, embedCopyBtn);
     triggerConfetti(embedCopyBtn);
     showToast(t('toast.embedCopied'));
     embedCopyLbl.textContent = LABELS.copied;
@@ -605,8 +605,8 @@ function downloadCurrent() {
 
 btnExpand.addEventListener('click', e => { e.stopPropagation(); openLightbox(); });
 
-btnDlSvg.addEventListener('click', () => { showToast(TOASTS.downloaded(btnDlSvg.download)); trackExport(PAGE.figma, 'svg', currentFile()); });
-btnDlPng.addEventListener('click', () => { if (btnDlPng.href) { showToast(TOASTS.downloaded(btnDlPng.download)); trackExport(PAGE.figma, 'png', currentFile()); } });
+btnDlSvg.addEventListener('click', () => { showToast(TOASTS.downloaded(btnDlSvg.download)); trackExport(PAGE.figma, 'svg', currentFile(), PAGE.name, btnDlSvg); });
+btnDlPng.addEventListener('click', () => { if (btnDlPng.href) { showToast(TOASTS.downloaded(btnDlPng.download)); trackExport(PAGE.figma, 'png', currentFile(), PAGE.name, btnDlPng); } });
 
 btnMenu.addEventListener('click', e => {
   e.stopPropagation();

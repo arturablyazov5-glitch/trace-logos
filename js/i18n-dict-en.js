@@ -15,6 +15,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const DICT = {
+  "milestone.round": "A round number!",
+  "milestone.jubilee": "Catalog milestone",
+  "milestone.sequence": "Six digits in a row!",
+  "milestone.unit": "logo downloads and copies",
+  "milestone.copied": "Your copy of the {brand} logo hit this number. Thank you!",
+  "milestone.embed": "You copied the embed code for {brand} and hit this number. Thank you!",
+  "milestone.thanks": "Your {brand} download hit this number. Thank you!",
   mcpBetaStatus: "MCP · Open beta",
   mcpBetaTitle: "Logos and emoji right in your AI chat",
   mcpBetaText: "Connect Trace Logos to your agent to get logos and emoji from the catalog right in your chat",

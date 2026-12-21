@@ -1,3 +1,4 @@
+import { milestoneKind } from './download-milestone-rules.js';
 import { ASSET_VERSION } from './version.js';
 
 export function animateContainerHeight(el, changeFn, waitForImg) {
@@ -351,22 +352,27 @@ function assetAbsUrl(file) {
   return `${SITE_ORIGIN}/assets/${section}/${folder}/${file}`;
 }
 
-export function trackExport(figma, format, variant) {
+export function trackExport(figma, format, variant, brand, anchor = document.activeElement?.closest('button, a')) {
   if (!figma || !format) return;
-  // Every export path in the app funnels through here, so this is the one place
-  // that can announce "a file just left the site". js/donate.js listens for it.
-  // Fired before the analytics guards below on purpose: the donate prompt is UI,
-  // not tracking — it must not depend on analytics consent or on the host.
-  document.dispatchEvent(new CustomEvent('tl:export', { detail: { figma, format, variant: variant || '' } }));
-  if (isTrackingDisabled()) return;
+  const detail = { figma, format, variant: variant || '' };
   const host = location.hostname;
-  if (host === 'localhost' || host === '127.0.0.1' || host === '') return;
-  fetch(TRACK_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ figma, format, variant: variant || '' }),
-    keepalive: true,
-  }).catch(() => {});
+  if (!isTrackingDisabled() && host && host !== 'localhost' && host !== '127.0.0.1') {
+    const eligible = Boolean(brand && figma.startsWith('Icon/'));
+    const receipt = fetch(TRACK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...detail, ...(eligible && { downloadOrdinal: true }) }),
+      keepalive: true,
+    });
+    detail.celebration = receipt.then(async response => {
+      if (!eligible || !response.ok) return false;
+      const { downloadOrdinal } = await response.json();
+      if (!milestoneKind(downloadOrdinal)) return false;
+      const { showDownloadMilestone } = await import('./download-milestone.js');
+      return showDownloadMilestone(downloadOrdinal, brand, anchor, format);
+    }).catch(() => false);
+  }
+  document.dispatchEvent(new CustomEvent('tl:export', { detail }));
 }
 
 export function trackLogoView(figma, name, file) {

@@ -1,0 +1,27 @@
+.tl-mile {
+  --ink: #e4d7ff;
+  --glow: #5d3984;
+  position: fixed; z-index: 2147483000; box-sizing: border-box;
+  width: min(328px, calc(100vw - 24px)); padding: 22px 24px 20px;
+  color: #fff; background: radial-gradient(ellipse at 92% -16%, var(--glow), transparent 70%), #1e1927;
+  border: 1px solid #ffffff26; border-radius: 22px;
+  box-shadow: 0 15px 54px #0005, inset 0 1px #ffffff10;
+  text-align: left; font: 500 14px/1.4 system-ui, sans-serif;
+  animation: tl-mile-in .26s ease-out backwards;
+}
+.tl-mile--round { width: min(272px, calc(100vw - 24px)); padding: 16px 18px; border-radius: 16px; }
+.tl-mile--jubilee { --ink: #ffe4a3; --glow: #775520; background-color: #241e19; }
+.tl-mile--sequence { --ink: #97f2de; --glow: #216463; background-color: #15252a; }
+.tl-mile-heading { display: flex; gap: 8px; align-items: center; padding-right: 22px; color: var(--ink); font-size: 13px; font-weight: 650; }
+.tl-mile-star { font-size: 18px; }
+.tl-mile-number { display: block; margin: 14px 0 0; color: var(--ink); font-size: clamp(42px,8vw,54px); line-height: 1; letter-spacing: -.055em; font-weight: 750; }
+.tl-mile--round .tl-mile-number { display: inline-block; font-size: 25px; margin: 8px 5px 0 0; }
+.tl-mile-unit { font-size: 13px; color: #ffffffc2; }
+.tl-mile-thanks { border-top: 1px solid #ffffff22; margin: 14px 0 0; padding-top: 12px; color: #fff; overflow-wrap: anywhere; }
+.tl-mile--round .tl-mile-thanks { border: 0; padding: 0; margin-top: 8px; font-size: 13px; }
+.tl-mile-close { all: unset; position: absolute; top: 5px; right: 6px; width: 36px; height: 36px; border-radius: 50%; text-align: center; font: 22px/1 system-ui; color: #ffffffa6; cursor: pointer; }
+.tl-mile-close:hover, .tl-mile-close:focus-visible { background: #ffffff15; color: white; }
+.tl-mile-close:focus-visible { outline: 2px solid var(--ink); }
+.tl-mile-confetti { position: absolute; pointer-events: none; top: 34%; left: 50%; width: 5px; height: 9px; border-radius: 2px; opacity: 0; }
+@keyframes tl-mile-in { from { opacity: 0; translate: 0 5px; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .tl-mile { animation: none; } }

@@ -266,7 +266,7 @@ document.addEventListener('tl:export', event => {
       // after a donation. Closing does not silence it; accepting does.
       if (!sessionRead(KEY_PARTNER_DONE)) {
         setTimeout(async () => {
-          if (sessionRead(KEY_PARTNER_DONE)) return;
+          if (sessionRead(KEY_PARTNER_DONE) || await event.detail?.celebration) return;
           const { openPartnerModal } = await import('./partner-modal.js');
           if (!sessionRead(KEY_PARTNER_DONE)) openPartnerModal();
         }, 700);
@@ -278,5 +278,7 @@ document.addEventListener('tl:export', event => {
   write(KEY_COUNT, String(next));
   if ((next - 1) % EVERY_NTH !== 0) return;
   // Let the browser's own download/copy feedback land first.
-  setTimeout(openDonateModal, 700);
+  setTimeout(async () => {
+    if (!await event.detail?.celebration) openDonateModal();
+  }, 700);
 });
