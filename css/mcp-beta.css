@@ -27,7 +27,13 @@
   box-shadow: 0 8px 32px rgb(0 0 0 / 42%);
 }
 
-.mcp-beta[hidden], body:has(#cookie-consent) .mcp-beta { display: none; }
+.mcp-beta[hidden] { display: none; }
+
+@media (max-width: 1360px) {
+  body:has(.mcp-beta:not([hidden])) #cookie-consent {
+    bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+  }
+}
 .mcp-beta-copy { display: contents; }
 
 .mcp-beta-brand {
@@ -143,6 +149,9 @@
 .mcp-beta-close:hover::before { background: #e8e8e8; }
 
 @media (max-width: 620px) {
+  body:has(.mcp-beta:not([hidden])) #cookie-consent {
+    bottom: calc(150px + env(safe-area-inset-bottom, 0px));
+  }
   .mcp-beta {
     grid-template:
       "brand title title" auto
@@ -169,6 +178,9 @@
 }
 
 @media (max-width: 380px) {
+  body:has(.mcp-beta:not([hidden])) #cookie-consent {
+    bottom: calc(188px + env(safe-area-inset-bottom, 0px));
+  }
   .mcp-beta {
     grid-template:
       "brand  title" auto
