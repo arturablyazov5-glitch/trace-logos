@@ -38,6 +38,7 @@ const PAGES = [
   { relPath: 'tools/compress-webp/index.html',     rel: '../../' },
   { relPath: 'tools/typograph/index.html', rel: '../../' },
   { relPath: 'tools/optimize-svg/index.html', rel: '../../' },
+  { relPath: 'tools/logo-finder/index.html', rel: '../../' },
   { relPath: 'tools/edit-image/index.html',        rel: '../../' },
   { relPath: 'tools/ios-call-screen/index.html',   rel: '../../' },
   { relPath: 'tools/merge-pdf/index.html',         rel: '../../' },
@@ -84,6 +85,17 @@ function patchFile(filePath, label, rel, { requireFooter = false } = {}) {
     throw new Error(`${label}: не найдены маркеры FOOTER:START/END (у RU-страницы они есть — EN-пара обязана их повторять)`);
   }
 
+  if (MARKER('FINDER-ACTIONS').test(html)) {
+    // Stamp the catalogue's action group into a reusable, ID-free template.
+    // Labels are supplied by applyLabels in the active page language.
+    const panel = partial('detail-panel', rel);
+    const group = panel.match(/<div class="detail-actions" id="detail-actions">[\s\S]*?(?=\s*<div class="macos-style-tabs)/);
+    if (!group) throw new Error('Missing detail actions in the catalogue panel');
+    const actions = group[0].replace(/ id="([^"]+)"/g, ' data-action="$1"')
+      .replace(/<copy-emoji-btn><\/copy-emoji-btn>/, '')
+      .replace(/(<span data-label="[^"]+">)[^<]*/g, '$1');
+    html = html.replace(MARKER('FINDER-ACTIONS'), '$1\n'+actions+'\n$2');
+  }
   if (html === before) return false;
   if (!DRY_RUN) fs.writeFileSync(filePath, html, 'utf8');
   return true;

@@ -25,4 +25,25 @@ function blogTool(slug, lang) {
   const title = ['Инструмент по теме', 'Related tool', 'Herramienta relacionada', 'Ferramenta relacionada'][locale];
   return `<aside id="related-tool" style="scroll-margin-top:90px" class="callout callout-tip blog-body"><a href="/tools/${task[0]}/" style="display:flex;align-items:center;justify-content:space-between;gap:16px;text-decoration:none;padding:8px 4px"><span><span class="callout-head">${title}</span><strong>${task[locale + 2]}</strong></span><span aria-hidden="true">↗</span></a></aside>`;
 }
-module.exports = { blogTool, tasks };
+// The localized builds rewrite the shortcut URL.
+const finderGuides = new Set(['kak-skachat-logotip-s-sajta', 'svg-ili-png-dlya-logotipa', 'kak-vstavit-logotip-v-figma']);
+function withFinderLink(body, slug, lang) {
+  if (!finderGuides.has(slug)) return body;
+  const [title, action] = {
+    ru: ['Бесплатно скачать логотип с любого сайта за пару секунд', 'Найти логотип'],
+    en: ['Download a logo from any website for free in a couple of seconds', 'Find a logo'],
+    es: ['Descarga gratis el logotipo de cualquier sitio web en un par de segundos', 'Buscar logotipo'],
+    'pt-br': ['Baixe grátis o logotipo de qualquer site em poucos segundos', 'Buscar logotipo'],
+  }[lang];
+  const card = `<a class="blog-finder" href="/tools/logo-finder/">
+        <strong>${title}</strong>
+        <span class="blog-finder-action">${action}<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
+        <span class="blog-finder-art" aria-hidden="true">
+          <span class="blog-finder-window"><span>aviasales.ru</span><img src="/assets/logos/svgs/aviasales-full.svg" width="141" height="26" alt=""></span>
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+        </span>
+      </a>`;
+  const insertionPoint = slug === 'kak-skachat-logotip-s-sajta' ? /<\/h2>/ : /<\/p>/;
+  return body.replace(insertionPoint, end => end + '\n      ' + card);
+}
+module.exports = { blogTool, tasks, withFinderLink };

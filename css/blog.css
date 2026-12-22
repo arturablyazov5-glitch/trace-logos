@@ -165,8 +165,6 @@
   display: flex; align-items: center; gap: 8px;
   font-size: 13px; color: var(--text-6);
 }
-img.blog-article-cover { height: auto; object-fit: cover; }
-.blog-byline { margin: 10px 0 0; font-size: 14px; color: var(--text-6); }
 .blog-date, .blog-read { color: var(--text-6); }
 .blog-meta-sep { color: var(--text-6); opacity: .6; }
 .blog-article-head h1 {
@@ -229,6 +227,7 @@ img.blog-article-cover { height: auto; object-fit: cover; }
   background: var(--bg-raised); border: 1px solid var(--border-base);
   border-radius: 5px; padding: 1px 5px; color: var(--text-1);
 }
+.blog-body p code { overflow-wrap: anywhere; }
 .blog-body hr { border: none; border-top: 1px solid var(--line); margin: 34px 0; }
 
 /* ── Yandex RTB ad slot (injected before the 2nd H2, build-blog.js) ── */
@@ -521,6 +520,59 @@ img.blog-article-cover { height: auto; object-fit: cover; }
 .blog-timeline-node:hover .blog-timeline-year { color: var(--text-2); }
 @media (max-width: 560px) {
   .blog-timeline-logo { height: 48px; width: calc(100% - 6px); margin: 0 3px 12px; padding: 6px 8px; }
+}
+
+/* Logo Finder shortcut after the introduction */
+.blog-body .blog-finder {
+  display: grid; grid-template-columns: 61% 39%; align-items: center;
+  container-type: inline-size; position: relative; isolation: isolate; overflow: hidden;
+  margin: 24px 0; padding: 26px 28px; border-radius: 22px;
+  background: radial-gradient(ellipse 52% 145% at 90% 110%, #4f9cff, transparent 70%),
+              radial-gradient(ellipse 72% 145% at 78% 12%, #8359fe, transparent 86%), #251a50;
+  text-decoration: none; line-height: 1.4;
+}
+.blog-finder::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(#fff4 1px, transparent 1.4px) center / 16px 16px;
+  mask-image: linear-gradient(95deg, transparent 32%, black);
+}
+.blog-finder strong { color: white; font-size: clamp(22px, 4.45cqi, 28px); line-height: 1.14; font-weight: 700; letter-spacing: -.035em; text-wrap: balance; margin-bottom: 20px; }
+.blog-finder-action {
+  grid-column: 1; justify-self: start; display: inline-flex; align-items: center; gap: 10px;
+  padding: 12px 17px; border-radius: 13px; background: white; color: #201633; font-size: 15px; font-weight: 600;
+}
+.blog-finder-art { grid-area: 1/2/3; position: relative; width: min(90%, 192px); justify-self: center; container-type: inline-size; }
+.blog-finder-window {
+  display: block; overflow: hidden; background: white; border-radius: 8cqi;
+  transform: rotate(-8deg); box-shadow: 0 10px 24px #25136b55;
+}
+.blog-finder-window span {
+  display: flex; align-items: center; gap: 15cqi; padding: 4cqi 6cqi;
+  color: #574e7b; background: #ebe8ff; font-size: 6cqi; font-weight: 500;
+}
+.blog-finder-window span::before {
+  content: ""; width: 4cqi; height: 4cqi; border-radius: 50%; background: #fd817c;
+  box-shadow: 6cqi 0 #ffce63, 12cqi 0 #36cda4;
+}
+.blog-finder-window img { display: block; width: 79%; height: auto; margin: 12% auto 13%; }
+.blog-finder-art > svg {
+  position: absolute; width: 29%; height: auto; padding: 6%; bottom: -16%; right: -5%;
+  box-sizing: border-box; border-radius: 50%; background: linear-gradient(145deg, #24dfbf, #029b87);
+  box-shadow: inset 0 2px 3px #ffffff80, 0 5px 0 #03877e, 0 10px 18px #20468066;
+}
+@container (max-width: 390px) {
+  .blog-finder::before { background-color: #251a504d; }
+  .blog-finder strong { grid-column: 1 / -1; margin-bottom: 14px; }
+  .blog-finder-action { gap: 6px; padding: 12px clamp(9px, 4cqi, 14px); font-size: 14px; white-space: nowrap; }
+  .blog-finder-art { grid-row: 2; width: min(90%, 122px); justify-self: end; }
+}
+@media (max-width: 500px) {
+  .blog-body .blog-finder { padding: 21px 18px 26px; border-radius: 18px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .blog-finder-window, .blog-finder-action svg { transition: transform .24s ease; }
+  .blog-finder:hover .blog-finder-window { transform: translateY(-4px) rotate(-4deg); }
+  .blog-finder:hover .blog-finder-action svg { transform: translateX(3px); }
 }
 
 #related-tool {

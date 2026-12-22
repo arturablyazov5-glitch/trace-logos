@@ -11,6 +11,7 @@
  *   node scripts/build-api-json.js --dry-run  # print stats without writing
  */
 
+const { finderIndex } = require('./lib/finder-index');
 const fs   = require('fs');
 const path = require('path');
 const { resolveCategoryLabels } = require('./lib/labels');
@@ -99,7 +100,8 @@ function buildEntry(item, catSlug, catName, includeCategorySlug, includeAbout) {
     .map(v => {
       const ext = assetExt(v.file);
       const label = v.label ?? TYPE_LABELS[v.type] ?? v.type ?? '';
-      const metadata = { label, ...(v.label_en && { labelEn: v.label_en }), ...(v.type && { type: v.type }) };
+      const metadata = { label, ...(v.label_en && { labelEn: v.label_en }), ...(v.type && { type: v.type }), ...(v.finder === false && { finder: false }) };
+      if (v.finderPath) metadata.finderPath = v.finderPath;
       const wide = v.type === 'full' || v.type === 'full_en' || isFullFile(v.file);
       // Root-relative asset path in source (e.g. emoji variants: "/assets/emoji/pngs/...")
       if (v.file.startsWith('/assets/')) {
@@ -150,6 +152,7 @@ function buildEntry(item, catSlug, catName, includeCategorySlug, includeAbout) {
     entry.macos_styles = ms;
   }
   if (item.comingSoon) entry.comingSoon = true;
+  if (item.finder === false) entry.finder = false;
   if (includeCategorySlug) {
     entry.categorySlug = catSlug;
     entry.categoryName = catName;
@@ -165,6 +168,7 @@ function main() {
   const today    = new Date().toISOString().slice(0, 10);
 
   const allLogos = [];
+  const grid = [];
   let totalReady = 0;
   let totalAll   = 0;
   let catWritten = 0;
@@ -173,6 +177,11 @@ function main() {
     const data  = resolveCategoryLabels(JSON.parse(fs.readFileSync(path.join(ROOT, 'logos', cat.file), 'utf8')), ROOT);
     const items = data.items || [];
 
+    grid.push({
+      ...cat,
+      items: items.map(({ name, name_en, tags, figma, file, thumb, ecosystem, comingSoon, prerendered }) =>
+        ({ name, name_en, tags, figma, file, thumb, ecosystem, comingSoon, prerendered })),
+    });
     const catEntries = [];
     let catReady = 0;
 
@@ -226,6 +235,8 @@ function main() {
   const rootPath = path.join(ROOT, 'logos.json');
 
   if (!DRY_RUN) {
+    fs.writeFileSync(path.join(ROOT, 'tools', 'logo-finder', 'domains.json'), JSON.stringify(finderIndex(rootJson.logos)));
+    fs.writeFileSync(path.join(ROOT, 'logos', 'grid-index.json'), JSON.stringify(grid));
     const prev = fs.existsSync(rootPath) ? fs.readFileSync(rootPath, 'utf8') : '';
     if (prev !== rootMinified) {
       fs.writeFileSync(rootPath, rootMinified, 'utf8');

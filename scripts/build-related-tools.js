@@ -10,7 +10,8 @@ const links = {
   'trace-logos': ['optimize-svg', 'photo-editor'],
   'plates-to-component': ['clean-layers', 'style-scanner'],
   'compress-webp': ['optimize-svg', 'edit-image'],
-  'optimize-svg': ['compress-webp', 'pdf-to-svg'],
+  'optimize-svg': ['logo-finder', 'compress-webp', 'pdf-to-svg'],
+  'logo-finder': ['optimize-svg', 'compress-webp'],
   typograph: ['typograf', 'trace-typograf'],
   'edit-image': ['compress-webp', 'watermark'],
   watermark: ['edit-image', 'compress-webp'],
@@ -26,6 +27,7 @@ const links = {
   'reviews-exporter': ['trace-typograf', 'typograf'],
 };
 const labels = {
+  'logo-finder': ['label', 'label_en', 'label_es', 'label_pt_br'].map(field => tools.find(tool => tool.slug === 'logo-finder')[field]),
   'optimize-svg': ['Оптимизировать SVG', 'Optimize SVG', 'Optimizar SVG', 'Otimizar SVG'],
   typograph: ['Типограф онлайн', 'Online typographer', 'Tipógrafo en línea', 'Tipógrafo online'],
   'compress-webp': ['Конвертировать JPG и PNG в WebP', 'Convert JPG and PNG to WebP', 'Convertir JPG y PNG a WebP', 'Converter JPG e PNG para WebP'],
@@ -132,7 +134,7 @@ function withRelatedTools(original, slug, lang) {
     const kind = routes.get(id).startsWith('figma-plugins/') ? 'Figma' :
       routes.get(id).startsWith('extensions/') ? 'Chrome' : 'Web';
     const marks = {
-      'compress-webp': ['JPG', 'WebP'], 'optimize-svg': ['&lt;/&gt;', 'SVG'],
+      'logo-finder': ['URL', 'SVG'], 'compress-webp': ['JPG', 'WebP'], 'optimize-svg': ['&lt;/&gt;', 'SVG'],
       'edit-image': ['⌗', '9:16'], watermark: ['✦', '↺'], 'merge-pdf': ['+', 'PDF'],
       'pdf-to-svg': ['PDF', '✳'], 'clean-layers': ['◇', '✦'], 'style-scanner': ['◉', 'Aa'],
       'photo-editor': ['◩', '⌗'], 'tilda-helper': ['T', '#'], 'taptop-helper': ['T', '◇']

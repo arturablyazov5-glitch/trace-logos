@@ -1,226 +1,205 @@
 ---
-title: Как скачать логотип с любого сайта — 5 легальных способов
-title_en: How to Download a Logo from Any Website — 5 Legitimate Ways
-description: Как вытащить логотип с сайта в хорошем качестве: DevTools, прямые ссылки на SVG, пресс‑киты, каталоги. Почему скриншот — худший вариант, и что с правами.
-description_en: How to get a logo off a website in good quality — DevTools, direct SVG links, press kits, catalogs. Why screenshots are the worst option, and the legal side.
+title: Как скачать логотип с любого сайта в SVG или PNG
+title_en: How to Download a Logo from Any Website as an SVG or PNG
+description: Вставьте адрес сайта в Trace Logos, выберите знак или полную версию и скачайте SVG или PNG. Пример с Авиасейлс и четыре способа найти файл вручную.
+description_en: Paste a URL into Trace Logos, choose the icon or full logo and download an SVG or PNG. Follow the Aviasales example or try four manual methods.
 date: 2026-06-21
+updated: 2026-12-22
 slug: kak-skachat-logotip-s-sajta
 tags: Логотипы, Инструкции, Инструменты
 tags_en: Logos, How-to, Tools
 ---
 
-Нужен логотип банка для презентации, иконка сервиса для схемы интеграций, знак партнёра для слайда «нам доверяют». Рука тянется сделать скриншот, и в макет уезжает мыльный растр с куском чужого фона. Между тем логотип, который вы только что сфотографировали с экрана, лежит на том же сайте в векторе: сайт обязан был его откуда‑то загрузить, чтобы показать вам. Скриншот означает лишь то, что файл искали не там. Разберём, где он лежит на самом деле, — от самых быстрых источников к самым трудоёмким.
+Чтобы скачать логотип с сайта, откройте [«Логотип по ссылке» в Trace Logos](../../tools/logo-finder/), вставьте адрес страницы и нажмите «Найти логотип». Под нужной версией выберите «Скачать SVG» или «Скачать PNG». Поиск бесплатный, регистрироваться не нужно.
 
-:::note Коротко
-Порядок от лучшего к худшему: **каталог логотипов** (SVG в один клик) → **пресс‑кит бренда** (официальные файлы с правилами) → **DevTools** (достанет логотип с любого сайта за 30 секунд) → **правый клик → сохранить картинку** → скриншот, если провалилось всё остальное. Про право использовать чужой знак — в конце: для большинства бытовых задач можно.
-:::
+## Способ 1. Найти логотип по ссылке в Trace Logos
 
-## Способ 1. Правый клик — когда повезло
+Допустим, вы готовите слайд о расходах на командировки. Рядом с суммой за авиабилеты нужен маленький значок, а на обложке отчёта читатели должны увидеть название сервиса. У [Авиасейлс](../../logos/travel/aviasales/) есть обе версии. Чтобы получить их за один поиск, достаточно знать адрес сайта.
 
-Правый клик по логотипу → «Сохранить изображение как…» или «Открыть изображение в новой вкладке». Если логотип вставлен обычным тегом `<img>`, вы получите исходный файл, и нередко это сразу SVG.
+1. **Введите адрес.** Скопируйте его из адресной строки браузера или наберите `aviasales.ru`. Можно опустить `https://`. Чтобы повторить пример, нажмите на название сервиса под строкой поиска. Поиск запустится сразу.
+2. **Выберите версию.** В карточке «Знак» вы увидите белый билет на синем квадрате. Это вариант для строки с расходами. В карточке «Полная версия» рядом с синим билетом стоит название. Для обложки скачайте эту версию.
+3. **Проверьте фон.** Над карточками нажмите «Тёмный фон». На тёмном поле видны белые детали и края изображения. Чтобы вернуться, нажмите «Светлый фон». Если под логотипом есть миниатюры, переключайте их и сравнивайте варианты на том фоне, который будет в отчёте.
+4. **Сохраните файл.** Нажмите «Скачать PNG», чтобы добавить картинку на слайд. Если будете менять размер логотипа в макете, выберите «Скачать SVG», когда эта кнопка доступна. Кнопки в каждой карточке относятся к выбранному в ней варианту.
 
-Везёт так примерно в половине случаев. Пункт «сохранить изображение» исчезает из меню, когда логотип вставлен инлайн‑кодом, нарисован фоном через CSS или прикрыт прозрачным элементом. Тогда файл всё равно существует — просто до него нужно добраться через панель разработчика.
+![Результат поиска по адресу aviasales.ru. Слева знак, справа полная версия с названием. У каждой версии свои кнопки скачивания.](/assets/blog/logo-finder/ru.webp)
 
-## Способ 2. DevTools — достаёт что угодно за 30 секунд
+### Как вставить логотип в макет без скачивания
 
-Панель работает одинаково в [Chrome](../../logos/search/chrome/), [Яндекс Браузере](../../logos/search/yandexbrowser/) и [Firefox](../../logos/search/firefox/):
+В карточке с векторной версией нажмите «Скопировать SVG». Откройте макет в [Figma](../../logos/design/figma/), щёлкните по свободному месту на холсте и нажмите Ctrl+V или ⌘V на Mac. Если курсор остался в текстовом слое, вместо рисунка вы можете получить строки кода. Отмените вставку, выйдите из режима редактирования текста и вставьте ещё раз.
 
-1. Правый клик по логотипу → **«Просмотреть код»** (Inspect).
-2. Панель откроется на элементе логотипа. Дальше три варианта:
-   - **`<img src="...">`** — откройте ссылку из src в новой вкладке и сохраните файл.
-   - **`<svg>...</svg>`** — логотип вставлен инлайн. Правый клик по тегу → Copy → Copy element, и SVG‑код у вас в буфере. Вставьте его в файл с расширением `.svg` или прямо в [Figma](../../logos/design/figma/): она понимает SVG‑код из буфера по Ctrl+V.
-   - **`background-image: url(...)`** в стилях — откройте URL из CSS и сохраните.
-3. Проверьте добычу: настоящий вектор состоит из `<path>` и фигур, а один тег `<image>` внутри означает растр в векторной обёртке.
+Если макет собирает коллега, отправьте ему файл. Если рядом есть «Скопировать ссылку», можно отправить и ссылку на выбранный вариант. Чтобы сохранить именно ту версию, которую согласовали для отчёта, положите скачанный файл в папку проекта.
 
-Отдельный случай — спрайт. Когда внутри `<svg>` стоит только `<use href="#logo">`, скопированный код в файле окажется пустым: сама фигура лежит в другом месте страницы, в блоке `<symbol>` или в подключённом файле спрайта. Найдите этот `id` поиском по документу (Ctrl+F в панели Elements) и копируйте фигуру оттуда либо откройте файл спрайта целиком по ссылке из `href` — заодно получите все иконки сайта разом.
+### Почему в карточке 141 × 26, а в файле 2048 × 378
 
-:::tip Ищите логотип в футере и на странице «О компании»
-В шапке сайта часто стоит упрощённая или анимированная версия знака. В футере, пресс‑разделе и на внутренних страницах нередко лежит полный вариант, а иногда и прямая ссылка на официальный архив со всеми файлами.
-:::
+В примере выше размеры 141 × 26 указаны для исходного SVG с названием. Билет и буквы в нём нарисованы контурами. Когда вы растягиваете такой логотип на всю ширину слайда, программа заново рисует контуры в нужном размере.
 
-## Способ 3. Пресс‑кит бренда — источник, который отвечает за файлы
+При скачивании PNG из SVG сервис создаёт изображение с длинной стороной 2048 пикселей и сохраняет пропорции. Мы скачали полную версию из примера и получили файл 2048 × 378 пикселей. По этим размерам уже можно судить, хватит ли картинки для конкретного места на слайде.
 
-DevTools достанет любой файл, но не скажет, актуален ли он. Пресс‑кит решает и это: у большинства средних и крупных компаний есть раздел «Пресс‑центр», «Медиа» или «Brand assets» с логотипами в SVG и PNG, фирменными цветами и правилами использования.
+Если на сайте нашлась только маленькая картинка PNG, повторное сохранение в том же формате не добавит ей деталей. Для крупного размещения поищите другую версию. Разницу между форматами можно проверить на [образцах SVG и PNG](../../tools/logo-finder/#lf-which).
 
-Отсюда два преимущества, которых нет у добычи из вёрстки: файлы гарантированно свежие, а правила применения написаны прямо рядом с ними. Ищите ссылку в футере сайта или по запросу «название бренда логотип пресс‑кит» либо «brand assets».
+## Как Trace Logos находит логотип по адресу сайта
 
-В хорошем пресс‑ките рядом с файлами лежат минимальные отступы вокруг знака, список запрещённых искажений и версии для тёмного фона. Эти правила экономят время на согласовании: если партнёр попросит переделать слайд, ссылка на его же гайдлайн закрывает вопрос за минуту.
+Сначала [Trace Logos](../../tools/logo-finder/) проверяет адрес в своём каталоге. При этом учитывает и домен, и путь к странице. Например, по адресу `yandex.ru` можно найти [Яндекс](../../logos/search/yandex/), а по `yandex.ru/pogoda/ru` — [Яндекс Погоду](../../logos/reviews/yandexweather/). Если вам нужен логотип отдельного продукта, скопируйте ссылку с его страницы. По адресу главной страницы сервис может вернуть общий логотип компании.
 
-## Способ 4. Каталоги логотипов — когда знаков нужно много
+Если из каталога удалось загрузить обе версии, сервис показывает их сразу. В нашем примере под обеими картинками стоит пометка «Из каталога Trace Logos». Для такого результата сервису даже не пришлось загружать страницу сервиса бронирования.
 
-Пресс‑кит хорош для одного бренда. Но когда собираешь сетку из десяти логотипов — список банков, схему сервисов, блок «нам доверяют», — обход десяти пресс‑разделов превращается в отдельную задачу, и файлы придут в разном качестве и разных пропорциях.
+Когда готовой пары нет, сервис запрашивает открытую страницу. Он ищет изображения и встроенные SVG в шапке, смотрит, куда ведёт ссылка с картинки, проверяет иконки сайта и данные, которые компания указала в коде страницы. Например, у логотипа в шапке ссылка часто ведёт на главную. У соседнего значка корзины она ведёт к заказу. Это помогает отличить один от другого.
 
-Каталог снимает обе проблемы разом: официальные версии собраны в одном месте и приведены к единому виду. Наш [каталог логотипов](../../logos/) сделан ровно под это: сотни российских и мировых брендов, у каждого — SVG, PNG нужного размера, копирование кода в один клик и перекраска прямо на странице.
+Иногда изображение появляется только после загрузки страницы. Тогда сервис может открыть её в браузере и проверить видимые элементы шапки. Так он находит и рисунки, которые сайт задаёт через стили. Если полной версии по‑прежнему нет, он может проверить ссылку на бренд‑кит. Если одна версия уже нашлась на сайте, сервис может добавить недостающую из каталога. У каждой картинки будет своя подпись с источником.
 
-## Способ 5. Скриншот — крайняя мера
+**Сколько времени занимает поиск?** Готовые файлы из каталога можно получить за несколько секунд. Если сервису приходится загружать страницы, время зависит от скорости ответа сайта. Поиск может занять больше трёх секунд.
 
-Остаётся случай, когда файла действительно нет: логотип запечён в растровую картинку вместе с фоном — например, в обложке видео или на фотографии вывески. Тогда скриншот с последующим кадрированием и удалением фона остаётся единственным вариантом, и качество будет равно размеру на экране.
+### Что означают подписи под логотипом
 
-Прежде чем смириться, проверьте способы 3 и 4: почти для любого заметного бренда нормальный файл где‑то лежит.
+- **«Файл с сайта».** Сервис нашёл отдельную картинку. Сравните её с логотипом в шапке, особенно если на странице есть список партнёров.
+- **«Из кода страницы».** Разработчик мог вставить рисунок прямо в HTML. У такого SVG бывает кнопка скачивания в результатах поиска, хотя в контекстном меню сайта нет пункта «Сохранить изображение».
+- **«Из двух частей».** Знак и название хранились отдельно. Сервис собрал их вместе. Сверьте шрифт, расстояние между частями и положение надписи с оригиналом в шапке.
+- **«Иконка сайта».** Это может быть картинка, которую вы видите на вкладке браузера. По ней удобно узнать сайт, но в ней часто нет названия компании.
 
-## Что делать, когда Inspect ничего не нашёл
+## Что делать, если нашёлся только знак или чужой логотип
 
-Отдельная категория сайтов прячет логотип так, что простой Inspect его не показывает. Здесь помогают три приёма поглубже:
+Сначала откройте ту же ссылку в окне без авторизации. Если вы видите форму входа, у сервиса тоже может не быть доступа к странице с нужным логотипом. Попробуйте публичную страницу продукта, раздел «О компании» или страницу с контактами. Не отправляйте ссылки для входа в личный кабинет.
 
-- **Вкладка Network.** DevTools → Network → фильтр Img, затем обновите страницу. В списке окажутся все картинки, которые сайт скачал, включая спрятанные в CSS и скриптах. Отсортируйте по имени: логотип обычно называется logo‑что‑нибудь, двойной клик открывает файл для сохранения.
-- **Поиск по исходникам.** DevTools → Ctrl+Shift+F → запрос «logo» или «.svg». Находит пути, зашитые в JS‑бандлы и JSON‑конфиги, куда Inspect не заглядывает.
-- **Псевдоэлементы и иконочные шрифты.** Если знак нарисован через `::before` иконочным шрифтом, файла‑картинки не существует вовсе. Смотрите Computed → content и font‑family: скачивать придётся шрифт или искать альтернативу в пресс‑ките.
+Если результат похож на логотип партнёра, сравните адрес над карточками с тем, который вы ввели. Стрелка между доменами показывает, куда сайт перенаправил запрос. Вернитесь на страницу нужного бренда и проверьте, остался ли её адрес в строке браузера после загрузки.
 
-И общий совет: мобильная версия сайта иногда отдаёт другой, более простой файл логотипа — включите эмуляцию устройства в DevTools и проверьте.
+Под ошибочным результатом нажмите «Логотип распознался неверно?». Команда получит адрес для проверки. Если файл нужен прямо сейчас, попробуйте поиск по названию.
 
-## Где ещё лежит вектор, кроме сайта
+## Способ 2. Найти нужную версию в каталоге по названию
 
-Сайт — не единственное место, куда файл уже попал в векторе.
+Откройте [каталог логотипов](../../logos/) и введите название продукта. Это выручает, когда несколько сервисов используют один домен или когда у вас есть только список партнёров из письма.
 
-**PDF.** Презентация, коммерческое предложение или годовой отчёт хранят логотип кривыми. Откройте PDF в [Illustrator](../../logos/design/illustrator/) или Inkscape, выделите знак и скопируйте его обычной группой фигур. Растровым он окажется только тогда, когда в макет его вставили картинкой.
+Откройте карточку бренда и сравните варианты. Для списка с подписями подойдут отдельные знаки. Если названий под картинками нет, выбирайте полные версии. Так читатель увидит, кому принадлежит каждый знак, даже если встретил его впервые.
 
-**Презентации и документы.** Файлы PPTX и DOCX устроены как zip‑архивы. Смените расширение на `.zip`, распакуйте и загляните в папку `ppt/media` или `word/media`: вставленные картинки лежат там в исходном виде, включая SVG.
+Для отчёта иногда нужна особая версия, например белая надпись на тёмно‑синей обложке. Прежде чем перекрашивать файл, проверьте, как сама компания оформляет логотип на тёмном фоне.
 
-**Мобильное приложение.** APK распаковывается тем же способом, а иконки внутри лежат в `res/drawable` — набором PNG под разные плотности экрана и векторным XML, который переводится в SVG конвертером.
+## Способ 3. Скачать официальный вариант из пресс‑кита
 
-**Расширения браузера.** Плагины вроде SVG Export и SVG Grabber собирают все векторы страницы в один список: это быстрее ручного обхода DevTools, когда со страницы нужно снять сразу десяток иконок. Проверять добычу всё равно придётся, потому что расширение вытащит и служебные значки интерфейса.
+Внизу сайта компании поищите ссылки «Для прессы», «Брендбук», «Медиа» или «Brand assets». В этом разделе могут лежать архив с файлами и инструкция по их применению. Если у компании несколько продуктов, проверьте название папки внутри архива.
 
-## Четыре проверки скачанного файла
+В одном комплекте часто встречаются файлы с похожими названиями. Слова `horizontal` и `vertical` подсказывают, как расположены знак и надпись. Пометка `mono` обычно обозначает одноцветный вариант. Откройте файл и сравните его с примером из руководства. У белого логотипа на белой странице просмотрщика видимых деталей может совсем не оказаться.
 
-Добыча в руках, но перед вставкой в макет её стоит проверить по четырём пунктам:
+Если партнёр прислал свой комплект для проекта, уточните у него, какой вариант поставить на обложку. Так вы заодно сможете согласовать отступы и фон. Когда задача состоит в том, чтобы повторить конкретную версию с сайта, можно сохранить её прямо со страницы.
 
-1. **Вектор или обёртка.** Откройте SVG текстовым редактором: настоящий вектор состоит из `<path>` и фигур; один тег `<image>` выдаёт растр, замаскированный под SVG.
-2. **Актуальность.** У брендов случаются редизайны, а в футерах, на старых лендингах и поддоменах годами живут прошлые версии знака. Сверьте файл с главной страницей бренда или его свежими соцсетями.
-3. **Полнота.** В шапке часто стоит урезанный вариант — только знак без текста. Для презентации обычно нужен полный логотип, и его ищут в пресс‑ките.
-4. **Поля и холст.** Вытащенный из вёрстки SVG нередко несёт viewBox с запасом: знак сидит в углу большого прозрачного прямоугольника и в макете выравнивается криво. Откройте файл в [Figma](../../logos/design/figma/) — если рамка выделения заметно больше самой фигуры, обрежьте холст по содержимому.
+## Способ 4. Сохранить изображение через меню браузера
 
-## Какой путь выбрать под задачу
+Щёлкните по логотипу правой кнопкой мыши и выберите «Открыть изображение в новой вкладке». На телефоне удерживайте палец на картинке до появления меню. Названия команд зависят от браузера.
 
-| Задача | Оптимальный путь |
-| --- | --- |
-| Один известный бренд для слайда | каталог: SVG за 10 секунд |
-| Сетка «нам доверяют» из 10 логотипов | каталог: единое качество и стиль |
-| Логотип малоизвестной локальной компании | DevTools по их сайту |
-| Логотип для печати в высоком качестве | пресс‑кит (там вектор и правила) |
-| Логотип из PDF‑презентации | открыть PDF в [Illustrator](../../logos/design/illustrator/)/Inkscape и извлечь вектор |
-| Старый логотип, которого нет на сайте | веб‑архив (web.archive.org) + DevTools |
+Посмотрите, что открылось в новой вкладке. Если там виден весь логотип, сохраните изображение. Если остался только знак, название могло быть обычным текстом рядом с ним. А если браузер предлагает лишь открыть ссылку, вы попали на область, которая ведёт на главную. Узнать, из чего состоит логотип внутри неё, поможет код страницы.
 
-Последняя строка выручает чаще, чем кажется: Wayback Machine хранит старые версии сайтов вместе с файлами логотипов, и это единственный способ достать исторический вариант знака после ребрендинга. Проверяйте в архиве и внутренние страницы: снимки пресс‑разделов сохраняются вместе с файлами, и старая версия логотипа чаще находится именно там.
+## Способ 5. Найти исходный SVG или PNG в коде страницы
 
-## А это вообще законно
+В [Chrome](../../logos/search/chrome/) щёлкните по логотипу правой кнопкой и выберите «Просмотреть код» (Inspect). На вкладке Elements браузер выделит элемент под указателем. Если выделилась ссылка `<a>`, раскройте её и посмотрите, что внутри.
 
-Само скачивание закон не нарушает — вопросы возникают к способу использования. Общий принцип такой: показывать логотип, чтобы указать на сам бренд (в статье, презентации, списке интеграций, способах оплаты), можно; выдавать за свой, намекать на несуществующее партнёрство или печатать на продаваемом товаре нельзя. Подробный разбор с судебной практикой и таблицей ситуаций — в статье [можно ли использовать чужой логотип](../mozhno-li-ispolzovat-chuzhoy-logotip/).
+**Видите тег `<img>`.** Наведите указатель на адрес в `src` и проверьте картинку. У одного изображения может быть несколько размеров в `srcset`. Чтобы увидеть, какой файл браузер загрузил для вашего экрана, откройте вкладку Network, выберите фильтр Img и перезагрузите страницу. Ищите нужное изображение по миниатюре на вкладке Preview. [Справка по фильтрам Network](https://developer.chrome.com/docs/devtools/network/reference/#filter-by-type).
 
-:::warning Не искажайте знак
-Куда бы вы ни поставили чужой логотип, оставьте его пропорции, цвета и границы нетронутыми: растянутый или перекрашенный знак нарушает гайдлайн бренда и выглядит непрофессионально. Правила искажений разбирали в статье [про брендбуки](../chto-takoe-brendbuk/).
-:::
+**Видите тег `<svg>`.** Выделите весь элемент от открывающего тега до `</svg>`. В контекстном меню выберите Copy → Copy element. Вставьте код в текстовый редактор и сохраните его в обычном текстовом файле с расширением `.svg`. Проверьте, что у корневого тега есть атрибут `xmlns="http://www.w3.org/2000/svg"`. Откройте файл в отдельной вкладке.
 
-## Если коротко
+**Файл открылся пустым.** Проверьте, есть ли внутри `<use href="#logo">`. Такая запись ссылается на фигуру, которая может остаться на исходной странице. Найдите `id="logo"` в Elements. Если внутри лежит сложный набор фигур, масок и стилей, для отчёта проще запросить самостоятельный SVG у компании. Как устроены ссылки внутри SVG.
 
-Скриншот стоит последним в списке, потому что вектор почти всегда уже существует: сайт загрузил его, чтобы показать вам, а бренд нередко выложил официальную копию отдельно. Поэтому и порядок действий обратный привычному — сначала каталог или пресс‑кит, затем DevTools, и лишь потом растровые компромиссы. Добытый файл проверьте на подлинность, актуальность и полноту, а в макет ставьте неискажённым.
+**Внутри ссылки нет картинки.** На панели Styles проверьте свойства `background-image` и `mask-image`. Если в них есть `url(...)`, откройте указанный файл. Маска может содержать только силуэт. Цвет в этом случае задаёт сама страница.
 
-Сэкономьте себе DevTools: в нашем [каталоге логотипов](../../logos/) знак любого крупного бренда скачивается в SVG и PNG за один клик — или копируется кодом сразу в [Figma](../../logos/design/figma/).
+## Как проверить логотип перед отправкой
+
+Вставьте файл в отчёт на то место, где его увидит читатель. Уменьшите слайд до размера экрана и проверьте, читается ли название. Если мелкие буквы сливаются, выделите логотипу больше места или поставьте рядом со знаком текстовую подпись.
+
+Затем смените фон слайда. Если за знаком остался белый прямоугольник, он может быть частью самого файла. Смена фона в окне поиска влияет только на просмотр. Найдите версию с прозрачным фоном или посмотрите, как [проверить фон логотипа](../logotip-s-prozrachnym-fonom/).
+
+Наконец, откройте экспортированный отчёт на другом устройстве. Проверьте, что буквы остались на месте и знак виден целиком. Сохраните рядом с исходником адрес страницы, с которой вы его взяли. Если партнёр попросит заменить версию, вы сразу будете знать, где искать.
 
 ---EN---
 
-You need a bank's logo for a deck, a service icon for an integrations diagram, a partner's mark for a "trusted by" slide. The hand reaches for a screenshot, and a mushy raster with a chunk of someone else's background lands in your layout. Meanwhile the logo you just photographed off the screen sits on that same site as a vector: the site had to load it from somewhere to show it to you. A screenshot only means you looked in the wrong place. Let's go through where the file actually lives, from the fastest sources to the most laborious.
+To download a logo from a website, open the [Trace Logos finder](../../tools/logo-finder/), paste the page URL and click "Find logo". Choose "Download SVG" or "Download PNG" under the version you want. The tool is free and works without an account.
 
-:::note TL;DR
-Best to worst: a **logo catalog** (SVG in one click) → the **brand's press kit** (official files with usage rules) → **DevTools** (pulls a logo off any site in 30 seconds) → **right-click → save image** → a screenshot, if everything else failed. On the right to use someone else's mark — at the end: for most everyday tasks, you can.
-:::
+## Method 1. Find a logo by URL with Trace Logos
 
-## Method 1. Right-click — when you're lucky
+Say you are putting together a report on business travel. You need a small icon next to the airfare total and a logo that spells out the name of the booking service on the cover. [Aviasales](../../logos/travel/aviasales/) has both. You can get them in one search with just the website address.
 
-Right-click the logo → "Save image as…" or "Open image in new tab". If the logo is placed with a plain `<img>` tag, you get the source file, and often that's already an SVG.
+1. **Enter the address.** Copy the URL from your browser or type `aviasales.ru`. You can leave out `https://`. To follow along with this example, click the name of the service below the search field. That starts the search for you.
+2. **Choose a version.** The "Icon" card shows a white ticket on a blue square. That fits next to the expense total. The "Full logo" card shows a blue ticket followed by the name of the service. Pick that one for the cover.
+3. **Check the background.** Click "Dark background" above the results. Look for white lettering or edges that were hard to see on a light surface. Click "Light background" to switch back. If a card has thumbnails, click through them to compare the versions against the color you plan to use in the report.
+4. **Save the file.** Choose "Download PNG" to insert an image into a slide. If you need to resize the logo for several layouts, choose "Download SVG" when available. Each set of buttons applies to the selected version in that card.
 
-Luck holds about half the time. The "save image" entry disappears when the logo is inlined in code, painted as a CSS background or covered by a transparent element. The file still exists then — you just have to reach it through the developer panel.
+![Results for aviasales.ru. The icon is on the left and the full logo is on the right. Each has its own download buttons.](/assets/blog/logo-finder/en.webp)
 
-## Method 2. DevTools — pulls anything in 30 seconds
+### How to paste the logo straight into a design
 
-The panel works the same in [Chrome](../../logos/search/chrome/), [Yandex Browser](../../logos/search/yandexbrowser/) and [Firefox](../../logos/search/firefox/):
+Click "Copy SVG" on the card with the vector artwork. Open your design in [Figma](../../logos/design/figma/), click an empty spot on the canvas and press Ctrl+V or Command+V on a Mac. If you see lines of code, you may still have the cursor in a text layer. Undo the paste, leave text editing mode and paste again.
 
-1. Right-click the logo → **"Inspect"**.
-2. The panel opens on the logo element. Three cases follow:
-   - **`<img src="...">`** — open the src link in a new tab and save the file.
-   - **`<svg>...</svg>`** — the logo is inlined. Right-click the tag → Copy → Copy element, and the SVG code is on your clipboard. Paste it into a `.svg` file or straight into [Figma](../../logos/design/figma/): it reads SVG code from the clipboard on Ctrl+V.
-   - **`background-image: url(...)`** in the styles — open the URL from the CSS and save.
-3. Inspect the loot: a real vector consists of `<path>` and shapes, while a single `<image>` tag inside means a raster in vector wrapping.
+If a colleague is assembling the slides, send them the file. When the card offers "Copy link", you can also share the link to the selected version. Keep a copy of the approved file in the project folder so the team can use the same artwork in later revisions.
 
-Sprites are a case of their own. When the `<svg>` contains nothing but `<use href="#logo">`, the copied code lands in your file empty: the shape itself sits elsewhere on the page, in a `<symbol>` block or in a linked sprite file. Find that `id` with a document search (Ctrl+F in the Elements panel) and copy the shape from there, or open the whole sprite file via the `href` link — which hands you every icon on the site at once.
+### Why the card says 141 × 26 and the download is 2048 × 378
 
-:::tip Look in the footer and the "About" page
-The site header often carries a simplified or animated version of the mark. The footer, press section and inner pages frequently hold the full variant, and sometimes a direct link to the official archive with every file.
-:::
+The dimensions on the full logo card refer to the original SVG. In this example, the ticket and the letters are paths. The original drawing measures 141 × 26 units, but your design app can redraw those paths at the size you choose for the cover.
 
-## Method 3. The brand's press kit — a source that stands behind its files
+When you download a PNG from an SVG, the finder renders an image with 2048 pixels on the longer side and keeps the original proportions. We downloaded the full logo above and got a 2048 × 378 pixel file. Use those pixel dimensions to decide whether the image is large enough for the space on your slide.
 
-DevTools will pull any file, but it won't tell you whether that file is current. A press kit solves this too: most mid-size and large companies have a "Press", "Media" or "Brand assets" section with logos in SVG and PNG, brand colors and usage rules.
+If the website only supplies a tiny PNG, saving it again cannot recover missing detail. Look for another version before using it on a cover. You can compare [sample SVG and PNG files](../../tools/logo-finder/#lf-which) in the finder.
 
-Hence two advantages that markup scraping lacks: the files are guaranteed fresh, and the usage rules sit right next to them. Look for the link in the site footer or search "brand name logo press kit" or "brand assets".
+## How Trace Logos finds the right logo for a URL
 
-A good press kit keeps the minimum clear space around the mark, the list of forbidden distortions and dark-background versions right next to the files. Those rules save approval time: if a partner asks you to redo a slide, a link to their own guideline settles it in a minute.
+[Trace Logos](../../tools/logo-finder/) checks its catalog first. It considers both the domain and the path. For example, `yandex.ru` identifies [Yandex](../../logos/search/yandex/), while `yandex.ru/pogoda/ru` identifies [Yandex Weather](../../logos/reviews/yandexweather/). When you need the logo of a particular product, copy the URL of its page. Trimming it to the domain can remove the part that identifies the product.
 
-## Method 4. Logo catalogs — when you need many marks
+If both versions are available in the catalog and load successfully, the finder displays them right away. In our example both cards say "Trace Logos catalog". The finder could return both files without fetching the booking website.
 
-A press kit is great for one brand. But when you're assembling a grid of ten logos — a list of banks, a services diagram, a "trusted by" block — visiting ten press sections becomes a task of its own, and the files arrive in different quality and proportions.
+When the catalog cannot supply the pair, the finder requests the public page. It looks at images and inline SVGs in the header, checks the destinations of links around them and considers the site icons and organization details in the markup. A logo often links to the home page. A shopping cart icon beside it might link to checkout. The destinations help distinguish the two.
 
-A catalog removes both problems at once: official versions gathered in one place and normalized to a single look. Our [logo catalog](../../logos/) is built exactly for this: hundreds of Russian and global brands, each with SVG, PNG at the size you need, one-click code copying and recoloring right on the page.
+Some images appear only after the page loads. The finder can render the page in a browser to check what is visible in the header, including artwork applied through styles. If the full logo is still missing, it can follow a link to a brand kit. If the site supplies one version, the finder can fill in the missing one from the catalog. Check the source on each card.
 
-## Method 5. Screenshot — the last resort
+**How long does a search take?** Catalog files can be ready in seconds. When the finder needs to load pages, the response time depends on the website. A search can take longer than three seconds.
 
-One case remains where the file genuinely doesn't exist: the logo is baked into a raster image together with its background — in a video thumbnail, say, or a photo of a storefront sign. Then a screenshot with cropping and background removal is the only option, and the quality will equal the size on screen.
+### What the labels under the previews tell you
 
-Before settling for it, check methods 3 and 4: for almost any notable brand a proper file exists somewhere.
+- **"Website file"** means the finder located a separate image. Compare it with the header, particularly on a page that lists other companies.
+- **"From page markup"** means the drawing may be embedded directly in the HTML. You can sometimes download an SVG from this card even when the website has no "Save image" command.
+- **"Two parts combined"** means the finder joined a separate icon and name. Check the lettering, the gap between the two parts and the alignment against the original header.
+- **"Site icon"** can be the small image you see on a browser tab. It helps identify the website, but it may leave out the company name.
 
-## What to do when Inspect finds nothing
+## What to do if you only get an icon or the wrong brand
 
-A separate category of sites hides the logo well enough that plain Inspect won't show it. Three deeper techniques help here:
+Open the same address in a browser window where you are signed out. If you get a login screen, the finder may have the same problem reaching the logo. Try a public product page, the company profile or a contact page. Keep private sign-in links out of the search field.
 
-- **The Network tab.** DevTools → Network → the Img filter, then reload the page. The list will hold every image the site downloaded, including those buried in CSS and scripts. Sort by name: the logo is usually called logo-something, and a double click opens the file for saving.
-- **Search across sources.** DevTools → Ctrl+Shift+F → query "logo" or ".svg". This finds paths baked into JS bundles and JSON configs, where Inspect never looks.
-- **Pseudo-elements and icon fonts.** If the mark is drawn via `::before` with an icon font, no image file exists at all. Check Computed → content and font-family: you'll be downloading a font or looking for an alternative in the press kit.
+If the result looks like a different company, compare the domain above the cards with the one you entered. An arrow between two domains shows where the site redirected the request. Visit the product page and check the URL that remains in your address bar once it finishes loading.
 
-One general tip: the mobile version of a site sometimes serves a different, simpler logo file — switch on device emulation in DevTools and check.
+Click "Wrong logo?" under an incorrect result to send the address to the team for review. If you need the file for a deadline, try searching by name.
 
-## Where else the vector lives besides the site
+## Method 2. Search the catalog by product name
 
-A website is not the only place the file has already reached in vector form.
+Open the [logo catalog](../../logos/) and type the name of the product. This helps when several services share one domain or when all you have is a list of partners in an email.
 
-**PDF.** A deck, a proposal or an annual report stores the logo as curves. Open the PDF in [Illustrator](../../logos/design/illustrator/) or Inkscape, select the mark and copy it as an ordinary group of shapes. It comes out raster only when it was placed into the layout as an image.
+Open the brand page and compare the available versions. Individual icons work well in a list that already includes names. If the artwork must stand on its own, a full logo helps readers identify a company they have never encountered before.
 
-**Decks and documents.** PPTX and DOCX files are built as zip archives. Change the extension to `.zip`, unpack it and look into `ppt/media` or `word/media`: the embedded images sit there in their original form, SVG included.
+Your report might need a particular color treatment, such as white lettering on a navy cover. Before recoloring the artwork, check how the company itself uses the logo on a dark background.
 
-**A mobile app.** An APK unpacks the same way, and the icons live in `res/drawable` — a set of PNGs for different screen densities plus vector XML, which a converter turns into SVG.
+## Method 3. Download the official version from a press kit
 
-**Browser extensions.** Plugins like SVG Export and SVG Grabber collect every vector on the page into one list: faster than walking DevTools by hand when you need a dozen icons off one page. You still have to vet the haul, since the extension also pulls interface glyphs.
+Look for "Press", "Media", "Brand assets" or "Brand guidelines" in the website footer. These pages can include an archive of logos and instructions for using them. If the company has several products, check the folder names inside the archive.
 
-## Four checks on the downloaded file
+Several versions can have similar filenames. Look for `horizontal` or `vertical` to see how the symbol and name fit together. A file marked `mono` usually contains a single-color design. Compare the artwork with the example in the guidelines. A white logo can appear blank in a viewer with a white background.
 
-The loot is in hand, but before it goes into a layout it's worth checking four things:
+If a partner sent files specifically for your report, ask which version to use on the cover. This is a good time to confirm spacing and background color. If the brief calls for the exact version in the website header, try saving it directly from the page.
 
-1. **Vector or wrapper.** Open the SVG in a text editor: a real vector consists of `<path>` and shapes; a single `<image>` tag gives away a raster masquerading as SVG.
-2. **Currency.** Brands go through redesigns, while footers, old landing pages and subdomains keep previous versions of the mark alive for years. Compare the file against the brand's homepage or recent social accounts.
-3. **Completeness.** The header often carries a trimmed variant — the mark alone, without text. A deck usually needs the full logo, and that lives in the press kit.
-4. **Canvas and padding.** An SVG pulled out of markup often carries a generous viewBox: the mark sits in the corner of a large transparent rectangle and aligns crookedly in a layout. Open the file in [Figma](../../logos/design/figma/) — if the selection box is visibly larger than the shape, crop the canvas to the content.
+## Method 4. Save the image from the browser menu
 
-## Which path fits which task
+Right-click the logo and choose "Open image in new tab". On a phone, press and hold the image to bring up the menu. The wording varies by browser.
 
-| Task | Best path |
-| --- | --- |
-| One well-known brand for a slide | catalog: SVG in 10 seconds |
-| A "trusted by" grid of 10 logos | catalog: consistent quality and style |
-| A little-known local company's logo | DevTools on their site |
-| A logo for high-quality print | press kit (vector plus the rules) |
-| A logo out of a PDF deck | open the PDF in [Illustrator](../../logos/design/illustrator/)/Inkscape and extract the vector |
-| An old logo that's no longer on the site | web archive (web.archive.org) + DevTools |
+Look at what opens in the new tab. If you see the entire logo, save the image. If you see just the symbol, the website may be displaying the name as text beside it. If the menu only offers to open a link, you may have selected the link to the home page. Inspect the element inside that link to find the artwork.
 
-That last row saves the day more often than you'd think: the Wayback Machine keeps old site versions along with their logo files, and it's the only way to retrieve a historical mark after a rebrand. Check the inner pages in the archive too: snapshots of press sections are saved along with their files, and the older logo version usually turns up there.
+## Method 5. Find the original SVG or PNG in the page code
 
-## Is any of this legal
+In [Chrome](../../logos/search/chrome/), right-click the logo and choose "Inspect". The Elements panel highlights the item under the pointer. If the browser selected an `<a>` link, expand it to see what it contains.
 
-Downloading breaks no law — the questions concern how you use the file. The general principle: showing a logo to point at the brand itself (in an article, a deck, a list of integrations, payment methods) is fine; passing it off as your own, implying a partnership that doesn't exist, or printing it on merchandise you sell is not. A detailed breakdown with case law and a situation table is in [can you use someone else's logo](../mozhno-li-ispolzovat-chuzhoy-logotip/).
+**An `<img>` element.** Hover over the URL in `src` to preview the image. The site may offer several resolutions in `srcset`. To see which file the browser loaded for your screen, open Network, select the Img filter and reload the page. Select a request and look at the Preview tab to identify the logo. See the [Network filter reference](https://developer.chrome.com/docs/devtools/network/reference/#filter-by-type).
 
-:::warning Leave the mark undistorted
-Wherever you place someone else's logo, keep its proportions, colors and boundaries intact: a stretched or recolored mark violates the brand guideline and looks unprofessional. Distortion rules are covered in the article [on brand books](../chto-takoe-brendbuk/).
-:::
+**An `<svg>` element.** Select the entire element, including the opening tag and the closing `</svg>`. Right-click it and choose Copy → Copy element. Paste the result into a plain text editor and save the file with the `.svg` extension. Check that the root element includes `xmlns="http://www.w3.org/2000/svg"`. Open the saved file in a separate tab.
 
-## In short
+**The saved file looks empty.** Look for a reference like `<use href="#logo">`. The shape it points to might still be on the original page. Search Elements for `id="logo"`. If the drawing depends on many shapes, masks and styles, asking the company for a standalone SVG can save time. Read more about references inside an SVG.
 
-The screenshot comes last because a vector almost always already exists: the site loaded it to show you, and the brand often published an official copy separately. So the order of operations runs opposite to instinct — catalog or press kit first, then DevTools, and only then raster compromises. Check the file you get for authenticity, currency and completeness, and place it in your layout undistorted.
+**The link contains no image.** In Styles, check `background-image` and `mask-image`. If either contains a `url(...)` value, open the file it names. A mask may contain only the silhouette, with the color supplied by the page.
 
-Save yourself the DevTools: in our [logo catalog](../../logos/) any major brand's mark downloads as SVG and PNG in one click — or copies as code straight into [Figma](../../logos/design/figma/).
+## How to check the logo before sending your report
+
+Place the logo exactly where the reader will see it. View the slide at presentation size. Can you still read the name? If the letters run together, give the logo more room or add a text label next to the icon.
+
+Change the slide background. A white rectangle around the symbol may be part of the image. Switching backgrounds in the finder changes only the preview. Look for a transparent version or learn how to [check the background of a logo](../logotip-s-prozrachnym-fonom/).
+
+Finally, open the exported report on a different device. Check that the lettering is in place and the whole symbol is visible. Save the source URL alongside the file so you know where to look if a partner asks for a different version.
