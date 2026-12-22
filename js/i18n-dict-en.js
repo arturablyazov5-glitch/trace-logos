@@ -43,7 +43,7 @@ export const DICT = {
   "finder.unavailable": "Couldn’t open the page",
   "finder.unavailableHint": "Check the URL. If the site requires sign-in, try a public page instead.",
   "finder.size": "Page too large",
-  "finder.sizeHint": "Try a smaller page on the site, such as the contact page.",
+  "finder.sizeHint": "No logo was found in the part of the page we could load. Try another public page on this site.",
   "finder.limit": "Too many requests",
   "finder.limitHint": "Wait a minute and try again.",
   "finder.invalid": "Enter a public website URL, such as aviasales.ru",
@@ -53,6 +53,10 @@ export const DICT = {
   "finder.copied": "Link copied",
   "finder.copySvg": "SVG code",
   "finder.svgCopied": "SVG code copied",
+  "finder.moreVariants": "More variants",
+  "finder.checkSite": "Check website",
+  "finder.noMore": "No other versions found on the website",
+  "finder.added": "Website versions added",
   "finder.report": "Wrong logo?",
   "finder.reportSending": "Sending…",
   "finder.reportSent": "Report sent",
@@ -61,7 +65,6 @@ export const DICT = {
   "finder.markOnly": "Only the icon was found",
   "finder.fullOnly": "Only the full logo was found",
   "finder.found": "Results for",
-
   "milestone.round": "A round number!",
   "milestone.jubilee": "Catalog milestone",
   "milestone.sequence": "Six digits in a row!",
@@ -143,6 +146,10 @@ export const DICT = {
   emptySectionAd:         'Your ad could be here',
   emptySectionContact:    'Contact on Telegram',
   emptySearchText:        'Nothing found',
+  emptyLogoTitle: "No logo found in the catalog",
+  emptyLogoHint: "Try downloading it directly from the company’s website",
+  emptyLogoUrl: "Website address",
+  emptyLogoFind: "Find",
   emptyResetFormat:       'Show all formats',
   scrollTopAriaLabel:     'Back to top',
   comingSoon:             'Soon',
@@ -494,6 +501,7 @@ export const DICT = {
   'footerTool_ios-call-screen': 'iOS call screen',
   'footerTool_typograph':       'Online typographer',
   'footerTool_optimize-svg':    'Optimize SVG',
+  'footerTool_logo-finder':     'Find a logo by URL',
   // TOOLS:END
 
   // Chrome extension (tools/extensions/reviews-exporter/), not a
@@ -507,8 +515,8 @@ export const DICT = {
 
   // ── SPA page titles / meta (data-i18n-content) ──────────
   logosTitle:      "Vector Brand Logos — download SVG & PNG free · Trace Logo's",
-  logosMetaDesc:   '2159+ vector logos of Russian and international brands (SVG and PNG): banks, marketplaces, messengers, Yandex, Sber, VK ecosystems. Download, edit colors, export to Figma.',
-  logosOgDesc:     '2159+ vector brand logos (SVG and PNG): Yandex, Sber, VK, Ozon, Telegram and others. Edit colors and export to Figma.',
+  logosMetaDesc:   '2161+ vector logos of Russian and international brands (SVG and PNG): banks, marketplaces, messengers, Yandex, Sber, VK ecosystems. Download, edit colors, export to Figma.',
+  logosOgDesc:     '2161+ vector brand logos (SVG and PNG): Yandex, Sber, VK, Ozon, Telegram and others. Edit colors and export to Figma.',
   emojiTitle:      "Apple, Google and Microsoft Emoji PNG — download free · Trace Logo's",
   emojiMetaDesc:   '1918+ emoji from Apple, Google and Microsoft in PNG and SVG. Smileys, gestures, animals, flags and symbols. 1525 Microsoft Fluent Emoji variants. Download free.',
   emojiOgDesc:     '1918+ emoji from Apple, Google and Microsoft in PNG and SVG. 1525 Microsoft Fluent Emoji variants. Smileys, gestures, animals, flags. Search in Russian and English.',

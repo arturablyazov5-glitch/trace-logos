@@ -1,6 +1,6 @@
 // Inspect the actual artwork bounds, without treating transparent padding as ink.
 export function inspectPixels(pixels,width,height) {
-  let light=0, ink=0, varied=false;
+  let light=0, ink=0, paper=0, shadow=0, varied=false;
   // A solid badge can outweigh a long, thin wordmark by area. For wide
   // artwork give each painted column a vote, ignoring transparent gaps.
   const columns = width > height*2 ? new Float32Array(width) : null;
@@ -32,6 +32,10 @@ export function inspectPixels(pixels,width,height) {
     }
     const bright = .213*pixels[i]+.715*pixels[i+1]+.072*pixels[i+2]>176;
     if (bright) light+=alpha;
+    if (columns) {
+      if (Math.min(pixels[i],pixels[i+1],pixels[i+2])>225) paper+=alpha;
+      if (Math.max(pixels[i],pixels[i+1],pixels[i+2])<65) shadow+=alpha;
+    }
     if (columns) columns[(i/4)%width] += bright ? alpha : -alpha;
   }
   const aw=alphaRight-alphaLeft+1, ah=alphaBottom-alphaTop+1;
@@ -46,14 +50,17 @@ export function inspectPixels(pixels,width,height) {
   }
   let dark = light>ink*.42;
   if (columns) {
-    let votes=0, painted=0;
+    let votes=0;
     for (const column of columns) {
-      if (!column) continue;
       votes += Math.sign(column);
-      painted++;
     }
-    // Keep the area-based choice when neither tone covers 60% of the columns.
-    if (Math.abs(votes)>painted*.2) dark = votes>0;
+    // A dense, bright emblem can cover most of the ink even when the
+    // lettering spans more columns. Use area only to break an exact tie.
+    if (votes) dark = votes>0;
+    // A long coloured flourish can outvote shorter white or black lettering.
+    // Prioritize text that would disappear on the checkerboard.
+    if (paper>ink*.18 && shadow<ink*.02) dark=true;
+    if (shadow>ink*.18 && paper<ink*.02) dark=false;
   }
   return {visible:ink>0 && varied,dark,simpleTile,
     contentRatio:right>=left && bottom>=top ? (right-left+1)/(bottom-top+1) : 0};
@@ -114,14 +121,14 @@ function similarSignature(a,b) {
 
 // Compare canvases of identical dimensions with premultiplied colours. A small
 // rasterization or rounding difference must not produce another variant.
-export function distinct(items) {
+export function distinct(items, retained = 0) {
   const signatures=new Map();
   function getSignature(item) {
     if (!signatures.has(item)) signatures.set(item,signature(item.pixels));
     return signatures.get(item);
   }
   function same(a,b) {
-    if (a.format!==b.format || !a.pixels || a.pixels.length!==b.pixels?.length ||
+    if ((a.format!==b.format && a.source!=='catalog' && b.source!=='catalog') || !a.pixels || a.pixels.length!==b.pixels?.length ||
         Math.abs(a.width*b.height/(a.height*b.width)-1)>.03) return false;
     let difference=0, area=0;
     for (let i=0; i<a.pixels.length; i+=4) {
@@ -140,7 +147,7 @@ export function distinct(items) {
     if (item.source==='icon' && item.simpleTile && detailed) continue;
     const index=unique.findIndex(other=>same(item,other));
     if (index<0) unique.push(item);
-    else if (item.format!=='svg' && item.width>unique[index].width) unique[index]=item;
+    else if (index >= retained && unique[index].source!=='catalog' && item.format!=='svg' && item.width>unique[index].width) unique[index]=item;
   }
   return unique;
 }

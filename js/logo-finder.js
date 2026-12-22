@@ -1,10 +1,10 @@
-import { t } from './i18n.js';
+import { t, localizeSitePath } from './i18n.js';
 import { applyLabels, LABELS, TOASTS } from './labels.js';
 import { triggerConfetti } from './svg-utils.js';
 import { formatFileSize, showToast } from './utils.js';
 import { svgForFigma, downloadAsIco } from './export.js';
 import { svgRawCache } from './color.js';
-import { catalogRoute, normalize, displayAddress } from './logo-finder-route.js';
+import { catalogRoute, publicAddress, normalize, displayAddress } from './logo-finder-route.js';
 import { inspectPixels, distinct, previewKind } from './logo-finder-artwork.js';
 
 const byId = id => document.getElementById('lf-' + id);
@@ -55,23 +55,36 @@ function updateTheme() {
 }
 
 let directory;
-async function catalog(url, signal, parent, requirePair = false) {
-  const exact = url.hostname.replace(/^www\./,'');
+function getDirectory() {
   // A cancelled search must not invalidate another search's catalogue.
   directory ??= fetch('/tools/logo-finder/domains.json',{signal:AbortSignal.timeout(5500),cache:'no-cache'})
     .then(r=>{ if (!r.ok) throw Error(); return r.json(); })
     .catch(()=>{ directory = null; return null; });
-  const index = await directory;
-  if (!index || signal.aborted) return;
-  const matched = catalogRoute(index,url,parent);
-  const files = matched && index[matched];
-  if (!Array.isArray(files) || files.length < (requirePair ? 2 : 1) || signal.aborted) return;
+  return directory;
+}
+
+// Empty HTML blur layers exported by Figma taint the canvas in Chromium.
+// Use only the vector layers for preview and raster export. Keep the original
+// blob for downloads and clipboard, and never inject the document into the UI.
+async function catalogPreview(blob) {
+  if (blob.type.split(';',1)[0] !== 'image/svg+xml') return blob;
+  const source = await blob.text();
+  if (!/<foreignObject\b/i.test(source)) return blob;
+  const doc = new DOMParser().parseFromString(source,'image/svg+xml');
+  const layers = [...doc.querySelectorAll('foreignObject')];
+  if (!layers.length || layers.some(el=>el.textContent.trim() || el.querySelector('img,svg,canvas'))) return blob;
+  for (const layer of layers) layer.remove();
+  return new Blob([new XMLSerializer().serializeToString(doc)],{type:blob.type});
+}
+
+async function catalogFiles(files, signal, onReady, more) {
   const timeout = AbortSignal.any([signal,AbortSignal.timeout(4500)]);
-  const loaded = await Promise.allSettled(files.map(async (path, position) => {
+  await Promise.allSettled(files.map(async ([path, role]) => {
     const response = await fetch(path,{signal:timeout});
     if (!response.ok) throw Error();
     const blob = await response.blob();
-    const src = URL.createObjectURL(blob);
+    const artwork = await catalogPreview(blob);
+    const src = URL.createObjectURL(artwork);
     const img = new Image();
     try {
       img.src = src;
@@ -80,19 +93,20 @@ async function catalog(url, signal, parent, requirePair = false) {
       const rendered=preview(img);
       if (!rendered.visible) throw Error();
       urls.push(src);
-      // finderIndex emits [primary, full]. Only a standalone asset needs
-      // classification: a mark can contain a wide word on a square tile.
-      const kind = files.length === 2 ? (position === 0 ? 'mark' : 'full') : previewKind({
+      const kind = role || previewKind({
         kind:img.naturalWidth/img.naturalHeight > 1.4 || /-full(?:_en)?\./.test(path) ? 'full' : 'mark',
         width:img.naturalWidth,height:img.naturalHeight,source:'catalog',...rendered
       });
-      return {kind,
-        width:img.naturalWidth,height:img.naturalHeight,source:'catalog',blob,catalogHost:matched===exact ? '' : matched,src,...rendered,
+      const item = {kind, more:more?.[path],
+        width:img.naturalWidth,height:img.naturalHeight,source:'catalog',blob,src,...rendered,
         url:new URL(path,'https://trace-logos.ru').href,format:path.split('.').pop()};
+      if (artwork!==blob) {
+        item.originalSrc = URL.createObjectURL(blob);
+        urls.push(item.originalSrc);
+      }
+      onReady([item]);
     } catch (error) { URL.revokeObjectURL(src); throw error; }
   }));
-  const items=loaded.filter(r=>r.status==='fulfilled').map(r=>r.value);
-  if (items.length) return {items};
 }
 
 async function search(url, signal) {
@@ -103,8 +117,8 @@ async function search(url, signal) {
     if (!response.ok || !Array.isArray(result.items)) return {error:result.error || 'unavailable'};
     if (!result.items.length && result.error) return {error:result.error,domain:result.domain};
     signal.throwIfAborted();
-    if (result.items.length) status.textContent = text('checking');
-    const files = await Promise.all(result.items.map(async item => {
+    if (output.hidden && result.items.length) status.textContent = text('checking');
+    const files = await Promise.allSettled(result.items.map(async item => {
       if (!Object.hasOwn(types,item.format)) return;
       const bytes = item.format === 'svg' ? item.data : Uint8Array.from(atob(item.data), c => c.charCodeAt(0));
       const blob = new Blob([bytes], {type:types[item.format]});
@@ -121,7 +135,7 @@ async function search(url, signal) {
         return {...item,src,blob,...rendered,kind:previewKind({...item,...rendered})};
       } catch { URL.revokeObjectURL(src); }
     }));
-    return {domain:result.domain,parent:result.parent,items:files.filter(Boolean)};
+    return {domain:result.domain,parent:result.parent,items:files.filter(r=>r.status==='fulfilled' && r.value).map(r=>r.value)};
   } catch { return {error:signal.aborted ? 'timeout' : 'unavailable'}; }
 }
 
@@ -193,7 +207,7 @@ function catalogActions(item, name, fallback) {
   original.classList.toggle('hidden',item.format==='png');
   original.querySelector('.btn-size').textContent = formatFileSize(item.blob.size);
   if (!svg) original.querySelector('[data-label]').textContent = text('download')+' '+item.format.toUpperCase();
-  on(original,()=>download(name+'.'+item.format,item.src).click());
+  on(original,()=>download(name+'.'+item.format,item.originalSrc || item.src).click());
   button('copy').classList.toggle('hidden',!svg);
   button('copy-png').classList.toggle('hidden',svg);
   const raster = () => item.png ??= png(item);
@@ -256,12 +270,12 @@ function catalogActions(item, name, fallback) {
 
 function description(item) {
   const format = item.format.toUpperCase();
-  const source = text(item.source) + (item.catalogHost ? ' ('+item.catalogHost+')' : '');
+  const source = text(item.source);
   return [source, format, Math.round(item.width)+' × '+Math.round(item.height)];
 }
 
-function card(items, host) {
-  const kind = items[0].kind;
+function card(kind, host) {
+  let items = [], current;
   const section = element('article',null,'lf-card');
   const art = element('div',null,'lf-art'), image = element('img');
   const variants = element('nav'), title = element('h3',text(kind)), meta = element('p',null,'lf-meta');
@@ -273,6 +287,7 @@ function card(items, host) {
   art.append(image);
   section.append(art,title,meta,variants,actions,fallback);
   function select(item) {
+    current = item;
     image.src = item.src;
     art.classList.toggle('lf-dark',manualDark ?? item.dark);
     if (section.isConnected) updateTheme();
@@ -282,22 +297,44 @@ function card(items, host) {
     const next = catalogActions(item,host+'-'+kind,fallback);
     actions.replaceWith(next);
     actions = next;
-    [...variants.children].forEach((el,i) => el.setAttribute('aria-pressed',String(items[i] === item)));
+    buttons.forEach((button,choice)=>button.setAttribute('aria-pressed',String(choice===item)));
   }
-  if (items.length > 1) items.forEach(item => {
-    const button = element('button'), thumb = element('img');
-    thumb.src = item.src;
-    thumb.alt = '';
-    button.title = description(item).join(', ');
-    button.classList.toggle('lf-dark',item.dark);
-    button.setAttribute('aria-label',button.title);
-    button.append(thumb);
-    button.onclick = () => select(item);
-    variants.append(button);
-  });
-  select(items[0]);
-  return section;
+  // Append to the existing strip without recreating the selected preview,
+  // download handlers or focus when a background request finishes.
+  const buttons = new Map();
+  let more;
+  function update(choices) {
+    items = choices;
+    if (!current) select(items[0]);
+    if (!more && items[0].more) {
+      more = element('a',text('moreVariants'),'lf-more');
+      more.href = localizeSitePath(items[0].more);
+      variants.append(more);
+    }
+    if (!more && items.length < 2) return;
+    for (const item of items) {
+      if (buttons.has(item)) continue;
+      const button = element('button'), thumb = element('img');
+      thumb.src = item.src;
+      thumb.alt = '';
+      button.title = description(item).join(', ');
+      button.classList.toggle('lf-dark',item.dark);
+      button.setAttribute('aria-label',button.title);
+      button.setAttribute('aria-pressed',String(item===current));
+      button.append(thumb);
+      button.onclick = () => select(item);
+      buttons.set(item,button);
+      variants.insertBefore(button,more || null);
+    }
+  }
+  return {section,update};
 }
+
+const checkSite = element('button',text('checkSite'));
+checkSite.id = 'lf-check-site';
+checkSite.type = 'button';
+checkSite.hidden = true;
+byId('report').after(checkSite);
 
 function busy(state) {
   form.setAttribute('aria-busy',String(state));
@@ -321,6 +358,10 @@ function reset() {
   grid.replaceChildren();
   manualDark = undefined;
   output.hidden = errorPanel.hidden = true;
+  checkSite.hidden = true;
+  checkSite.disabled = false;
+  checkSite.textContent = text('checkSite');
+  checkSite.onclick = null;
   byId('report').onclick = null;
   byId('report').hidden = true;
   byId('report-status').textContent = '';
@@ -381,63 +422,120 @@ async function run() {
   const task = active = new AbortController();
   const signal = AbortSignal.any([task.signal,AbortSignal.timeout(32000)]);
   busy(true);
-  let result;
   status.textContent = text('lookup');
-  const match = await catalog(url,signal,undefined,true).catch(()=>null);
-  if (new Set(match?.items.map(item=>item.kind)).size === 2) result = match;
+  const index = await getDirectory();
   if (active !== task) return;
-  if (!result) {
-    status.textContent = text('loading');
-    result = await search(url,signal);
-  }
-  if (active !== task) return;
-  const found=result.items || [];
-  const kinds=new Set(found.map(item=>item.kind));
-  if (kinds.size<2 && (!result.error || ['timeout','unavailable'].includes(result.error)) && !signal.aborted) {
-    status.textContent = text('lookup');
-    const destination=result.domain && result.domain.replace(/^www\./,'')!==url.hostname.replace(/^www\./,'') ? new URL('https://'+result.domain+url.pathname) : url;
-    const fallback=await catalog(destination,signal,result.parent).catch(()=>null);
-    if (fallback) {
-      const additions=found.length ? fallback.items.filter(item=>!kinds.has(item.kind) && !item.catalogHost) : fallback.items;
-      if (additions.length) result={domain:result.domain,items:[...found,...additions]};
+  const host = url.hostname.replace(/^www\./,'');
+  const route = index && catalogRoute(index,url);
+  const target = publicAddress(url,route);
+  const cards = new Map();
+  const items = [];
+  let domain = host;
+  let catalogKey = route;
+
+  function present(additions) {
+    if (!additions.length || active !== task) return;
+    const first = !items.length;
+    for (const kind of ['mark','full']) {
+      const incoming = additions.filter(item=>item.kind===kind);
+      if (!incoming.length) continue;
+      const previous = items.filter(item=>item.kind===kind);
+      const choices = distinct([...previous,...incoming], previous.length);
+      if (!choices.length) continue;
+      // Preserve object identity for the active selection and its actions.
+      const fresh = choices.filter(item=>!previous.includes(item));
+      if (!fresh.length) continue;
+      items.push(...fresh);
+      if (!cards.has(kind)) {
+        const view = card(kind,host);
+        cards.set(kind,view);
+        if (kind==='mark') grid.prepend(view.section);
+        else grid.append(view.section);
+      }
+      cards.get(kind).update([...previous,...fresh]);
+    }
+    if (!items.length) return;
+    if (first) {
+      output.hidden = false;
+      demo.hidden = true;
+      busy(false);
+      offerReport(target);
+      status.classList.add('lf-sr');
+    }
+    updateTheme();
+    const heading = byId('domain');
+    heading.textContent = domain !== host ? host+' → '+domain : host;
+    const favicon = items.find(i=>i.kind==='mark');
+    if (favicon) {
+      const icon = element('img',null,favicon.dark ? 'lf-dark' : '');
+      icon.src = favicon.src;
+      icon.alt = '';
+      heading.prepend(icon);
+    }
+    const notice = cards.size === 1 ? text(cards.has('mark') ? 'markOnly' : 'fullOnly') : '';
+    partial.hidden = !notice;
+    partial.querySelector('span').textContent = notice;
+    status.textContent = notice ? host + '. ' + notice : text('found')+' '+host;
+    if (first && output.getBoundingClientRect().bottom > innerHeight && form.getBoundingClientRect().bottom > 0) {
+      output.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
     }
   }
+
+  async function fromCatalog(key) {
+    const files = index?.[key];
+    if (!files) return;
+    catalogKey = key;
+    const main = files.map((path,i)=>[path,files.length===2 ? (i ? 'full' : 'mark') : null]);
+    await catalogFiles(main,signal,present,index.$more);
+  }
+
+  if (route) await fromCatalog(route);
   if (active !== task) return;
-  recordSearch(url,result,started);
-  active = null;
+  let error;
+  async function fromSite(manual) {
+    const before = items.length;
+    const requestSignal = manual ? AbortSignal.any([task.signal,AbortSignal.timeout(32000)]) : signal;
+    if (!before) status.textContent = text('loading');
+    checkSite.disabled = true;
+    checkSite.textContent = text('searching');
+    const result = await search(target,requestSignal);
+    if (active !== task) return;
+    error = result.error;
+    const destination = result.domain?.replace(/^www\./,'') || host;
+    const redirected = destination!==host;
+    const resolved = index && redirected && catalogRoute(index,new URL('https://'+destination+target.pathname),result.parent);
+    // A redirect to a different company or an account portal must not
+    // supplement a verified catalogue card with an unrelated logo.
+    if (!before) {
+      domain = destination;
+      const fallback = resolved || (index && !route && result.parent && catalogRoute(index,url,result.parent));
+      if (fallback && fallback!==route) await fromCatalog(fallback);
+      if (active !== task) return;
+    }
+    const sameBrand = resolved && index[resolved]?.[0]===index[catalogKey]?.[0];
+    if (!items.length || !redirected || sameBrand) {
+      present((result.items || []).filter(item=>manual || !cards.has(item.kind)));
+    }
+    checkSite.disabled = false;
+    checkSite.textContent = text('checkSite');
+    if (manual) {
+      showToast(error ? text(error) : text(before===items.length ? 'noMore' : 'added'));
+    }
+  }
+  if (cards.size < 2) {
+    checkSite.hidden = !items.length;
+    await fromSite(false);
+  }
+  if (active !== task) return;
   busy(false);
-  const items = result.items || [];
+  recordSearch(target,{items,error:items.length ? undefined : error},started);
   if (!items.length) {
-    showError(result.error || 'empty');
+    active = null;
+    showError(error || 'empty');
     return;
   }
-  const host = url.hostname.replace(/^www\./,'');
-  for (const kind of ['mark','full']) {
-    const choices = distinct(items.filter(item => item.kind === kind));
-    if (choices.length) grid.append(card(choices,host));
-  }
-  updateTheme();
-  const destination = result.domain?.replace(/^www\./,'');
-  byId('domain').textContent = destination && destination !== host ? host+' → '+destination : host;
-  const favicon = items.find(i=>i.source==='icon') || items.find(i=>i.kind==='mark');
-  if (favicon) {
-    const icon = element('img',null,favicon.dark ? 'lf-dark' : '');
-    icon.src = favicon.src;
-    icon.alt = '';
-    byId('domain').prepend(icon);
-  }
-  output.hidden = false;
-  offerReport(url);
-  demo.hidden = true;
-  const notice = grid.childElementCount === 1 ? text(items[0].kind === 'mark' ? 'markOnly' : 'fullOnly') : '';
-  partial.hidden = !notice;
-  partial.querySelector('span').textContent = notice;
-  status.classList.add('lf-sr');
-  status.textContent = notice ? host + '. ' + notice : text('found')+' '+host;
-  message.textContent = '';
-  if (output.getBoundingClientRect().bottom > innerHeight && form.getBoundingClientRect().bottom > 0) {
-    output.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
-  }
+  checkSite.hidden = !items.some(item=>item.source==='catalog');
+  checkSite.onclick = () => fromSite(true);
 }
 
 theme.onclick = () => {
@@ -458,9 +556,9 @@ function offerReport(url) {
     button.textContent = text('reportSending');
     feedback.textContent = '';
     const body = new FormData();
+    body.set('type', 'logo_finder_report');
     body.set('brand', url.hostname);
     body.set('url', url.href);
-    body.set('comment', 'Поиск по ссылке: парсер некорректно распознал логотип.');
     try {
       const response = await fetch(feedbackEndpoint, {method:'POST', body, signal:AbortSignal.timeout(12000)});
       if (!response.ok || !(await response.json()).ok) throw Error();
@@ -485,14 +583,14 @@ field.addEventListener('input',event=>{
 });
 cancel.onclick = () => { reset(); field.focus(); };
 document.addEventListener('keydown', event=>{
-  if (active && event.key === 'Escape') cancel.click();
+  if (!cancel.hidden && event.key === 'Escape') cancel.click();
 });
 retry.onclick = run;
 edit.onclick = () => { reset(); field.focus(); field.select(); };
 clear.onclick = () => { field.value = ''; reset(); field.focus(); };
 form.onsubmit = event => {
   event.preventDefault();
-  if (!active) run();
+  if (!submit.parentNode.disabled) run();
 };
 for (const button of document.querySelectorAll('.lf-try button')) {
   button.onclick = () => { field.value = button.dataset.domain; run(); };

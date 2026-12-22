@@ -1,45 +1,83 @@
-// Only ordinary company sections can inherit the host's brand. An unfamiliar
-// path may be a separate service, a hosted project or a direct asset.
-const companySection = /^(?:search|prices?|pricing|plans|tariffs?|about(?:-us)?|company|contacts?|careers?|blog|news|press|support|help|faq|docs|developers?|legal|privacy|terms|home|index\.html?)$/;
+// Multi-product domains only inherit their parent on ordinary company pages.
+const companySection = /^(?:search|prices?|pricing|plans|tariffs?|about(?:-us)?|company|contacts?|careers?|blog|news|press|support|help|faq|docs|developers?|legal|privacy|terms|home|index\.html?|catalog(?:ue)?|products?|articles?|category|shop|store|cart|orders?)$/;
 const locale = /^(?:ru|en|de|es|fr|it|nl|uk|ja|ko|pt|pl|tr|br|zh|[a-z]{2}-[a-z]{2})$/;
-const platforms = new Set(['github.com','gitlab.com','github.io','notion.site','wordpress.com','wixsite.com','blogspot.com','vk.com','youtube.com','medium.com','t.me']);
+const platforms = new Set(['github.com','gitlab.com','github.io','notion.site','wordpress.com','wixsite.com','blogspot.com','medium.com','sites.google.com','vercel.app','netlify.app','pages.dev']);
+const social = new Set(['vk.com','vk.ru','x.com','twitter.com','instagram.com','facebook.com','youtube.com','threads.net','threads.com','ok.ru','tiktok.com','whatsapp.com','api.whatsapp.com','web.whatsapp.com','vk.me']);
+const assetPath = /\.(?:svgz?|png|jpe?g|gif|webp|ico|avif|pdf|zip|xml|json|css|js|mp4|webm|woff2?)\/?$/i;
+
+// Keep personal links out of worker requests, analytics and error reports,
+// even while the local domain index is unavailable.
+export function publicAddress(url, matched) {
+  const route = matched?.split('/').slice(1).join('/');
+  if (matched) return new URL(route ? '/'+route+'/' : '/',url);
+  const host = url.hostname.replace(/^(?:www|m|mobile)\./,'');
+  if (social.has(host) || ['t.me','telegram.me','wa.me','youtu.be','web.telegram.org'].includes(host)) return new URL('/',url);
+  let path;
+  try { path = decodeURIComponent(url.pathname); } catch { return new URL('/',url); }
+  if (/^\/(?:\+|joinchat\/|c\/\d+|invite\/)/i.test(path)) return new URL('/',url);
+  if (/^(?:mail|drive|docs|calendar|accounts|inbox|chat)\./i.test(url.hostname) ||
+      /\/(?:im|convo|inbox|messages|mail|direct|document|spreadsheets|presentation|folders|account|dashboard|private)(?:\/|$)/i.test(path)) {
+    return new URL('/',url);
+  }
+  if (!assetPath.test(path) && /^\/(?:design|file|board|proto|slides)\/[^/]+/i.test(path)) return new URL('/',url);
+  return url;
+}
 
 export function catalogRoute(index, url, parent) {
   const exact = url.hostname.replace(/^www\./,'');
   const [prefix,...rest] = exact.split('.');
   const base = !index[exact] && rest.length >= 2 && (locale.test(prefix) || /^(m|mobile)$/.test(prefix))
     ? rest.join('.') : exact;
-  const singleBrand = host => index[host] && !platforms.has(host) &&
-    !Object.keys(index).some(key => key.endsWith('.'+host) && index[key]?.[0] !== index[host][0]);
+  const singleBrand = host => index[host] && !platforms.has(host) && !social.has(host) &&
+    !Object.keys(index).some(key => key.startsWith(host+'/') || key.endsWith('.'+host) && index[key]?.[0] !== index[host][0]);
   let host = base;
-  if (!index[host]) {
+  if (!index[host] && !Object.keys(index).some(key=>key.startsWith(host+'/'))) {
     const alias = base.replace(/^(?:developers?|hd|www\d+|amp|web|touch|desktop|beta|static|cdn)\./,'');
     if (alias !== base && singleBrand(alias)) host = alias;
     else if (parent && exact.endsWith('.'+parent) && singleBrand(parent)) host = parent;
     else return;
   }
-  const path = url.pathname.toLowerCase().split('/').filter(Boolean);
+  let pathname;
+  try { pathname = decodeURIComponent(url.pathname).toLowerCase(); } catch { return; }
+  const path = pathname.split('/').filter(Boolean);
+  if (path.length > 128) return;
   if (platforms.has(host) && host !== exact) return;
-  if (/\.(?:svg|png|jpe?g|gif|webp|ico|pdf)$/.test(path.at(-1))) return;
+  if (assetPath.test(pathname)) return;
 
   // Prefer the longest whole-segment match. A null entry means conflicting
   // catalogue records, so even a less specific match would be unreliable.
   function product(parts) {
     if (!parts.length) return;
-    const address = host+'/'+parts.join('/')+'/';
-    let best;
-    for (const key of Object.keys(index)) {
-      if (key.length > host.length && address.startsWith(key+'/') && (!best || key.length > best.length)) best = key;
+    for (let i=parts.length; i>0; i--) {
+      const key = host+'/'+parts.slice(0,i).join('/');
+      if (Object.hasOwn(index,key)) return key;
     }
-    return best;
+  }
+  if (index.$channels?.includes(host)) {
+    // Public channel previews add /s/ before the same username.
+    if (path[0]==='s') path.shift();
+    const channel = product(path);
+    if (channel) return index[channel] ? channel : undefined;
+    return host;
+  }
+  // Storefront and title vary by country. Only the numeric app ID is stable.
+  if (host==='apps.apple.com') {
+    const app = pathname.match(/^\/(?:[a-z]{2}\/)?app\/(?:[^/]+\/)?(id\d+)\/?$/);
+    if (app) return product(['app',app[1]]);
   }
   let key = product(path);
-  if (!key && locale.test(path[0])) {
+  if (!key && !platforms.has(host) && !social.has(host) && locale.test(path[0])) {
     path.shift();
     key = product(path);
   }
   if (key) return index[key] ? key : undefined;
-  if (!path.length || (!platforms.has(host) && companySection.test(path[0]))) return host;
+  if (!index[host]) return;
+  if (!path.length) return host;
+  if (platforms.has(host)) return;
+  // The host identifies the network on profile pages as well as posts.
+  // Explicit products above take precedence over this default.
+  if (social.has(host)) return host;
+  if (companySection.test(path[0]) || singleBrand(host)) return host;
 }
 
 export function normalize(input) {

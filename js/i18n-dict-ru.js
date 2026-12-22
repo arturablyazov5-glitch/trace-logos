@@ -43,7 +43,7 @@ export const DICT = {
   "finder.unavailable": "Не удалось открыть страницу",
   "finder.unavailableHint": "Проверьте ссылку. Если сайт открывается только после входа, укажите общедоступную страницу.",
   "finder.size": "Страница слишком большая",
-  "finder.sizeHint": "Попробуйте более короткую страницу сайта, например раздел с контактами.",
+  "finder.sizeHint": "В доступной части страницы логотип не нашёлся. Попробуйте другую открытую страницу сайта.",
   "finder.limit": "Слишком много запросов",
   "finder.limitHint": "Подождите минуту и повторите поиск.",
   "finder.invalid": "Введите адрес публичного сайта, например aviasales.ru",
@@ -53,6 +53,10 @@ export const DICT = {
   "finder.copied": "Ссылка скопирована",
   "finder.copySvg": "Код SVG",
   "finder.svgCopied": "Код SVG скопирован",
+  "finder.moreVariants": "Больше вариантов",
+  "finder.checkSite": "Проверить на сайте",
+  "finder.noMore": "Других версий на сайте не нашлось",
+  "finder.added": "Варианты с сайта добавлены",
   "finder.report": "Логотип распознался неверно?",
   "finder.reportSending": "Отправляем…",
   "finder.reportSent": "Сообщение отправлено",
@@ -61,7 +65,6 @@ export const DICT = {
   "finder.markOnly": "Найден только знак",
   "finder.fullOnly": "Найдена только полная версия",
   "finder.found": "Результаты для",
-
   "milestone.round": "Круглое число!",
   "milestone.jubilee": "Юбилей каталога",
   "milestone.sequence": "Все цифры по порядку!",
@@ -143,6 +146,10 @@ export const DICT = {
   emptySectionAd:         'Здесь могла быть ваша реклама',
   emptySectionContact:    'Связаться в Telegram',
   emptySearchText:        'Ничего не найдено',
+  emptyLogoTitle: "Логотип не найден",
+  emptyLogoHint: "Попробуйте скачать его напрямую с сайта компании",
+  emptyLogoUrl: "Адрес сайта",
+  emptyLogoFind: "Найти",
   emptyResetFormat:       'Показать все форматы',
   scrollTopAriaLabel:     'Наверх',
   comingSoon:             'Скоро',
@@ -477,16 +484,16 @@ export const DICT = {
   'footerColl_neural-networks':     'Логотипы нейросетей',
   'footerColl_marketplaces':        'Логотипы маркетплейсов',
   'footerColl_payment-systems':     'Платёжные системы',
-  'footerColl_messengers-social':   'Соцсети и мессенджеры',
+  'footerColl_messengers-social':   'Соцсети и мессенджеры',
   'footerColl_google-2026':         'Иконки Google 2026',
-  'footerColl_delivery-taxi':       'Доставка и такси',
+  'footerColl_delivery-taxi':       'Доставка и такси',
   'footerColl_browsers':            'Браузеры',
   'footerColl_cloud-storage':       'Облачные хранилища',
   'footerColl_music-streaming':     'Музыкальные сервисы',
   'footerColl_video-streaming':     'Видеостриминг',
-  'footerColl_design-tools':        'Дизайн-инструменты',
+  'footerColl_design-tools':        'Дизайн‑инструменты',
   'footerColl_education':           'Образовательные платформы',
-  'footerColl_health-fitness':      'Здоровье и фитнес',
+  'footerColl_health-fitness':      'Здоровье и фитнес',
   'footerColl_russian-tv-channels': 'Логотипы телеканалов',
   // COLLECTIONS:END
   // Per-tool footer link labels — auto-synced from tools.json's
@@ -500,6 +507,7 @@ export const DICT = {
   'footerTool_ios-call-screen': 'Экран вызова iOS',
   'footerTool_typograph':       'Типограф онлайн',
   'footerTool_optimize-svg':    'Оптимизировать SVG',
+  'footerTool_logo-finder':     'Найти логотип по ссылке',
   // TOOLS:END
 
   // Расширение для Chrome (tools/extensions/reviews-exporter/), не страница
@@ -513,8 +521,8 @@ export const DICT = {
 
   // ── SPA page titles / meta (data-i18n-content) ──────────
   logosTitle:      "Логотипы брендов в векторе — скачать SVG и PNG бесплатно · Trace Logo's",
-  logosMetaDesc:   '2159+ логотипов российских и международных брендов в векторе (SVG) и PNG: банки, маркетплейсы, мессенджеры, экосистемы Яндекс, Сбер, ВК. Скачивайте, редактируйте цвета, экспортируйте в Figma.',
-  logosOgDesc:     '2159+ логотипов брендов в векторе (SVG) и PNG: Яндекс, Сбер, ВК, Ozon, Telegram. Редактируйте цвета и экспортируйте в Figma.',
+  logosMetaDesc:   '2161+ логотипов российских и международных брендов в векторе (SVG) и PNG: банки, маркетплейсы, мессенджеры, экосистемы Яндекс, Сбер, ВК. Скачивайте, редактируйте цвета, экспортируйте в Figma.',
+  logosOgDesc:     '2161+ логотипов брендов в векторе (SVG) и PNG: Яндекс, Сбер, ВК, Ozon, Telegram. Редактируйте цвета и экспортируйте в Figma.',
   emojiTitle:      "Эмодзи Apple, Google и Microsoft PNG — скачать бесплатно · Trace Logo's",
   emojiMetaDesc:   '1918+ эмодзи от Apple, Google и Microsoft в PNG и SVG. Смайлики, жесты, животные, флаги и символы. 1525 вариантов Microsoft Fluent Emoji. Поиск на русском и английском языке. Скачивайте бесплатно.',
   emojiOgDesc:     '1918+ эмодзи от Apple, Google и Microsoft в PNG и SVG. 1525 вариантов Microsoft Fluent Emoji. Смайлики, жесты, животные, флаги. Поиск на русском и английском.',
