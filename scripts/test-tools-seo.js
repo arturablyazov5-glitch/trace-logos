@@ -39,6 +39,16 @@ for (const lang of ['', 'en', 'es', 'pt-br']) {
       html = lang === 'en' ? base : local(base, url);
     } else if (lang) html = read(lang + '/' + file);
     const result = withRelatedTools(html, slug, lang);
+    if (slug === 'logo-finder') {
+      const brands = result.match(/<div class="lf-brands">([\s\S]*?)<\/div>/)?.[1] || '';
+      const links = Array.from(brands.matchAll(/href="([^"]+)"/g), m => m[1]);
+      assert.equal(new Set(links).size, 12, target + ' distinct brands');
+      for (const href of links) assert(href.startsWith(prefix + '/logos/'), href);
+      // Unlike the catalog links, sample files are shared by all locales.
+      const files = Array.from(result.matchAll(/<a\b[^>]*\bdownload\b[^>]*href="([^"]+)"/g), m => m[1]);
+      assert.equal(files.length, 4, target + ' sample downloads');
+      for (const href of files) assert(href.startsWith('/') && fs.existsSync(href.slice(1)), target + ' ' + href);
+    }
     if (lang && utilityPaths.has(url)) {
       const visible = result.replace(/<!--[\s\S]*?-->|<(script|style)[^>]*>[\s\S]*?<\/\1>|<[^>]*>/g, '');
       assert(!/[а-яё]/i.test(visible.replace(/Напомнить|Сообщение/g, '')), target + ' untranslated text: ' + visible.match(/.*[а-яё].*/ig)?.slice(0,3));

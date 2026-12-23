@@ -247,6 +247,92 @@
 .empty-action--primary:hover { background: #e5e5e5; color: #111; }
 .empty-action.hidden { display: none; }
 
+/* The catalog itself is the backdrop for the website lookup. */
+#empty.empty-logos {
+  padding: 28px 18px 74px;
+  color: var(--text-0);
+  container-type: inline-size;
+}
+#empty.empty-logos svg { margin: 0; color: inherit; flex-shrink: 0; }
+#empty .empty-art {
+  filter: drop-shadow(0 6px 22px #7341ff42);
+  margin-bottom: 12px;
+}
+.empty-logos h2 {
+  font-size: clamp(21px, 6cqi, 25px);
+  letter-spacing: -.035em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.empty-logos p {
+  max-width: 290px;
+  margin-top: 9px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #b6b5bf;
+  text-wrap: balance;
+}
+.empty-finder {
+  width: min(100%, 368px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 21px;
+  padding: 6px 6px 6px 16px;
+  background: #26252c;
+  color: #bab7c8;
+  border-radius: 16px;
+  box-shadow: 0 6px 20px #0002;
+}
+.empty-finder:focus-within { box-shadow: 0 0 0 2px var(--accent); }
+.empty-finder input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: white;
+  font: 400 16px var(--font);
+}
+.empty-finder input::placeholder { color: #aaa8b6; }
+.empty-finder button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  background: linear-gradient(115deg,#7954f5,#5934de);
+  color: white;
+  border: 0;
+  border-radius: 11px;
+  font: 600 14px var(--font);
+  cursor: pointer;
+}
+.empty-finder button:hover { filter: brightness(1.12); }
+.empty-logos .empty-action {
+  border: 0;
+  font: 500 14px var(--font);
+  color: #c3b4ff;
+  background: var(--accent-dim);
+}
+.empty-logos #empty-suggest-btn {
+  margin-top: 12px;
+  background: transparent;
+  color: #aaa9b3;
+}
+.empty-logos #empty-suggest-btn::before { content: '+'; margin-right: 6px; font-size: 18px; vertical-align: -1px; }
+.empty-logos #empty-suggest-btn:hover, .empty-logos .empty-action:hover { color: white; }
+@container (max-width: 320px) {
+  .empty-finder { padding-left: 12px; gap: 7px; }
+  .empty-finder button { padding: 0 12px; }
+  .empty-finder button svg { display: none; }
+}
+@media (max-height: 620px) {
+  #empty.empty-logos { padding-block: 12px 30px; }
+  #empty .empty-art { height: 72px; }
+}
+
 #empty-section {
   display: none;
   position: absolute;

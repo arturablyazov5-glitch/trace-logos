@@ -20,7 +20,7 @@ function initWinter() {
   let frame, lastTime;
   const input = { pointer: null, drag: null };
   const robot = createRobotState();
-  const renderer = createRenderer(ctx, dot, robot, input);
+  const renderer = createRenderer(ctx, dot, robot, input, signal);
   const { sheets, ready, drawPose } = renderer;
   const snow = createSnow({ canvas, ctx, dot, robot, input, snowman: sheets[13] });
   const { resize, settled } = snow;
@@ -71,7 +71,7 @@ function initWinter() {
     robot.mode = 'depart';
     return playFarewell({
       ...snow.snapshot(), ctx, width: snow.width, height: snow.height, trigger, onFinish,
-      robot, drawPose, dot, random, summer: sheets[14], shovel: sheets[2], ready,
+      robot, drawPose, dot, random, summer: renderer.loadSheet(14), shovel: renderer.loadSheet(2), ready,
     });
   };
 }

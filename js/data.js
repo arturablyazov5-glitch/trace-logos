@@ -125,6 +125,39 @@ function resolveVariantLabels(cats, labels) {
   }
 }
 
+async function readJson(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('Cannot load ' + url);
+  return response.json();
+}
+
+const categoryRequests = new Map();
+let labelsRequest;
+
+export async function loadLogoDetails(group, item) {
+  if (!categoryRequests.has(group.file)) {
+    labelsRequest ??= readJson('/logos/labels.json').catch(error => {
+      labelsRequest = null;
+      throw error;
+    });
+    categoryRequests.set(group.file, Promise.all([readJson('/logos/' + group.file), labelsRequest])
+      .then(([category, labels]) => {
+        resolveVariantLabels([category], labels);
+        return new Map(category.items.map(detail => [detail.figma, detail]));
+      }).catch(error => {
+        categoryRequests.delete(group.file);
+        throw error;
+      }));
+  }
+  const details = (await categoryRequests.get(group.file)).get(item.figma);
+  if (!details) throw new Error('Missing catalog item: ' + item.figma);
+  Object.assign(item, details);
+}
+
+export function loadGridIndex() {
+  return readJson('/logos/grid-index.json');
+}
+
 export async function loadLogos(base = '/logos/') {
   const manifest = await fetch(base + 'manifest.json').then(r => {
     if (!r.ok) throw new Error('manifest not found');

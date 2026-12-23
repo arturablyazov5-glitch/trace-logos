@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Синхронизирует список инструментов в футере («Инструменты» колонка) и в
- * EN-словаре с tools.json.
+ * словарях всех языков с tools.json.
  *
  * tools.json — источник истины для отдельных браузерных инструментов
  * (tools/<slug>/, каждый — самостоятельная страница со своим UI). Плагин для
@@ -9,17 +9,17 @@
  * это внешняя ссылка на Figma Community, а не страница на сайте, и остаётся
  * захардкоженной первой строкой в партиале.
  *
- * Патчит два места, оба между маркерами TOOLS:START / TOOLS:END:
+ * Патчит файлы между маркерами TOOLS:START / TOOLS:END:
  *   - templates/partials/site-footer.html — список <li> в колонке «Инструменты»
  *     (каждая ссылка обёрнута в <span data-i18n="footerTool_<slug>">)
- *   - js/i18n-dict-ru.js / js/i18n-dict-en.js — ключи footerTool_<slug> в каждом
+ *   - js/i18n-dict-<lang>.js — ключи footerTool_<slug> в каждом
  *
  * Почему отдельный скрипт, а не часть build-home-collections.js: разный
  * источник данных (tools.json vs collections.json) и разная колонка футера —
  * держим один скрипт на одну зону ответственности, как и с подборками.
  *
  * Usage:
- *   node scripts/build-home-tools.js            # записать оба файла
+ *   node scripts/build-home-tools.js            # синхронизировать файлы
  *   node scripts/build-home-tools.js --dry-run  # только показать статистику
  */
 
@@ -29,10 +29,12 @@ const path = require('path');
 const ROOT           = path.resolve(__dirname, '..');
 const TOOLS_JSON      = path.join(ROOT, 'tools.json');
 const FOOTER_PARTIAL  = path.join(ROOT, 'templates', 'partials', 'site-footer.html');
-// Словарь разделён по языкам (js/i18n-dict-ru.js / -en.js) — в каждом файле ровно
-// одна пара маркеров, поэтому патчим их по отдельности, а не одним /g-проходом.
-const I18N_DICT_RU    = path.join(ROOT, 'js', 'i18n-dict-ru.js');
-const I18N_DICT_EN    = path.join(ROOT, 'js', 'i18n-dict-en.js');
+const LABEL_FIELDS = {
+  ru: 'label',
+  en: 'label_en',
+  es: 'label_es',
+  'pt-br': 'label_pt_br',
+};
 const DRY_RUN         = process.argv.includes('--dry-run');
 
 const HTML_MARKER_RE = /([ \t]*)(<!-- TOOLS:START -->)[\s\S]*?([ \t]*)(<!-- TOOLS:END -->)/;
@@ -63,9 +65,9 @@ function jsStr(s) {
 function main() {
   const { tools } = JSON.parse(fs.readFileSync(TOOLS_JSON, 'utf8'));
 
-  const missing = tools.filter(t => !t.slug || !t.label || !t.label_en);
+  const missing = tools.filter(t => !t.slug || Object.values(LABEL_FIELDS).some(field => !t[field]));
   if (missing.length) {
-    throw new Error(`tools.json: у следующих инструментов нет slug/label/label_en — ${missing.map(t => t.slug || '?').join(', ')}`);
+    throw new Error(`tools.json: у следующих инструментов нет slug или перевода label — ${missing.map(t => t.slug || '?').join(', ')}`);
   }
 
   const items = tools.map(t =>
@@ -73,13 +75,6 @@ function main() {
   ).join('\n');
 
   const dictKeyWidth = Math.max(...tools.map(t => `'footerTool_${t.slug}':`.length));
-  const dictRu = tools.map(t =>
-    `  ${(`'footerTool_${t.slug}':`).padEnd(dictKeyWidth)} ${jsStr(t.label)},`
-  ).join('\n');
-  const dictEn = tools.map(t =>
-    `  ${(`'footerTool_${t.slug}':`).padEnd(dictKeyWidth)} ${jsStr(t.label_en)},`
-  ).join('\n');
-
   if (DRY_RUN) {
     console.log(`tools: ${tools.length}`);
     console.log(tools.map(t => `  ${t.slug} → "${t.label}" / "${t.label_en}"`).join('\n'));
@@ -87,12 +82,19 @@ function main() {
   }
 
   const changedFooter = patchBetweenMarkers(FOOTER_PARTIAL, HTML_MARKER_RE, items);
-  const changedRu     = patchBetweenMarkers(I18N_DICT_RU, JS_MARKER_RE, dictRu);
-  const changedEn     = patchBetweenMarkers(I18N_DICT_EN, JS_MARKER_RE, dictEn);
-  const changedDict   = changedRu || changedEn;
+  let changedDict = false;
+  for (const [lang, field] of Object.entries(LABEL_FIELDS)) {
+    const file = path.join(ROOT, 'js', `i18n-dict-${lang}.js`);
+    const dict = tools.map(t =>
+      `  ${(`'footerTool_${t.slug}':`).padEnd(dictKeyWidth)} ${jsStr(t[field])},`
+    ).join('\n');
+    if (patchBetweenMarkers(file, JS_MARKER_RE, dict)) {
+      changedDict = true;
+      console.log(`  ✓ js/i18n-dict-${lang}.js — footerTool_* ключи синхронизированы`);
+    }
+  }
 
   if (changedFooter) console.log('  ✓ templates/partials/site-footer.html — список «Инструменты» синхронизирован');
-  if (changedDict)   console.log('  ✓ js/i18n-dict-ru.js + js/i18n-dict-en.js — footerTool_* ключи синхронизированы');
   if (!changedFooter && !changedDict) console.log('  · инструменты уже синхронизированы, изменений нет');
 
   console.log(`✓ build-home-tools.js → tools: ${tools.length}`);

@@ -1,4 +1,5 @@
 import { clamp, random, buildSize } from '../geometry.js';
+import { settleDrift } from './drift.js';
 
 export const visibleDepth = 0.05;
 export const refillMs = 3000;
@@ -115,7 +116,10 @@ export function createSnow({ canvas, ctx, dot, robot, input, snowman }) {
     if (!bank) {
       const radius = parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0;
       const fixed = !!element.closest('#sidebar, #detail, .mcp-beta');
-      bank = { level: new Float64Array(size), pending: new Float64Array(size), radius, fixed, phase: random(0, 6.28) };
+      bank = {
+        level: new Float64Array(size), pending: new Float64Array(size),
+        radius, fixed, phase: random(0, 6.28), spill: 0, spillCooldown: 0,
+      };
       banks.set(element, bank);
     } else if (Math.abs(bank.level.length - size) > 4) {
       // Keep the drift on the same ledge across responsive layout changes.
@@ -150,6 +154,24 @@ export function createSnow({ canvas, ctx, dot, robot, input, snowman }) {
         }
         level[i] *= remaining;
         pending[i] *= remaining;
+      }
+    }
+    const depthLimit = clamp(9 + rect.height * 0.12 + Math.min(rect.width, 180) * 0.024, 11, 23);
+    const clearing = element === robot.clearing?.element;
+    const overflow = settleDrift(level, edge, step, depthLimit, phase, dt, !clearing);
+    bank.spill = Math.min(24, bank.spill * Math.exp(-dt * 2) + overflow);
+    bank.spillCooldown -= dt;
+    if (bank.spill >= 9 && bank.spillCooldown <= 0) {
+      bank.spill -= 9;
+      bank.spillCooldown = random(0.3, 0.65);
+      const direction = Math.random() < 0.5 ? -1 : 1;
+      const i = direction < 0 ? 0 : level.length - 1;
+      const x = rect.left + (i + 0.5) * step;
+      const grain = scatter(x, edge[i] - level[i] * 0.35, direction * random(24, 42));
+      if (grain) {
+        grain.vy = random(14, 32);
+        grain.radius = random(0.7, 1.4);
+        grain.life = random(0.35, 0.65);
       }
     }
     return { element, y: rect.top, level, pending, phase, edge, step, left: rect.left, hovering, fixed: bank.fixed };

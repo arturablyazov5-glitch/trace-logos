@@ -162,7 +162,7 @@ export async function downloadAsIco(item, file = item.file) {
 // static SEO pages via download-modal.js, unlike the old main.js-only estimate it replaces.
 export async function estimateZipSize(item) {
   const isFullFile = file => /-full(\.[^.]+)?$/.test(file);
-  const isSquareVariant = v => v.type === '_original' || v.type === 'svg'
+  const isSquareVariant = v => (v.type === '_original' && item.isSquare !== false) || v.type === 'svg'
     || (!v.type && !isFullFile(v.file));
   const variants = [{ type: '_original', file: item.file }];
   if (Array.isArray(item.variants)) {
@@ -207,7 +207,7 @@ export async function downloadAllAsZip(item) {
 
   const baseName = item.figma.split('/').pop().toLowerCase();
   const isFullFile = file => /-full(\.[^.]+)?$/.test(file);
-  const isSquareVariant = v => v.type === '_original' || v.type === 'svg'
+  const isSquareVariant = v => (v.type === '_original' && item.isSquare !== false) || v.type === 'svg'
     || (!v.type && !isFullFile(v.file));
   const variants = [{ type: '_original', file: item.file }];
   if (Array.isArray(item.variants)) {

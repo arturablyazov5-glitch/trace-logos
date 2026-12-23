@@ -178,10 +178,12 @@ function checkUsedKeys() {
   };
 
   const htmlFiles = walk(ROOT, ['.html']);
+  // В минифицированной копии t может быть алиасом любой функции.
+  // Проверяем оригинал, если он есть, и самостоятельные файлы без исходника.
   const jsFiles   = [
     ...walk(path.join(ROOT, 'js'), ['.js']),
     ...walk(path.join(ROOT, 'components'), ['.js']),
-  ];
+  ].filter(file => !file.endsWith('.min.js') || !fs.existsSync(file.replace(/\.min\.js$/, '.js')));
 
   for (const file of htmlFiles) {
     const src = fs.readFileSync(file, 'utf8');

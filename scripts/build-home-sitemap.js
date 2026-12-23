@@ -172,7 +172,7 @@ function main() {
 
   const toolLinks = [
     ...require('../tools.json').tools.map(t => ({
-      name: t.label, name_en: t.label_en, href: `${REL}tools/${t.slug}/`,
+      name: t.label, name_en: t.label_en, href: `${REL}tools/${t.slug}/`, i18n: `footerTool_${t.slug}`,
     })),
     ...require('../products.json').products.filter(p => p.page?.startsWith('/tools/')).map(p => ({
       name: p.title, name_en: p.title_en, href: REL + p.page.slice(1),

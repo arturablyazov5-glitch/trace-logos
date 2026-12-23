@@ -239,7 +239,7 @@ function patchIndex(readyTotal, cats) {
   // страница каталога уезжала в индекс вообще без заголовка первого уровня.
   const gridWithH1 = grid.replace(
     '<div class="ssr-grid">',
-    '<div class="ssr-grid"><h1 class="section-title" data-i18n="logosIndexH1">Логотипы брендов в векторе: SVG и PNG</h1>'
+    '<div class="ssr-grid instant-grid"><h1 class="section-title" data-i18n="logosIndexH1">Логотипы брендов в векторе: SVG и PNG</h1>'
   );
   html = html.replace(
     /(<!-- CATLINKS:START[^>]*-->)[\s\S]*?(<!-- CATLINKS:END -->)/,

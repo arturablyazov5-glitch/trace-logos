@@ -1,13 +1,27 @@
 import { clamp, random, buildSize, robotSize } from '../geometry.js';
 
-export function createRenderer(ctx, dot, robot, input) {
-  const sheets = ['walk.png', 'jump.png', 'shovel.png', 'jets.webp', 'arrival.webp', 'wave.webp',
+export function createRenderer(ctx, dot, robot, input, signal) {
+  const files = ['walk.webp', 'jump.webp', 'shovel.webp', 'jets.webp', 'arrival.webp', 'wave.webp',
     'slip.webp', 'held.webp', 'crash.webp', 'tea.webp', 'warm.webp', 'shake.webp',
-    'buried.webp', 'snowman.webp', 'summer.webp'].map(name => {
-    const image = new Image();
-    image.src = new URL('../sprites/' + name, import.meta.url);
-    return image;
-  });
+    'buried.webp', 'snowman.webp', 'summer.webp'];
+  const sheets = files.map(() => new Image());
+  function loadSheet(index) {
+    const sheet = sheets[index];
+    if (!sheet.src) {
+      sheet.fetchPriority = 'low';
+      sheet.src = new URL('../sprites/' + files[index], import.meta.url);
+    }
+    return sheet;
+  }
+  // Start snow immediately. Give visible logos a head start, then decode
+  // one sheet at a time, beginning with the robot's arrival.
+  const timer = setTimeout(async () => {
+    for (const index of [4, 3, 0, 1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]) {
+      if (signal.aborted) break;
+      try { await loadSheet(index).decode(); } catch { /* Other poses remain usable. */ }
+    }
+  }, 1500);
+  signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
   const ready = image => image.complete && image.naturalWidth;
 
   // Each sheet is a 2×2 atlas. Align frames at the feet in the original 627px cells.
@@ -65,7 +79,12 @@ export function createRenderer(ctx, dot, robot, input) {
   }
 
   function drawPose(pose, x = robot.x, y = robot.y, direction = robot.direction, zoom = 1, tilt = 0) {
-    const sheet = sheets[Math.floor(pose / 4)];
+    let sheet = sheets[Math.floor(pose / 4)];
+    if (!ready(sheet)) {
+      if (!ready(sheets[4])) return;
+      pose = 16;
+      sheet = sheets[4];
+    }
     const cell = sheet.naturalWidth / 2;
     const row = Math.floor(pose % 4 / 2);
     const size = pose >= 52 ? buildSize : pose >= 36 && pose < 48 ? 78 : robotSize;
@@ -100,5 +119,5 @@ export function createRenderer(ctx, dot, robot, input) {
       -anchors[pose] * scale, -baselines[pose] * scale, size, size);
     ctx.restore();
   }
-  return { snowmanOffset: (450 - anchors[55]) * buildSize / 627, drawPose, drawExhaust, sheets, ready };
+  return { snowmanOffset: (450 - anchors[55]) * buildSize / 627, drawPose, drawExhaust, sheets, ready, loadSheet };
 }

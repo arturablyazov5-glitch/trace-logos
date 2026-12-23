@@ -64,9 +64,6 @@ if (input) {
   initPlaceholderTypewriter(
     input,
     IS_EMOJI ? EMOJI_TEMPLATES : LOGO_TEMPLATES,
-    () => fetch(`/${SECTION}.json`)
-      .then(r => r.json())
-      .then(d => (d[SECTION] || []).map(it => lang !== 'ru' ? (it.name_en || it.name) : it.name).filter(Boolean))
-      .catch(() => [])
+    IS_EMOJI ? ['🔥', '😂', '🚀', '🌍'] : undefined
   );
 }

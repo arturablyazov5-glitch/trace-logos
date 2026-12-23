@@ -5,6 +5,7 @@ const path = require('path');
 const puppeteer = require('puppeteer');
 const { spawn } = require('child_process');
 const os = require('os');
+const {pending} = require('./pinterest-local-archive');
 const { main, loadPlan } = require('./pinterest-publish');
 const STATE = path.resolve(__dirname, '../dist/pinterest/.publisher');
 const BROWSER = 'http://127.0.0.1:9223';
@@ -70,8 +71,23 @@ function records() {
     .map(n => JSON.parse(fs.readFileSync(path.join(STATE, n), 'utf8')));
 }
 
+// Offline diagnostic: no locks, writes, browser, network, or publishing.
+function localAudit() {
+  const local = records().filter(r => r.account === ACCOUNT[1]);
+  const byId = new Map(local.map(r => [r.campaign, r]));
+  const queues = ['batch','emoji','blog'].map(kind => {
+    const plan = loadPlan(kind);
+    const candidates = plan.filter(p => !byId.has(p.campaign) && fs.existsSync(p.image));
+    return {kind, planned:plan.length, eligibleLocalCandidates:candidates.length,
+      firstCandidate:candidates[0]?.campaign || null,
+      toArchive:plan.filter(p => pending(byId.get(p.campaign), p)).map(p => p.campaign)};
+  });
+  return {status:'local-audit', readOnly:true, account:ACCOUNT[1], dailyLimit:DAY_LIMIT,
+    uncertain:local.filter(r => !['verified','preparing'].includes(r.status)).length, queues};
+}
 async function daily(argv = []) {
-  if (argv.some(a => a !== '--check')) throw new Error('Only --check is supported');
+  if (argv.length === 1 && argv[0] === '--audit-local') { const result=localAudit(); console.log(JSON.stringify(result)); return result; }
+  if (argv.some(a => a !== '--check')) throw new Error('Only --check or --audit-local is supported');
   const check = argv.includes('--check');
   fs.mkdirSync(STATE, { recursive: true, mode: 0o700 });
   const lock = path.join(STATE, 'daily.lock');
@@ -111,11 +127,16 @@ async function daily(argv = []) {
       // Reconcile against the live board. main refuses another POST if absent.
       await main(['--kind', kind, '--id', record.campaign, '--publish', '--trash-published', ...ACCOUNT]);
     }
-    // Finish any interrupted local cleanup before touching another card.
+    // Read the journal once. Old data may contain an unfinished cross-volume
+    // Trash move; finish it by ID without ever entering the publication branch.
+    const verified = new Map(records().filter(r => r.status === 'verified' && r.account === ACCOUNT[1])
+      .map(r => [r.campaign, r]));
     for (const kind of ['batch', 'emoji', 'blog']) {
       for (const pin of loadPlan(kind)) {
-        const r = records().find(r => r.campaign === pin.campaign && r.status === 'verified');
-        if (r && fs.existsSync(pin.image)) await main(['--kind', kind, '--id', pin.campaign, '--publish', '--trash-published', ...ACCOUNT]);
+        if (pending(verified.get(pin.campaign), pin)) {
+          const result = await main(['--kind', kind, '--id', pin.campaign, '--archive-verified', ...ACCOUNT]);
+          log(result); // old pin archived, not added to today's publication count
+        }
       }
     }
     let publishedToday = records().filter(r => r.status === 'verified' && r.dailyDate === today).length;

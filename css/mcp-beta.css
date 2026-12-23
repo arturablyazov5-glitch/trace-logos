@@ -190,3 +190,13 @@
       / 34px minmax(0, 1fr);
   }
 }
+
+/* Keep the form clear of the two fixed panels on compact screens. */
+@media (max-width: 900px) {
+  body:has(#empty.empty-logos.show):has(#cookie-consent) .mcp-beta { display: none; }
+  body:has(#empty.empty-logos.show) #cookie-consent { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  body:has(#cookie-consent) #empty.empty-logos { padding-bottom: 208px; }
+}
+@media (max-height: 740px) {
+  body:has(.mcp-beta:not([hidden])) #empty.empty-logos { padding-bottom: 190px; }
+}

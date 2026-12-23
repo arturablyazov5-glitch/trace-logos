@@ -15,7 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const os = require('os');
+const {archiveVerified, recheckVerified} = require('./pinterest-local-archive');
 const puppeteer = require('puppeteer');
 const ROOT = path.resolve(__dirname, '..');
 const STATE = path.join(ROOT, 'dist/pinterest/.publisher');
@@ -26,11 +26,12 @@ function args(argv) {
   const out = { kind: 'batch', board: 'Подборки логотипов', browserUrl: 'http://127.0.0.1:9223' };
   for (let i = 0; i < argv.length; i++) {
     const key = argv[i];
-    if (['--publish', '--next', '--help', '--trash-published', '--allow-empty', '--daily'].includes(key)) out[key.slice(2)] = true;
+    if (['--publish', '--next', '--help', '--trash-published', '--allow-empty', '--daily', '--archive-verified'].includes(key)) out[key.slice(2)] = true;
     else if (['--id', '--kind', '--board', '--browser-url', '--count', '--account'].includes(key) && argv[i + 1] && !argv[i + 1].startsWith('--')) {
       out[key === '--browser-url' ? 'browserUrl' : key.slice(2)] = argv[++i];
     } else throw new Error(`Unknown/incomplete argument: ${key}`);
   }
+  if (out['archive-verified'] && (!out.id || out.next || out.publish || out.count || out.daily || out['trash-published'] || out['allow-empty'] || out.help)) throw new Error('--archive-verified requires a single existing --id and cannot publish');
   if (!out.help && (Boolean(out.id) === Boolean(out.next))) throw new Error('Choose exactly one: --id <campaign> or --next');
   if (!['batch', 'emoji', 'blog'].includes(out.kind)) throw new Error('Invalid --kind');
   if (out['trash-published'] && !out.publish) throw new Error('--trash-published requires --publish');
@@ -80,16 +81,7 @@ function recordPath(userId, boardId, campaign) {
 }
 
 function trashPublished(pin, file, state) {
-  if (!['verified'].includes(state.status)) throw new Error('Only verified pins may be removed locally');
-  if (!fs.existsSync(pin.image)) return;
-  const trash = path.join(os.homedir(), '.Trash');
-  fs.mkdirSync(trash, { recursive: true });
-  const destination = state.trashPath || path.join(trash, `pinterest-${state.pinId}-${path.basename(pin.image)}`);
-  if (fs.existsSync(destination)) throw new Error('Trash destination already exists; preserve both files');
-  // Persist destination before move so a crash cannot lose the recovery location.
-  state.trashPath = destination; save(file, state);
-  fs.renameSync(pin.image, destination);
-  state.trashedAt = new Date().toISOString(); save(file, state);
+  return archiveVerified(pin, file, state, save);
 }
 
 async function connect(browserUrl) {
@@ -215,6 +207,16 @@ async function main(argv) {
     const matches = boards?.all_boards?.filter(b => b.name === opt.board || b.id === opt.board);
     if (matches?.length !== 1) throw new Error('Choose one existing board using --board');
     const board = matches[0];
+    if (opt['archive-verified']) {
+      const pin = plan.find(p => p.campaign === opt.id);
+      if (!pin) throw new Error('Unknown campaign; nothing changed');
+      const file = recordPath(client.user.id, board.id, pin.campaign);
+      const record = JSON.parse(fs.readFileSync(file, 'utf8'));
+      // Deliberately isolated: only a read by known pin ID; never a create POST.
+      return print(await recheckVerified({record, pin, boardId:board.id, account:client.user.username,
+        lookup:async id => (await client.resource('PinResource', 'get', {id, field_set_key:'detailed'})).data,
+        persist:state => trashPublished(pin, file, state)}));
+    }
     const pins = await boardPins(client, board.id);
     const pin = opt.next ? plan.find(p => {
       const file = recordPath(client.user.id, board.id, p.campaign);
@@ -231,9 +233,9 @@ async function main(argv) {
     if (existing) {
       if (opt['trash-published']) {
         const confirmed = (await client.resource('PinResource', 'get', { id: existing.id, field_set_key: 'detailed' })).data;
-        if (confirmed?.title !== pin.title || confirmed?.link !== pin.link || confirmed?.board?.id !== board.id) throw new Error('Existing pin mismatch; PNG preserved');
+        if (String(confirmed?.id) !== String(existing.id) || (prior?.pinId && String(prior.pinId) !== String(existing.id)) || confirmed?.title !== pin.title || confirmed?.link !== pin.link || confirmed?.board?.id !== board.id) throw new Error('Existing pin mismatch; PNG preserved');
         const state = { ...prior, status: 'verified', campaign: pin.campaign, account: client.user.username,
-          boardId: board.id, pinId: existing.id, title: pin.title, link: pin.link, verified: new Date().toISOString() };
+          boardId: board.id, pinId: existing.id, title: pin.title, link: pin.link, verified: prior?.verified || new Date().toISOString(), lastCheckedAt: new Date().toISOString() };
         save(recordFile, state); trashPublished(pin, recordFile, state);
       }
       return print({ status: 'already-published', campaign: pin.campaign, url: `https://ru.pinterest.com/pin/${existing.id}/` });
@@ -257,7 +259,7 @@ async function main(argv) {
       state.status = 'attempting'; save(recordFile, state);
     });
     if (!result?.id || !/^\d+$/.test(result.id)) throw new Error('Publish returned no pin ID; reconcile before retry');
-    Object.assign(state, { status: 'created-unverified', pinId: result.id }); save(recordFile, state);
+    Object.assign(state, { status: 'created-unverified', pinId: result.id, publishedAt: new Date().toISOString() }); save(recordFile, state);
     for (let i = 0; i < 6; i++) {
       const confirmed = (await client.resource('PinResource', 'get', { id: result.id, field_set_key: 'detailed' })).data;
       if (confirmed?.id === result.id && confirmed.title === pin.title && confirmed.link === pin.link && confirmed.board?.id === board.id) {

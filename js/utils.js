@@ -133,6 +133,8 @@ export function formatFileSize(bytes) {
 }
 
 export function svgUrl(file) {
+  // A finder result is already local. The fragment carries the export filename.
+  if (file.startsWith('blob:') && file.startsWith('blob:'+location.origin+'/')) return file.split('#')[0];
   if (file.startsWith('/')) return `..${file}?v=${SVG_URL_V}`;
   const folder = file.endsWith('.png') ? 'pngs' : 'svgs';
   return `${_assetBase}/${folder}/${file}?v=${SVG_URL_V}`;
@@ -353,7 +355,7 @@ function assetAbsUrl(file) {
 }
 
 export function trackExport(figma, format, variant, brand, anchor = document.activeElement?.closest('button, a')) {
-  if (!figma || !format) return;
+  if (!figma || !format || figma.startsWith('Finder/')) return;
   const detail = { figma, format, variant: variant || '' };
   const host = location.hostname;
   if (!isTrackingDisabled() && host && host !== 'localhost' && host !== '127.0.0.1') {

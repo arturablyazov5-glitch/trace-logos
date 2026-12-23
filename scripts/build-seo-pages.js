@@ -15,6 +15,7 @@
  *   node scripts/build-seo-pages.js --dry-run  # print paths without writing
  */
 
+const { nearPreview } = require('./lib/near-preview');
 const fs             = require('fs');
 const path           = require('path');
 const sharp          = require('sharp');
@@ -692,7 +693,7 @@ function buildRelatedSection(item, siblings, homeRel, assetRel, lang = 'ru') {
     const nm      = esc(en ? (m.name_en || m.name) : m.name);
     const altText = en ? `${nm} logo` : `Логотип ${nm}`;
     return `<a class="related-card" href="${url ? homeRel + url.slice(1) : '#'}" aria-label="${nm}">
-            <img src="${src}" alt="${altText}" width="48" height="48" loading="lazy">
+            ${nearPreview(`<img src="${src}" alt="${altText}" width="48" height="48" loading="lazy">`)}
             <span class="related-label">${nm}</span>
           </a>`;
   }).join('\n          ');
@@ -722,7 +723,7 @@ function buildCatalogGridSection(categories, homeRel, assetRel, itemsByCat, lang
     const thumbs = previews.map(m => {
       const tf  = m.thumb || m.file;
       const src = miniThumbSrc(tf, assetRel, assetExt(tf));
-      return `<img src="${src}" alt="" width="20" height="20" loading="lazy">`;
+      return nearPreview(`<img src="${src}" alt="" width="20" height="20" loading="lazy">`);
     }).join('');
     const more = all.length > 4
       ? `<span class="catalog-cat-more" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="3" x2="8" y2="13"/><line x1="3" y1="8" x2="13" y2="8"/></svg></span>`

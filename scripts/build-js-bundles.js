@@ -53,7 +53,7 @@ const PRUNE_DIRS = new Set([
 ]);
 
 // Kept as separate requests — see the header note on the language split.
-const EXTERNAL = ['./i18n-dict-*.js', './download-milestone.js'];
+const EXTERNAL = ['./i18n-dict-*.js', './search-feeds.js', './download-milestone.js'];
 
 // esbuild decides a file is CommonJS when it contains no import/export syntax
 // at all — which is true of the side-effect-only modules here (components/
@@ -247,7 +247,7 @@ async function main() {
     let dictionaryDir = path.posix.relative(path.posix.dirname(rel), 'js');
     dictionaryDir = dictionaryDir ? `${dictionaryDir}/` : './';
     const code = result.outputFiles[0].text
-      .replace(/(["'])\.\/(i18n-dict-(?:ru|en|es|pt-br)|download-milestone)\.js\1/g,
+      .replace(/(["'])\.\/(i18n-dict-(?:ru|en|es|pt-br)|search-feeds|download-milestone)\.js\1/g,
         (_, quote, name) => `${quote}${dictionaryDir}${name}.min.js${quote}`);
 
     assertParses(code, rel);

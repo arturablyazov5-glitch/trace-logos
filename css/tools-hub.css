@@ -127,6 +127,42 @@
  background:radial-gradient(ellipse at 95% 115%,#4974f2,transparent 71%),linear-gradient(115deg,#121d33,#1b335c);
 }
 .directory-featured #optimize-svg {background:radial-gradient(ellipse at 95% 115%,#9150ef,transparent 72%),linear-gradient(115deg,#21182e,#392060)}
+.directory-featured #logo-finder {
+ grid-column:1/-1;
+ background:radial-gradient(ellipse at 86% 110%,#287ce8,transparent 65%),linear-gradient(115deg,#11233b,#163c68);
+}
+.finder-specimen {
+ position:absolute;right:6%;top:50%;width:40%;max-width:330px;
+ display:grid;gap:8px;transform:translateY(-50%) rotate(-5deg);
+ transition:transform .3s;
+}
+.finder-url {
+ display:flex;align-items:center;gap:8px;padding:12px;
+ background:#fff;color:#203a59;border-radius:12px;
+ font:600 clamp(11px,1.5vw,16px)/1.2 system-ui;
+ box-shadow:0 10px 24px #082a6955;
+}
+.finder-url>span {color:#287ce8;font-size:1.2em}
+.finder-arrow {justify-self:center;color:#e4efff;font-size:24px;line-height:1}
+.finder-results {display:grid;grid-template-columns:1fr 2.4fr;gap:8px}
+.finder-results>span {
+ display:grid;place-items:center;min-width:0;padding:10px;
+ background:#fff;border-radius:12px;box-shadow:0 10px 24px #082a6955;
+}
+.finder-results img {display:block;width:100%;height:auto;max-height:48px;object-fit:contain}
+.finder-results>span:first-child img {max-width:48px}
+.directory-featured #logo-finder :is(.tool-title,.tool-desc) {max-width:50%}
+.directory-featured #logo-finder:is(:hover,:focus-visible) .finder-specimen {transform:translateY(-53%) rotate(0)}
+@media(max-width:550px){
+ .finder-specimen {right:5%;gap:5px;width:39%}
+ .finder-url {gap:4px;padding:8px 5px;font-size:10px}
+ .finder-arrow {font-size:18px}
+ .finder-results {grid-template-columns:1fr 2fr;gap:4px}
+ .finder-results>span {padding:5px;border-radius:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ .finder-specimen {transition:none}
+}
 .directory-featured .tool-title {font-size:clamp(24px,2.55vw,32px);max-width:62%;margin-bottom:13px}
 .directory-featured .tool-desc {max-width:56%;font-size:15px;color:#e2e4ff}
 .directory-featured .directory-go {

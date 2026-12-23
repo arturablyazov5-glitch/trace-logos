@@ -1,3 +1,6 @@
+import './near-previews.js';
+import { renderEmptySearch } from './search-empty.js';
+import { loadSearchFeed } from './search-feeds.js';
 // ─────────────────────────────────────────────────────────────────────────────
 // home-search.js — единый живой поиск на главной (логотипы + эмодзи).
 // Прогрессивное улучшение: без JS форма уходит на /logos/?q=… (см. index.html).
@@ -15,7 +18,6 @@ const MAX_PER_GROUP = 6;
 let container, form, input, dropdown, combobox;
 let data = null;            // { logos:[], emoji:[] }
 let loadingPromise = null;
-let current = [];           // плоский список отображаемых результатов (для клавиатуры)
 let activeIdx = -1;
 let debTimer = 0;
 
@@ -32,8 +34,8 @@ async function loadData() {
   if (loadingPromise) return loadingPromise;
   loadingPromise = (async () => {
     const [lr, er, emojiNames] = await Promise.all([
-      fetch('/logos.json').then(r => r.json()).catch(() => ({ logos: [] })),
-      fetch('/emoji.json').then(r => r.json()).catch(() => ({ emoji: [] })),
+      loadSearchFeed('logos').catch(() => ({ logos: [] })),
+      loadSearchFeed('emoji').catch(() => ({ emoji: [] })),
       loadEmojiNames(getLang()),
     ]);
     const useLatinName = getLang() !== 'ru';
@@ -86,10 +88,9 @@ function itemHtml(it, idx, rawWords) {
 }
 
 function renderResults(logos, emoji, rawWords) {
-  current = [...logos, ...emoji];
   activeIdx = -1;
-  if (!current.length) {
-    dropdown.innerHTML = `<div class="sd-empty">${t('emptySearchText')}</div>`;
+  if (!logos.length && !emoji.length) {
+    renderEmptySearch(dropdown, input, close);
     dropdown.classList.add('open');
     combobox.setAttribute('aria-expanded', 'true');
     return;
@@ -106,14 +107,13 @@ function renderResults(logos, emoji, rawWords) {
   }
   dropdown.innerHTML = html;
   dropdown.classList.add('open');
-  input.setAttribute('aria-expanded', 'true');
+  combobox.setAttribute('aria-expanded', 'true');
 }
 
 function close() {
   dropdown.classList.remove('open');
   dropdown.innerHTML = '';
   combobox.setAttribute('aria-expanded', 'false');
-  current = [];
   activeIdx = -1;
 }
 
@@ -144,7 +144,7 @@ function onKeydown(e) {
   if (e.key === 'ArrowDown') { e.preventDefault(); setActive(activeIdx + 1); }
   else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(activeIdx - 1); }
   else if (e.key === 'Enter') {
-    if (activeIdx >= 0 && current[activeIdx]) { e.preventDefault(); location.href = current[activeIdx].url; }
+    if (activeIdx >= 0) { e.preventDefault(); dropdown.querySelector('.sd-item.active')?.click(); }
   } else if (e.key === 'Escape') { close(); }
 }
 

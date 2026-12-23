@@ -10,14 +10,13 @@
 
 // input: HTMLInputElement
 // templates: string[] — шаблоны с необязательным {name}
-// getNames: () => Promise<string[]> — резолвится списком реальных названий
-export function initPlaceholderTypewriter(input, templates, getNames) {
+// Компактные примеры доступны до загрузки поискового индекса.
+export function initPlaceholderTypewriter(input, templates, names = ['Telegram', 'Wildberries', 'Google', 'Ozon', 'Figma', 'Adobe']) {
   if (!input) return;
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const STATIC = input.getAttribute('placeholder') || '';
-  let names = [];
-  Promise.resolve(getNames()).then(list => { names = list || []; });
+
 
   // Тасуем колоду шаблонов и раздаём по одному — фразы не повторяются подряд,
   // но порядок каждый раз случайный (shuffle-bag, не i.i.d. random).

@@ -26,6 +26,7 @@ function sourceBlogPosts(root = ROOT) {
     return {
       slug: frontmatter.match(/^slug:\s*(\S+)/m)?.[1] ?? path.basename(file, '.md'),
       date: frontmatter.match(/^date:\s*(\d{4}-\d{2}-\d{2})/m)?.[1],
+      updated: frontmatter.match(/^updated:\s*(\d{4}-\d{2}-\d{2})/m)?.[1],
     };
   });
 }

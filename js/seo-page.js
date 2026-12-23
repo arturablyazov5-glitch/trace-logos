@@ -1,3 +1,4 @@
+import './near-previews.js';
 import { svgToPngBlob, triggerConfetti, parseSvgViewBox } from './svg-utils.js';
 import { animateContainerHeight, showToast, setAssetBase, trackLogoView, trackExport } from './utils.js';
 import { downloadAsIco } from './export.js';
@@ -683,7 +684,7 @@ if (reportBtn && reportOverlay) {
     const label = document.getElementById('suggest-file-label');
     const nameEl = document.getElementById('suggest-file-name');
     label.classList.toggle('has-file', !!this.files[0]);
-    nameEl.textContent = this.files[0] ? this.files[0].name : t('suggestFileBtn');
+    nameEl.textContent = this.files[0] ? [...this.files].map(file => file.name).join(', ') : t('suggestFileBtn');
   });
 
   reportBtn.addEventListener('click', () => reportOverlay.classList.add('open'));
@@ -708,7 +709,7 @@ if (reportBtn && reportOverlay) {
     if (reportSubmit.disabled) return;
     const url = document.getElementById('suggest-url').value.trim();
     const comment = document.getElementById('suggest-comment').value.trim();
-    const file = document.getElementById('suggest-file').files[0];
+    const files = [...document.getElementById('suggest-file').files];
 
     if (url && !/^https?:\/\/.+\..+/.test(url)) {
       document.getElementById('suggest-url').classList.add('input-error');
@@ -716,7 +717,12 @@ if (reportBtn && reportOverlay) {
       reportResult.textContent = t('suggestErrorBadUrl');
       return;
     }
-    if (file && file.size > 1 * 1024 * 1024) {
+    if (files.length > 2) {
+      reportResult.className = 'suggest-result error';
+      reportResult.textContent = t('helpTooManyFiles')(2);
+      return;
+    }
+    if (files.some(file => file.size > 1 * 1024 * 1024)) {
       document.getElementById('suggest-file-label').classList.add('file-error');
       reportResult.className = 'suggest-result error';
       reportResult.textContent = t('suggestErrorFileSize')({ ru: '1 МБ', en: '1 MB', es: '1 MB', 'pt-br': '1 MB' }[getLang()]);
@@ -732,7 +738,7 @@ if (reportBtn && reportOverlay) {
       fd.append('brand', PAGE.name);
       if (url) fd.append('url', url);
       if (comment) fd.append('comment', comment);
-      if (file) fd.append('file', file, file.name);
+      for (const file of files) fd.append('file', file, file.name);
 
       const res = await fetch(WORKER_URL, { method: 'POST', body: fd });
       const data = await res.json();

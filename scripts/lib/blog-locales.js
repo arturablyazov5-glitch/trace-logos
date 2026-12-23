@@ -36,6 +36,7 @@ function localPublicationDay() {
 }
 
 function privateTranslationsDir(root) {
+  // Keep unpublished translations outside the public Git checkout.
   return process.env.TRACE_BLOG_TRANSLATIONS_DIR ||
     path.resolve(root, '..', '.ssd-archive', 'local-share', 'trace-logos', 'blog-translations');
 }
@@ -46,12 +47,12 @@ function readTranslations(directory, lang) {
 }
 
 function validateTranslation(translation, lang, slug) {
-  const { title, description, body, tags, cover_alt, seo_title } = translation ?? {};
+  const { title, description, body, tags } = translation ?? {};
   if (![title, description, body].every(value => typeof value === 'string' && value.trim()) ||
       !Array.isArray(tags) || !tags.every(tag => typeof tag === 'string')) {
     throw new Error(`Invalid ${lang} blog translation: ${slug}`);
   }
-  return { title, description, body, tags, ...(cover_alt && { cover_alt }), ...(seo_title && { seo_title }) };
+  return { title, description, body, tags };
 }
 
 function loadLocalizedPosts(root, posts) {
@@ -63,8 +64,8 @@ function loadLocalizedPosts(root, posts) {
       ...readTranslations(path.join(root, 'blog', 'translations'), lang),
     };
     const localized = due.filter(post => Object.hasOwn(translations, post.slug)).map(post => {
-      const translation = validateTranslation(translations[post.slug], lang, post.slug);
-      return { ...post, cover_alt: '', seo_title: '', ...translation, tags_en: translation.tags };
+      const { title, description, body, tags } = validateTranslation(translations[post.slug], lang, post.slug);
+      return { ...post, title, description, body, tags, tags_en: tags };
     });
     return [lang, localized];
   }));

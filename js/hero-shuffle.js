@@ -1,11 +1,11 @@
 /* ──────────────────────────────────────────────────────────────────────────
    hero-shuffle.js — циклически меняет две инлайн-иконки в заголовке героя
    (логотип + эмодзи) на случайные из каталога, с анимацией флипа.
-   Одна забота: «живой» заголовок главной. Данные — logos.json / emoji.json.
+   Одна забота: «живой» заголовок главной. Небольшой набор для анимации готовится вместе с поисковыми индексами.
    ────────────────────────────────────────────────────────────────────────── */
 
 import { getLang, localizeLogoSearchPath, localizeSitePath } from './i18n.js';
-import { emojiNameFromFeed, loadEmojiNames } from './emoji-names.js';
+
 
 const SWAP_MS = 2600;     // интервал между сменами одной иконки
 const STAGGER_MS = 1300;  // сдвиг фаз логотипа и эмодзи, чтобы не флипали разом
@@ -115,18 +115,14 @@ export async function initHeroShuffle() {
   let logos, emoji;
   try {
     const lang = getLang();
-    const [lr, er, emojiNames] = await Promise.all([
-      fetch('/logos.json').then((r) => r.json()),
-      fetch('/emoji.json').then((r) => r.json()),
-      loadEmojiNames(lang),
-    ]);
-    const nameFor = item => lang === 'ru' ? item.name : (item.name_en || item.name);
-    logos = (lr.logos || [])
-      .filter((l) => !l.comingSoon && l.pngUrl && l.url)
-      .map((l) => ({ src: lightGuess(l.pngUrl), fallback: l.pngUrl, url: localizeLogoSearchPath(toRelSrc(l.url)), name: nameFor(l) }));
-    emoji = (er.emoji || [])
-      .filter((e) => e.pngUrl && e.url)
-      .map((e) => ({ src: lightGuess(e.pngUrl), fallback: e.pngUrl, url: toLocalUrl(e.url), name: emojiNameFromFeed(e, emojiNames) || nameFor(e) }));
+    const embedded = document.getElementById('hero-pool');
+    const pool = embedded ? JSON.parse(embedded.textContent) : await fetch('/assets/hero-pool.json').then(r => r.json());
+    const fromItem = (item, url) => ({
+      src: lightGuess(item.pngUrl), fallback: item.pngUrl, url,
+      name: item[lang] || (lang !== 'ru' && item.name_en) || item.name,
+    });
+    logos = pool.logos.map(item => fromItem(item, localizeLogoSearchPath(item.url)));
+    emoji = pool.emoji.map(item => fromItem(item, toLocalUrl(item.url)));
   } catch {
     return; // нет данных — оставляем стартовые иконки как есть
   }

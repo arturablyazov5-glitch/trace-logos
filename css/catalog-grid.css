@@ -13,6 +13,8 @@
    of colors this grid needs keeps it safe to load on any page.
    ────────────────────────────────────────────────────────────────────────── */
 
+.near-preview { display: contents; }
+
 .catalog-cats {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -55,7 +57,7 @@
 @media (max-width: 640px) {
   .catalog-cats { grid-template-columns: repeat(2, 1fr); }
   /* 2 узкие колонки не тянут 4 иконки + плюсик — прячем 4-ю, остаётся 3 + «+N». */
-  .catalog-cat-thumbs img:nth-child(4) { display: none; }
+  .catalog-cat-thumbs > :nth-child(4) { display: none; }
   /* Счётчик рядом с названием обрезался/налезал в узкой колонке — переносим под текст. */
   .catalog-cat-bottom { flex-direction: column; align-items: flex-start; gap: 2px; }
   .catalog-cat-count { font-size: 11px; }

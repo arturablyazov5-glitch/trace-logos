@@ -1,3 +1,5 @@
+import { renderEmptySearch } from './search-empty.js';
+import { loadSearchFeed } from './search-feeds.js';
 // ─────────────────────────────────────────────────────────────────────────────
 // header-search.js — единый живой поиск в шапке статичных страниц
 // (SEO лого/эмодзи, категории эмодзи, подборки, блог).
@@ -31,7 +33,6 @@ if (form && input && dropdown) {
 
   let data = null;
   let loadPromise = null;
-  let current = [];
   let activeIdx = -1;
   let debTimer = 0;
 
@@ -41,10 +42,10 @@ if (form && input && dropdown) {
     loadPromise = (async () => {
       const reqs = [
         WITH_LOGOS
-          ? fetch('/logos.json').then(r => r.json()).catch(() => ({ logos: [] }))
+          ? loadSearchFeed('logos').catch(() => ({ logos: [] }))
           : Promise.resolve({ logos: [] }),
         WITH_EMOJI
-          ? fetch('/emoji.json').then(r => r.json()).catch(() => ({ emoji: [] }))
+          ? loadSearchFeed('emoji').catch(() => ({ emoji: [] }))
           : Promise.resolve({ emoji: [] }),
         WITH_EMOJI ? loadEmojiNames(getLang()) : {},
       ];
@@ -95,10 +96,9 @@ if (form && input && dropdown) {
   }
 
   function renderResults(logos, emoji, rawWords) {
-    current = [...logos, ...emoji];
     activeIdx = -1;
-    if (!current.length) {
-      dropdown.innerHTML = `<div class="sd-empty">${t('emptySearchText')}</div>`;
+    if (!logos.length && !emoji.length) {
+      renderEmptySearch(dropdown, input, close, WITH_LOGOS);
       dropdown.classList.add('open');
       input.setAttribute('aria-expanded', 'true');
       return;
@@ -121,7 +121,6 @@ if (form && input && dropdown) {
     dropdown.classList.remove('open');
     dropdown.innerHTML = '';
     input.setAttribute('aria-expanded', 'false');
-    current = [];
     activeIdx = -1;
   }
 
@@ -154,7 +153,7 @@ if (form && input && dropdown) {
     if (e.key === 'ArrowDown') { e.preventDefault(); setActive(activeIdx + 1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(activeIdx - 1); }
     else if (e.key === 'Enter') {
-      if (activeIdx >= 0 && current[activeIdx]) { e.preventDefault(); location.href = current[activeIdx].url; }
+      if (activeIdx >= 0) { e.preventDefault(); dropdown.querySelector('.sd-item.active')?.click(); }
     } else if (e.key === 'Escape') { close(); }
   });
 
@@ -167,8 +166,8 @@ if (form && input && dropdown) {
   form.addEventListener('submit', e => {
     if (!input.value.trim()) { e.preventDefault(); return; }
     e.preventDefault();
-    if (activeIdx >= 0 && current[activeIdx]) {
-      location.href = current[activeIdx].url;
+    if (activeIdx >= 0) {
+      dropdown.querySelector('.sd-item.active')?.click();
     } else {
       location.href = form.getAttribute('action') + '?q=' + encodeURIComponent(input.value.trim());
     }
@@ -178,7 +177,7 @@ if (form && input && dropdown) {
 
   // ── Живой плейсхолдер: печатает и стирает примеры запросов (движок в
   // placeholder-typewriter.js — общий с search-placeholder.js). Реальные
-  // названия логотипов берутся из уже загруженных данных поиска.
+  // названия для примеров встроены в общий компонент.
   const HEADER_TEMPLATES = lang === 'pt-br' ? [
     'Baixar logotipo de {name} em SVG',
     'Ícone de {name} em ICO',
@@ -216,7 +215,5 @@ if (form && input && dropdown) {
     'Скачать логотип {name}',
     '{name} в векторе бесплатно',
   ];
-  initPlaceholderTypewriter(input, HEADER_TEMPLATES, () =>
-    loadData().then(d => (d.logos || []).map(l => l.name).filter(Boolean))
-  );
+  initPlaceholderTypewriter(input, HEADER_TEMPLATES);
 }

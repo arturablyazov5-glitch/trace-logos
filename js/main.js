@@ -7,8 +7,8 @@ import {
   pushColorHistory, undoColors, loadRawSvg, applyColorMap, extractColors,
 } from './color.js';
 import { svgForExport, svgForFigma, svgToPngBlob, downloadAllAsZip, estimateZipSize, downloadAsIco } from './export.js';
-import { updateSeoPageLink, slugifyPathPart } from './seo.js';
-import { ecosystemLogoMap, ecosystemLabels, ecosystemLabelsEn, ecosystemSectionLabels, ecosystemSectionLabelsEn, loadLogos } from './data.js';
+import { updateSeoPageLink, slugifyPathPart, seoPageUrlForItem } from './seo.js';
+import { ecosystemLogoMap, ecosystemLabels, ecosystemLabelsEn, ecosystemSectionLabels, ecosystemSectionLabelsEn, loadLogos, loadGridIndex, loadLogoDetails } from './data.js';
 import { categoryIconSvg } from './category-icons.js';
 import {
   initVirtual,
@@ -22,6 +22,8 @@ import { animateSectionReflow } from './reflow.js';
 import { openReportModal } from './suggest.js';
 import { openHelpModal } from './help.js';
 import { LABELS, TOASTS, applyLabels } from './labels.js';
+import { normalize, displayAddress } from './logo-finder-route.js';
+import { openLogoFinder } from './search-empty.js';
 import { t, getLang, LANGS } from './i18n.js';
 import { loadEmojiNames } from './emoji-names.js';
 import { initSidebarIndicator, syncSidebarIndicator } from './microanim.js';
@@ -204,9 +206,10 @@ function logoAnchorId(item) {
 }
 
 function buildCard(item, sectionState) {
-  const card = document.createElement('div');
+  const existing = sectionState.staticCards?.get(item.figma);
+  const card = existing || document.createElement('div');
   card.id = logoAnchorId(item);
-  card.className = 'card loading' + (item.comingSoon ? ' coming-soon' : '');
+  card.className = (existing ? 'card' : 'card loading') + (item.comingSoon ? ' coming-soon' : '');
   card._item = item;
   card._sectionState = sectionState;
 
@@ -215,9 +218,9 @@ function buildCard(item, sectionState) {
   const extra = raw.split(/\s+/).map(w => stripSearchPunctuation(w)).join(' ');
   card.dataset.search = raw + ' ' + extra;
 
-  const wrap = document.createElement('div');
+  const wrap = existing?.querySelector('.icon-wrap') || document.createElement('div');
   wrap.className = 'icon-wrap';
-  const img = document.createElement('img');
+  const img = wrap.querySelector('img') || document.createElement('img');
   img.width = 48; img.height = 48;
   img.loading = 'lazy';
   img.decoding = 'async';
@@ -239,8 +242,8 @@ function buildCard(item, sectionState) {
   });
   img.dataset.src = previewSrc ?? fullSrc;
   if (item.prerendered ?? thumbFile.endsWith('.png')) img.classList.add('prerendered');
-  wrap.appendChild(img);
-  card.appendChild(wrap);
+  if (existing) card._imageLoadedStarted = true;
+  else { wrap.appendChild(img); card.appendChild(wrap); }
 
   if (item.comingSoon) {
     const badge = document.createElement('div');
@@ -250,17 +253,21 @@ function buildCard(item, sectionState) {
     card.appendChild(badge);
   }
 
-  const label = document.createElement('div');
+  const label = existing?.querySelector('.label') || document.createElement('div');
   label.className = 'label';
   label.textContent = displayName(item);
   card.appendChild(label);
 
-  const pathEl = document.createElement('div');
+  const pathEl = existing?.querySelector('.card-path') || document.createElement('div');
   pathEl.className = 'card-path';
   pathEl.textContent = item.figma;
   card.appendChild(pathEl);
 
-  card.addEventListener('click', () => openDetailFn(item, card));
+  card.addEventListener('click', event => {
+    if (existing && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
+    event.preventDefault();
+    openDetailFn(item, card);
+  });
   return card;
 }
 
@@ -273,6 +280,7 @@ function ensureSectionCards(sectionState) {
     cardByItemFigma.set(item.figma, card);
     return card;
   });
+  sectionState.staticCards = null;
   sectionState.cards = cards;
   sectionState.visibleCards = cards;
 }
@@ -749,7 +757,9 @@ function scrollCardIntoView(card) {
   card.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
 }
 
+let detailRequest = 0;
 function closeDetail() {
+  detailRequest++;
   detail.classList.add('detail-swap');
   if (activeCard) { activeCard.classList.remove('active'); activeCard = null; }
   hideDoodleJumpWidget();
@@ -765,12 +775,35 @@ function closeDetail() {
   }, dur);
 }
 
+const emptyFinder = document.getElementById('empty-finder');
+const website = emptyFinder?.querySelector('input');
+let lastEmptyQuery;
+if (emptyFinder) {
+  website.addEventListener('input', () => website.setCustomValidity(''));
+  emptyFinder.addEventListener('submit', event => {
+    event.preventDefault();
+    const url = normalize(website.value);
+    if (!url) {
+      website.setCustomValidity(t('finder.invalid'));
+      website.reportValidity();
+      return;
+    }
+    openLogoFinder(url);
+  });
+}
+
 // A previously-opened logo has nothing to do with an empty search result —
 // leaving its detail panel open shows stale context the visible (empty) grid
 // contradicts. Also keeps the "reset format" hint in sync with the format
 // filter, which can change without a fresh empty→non-empty transition (e.g.
 // switching formats from the sidebar while already viewing an empty result).
 function handleEmptySearch() {
+  if (website && search.value !== lastEmptyQuery) {
+    lastEmptyQuery = search.value;
+    const url = normalize(search.value);
+    website.value = url ? displayAddress(url) : '';
+    website.setCustomValidity('');
+  }
   if (detail.classList.contains('open')) closeDetail();
   const resetBtn = document.getElementById('empty-reset-format');
   if (resetBtn) resetBtn.classList.toggle('hidden', formatState.format === 'all');
@@ -780,10 +813,23 @@ function isFlagItem(item) {
   return item.figma?.startsWith('Icon/Flag/');
 }
 
-openDetailFn = function (item, card) {
+openDetailFn = async function (item, card) {
+  const request = ++detailRequest;
   if (layoutMq.matches) closeNavDrawer();
 
   if (activeCard === card) { closeDetail(); return; }
+  if (_pathSection === 'logos' && card._sectionState.group.file) {
+    try {
+      await loadLogoDetails(card._sectionState.group, item);
+    } catch {
+      if (request === detailRequest) {
+        const url = seoPageUrlForItem(item);
+        if (url) location.assign(url);
+      }
+      return;
+    }
+    if (request !== detailRequest) return;
+  }
   clearSearchQueryParam();
   trackLogoView(item.figma, item.name, item.file);
   resetCopyBtn();
@@ -1013,6 +1059,10 @@ openDetailFn = function (item, card) {
         el.textContent = displayName(sib);
         ec.append(ei, el);
         ec.addEventListener('click', () => {
+          if (!cardByItemFigma.has(sib.figma)) {
+            const section = sectionEls.find(s => s.group.items.includes(sib));
+            if (section) ensureSectionCards(section);
+          }
           const sibCard = cardByItemFigma.get(sib.figma) || cardByItemFile.get(sib.file);
           if (!sibCard) return;
           if (sibCard.classList.contains('hidden') || sibCard.closest('.section')?.classList.contains('hidden')) {
@@ -1222,6 +1272,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 window.addEventListener('popstate', () => {
+  detailRequest++;
   if (isClosingViaButton) { isClosingViaButton = false; return; }
   if (!detail.classList.contains('open')) return;
   detailPushedState = false;
@@ -1334,11 +1385,17 @@ document.getElementById('empty-reset-format')?.addEventListener('click', () => s
 
 const emojiNames = _pathSection === 'emoji' ? loadEmojiNames(_lang) : {};
 
-Promise.all([loadLogos(_manifestBase), emojiNames]).then(([logos, names]) => {
+const groups = _pathSection === 'logos'
+  ? loadGridIndex().catch(() => loadLogos(_manifestBase))
+  : loadLogos(_manifestBase);
+Promise.all([groups, emojiNames]).then(([logos, names]) => {
   // Keep the emoji category headings and their links when replacing the static tiles.
   const staticGrid = content.querySelector('.ssr-grid');
   const emojiHeadings = new Map(Array.from(staticGrid?.querySelectorAll('[data-emoji-category]') ?? [],
     heading => [heading.dataset.emojiCategory, heading]));
+  const firstSection = staticGrid?.matches('.instant-grid') ? staticGrid.querySelector('.section') : null;
+  const staticCards = firstSection && new Map(Array.from(firstSection.querySelectorAll('a.card'),
+    card => [card.querySelector('img').title, card]));
   staticGrid?.remove();
   let readyTotal = 0;
   for (const group of logos) {
@@ -1381,6 +1438,7 @@ Promise.all([loadLogos(_manifestBase), emojiNames]).then(([logos, names]) => {
     content.appendChild(sec);
 
     sectionEls.push({
+      staticCards: group === logos[0] ? staticCards : null,
       nav, sec, grid, group, titleCount: count, navCount: nav.querySelector('.count'),
       cards: [], visibleCards: [],
       cardsBuilt: false, mounted: false,
@@ -1482,9 +1540,7 @@ Promise.all([loadLogos(_manifestBase), emojiNames]).then(([logos, names]) => {
     document.getElementById('empty-section').classList.add('show');
   }
 
-  requestIdleCallback
-    ? requestIdleCallback(() => sectionEls.forEach(s => ensureSectionCards(s)), { timeout: 2000 })
-    : setTimeout(() => sectionEls.forEach(s => ensureSectionCards(s)), 300);
+
 
   // Read every URL-driven filter param up front, before calling setFormat/
   // setActive/setActiveEcosystem — those now sync the URL as a side effect
@@ -1513,13 +1569,15 @@ Promise.all([loadLogos(_manifestBase), emojiNames]).then(([logos, names]) => {
 
   // Pre-fill search: via ?q=<query> (from SEO page search redirect)
   const qParam = _initParams.get('q');
-  if (qParam) {
-    search.value = qParam;
-    filterCards(qParam.toLowerCase().trim());
+  if (qParam || search.value.trim()) {
+    search.value = search.value || qParam;
+    filterCards(search.value.toLowerCase().trim());
     search.focus();
   }
 
   // Deep-link: #logo-... in the URL opens that logo's panel and scrolls to it.
+  const pendingCard = cardByItemFigma.get(staticGrid?.dataset.openFigma);
+  if (pendingCard) openDetailFn(pendingCard._item, pendingCard);
   const hashId = decodeURIComponent(location.hash.slice(1));
   if (hashId.startsWith('logo-')) {
     // Re-base the current entry without the hash so closing returns here in-page

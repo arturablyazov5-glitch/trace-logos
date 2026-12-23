@@ -3,10 +3,8 @@
 //
 // Why: the live grid is built by main.js, and Yandex renders JS poorly — the
 // crawler used to see an empty catalog. This module emits the SAME markup the
-// JS grid produces (same classes → pixel-identical), except each card is a
-// real link to the item's page. main.js removes the whole
-// .ssr-grid wrapper before building the live grid, so users never interact
-// with the static copy — it exists for crawlers and the first paint.
+// JS grid produces. Each card is a real link. On the full logo catalog
+// main.js reuses the visible first section’s anchors and loaded images.
 //
 // Keep the card markup in sync with buildCard() in js/main.js (classes: card,
 // icon-wrap, label, card-path; img: 48×48 lazy, .prerendered for PNG).

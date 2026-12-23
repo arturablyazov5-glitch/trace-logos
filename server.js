@@ -21,6 +21,18 @@ http.createServer((req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   const pathname = url.pathname;
 
+  if (pathname === '/api/logo-finder/history') {
+    import('./logo-worker/history.js').then(({history})=>history(req,res))
+      .catch(()=>res.writeHead(503).end());
+    return;
+  }
+
+  if (pathname === '/api/logo-finder') {
+    import('./logo-worker/local.js').then(({ serve }) => serve(req, res))
+      .catch(() => res.writeHead(503).end());
+    return;
+  }
+
   // Normalize path (resolve trailing slash → index.html)
   const normPath = (pathname === '/' || pathname.endsWith('/'))
     ? pathname.replace(/\/?$/, '/index.html')
@@ -55,6 +67,6 @@ http.createServer((req, res) => {
     res.writeHead(200, headers);
     res.end(data);
   });
-}).listen(PORT, () => {
+}).listen(PORT, process.env.HOST, () => {
   console.log(`Открой: http://localhost:${PORT}`);
 });

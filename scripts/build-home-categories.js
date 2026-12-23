@@ -23,6 +23,7 @@
  *   node scripts/build-home-categories.js --dry-run  # только посчитать
  */
 
+const { nearPreview } = require('./lib/near-preview');
 const fs   = require('fs');
 const path = require('path');
 
@@ -78,7 +79,7 @@ function main() {
     const thumbs = previews.map(m => {
       const tf  = m.thumb || m.file;
       const src = miniThumbSrc(tf, assetExt(tf));
-      return `<img src="${src}" alt="" width="20" height="20" loading="lazy">`;
+      return nearPreview(`<img src="${src}" alt="" width="20" height="20" loading="lazy">`);
     }).join('');
     const more = all.length > 4
       ? `<span class="catalog-cat-more" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="3" x2="8" y2="13"/><line x1="3" y1="8" x2="13" y2="8"/></svg></span>`

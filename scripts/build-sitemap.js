@@ -30,6 +30,7 @@ const { localizedLogoItems } = require('./lib/localized-logo-pages');
 const { emojiCategoryPaths } = require('./build-emoji-category-pages');
 const { LANGS, DEFAULT } = require('./lib/en-transform');
 const { catalogPaths, mcpPath, blogPaths, sourceBlogPosts, sections, sitePageFile } = require('./lib/localized-site');
+const pageMetadata = require('./lib/sitemap-page-metadata.json');
 
 const BASE_URL = 'https://trace-logos.ru';
 const ROOT     = path.resolve(__dirname, '..');
@@ -42,7 +43,6 @@ const localizedCommon = [
 ];
 const localizedPaths = Object.fromEntries(LANGS.filter(lang => lang !== DEFAULT && lang !== 'en').map(lang =>
   [lang, new Set([...localizedCommon, ...(translatedBlogPaths[lang] ?? [])])]));
-const TODAY    = new Date().toISOString().slice(0, 10);
 const IMAGE_NS = 'http://www.google.com/schemas/sitemap-image/1.1';
 
 // XML text-node escaping (image:title isn't HTML — no &apos;/&quot; needed
@@ -63,8 +63,9 @@ function seoUrl(item) {
   return '/logos/' + parts.slice(1).join('/') + '/';
 }
 
-function urlEntry(loc, freq, priority, lastmod = TODAY) {
-  return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
+function urlEntry(loc, freq, priority, lastmod, images = []) {
+  const modification = lastmod ? `    <lastmod>${lastmod}</lastmod>\n` : '';
+  return `  <url>\n    <loc>${loc}</loc>\n${modification}    <changefreq>${freq}</changefreq>\n    <priority>${priority}</priority>\n${images.length ? images.join('\n') + '\n' : ''}  </url>`;
 }
 
 // Every RU URL is mirrored at /en/<path>/ by build-en-pages.js and the EN-aware
@@ -77,16 +78,16 @@ const foundLocalized = Object.fromEntries(Object.keys(localizedPaths).map(lang =
 function isNoIndex(file) {
   return fs.existsSync(file) && /<meta\s+name="robots"\s+content="[^"]*noindex/i.test(fs.readFileSync(file, 'utf8'));
 }
-function pushEn(rusLoc, freq, priority, lastmod = TODAY) {
+function pushEn(rusLoc, freq, priority, lastmod) {
   const relPath = rusLoc.slice(BASE_URL.length); // "/logos/bank/sber/"
   if (!fs.existsSync(path.join(ROOT, 'en', relPath.slice(1), 'index.html'))) return;
-  enEntries.push(urlEntry(`${BASE_URL}/en${relPath}`, freq, priority, lastmod));
+  enEntries.push(urlEntry(`${BASE_URL}/en${relPath}`, freq, priority, pageMetadata[`/en${relPath}`]?.lastmod ?? lastmod));
   for (const [locale, entries] of Object.entries(localizedEntries)) {
     if (!localizedPaths[locale].has(relPath)) continue;
     const localizedFile = sitePageFile(relPath, locale, ROOT);
     if (!fs.existsSync(localizedFile)) continue;
     foundLocalized[locale].add(relPath);
-    if (!isNoIndex(localizedFile)) entries.push(urlEntry(`${BASE_URL}/${locale}${relPath}`, freq, priority, lastmod));
+    if (!isNoIndex(localizedFile)) entries.push(urlEntry(`${BASE_URL}/${locale}${relPath}`, freq, priority, pageMetadata[`/${locale}${relPath}`]?.lastmod ?? lastmod));
   }
 }
 
@@ -109,7 +110,7 @@ function logoUrlEntry(item, loc, freq, priority, lastmod) {
     urls.push(`${BASE_URL}/assets/logos/pngs/${encodeUrlPath(item.file)}`);
   }
 
-  return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${freq}</changefreq>\n    <priority>${priority}</priority>\n${urls.map(imgBlock).join('\n')}\n  </url>`;
+  return urlEntry(loc, freq, priority, lastmod, urls.map(imgBlock));
 }
 
 function wrapUrlset(entries, withImageNs = false) {
@@ -120,9 +121,9 @@ function wrapUrlset(entries, withImageNs = false) {
 function main() {
   // ── Pages sitemap: static + logo categories + emoji categories + collections ──
   const pageEntries = [];
-  const pushPage = (loc, freq, priority) => {
-    pageEntries.push(urlEntry(loc, freq, priority));
-    pushEn(loc, freq, priority);
+  const pushPage = (loc, freq, priority, lastmod) => {
+    pageEntries.push(urlEntry(loc, freq, priority, pageMetadata[loc.slice(BASE_URL.length)]?.lastmod ?? lastmod));
+    pushEn(loc, freq, priority, lastmod);
   };
   pushPage(`${BASE_URL}/`,        'weekly',  '1.0');
   pushPage(`${BASE_URL}/logos/`,  'weekly',  '0.9');
@@ -174,7 +175,9 @@ function main() {
     for (const c of collections) pushPage(`${BASE_URL}/collections/${c.slug}/`, 'weekly', '0.7');
   } catch {}
 
-  for (const { slug } of sourcePosts) pushPage(`${BASE_URL}/blog/${slug}/`, 'monthly', '0.5');
+  for (const { slug, date, updated } of sourcePosts) {
+    pushPage(`${BASE_URL}/blog/${slug}/`, 'monthly', '0.5', updated ?? date);
+  }
 
   // ── Logos sitemap ──
   const logoEntries = [];
@@ -228,7 +231,7 @@ function main() {
   // ── Write sitemap index ──
   const children = ['sitemap-pages.xml', 'sitemap-logos.xml', 'sitemap-emoji.xml', 'sitemap-en.xml', ...Object.keys(localizedEntries).map(locale => `sitemap-${locale}.xml`)];
   const indexBody = children
-    .map(c => `  <sitemap>\n    <loc>${BASE_URL}/${c}</loc>\n    <lastmod>${TODAY}</lastmod>\n  </sitemap>`)
+    .map(c => `  <sitemap>\n    <loc>${BASE_URL}/${c}</loc>\n  </sitemap>`)
     .join('\n');
   const index = `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexBody}\n</sitemapindex>\n`;
   fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), index, 'utf8');

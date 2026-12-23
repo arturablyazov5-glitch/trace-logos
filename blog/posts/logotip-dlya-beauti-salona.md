@@ -37,7 +37,7 @@ tags_en: Logo, Beauty, Brand
 
 У салона и мастера знак попадает на очень «визуальные» и часто мелкие носители:
 
-- **Соцсети** — главная витрина бьюти. [Аватарка](../kak-sdelat-krugluyu-avatarku/) (круглая, мелкая), обложки, единое оформление постов.
+- **Соцсети** — главная витрина бьюти. [Аватарка](../kak-sdelat-krugluyu-avatarku/) (круглая, мелкая), обложки, единое [оформление постов](../oformlenie-socsetej/).
 - **Вывеска и интерьер** — крупно, но нужна прочная форма без волосяных линий.
 - **Упаковка и мерч** — коробочки, пакеты, зеркала: это [логотип на упаковке](../logotip-na-upakovke/) и [мерч](../logotip-dlya-mercha/).
 - **Прайс и визитки** — [печать](../logotip-dlya-pechati/), [визитка](../logotip-dlya-vizitki/), где важна одноцветная версия.
@@ -84,7 +84,7 @@ In beauty, clients often go not to a salon but to a specific master. So the "log
 
 For a salon and master the mark lands on very "visual" and often small media:
 
-- **Social** — the main beauty showcase. An [avatar](../kak-sdelat-krugluyu-avatarku/) (round, small), covers, unified post design.
+- **Social** — the main beauty showcase. An [avatar](../kak-sdelat-krugluyu-avatarku/) (round, small), covers, unified [post design](../oformlenie-socsetej/).
 - **Sign and interior** — large, but a durable form without hairlines is needed.
 - **Packaging and merch** — boxes, bags, mirrors: this is [a logo on packaging](../logotip-na-upakovke/) and [merch](../logotip-dlya-mercha/).
 - **Price list and business cards** — [print](../logotip-dlya-pechati/), a [business card](../logotip-dlya-vizitki/), where a single-color version matters.

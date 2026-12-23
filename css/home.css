@@ -117,7 +117,13 @@ a { color: inherit; }
 .sd-name { font-size: 14px; font-weight: 500; }
 .sd-name mark { background: var(--accent-dim); color: var(--accent); border-radius: 3px; padding: 0 1px; }
 .sd-type { margin-left: auto; font-size: 11px; color: var(--text-dim); }
-.sd-empty { padding: 16px 12px; font-size: 13px; color: var(--text-muted); }
+@media (max-width: 500px) {
+  .search-dropdown .sd-finder { width: 100%; }
+}
+/* Leave room for suggestions while typing on small screens. */
+@media (max-width: 900px), (max-height: 800px) {
+  body:has(.home-search:focus-within) :is(.mcp-beta, #cookie-consent) { visibility: hidden; }
+}
 
 /* ── Chips ── */
 .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 22px auto 0; max-width: 680px; }

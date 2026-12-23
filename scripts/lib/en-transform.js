@@ -64,7 +64,7 @@ const isDataFeed = (rel) => /\.(?:json|txt|xml)$/i.test(rel);
 // /assets/ has no /en/ mirror either — download links (SVG/PNG/ICNS/ZIP/…) built
 // as site-absolute "/assets/logos/..." must keep pointing at the root, same as
 // isDataFeed above, or they 404 under /en/assets/.
-const isAssetPath = (rel) => /^\/assets\//.test(rel);
+const isAssetPath = (rel) => /^\/(?:assets\/|favicon\.ico(?:[?#]|$))/.test(rel);
 
 // Some hand-authored pages (404.html, admin/index.html) already write internal
 // <a> links as site-root-absolute ("/logos/", "/#h-collections") rather than

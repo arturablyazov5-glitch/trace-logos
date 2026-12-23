@@ -1,6 +1,7 @@
 // Multi-product domains only inherit their parent on ordinary company pages.
 const companySection = /^(?:search|prices?|pricing|plans|tariffs?|about(?:-us)?|company|contacts?|careers?|blog|news|press|support|help|faq|docs|developers?|legal|privacy|terms|home|index\.html?|catalog(?:ue)?|products?|articles?|category|shop|store|cart|orders?)$/;
 const locale = /^(?:ru|en|de|es|fr|it|nl|uk|ja|ko|pt|pl|tr|br|zh|[a-z]{2}-[a-z]{2})$/;
+const dashboard = /^(?:www\.)?dash(?:board)?\.(?=[^.]+\.)/;
 const platforms = new Set(['github.com','gitlab.com','github.io','notion.site','wordpress.com','wixsite.com','blogspot.com','medium.com','sites.google.com','vercel.app','netlify.app','pages.dev']);
 const social = new Set(['vk.com','vk.ru','x.com','twitter.com','instagram.com','facebook.com','youtube.com','threads.net','threads.com','ok.ru','tiktok.com','whatsapp.com','api.whatsapp.com','web.whatsapp.com','vk.me']);
 const assetPath = /\.(?:svgz?|png|jpe?g|gif|webp|ico|avif|pdf|zip|xml|json|css|js|mp4|webm|woff2?)\/?$/i;
@@ -8,12 +9,20 @@ const assetPath = /\.(?:svgz?|png|jpe?g|gif|webp|ico|avif|pdf|zip|xml|json|css|j
 // Keep personal links out of worker requests, analytics and error reports,
 // even while the local domain index is unavailable.
 export function publicAddress(url, matched) {
+  // An inherited dashboard match can fill missing artwork from the public
+  // brand site. Never send account paths, even when the index is offline.
+  if (dashboard.test(url.hostname) && matched === url.hostname.replace(dashboard,'')) {
+    const root = new URL('/',url);
+    root.hostname = matched;
+    return root;
+  }
   const route = matched?.split('/').slice(1).join('/');
   if (matched) return new URL(route ? '/'+route+'/' : '/',url);
   const host = url.hostname.replace(/^(?:www|m|mobile)\./,'');
   if (social.has(host) || ['t.me','telegram.me','wa.me','youtu.be','web.telegram.org'].includes(host)) return new URL('/',url);
   let path;
   try { path = decodeURIComponent(url.pathname); } catch { return new URL('/',url); }
+  if (dashboard.test(url.hostname) && !assetPath.test(path)) return new URL('/',url);
   if (/^\/(?:\+|joinchat\/|c\/\d+|invite\/)/i.test(path)) return new URL('/',url);
   if (/^(?:mail|drive|docs|calendar|accounts|inbox|chat)\./i.test(url.hostname) ||
       /\/(?:im|convo|inbox|messages|mail|direct|document|spreadsheets|presentation|folders|account|dashboard|private)(?:\/|$)/i.test(path)) {
@@ -32,7 +41,8 @@ export function catalogRoute(index, url, parent) {
     !Object.keys(index).some(key => key.startsWith(host+'/') || key.endsWith('.'+host) && index[key]?.[0] !== index[host][0]);
   let host = base;
   if (!index[host] && !Object.keys(index).some(key=>key.startsWith(host+'/'))) {
-    const alias = base.replace(/^(?:developers?|hd|www\d+|amp|web|touch|desktop|beta|static|cdn)\./,'');
+    const alias = dashboard.test(base) ? base.replace(dashboard,'')
+      : base.replace(/^(?:developers?|hd|www\d+|amp|web|touch|desktop|beta|static|cdn)\./,'');
     if (alias !== base && singleBrand(alias)) host = alias;
     else if (parent && exact.endsWith('.'+parent) && singleBrand(parent)) host = parent;
     else return;

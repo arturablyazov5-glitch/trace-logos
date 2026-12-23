@@ -37,7 +37,7 @@ tags_en: Logo, Fitness, Sport
 
 - **Вывеска и интерьер зала** — крупно, но часто на [тёмном фоне](../logotip-dlya-temnoj-temy/); нужна светлая версия.
 - **[Мерч](../logotip-dlya-mercha/)** — форма, бутылки, полотенца: печать и вышивка со своими правилами.
-- **Соцсети и приложение** — [аватарка](../kak-sdelat-krugluyu-avatarku/), оформление постов, трекеры тренировок; тут же [фавикон](../favicon-v-poiske-i-nejrosetyah/).
+- **Соцсети и приложение** — [аватарка](../kak-sdelat-krugluyu-avatarku/), [оформление постов](../oformlenie-socsetej/), трекеры тренировок; тут же [фавикон](../favicon-v-poiske-i-nejrosetyah/).
 - **Анимация.** Динамичный знак естественно оживает в интро и сторис — пригодится [анимированный логотип](../animirovannyj-logotip/).
 
 :::warning Энергия — не оправдание для хаоса
@@ -88,7 +88,7 @@ A fitness brand has a specific set of media, and they impose limits on the energ
 
 - **Sign and gym interior** — large, but often on a [dark background](../logotip-dlya-temnoj-temy/); a light version is needed.
 - **[Merch](../logotip-dlya-mercha/)** — uniforms, bottles, towels: printing and embroidery with their own rules.
-- **Social and app** — an [avatar](../kak-sdelat-krugluyu-avatarku/), post design, workout trackers; and a [favicon](../favicon-v-poiske-i-nejrosetyah/).
+- **Social and app** — an [avatar](../kak-sdelat-krugluyu-avatarku/), [post design](../oformlenie-socsetej/), workout trackers; and a [favicon](../favicon-v-poiske-i-nejrosetyah/).
 - **Animation.** A dynamic mark naturally comes alive in intros and stories — an [animated logo](../animirovannyj-logotip/) helps.
 
 :::warning Energy isn't an excuse for chaos

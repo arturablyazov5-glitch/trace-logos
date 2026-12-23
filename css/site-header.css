@@ -120,7 +120,35 @@
 .sd-thumb.emoji { font-size: 18px; background: none; }
 .sd-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sd-name mark { background: none; color: #fff; font-weight: 600; }
-.sd-empty { padding: 14px 12px; font-size: 13px; color: #666; }
+.sd-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 12px;
+  color: #aaa9b2;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+}
+.sd-empty .sd-finder {
+  min-width: 0;
+  gap: 7px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #8a6bff1c;
+  color: #c6b7ff;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.sd-finder svg { flex-shrink: 0; }
+.sd-finder::after { content: '→'; margin-left: auto; font-size: 16px; line-height: 1; }
+.sd-empty .sd-finder:is(:hover, :focus-visible, .active) { background: #8a6bff38; color: #ede8ff; }
+.seo-search-dropdown:has(.sd-finder) { min-width: 280px; }
+.seo-search-dropdown .sd-finder { width: 100%; }
+.search-dropdown .sd-empty { padding-block: 6px; }
+
 
 .header-nav { display: flex; align-items: center; gap: 4px; margin-left: auto; }
 .header-nav a {

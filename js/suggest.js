@@ -71,7 +71,7 @@ function init() {
     result.className = 'suggest-result';
     result.textContent = '';
     if (this.files[0]) {
-      name.textContent = this.files[0].name;
+      name.textContent = [...this.files].map(file => file.name).join(', ');
       label.classList.add('has-file');
     } else {
       name.textContent = t('suggestFileBtn');
@@ -107,7 +107,7 @@ function init() {
     const brand   = document.getElementById('suggest-name').value.trim();
     const url     = document.getElementById('suggest-url').value.trim();
     const comment = document.getElementById('suggest-comment').value.trim();
-    const file    = document.getElementById('suggest-file').files[0];
+    const files = [...document.getElementById('suggest-file').files];
 
     if (!brand) {
       document.getElementById('suggest-name').classList.add('input-error');
@@ -117,7 +117,7 @@ function init() {
       result.style.display = 'block';
       return;
     }
-    if (!_reportMode && !url && !file) {
+    if (!_reportMode && !url && files.length === 0) {
       document.getElementById('suggest-url').classList.add('input-error');
       document.getElementById('suggest-file-label').classList.add('file-error');
       result.className = 'suggest-result error';
@@ -133,7 +133,12 @@ function init() {
       result.style.display = 'block';
       return;
     }
-    if (file && file.size > MAX_FILE_SIZE) {
+    if (files.length > 2) {
+      result.className = 'suggest-result error';
+      result.textContent = t('helpTooManyFiles')(2);
+      return;
+    }
+    if (files.some(file => file.size > MAX_FILE_SIZE)) {
       document.getElementById('suggest-file-label').classList.add('file-error');
       result.className = 'suggest-result error';
       result.textContent = t('suggestErrorFileSize')(MAX_FILE_SIZE_LABEL);
@@ -150,7 +155,7 @@ function init() {
       fd.append('brand', brand);
       if (url)     fd.append('url', url);
       if (comment) fd.append('comment', comment);
-      if (file)    fd.append('file', file, file.name);
+      for (const file of files) fd.append('file', file, file.name);
 
       const res  = await fetch(WORKER_URL, { method: 'POST', body: fd });
       const data = await res.json();

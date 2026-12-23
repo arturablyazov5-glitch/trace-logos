@@ -18,7 +18,6 @@ export function createRobotState() {
 export function createRobot({ robot, input, snow, renderer, signal }) {
   const { catalog, visible, scatter, snowmen, revisitAfter } = snow;
   const { drawPose, drawExhaust, ready, sheets } = renderer;
-  const baseSheets = sheets.slice(0, 9);
   const bladeReach = Math.round(robotSize * 0.4);
   const scoopRadius = 24;
   const clearMs = 2000;
@@ -338,7 +337,7 @@ export function createRobot({ robot, input, snow, renderer, signal }) {
     return Math.floor(t * 9) % 4;
   }
   function updateRobot(surfaces, dt) {
-    if (!baseSheets.every(ready)) return;
+    if (!ready(sheets[4])) return;
     const top = Math.min(150, snow.height * 0.42);
     const bottom = snow.height - Math.min(105, snow.height * 0.22);
     // The bottom margin protects against working behind the fixed MCP banner.
