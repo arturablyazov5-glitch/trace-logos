@@ -97,6 +97,7 @@ function findHtmlFiles(dir, rel = '') {
     if (relPath === 'partnership/index.html') { skipped++; continue; } // owned by build-partnership.js
     if (relPath === 'sitemap/index.html') { skipped++; continue; } // owned by build-home-sitemap.js
     if (relPath === 'mcp/index.html') { skipped++; continue; } // owned by build-mcp.js
+    if (relPath.startsWith('rafael-mansurov/')) { skipped++; continue; } // RU-only profile
     if (relPath === 'developers/index.html') { skipped++; continue; } // owned by build-developers.js
     if (CREDITS.test(relPath)) { skipped++; continue; }
 

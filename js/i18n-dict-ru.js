@@ -343,6 +343,7 @@ export const DICT = {
   footerSitemap:        'Карта сайта',
 
   // Partnership page
+  footerFounder: "Рафаэль Мансуров",
   footerPartnership: "Партнерство",
   partnershipGetBadge: "Получить плашку",
   partnershipReadConditions: "Условия партнерства",

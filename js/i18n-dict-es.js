@@ -329,6 +329,7 @@ export const DICT = {
   footerSitemap:        "Mapa del sitio",
 
   // Partnership page
+  footerFounder: "Rafael Mansurov",
   footerPartnership: "Colaboración",
   partnershipGetBadge: "Obtener el distintivo",
   partnershipReadConditions: "Condiciones de colaboración",

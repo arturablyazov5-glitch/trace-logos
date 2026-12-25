@@ -1,11 +1,20 @@
 #!/usr/bin/env node
 /**
- * Per-post cover visuals for the blog: a deterministic gradient + a Lucide icon,
+ * Per-post WebP covers, falling back to a gradient and a Lucide icon,
  * shared by build-blog.js for both the index card covers and the article hero banner.
  *
  * Icon paths are copied verbatim from lucide-icons/lucide (ISC licensed), matching
  * the stroke style already used for callout icons in build-blog.js.
  */
+
+const fs = require('fs');
+const path = require('path');
+
+// On a fresh checkout the published WebP files exist even without private originals.
+function authoredCover(slug) {
+  const url = `/assets/og/blog/webp/${slug}.webp`;
+  return fs.existsSync(path.join(__dirname, '../..', url)) ? url : '';
+}
 
 // slug -> Lucide icon name (one distinct icon per post, picked by topic)
 const SLUG_ICON = {
@@ -474,4 +483,4 @@ function pickIcon(slug) {
   return SLUG_ICON[slug] || "sparkles";
 }
 
-module.exports = { iconSvg, coverGradient, pickIcon };
+module.exports = { authoredCover, iconSvg, coverGradient, pickIcon };

@@ -14,6 +14,7 @@
 
 const fs   = require('fs');
 const path = require('path');
+const { authoredCover } = require('./lib/blog-cover');
 
 const ROOT      = path.resolve(__dirname, '..');
 const POSTS_DIR = path.join(ROOT, 'blog', 'posts');
@@ -97,7 +98,7 @@ async function main() {
       slug,
       title: meta.title || slug,
       description: meta.description || '',
-      custom: meta.og_custom === 'true',
+      custom: meta.og_custom === 'true' || !!authoredCover(slug),
     };
   });
 
@@ -109,6 +110,10 @@ async function main() {
 
   fs.mkdirSync(OUT_DIR, { recursive: true });
 
+  if (posts.every(p => p.custom && fs.existsSync(path.join(OUT_DIR, `${p.slug}.png`)))) {
+    console.log(`  All ${posts.length} posts have custom OG images`);
+    return;
+  }
   const puppeteer = require('puppeteer');
   const browser = await puppeteer.launch({
     headless: true,

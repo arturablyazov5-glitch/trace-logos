@@ -19,32 +19,24 @@
 const fs   = require('fs');
 const path = require('path');
 const { loadTemplate, expandIncludes } = require('./lib/render');
+const { renderCatalogStats } = require('./lib/catalog-stats');
 const { getBlogViews, blogViewsRequired } = require('./lib/views');
 const { loadDict, transformToEn, hreflangBlock } = require('./lib/en-transform');
-const { iconSvg, coverGradient, pickIcon } = require('./lib/blog-cover');
+const { authoredCover, iconSvg, coverGradient, pickIcon } = require('./lib/blog-cover');
 const { extractBrandColors } = require('./lib/brand-colors');
 const { resolveCategoryLabels } = require('./lib/labels');
 const { LOCALES, localDate, localPublicationDay, loadLocalizedPosts, pruneLocalizedPosts } = require('./lib/blog-locales');
 const { localizedRuntime, localizeSiteLinks } = require('./lib/localized-site');
 
 const BASE_URL  = 'https://trace-logos.ru';
-// Shared @id with PERSON in build-seo-pages.js — same real person credited on
-// every logo page's Organization.founder, so entity resolution treats the
-// blog author and the catalog's founder as one Person, not two stubs.
-const PERSON_ID = `${BASE_URL}/#person-rafael-mansurov`;
-const AUTHOR = {
-  "@type": "Person",
-  "@id": PERSON_ID,
-  "name": "Рафаэль Мансуров",
-  "url": "https://t.me/mansurov_rafael",
-  "sameAs": ["https://t.me/mansurov_rafael", "https://github.com/rafael-mansurov"],
-};
+const { PERSON: AUTHOR } = require('./lib/site-publisher');
 const AUTHOR_EN = {
-  "@type": "Person",
-  "@id": PERSON_ID,
-  "name": "Rafael Mansurov",
-  "url": "https://t.me/mansurov_rafael",
-  "sameAs": ["https://t.me/mansurov_rafael", "https://github.com/rafael-mansurov"],
+  ...AUTHOR, name: AUTHOR.alternateName, alternateName: AUTHOR.name,
+  jobTitle: 'Landing page specialist',
+  knowsAbout: [
+    'Marketing', 'Copywriting', 'UX design', 'UI design', 'Web analytics',
+    'Website design methodology', 'Web design', 'SEO', 'Web development',
+  ],
 };
 const ROOT      = path.resolve(__dirname, '..');
 const POSTS_DIR = path.join(ROOT, 'blog', 'posts');
@@ -128,12 +120,7 @@ function ogImageFor(slug) {
   return `${BASE_URL}/assets/og/blog/social/${slug}.png`;
 }
 
-// Reads width/height straight from the PNG IHDR chunk (bytes 16-23) — no
-// dependency needed. Most posts get the 1200×630 gradient card
-// (build-blog-og-images.js), but a custom cover (og_custom: true,
-// assets/og/blog/originals/) comes out 1280×720 (16:9, build-blog-covers.js) —
-// og:image:width/height must reflect whichever is actually on disk, not a
-// hardcoded guess that goes stale the day someone adds a custom cover.
+// Read the actual PNG dimensions for both editorial covers and fallback cards.
 function ogImageDims(slug) {
   const filePath = path.join(ROOT, 'assets', 'og', 'blog', 'social', `${slug}.png`);
   try {
@@ -527,6 +514,10 @@ function calloutHead(type, title, lang) {
 // лишними запросами. Сырой HTML в markdown намеренно экранируется, поэтому
 // вставить такой блок руками в .md нельзя — только через эту директиву.
 const WIDGETS = {
+  'catalog-stats': {
+    build: (_, lang) => renderCatalogStats(lang),
+    css: 'css/catalog-stats.css',
+  },
   'svg-viewer': {
     partial: 'blog-widget-svg-viewer',
     css:     'css/blog-widget-svg.css',
@@ -931,17 +922,21 @@ function blogCardTagsHtml(tags) {
 
 const { blogTool, withFinderLink } = require('./lib/blog-tools');
 
+function blogCardCover(p, i, tags) {
+  const style = p.cover ? '' : ` style="${coverGradient(i)}"`;
+  const art = p.cover
+    ? `<img src="${esc(p.cover)}" alt="" width="1200" height="675" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover">`
+    : iconSvg(pickIcon(p.slug), 40, 'blog-card-icon');
+  return `<div class="blog-card-cover"${style} aria-hidden="true">${blogCardTagsHtml(tags)}${art}</div>`;
+}
+
 function relatedCard(p, i, lang, views = {}, prefix = '../') {
-  const coverStyle = p.cover
-    ? `background-image: url('${esc(p.cover)}'); background-size: cover; background-position: center;`
-    : coverGradient(i);
-  const coverInner = p.cover ? '' : iconSvg(pickIcon(p.slug), 40, 'blog-card-icon');
   const title = lang === 'en' ? p.title_en : p.title;
   const tags = lang === 'en' ? p.tags_en : p.tags;
   const count = views[p.slug] || 0;
   const ctaLabel = LOCALES[lang]?.read || (lang === 'en' ? 'Read article' : 'Читать статью');
   return `<a class="blog-card" href="${prefix}${p.slug}/" data-date="${p.date}" data-views="${count}">
-        <div class="blog-card-cover" style="${coverStyle}" aria-hidden="true">${blogCardTagsHtml(tags)}${coverInner}</div>
+        ${blogCardCover(p, i, tags)}
         <div class="blog-card-body">
           <div class="blog-card-meta">
             ${blogCardDateHtml(p.date)}
@@ -1047,6 +1042,7 @@ function writeLocalizedPost(post, posts, vars, lang, allSlugs, views) {
     OG_TITLE: esc(post.title),
     DATE_HUMAN: humanDate(post.date, lang),
     UPDATED_NOTE: updatedNoteHtml(post, lang),
+    AUTHOR_NAME: AUTHOR_EN.name,
     READ_TIME: readTime(post.body, lang),
     JSON_LD: localizedBlogJsonLd([blogBreadcrumbs(lang, post), {
       '@type': 'BlogPosting', headline: post.title, description: post.description,
@@ -1101,33 +1097,170 @@ function replaceIndexAlternates(html, localizedSlugs) {
     blogAlternates(null, localizedSlugs));
 }
 
+// Both the static generator and local development server use the same markup.
+function readPost(f) {
+  const raw = fs.readFileSync(path.join(POSTS_DIR, f), 'utf8');
+  const { meta, body, body_en } = parseFrontmatter(raw);
+  const slug = meta.slug || path.basename(f, '.md');
+  const tags = meta.tags ? meta.tags.split(',').map(t => t.trim()).filter(Boolean) : [];
+  const tags_en = meta.tags_en ? meta.tags_en.split(',').map(t => t.trim()).filter(Boolean) : tags;
+  return {
+    slug,
+    title: meta.title || slug,
+    title_en: meta.title_en || meta.title || slug,
+    description: meta.description || firstParagraph(body).slice(0, 160),
+    description_en: meta.description_en || meta.description || firstParagraph(body).slice(0, 160),
+    date: meta.date || '1970-01-01',
+    updated: parseUpdated(meta, slug),
+    excerpt: firstParagraph(body).slice(0, 180),
+    tags,
+    tags_en,
+    cover: authoredCover(slug) || meta.cover || '',
+    body,
+    body_en: body_en || null,
+  };
+}
+
+function renderPost(p, i, posts, views, localizedSlugs) {
+  const rel = '../../';
+  const coverStyle = p.cover
+    ? `background-image: url('${esc(p.cover)}'); background-size: cover; background-position: center; max-height: none;`
+    : coverGradient(i);
+  const coverIcon = p.cover ? '' : iconSvg(pickIcon(p.slug), 72, 'blog-article-icon');
+  const fullUrl = `${BASE_URL}/blog/${p.slug}/`;
+  const jsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Trace Logo's", "item": `${BASE_URL}/` },
+          { "@type": "ListItem", "position": 2, "name": "Блог", "item": `${BASE_URL}/blog/` },
+          { "@type": "ListItem", "position": 3, "name": p.title, "item": fullUrl },
+        ],
+      },
+      {
+        "@type": "BlogPosting",
+        "headline": p.title,
+        "description": p.description,
+        "datePublished": p.date,
+        "dateModified": p.updated || p.date,
+        "url": fullUrl,
+        "inLanguage": "ru",
+        "image": ogImageFor(p.slug),
+        "author": AUTHOR,
+        "publisher": { "@type": "Organization", "@id": `${BASE_URL}/#organization`, "name": "Trace Logo's" },
+        "mainEntityOfPage": fullUrl,
+      },
+    ],
+  }, null, 2);
+
+  const { body: ruBody, headings: ruHeadings, widgets: ruWidgets } = mdToHtml(p.body, 'ru');
+  const { body: enBody, headings: enHeadings, widgets: enWidgets } =
+    p.body_en ? mdToHtml(p.body_en, 'en') : mdToHtml(p.body, 'en');
+  // Один набор css/js на обе версии: RU и EN тела пишутся отдельно и виджет
+  // может стоять только в одном из них.
+  const assets  = widgetAssets(new Set([...ruWidgets, ...enWidgets]), rel,
+    /class="blog-code"/.test(ruBody + enBody));
+  const related = pickRelated(p, posts);
+  const ogDims  = ogImageDims(p.slug);
+  const vars = {
+    REL: rel,
+    HOME_REL: rel,
+    DATA_BASE: rel,
+    TITLE: `${p.title} · Trace Logo's`,
+    META_DESC: esc(p.description),
+    CANONICAL_URL: fullUrl,
+    HREFLANG_TAGS: blogAlternates(p.slug, localizedSlugs),
+    OG_TITLE: esc(p.title),
+    OG_IMAGE: ogImageFor(p.slug),
+    OG_IMAGE_WIDTH: ogDims.width,
+    OG_IMAGE_HEIGHT: ogDims.height,
+    DATE_ISO: p.date,
+    DATE_HUMAN: humanDate(p.date),
+    MODIFIED_META: p.updated
+      ? `\n  <meta property="article:modified_time" content="${p.updated}">`
+      : '',
+    UPDATED_NOTE: updatedNoteHtml(p, 'ru'),
+    AUTHOR_NAME: AUTHOR.name,
+    READ_TIME: readTime(p.body, 'ru'),
+    VIEWS: views[p.slug] || 0,
+    JSON_LD: jsonLd,
+    H1: esc(typo(p.title)),
+    COVER_STYLE: coverStyle,
+    COVER_ICON: coverIcon,
+    BODY: withFinderLink(ruBody, p.slug, 'ru'),
+    RELATED_TOOL: blogTool(p.slug, 'ru'),
+    SIDEBAR: buildSidebar(ruHeadings, 'ru'),
+    RELATED_POSTS: relatedCardsHtml(related, 'ru', views),
+    WIDGET_CSS: assets.head,
+    WIDGET_JS: assets.scripts,
+  };
+  const html = T_POST.replace(/\{\{(\w+)\}\}/g, (_, k) => {
+    if (!(k in vars)) { console.warn(`Unknown placeholder {{${k}}}`); return ''; }
+    return vars[k];
+  });
+  // EN page — English title/meta/JSON-LD + EN body when available
+  const enFullUrl = `${BASE_URL}/en/blog/${p.slug}/`;
+  const enJsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Trace Logo's", "item": `${BASE_URL}/` },
+          { "@type": "ListItem", "position": 2, "name": "Blog", "item": `${BASE_URL}/en/blog/` },
+          { "@type": "ListItem", "position": 3, "name": p.title_en, "item": enFullUrl },
+        ],
+      },
+      {
+        "@type": "BlogPosting",
+        "headline": p.title_en,
+        "description": p.description_en,
+        "datePublished": p.date,
+        "dateModified": p.updated || p.date,
+        "url": enFullUrl,
+        "inLanguage": "en",
+        "image": ogImageFor(p.slug),
+        "author": AUTHOR_EN,
+        "publisher": { "@type": "Organization", "@id": `${BASE_URL}/#organization`, "name": "Trace Logo's" },
+        "mainEntityOfPage": enFullUrl,
+      },
+    ],
+  }, null, 2);
+  const enVars = {
+    ...vars,
+    HOME_REL: '/en/',
+    DATA_BASE: '/',
+    TITLE: `${p.title_en} · Trace Logo's`,
+    META_DESC: esc(p.description_en),
+    OG_TITLE: esc(p.title_en),
+    H1: esc(typo(p.title_en)),
+    DATE_HUMAN: humanDate(p.date, 'en'),
+    UPDATED_NOTE: updatedNoteHtml(p, 'en'),
+    AUTHOR_NAME: AUTHOR_EN.name,
+    READ_TIME: readTime(p.body_en || p.body, 'en'),
+    VIEWS: views[p.slug] || 0,
+    JSON_LD: enJsonLd,
+    BODY: withFinderLink(enBody, p.slug, 'en'),
+    RELATED_TOOL: blogTool(p.slug, 'en'),
+    SIDEBAR: buildSidebar(enHeadings, 'en'),
+    RELATED_POSTS: relatedCardsHtml(related, 'en', views),
+  };
+  const htmlEn = transformToEn(
+    T_POST.replace(/\{\{(\w+)\}\}/g, (_, k) => (k in enVars ? enVars[k] : '')),
+    `blog/${p.slug}/index.html`,
+    EN
+  );
+  return { html, htmlEn, vars };
+}
+
 async function main() {
   if (!fs.existsSync(POSTS_DIR)) { console.error('✗ blog/posts/ not found'); process.exit(1); }
   const views = await getBlogViews();
 
   const files = fs.readdirSync(POSTS_DIR).filter(f => f.endsWith('.md'));
-  const posts = files.map(f => {
-    const raw = fs.readFileSync(path.join(POSTS_DIR, f), 'utf8');
-    const { meta, body, body_en } = parseFrontmatter(raw);
-    const slug = meta.slug || path.basename(f, '.md');
-    const tags = meta.tags ? meta.tags.split(',').map(t => t.trim()).filter(Boolean) : [];
-    const tags_en = meta.tags_en ? meta.tags_en.split(',').map(t => t.trim()).filter(Boolean) : tags;
-    return {
-      slug,
-      title: meta.title || slug,
-      title_en: meta.title_en || meta.title || slug,
-      description: meta.description || firstParagraph(body).slice(0, 160),
-      description_en: meta.description_en || meta.description || firstParagraph(body).slice(0, 160),
-      date: meta.date || '1970-01-01',
-      updated: parseUpdated(meta, slug),
-      excerpt: firstParagraph(body).slice(0, 180),
-      tags,
-      tags_en,
-      cover: meta.cover || '',
-      body,
-      body_en: body_en || null,
-    };
-  }).sort((a, b) => b.date.localeCompare(a.date));   // newest first
+  const posts = files.map(readPost).sort((a, b) => b.date.localeCompare(a.date));   // newest first
   if (blogViewsRequired() && !posts.some(post => views[post.slug] > 0)) {
     throw new Error('В статистике Supabase нет просмотров ни одной статьи из текущего выпуска.');
   }
@@ -1149,138 +1282,11 @@ async function main() {
 
   // ── Post pages ──
   posts.forEach((p, i) => {
-    const rel = '../../';
-    const coverStyle = p.cover
-      ? `background-image: url('${esc(p.cover)}'); background-size: cover; background-position: center;`
-      : coverGradient(i);
-    const coverIcon = p.cover ? '' : iconSvg(pickIcon(p.slug), 72, 'blog-article-icon');
-    const fullUrl = `${BASE_URL}/blog/${p.slug}/`;
-    const jsonLd = JSON.stringify({
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "BreadcrumbList",
-          "itemListElement": [
-            { "@type": "ListItem", "position": 1, "name": "Trace Logo's", "item": `${BASE_URL}/` },
-            { "@type": "ListItem", "position": 2, "name": "Блог", "item": `${BASE_URL}/blog/` },
-            { "@type": "ListItem", "position": 3, "name": p.title, "item": fullUrl },
-          ],
-        },
-        {
-          "@type": "BlogPosting",
-          "headline": p.title,
-          "description": p.description,
-          "datePublished": p.date,
-          "dateModified": p.updated || p.date,
-          "url": fullUrl,
-          "inLanguage": "ru",
-          "image": ogImageFor(p.slug),
-          "author": AUTHOR,
-          "publisher": { "@type": "Organization", "@id": `${BASE_URL}/#organization`, "name": "Trace Logo's" },
-          "mainEntityOfPage": fullUrl,
-        },
-      ],
-    }, null, 2);
-
-    const { body: ruBody, headings: ruHeadings, widgets: ruWidgets } = mdToHtml(p.body, 'ru');
-    const { body: enBody, headings: enHeadings, widgets: enWidgets } =
-      p.body_en ? mdToHtml(p.body_en, 'en') : mdToHtml(p.body, 'en');
-    // Один набор css/js на обе версии: RU и EN тела пишутся отдельно и виджет
-    // может стоять только в одном из них.
-    const assets  = widgetAssets(new Set([...ruWidgets, ...enWidgets]), rel,
-      /class="blog-code"/.test(ruBody + enBody));
-    const related = pickRelated(p, posts);
-    const ogDims  = ogImageDims(p.slug);
-    const vars = {
-      REL: rel,
-      HOME_REL: rel,
-      DATA_BASE: rel,
-      TITLE: `${p.title} · Trace Logo's`,
-      META_DESC: esc(p.description),
-      CANONICAL_URL: fullUrl,
-      HREFLANG_TAGS: blogAlternates(p.slug, localizedSlugs),
-      OG_TITLE: esc(p.title),
-      OG_IMAGE: ogImageFor(p.slug),
-      OG_IMAGE_WIDTH: ogDims.width,
-      OG_IMAGE_HEIGHT: ogDims.height,
-      DATE_ISO: p.date,
-      DATE_HUMAN: humanDate(p.date),
-      MODIFIED_META: p.updated
-        ? `\n  <meta property="article:modified_time" content="${p.updated}">`
-        : '',
-      UPDATED_NOTE: updatedNoteHtml(p, 'ru'),
-      READ_TIME: readTime(p.body, 'ru'),
-      VIEWS: views[p.slug] || 0,
-      JSON_LD: jsonLd,
-      H1: esc(typo(p.title)),
-      COVER_STYLE: coverStyle,
-      COVER_ICON: coverIcon,
-      BODY: withFinderLink(ruBody, p.slug, 'ru'),
-      RELATED_TOOL: blogTool(p.slug, 'ru'),
-      SIDEBAR: buildSidebar(ruHeadings, 'ru'),
-      RELATED_POSTS: relatedCardsHtml(related, 'ru', views),
-      WIDGET_CSS: assets.head,
-      WIDGET_JS: assets.scripts,
-    };
-    const html = T_POST.replace(/\{\{(\w+)\}\}/g, (_, k) => {
-      if (!(k in vars)) { console.warn(`Unknown placeholder {{${k}}}`); return ''; }
-      return vars[k];
-    });
+    const { html, htmlEn, vars } = renderPost(p, i, posts, views, localizedSlugs);
     const outPath = path.join(ROOT, 'blog', p.slug, 'index.html');
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
     fs.writeFileSync(outPath, html, 'utf8');
 
-    // EN page — English title/meta/JSON-LD + EN body when available
-    const enFullUrl = `${BASE_URL}/en/blog/${p.slug}/`;
-    const enJsonLd = JSON.stringify({
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "BreadcrumbList",
-          "itemListElement": [
-            { "@type": "ListItem", "position": 1, "name": "Trace Logo's", "item": `${BASE_URL}/` },
-            { "@type": "ListItem", "position": 2, "name": "Blog", "item": `${BASE_URL}/en/blog/` },
-            { "@type": "ListItem", "position": 3, "name": p.title_en, "item": enFullUrl },
-          ],
-        },
-        {
-          "@type": "BlogPosting",
-          "headline": p.title_en,
-          "description": p.description_en,
-          "datePublished": p.date,
-          "dateModified": p.updated || p.date,
-          "url": enFullUrl,
-          "inLanguage": "en",
-          "image": ogImageFor(p.slug),
-          "author": AUTHOR_EN,
-          "publisher": { "@type": "Organization", "@id": `${BASE_URL}/#organization`, "name": "Trace Logo's" },
-          "mainEntityOfPage": enFullUrl,
-        },
-      ],
-    }, null, 2);
-    const enVars = {
-      ...vars,
-      HOME_REL: '/en/',
-      DATA_BASE: '/',
-      TITLE: `${p.title_en} · Trace Logo's`,
-      META_DESC: esc(p.description_en),
-      OG_TITLE: esc(p.title_en),
-      H1: esc(typo(p.title_en)),
-      DATE_HUMAN: humanDate(p.date, 'en'),
-      UPDATED_NOTE: updatedNoteHtml(p, 'en'),
-      READ_TIME: readTime(p.body_en || p.body, 'en'),
-      VIEWS: views[p.slug] || 0,
-      JSON_LD: enJsonLd,
-      BODY: withFinderLink(enBody, p.slug, 'en'),
-      RELATED_TOOL: blogTool(p.slug, 'en'),
-      SIDEBAR: buildSidebar(enHeadings, 'en'),
-      RELATED_POSTS: relatedCardsHtml(related, 'en', views),
-    };
-    const htmlEn = transformToEn(
-      T_POST.replace(/\{\{(\w+)\}\}/g, (_, k) => (k in enVars ? enVars[k] : '')),
-      `blog/${p.slug}/index.html`,
-      EN
-    );
     const enOutPath = path.join(ROOT, 'en', 'blog', p.slug, 'index.html');
     fs.mkdirSync(path.dirname(enOutPath), { recursive: true });
     fs.writeFileSync(enOutPath, htmlEn, 'utf8');
@@ -1293,14 +1299,9 @@ async function main() {
 
   // ── Index page ──
   const cards = posts.map((p, i) => {
-    const coverStyle = p.cover
-      ? `background-image: url('${esc(p.cover)}'); background-size: cover; background-position: center;`
-      : coverGradient(i);
-    const coverInner = p.cover ? '' : iconSvg(pickIcon(p.slug), 40, 'blog-card-icon');
-    const tagsHtml = blogCardTagsHtml(p.tags);
     const count = views[p.slug] || 0;
     return `<a class="blog-card" href="${p.slug}/" data-date="${p.date}" data-views="${count}">
-        <div class="blog-card-cover" style="${coverStyle}" aria-hidden="true">${tagsHtml}${coverInner}</div>
+        ${blogCardCover(p, i, p.tags)}
         <div class="blog-card-body">
           <div class="blog-card-meta">
             ${blogCardDateHtml(p.date)}
@@ -1348,14 +1349,9 @@ async function main() {
 
   // ── EN blog index — same structure, English card titles ──
   const enCards = posts.map((p, i) => {
-    const coverStyle = p.cover
-      ? `background-image: url('${esc(p.cover)}'); background-size: cover; background-position: center;`
-      : coverGradient(i);
-    const coverInner = p.cover ? '' : iconSvg(pickIcon(p.slug), 40, 'blog-card-icon');
-    const tagsHtml = blogCardTagsHtml(p.tags_en);
     const count = views[p.slug] || 0;
     return `<a class="blog-card" href="${p.slug}/" data-date="${p.date}" data-views="${count}">
-        <div class="blog-card-cover" style="${coverStyle}" aria-hidden="true">${tagsHtml}${coverInner}</div>
+        ${blogCardCover(p, i, p.tags_en)}
         <div class="blog-card-body">
           <div class="blog-card-meta">
             ${blogCardDateHtml(p.date)}
@@ -1411,4 +1407,5 @@ async function main() {
   console.log(`✓ Blog: ${posts.length} posts + index (RU + EN)`);
 }
 
-main().catch(err => { console.error(err); process.exit(1); });
+module.exports = { readPost, renderPost, relatedCard };
+if (require.main === module) main().catch(err => { console.error(err); process.exit(1); });

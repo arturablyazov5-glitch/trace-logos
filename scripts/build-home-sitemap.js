@@ -186,6 +186,7 @@ function main() {
     { name: 'Все эмодзи', name_en: 'All emoji', href: `${REL}emoji/` },
     { name: 'Блог', name_en: 'Blog', href: `${REL}blog/` },
     { name: 'Люди, благодаря которым каталог жив', name_en: 'Credits', href: `${REL}credits/` },
+    { name: 'Рафаэль Мансуров — основатель Trace Logos', name_en: 'Rafael Mansurov, founder of Trace Logos (RU)', href: '/rafael-mansurov/' },
     { name: 'Партнерство', name_en: 'Partnership', href: `${REL}partnership/`, i18n: 'footerPartnership' },
     { name: 'Для разработчиков', name_en: 'For developers', href: `${REL}developers/`, i18n: 'footerDevelopersPage' },
     { name: 'Правила использования', name_en: 'Terms of use', href: `${REL}terms/` },

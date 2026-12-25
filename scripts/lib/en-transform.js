@@ -102,6 +102,8 @@ function makePathsAbsolute(html, sourceRelPath) {
   html = html.replace(
     /(<a\b[^>]*?\shref)="([^"]*)"/gi,
     (m, pre, rel) => {
+      // The founder profile is published only in Russian.
+      if (rel.startsWith('/rafael-mansurov/')) return m;
       if (isSiteAbsolutePath(rel)) return `${pre}="/en${rel}"`;
       let abs = resolve(rel, isDataFeed(rel) ? baseUrl : enBaseUrl);
       if (abs && isProductSourceFile(resolve(rel, baseUrl) || '')) abs = resolve(rel, baseUrl);

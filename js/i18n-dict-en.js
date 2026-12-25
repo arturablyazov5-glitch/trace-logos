@@ -343,6 +343,7 @@ export const DICT = {
   footerSitemap:        'Sitemap',
 
   // Partnership page
+  footerFounder: "Rafael Mansurov",
   footerPartnership: "Partnership",
   partnershipGetBadge: "Get the badge",
   partnershipReadConditions: "Partnership terms",

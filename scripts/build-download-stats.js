@@ -39,6 +39,8 @@ async function refreshSnapshot() {
     clearTimeout(timer);
     if (!res.ok) { console.log(`  · live stats: HTTP ${res.status} — используем снапшот`); return null; }
     const data = await res.json();
+    const { summarizeLogoExports } = require('./lib/logo-exports');
+    const actions = summarizeLogoExports(data.exports);
     const downloads = {};
     for (const row of data.exports || []) {
       if (!/^Icon\//.test(row.figma)) continue;
@@ -46,7 +48,8 @@ async function refreshSnapshot() {
     }
     if (!Object.keys(downloads).length) return null;
     const ordered = Object.fromEntries(Object.entries(downloads).sort((a, b) => b[1] - a[1]));
-    return { updated: new Date().toISOString().slice(0, 10), source: 'supabase export_stats (live)', downloads: ordered };
+    return { updated: new Date().toISOString().slice(0, 10), source: 'supabase export_stats (live)',
+      actions: { measuredAt: new Date().toISOString(), ...actions }, downloads: ordered };
   } catch (e) {
     console.log(`  · live stats: ${e.name === 'AbortError' ? 'таймаут' : e.message} — используем снапшот`);
     return null;

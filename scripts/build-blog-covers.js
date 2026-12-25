@@ -1,27 +1,10 @@
 #!/usr/bin/env node
 /**
  * Derives assets/og/blog/social/<slug>.png + assets/og/blog/webp/<slug>.webp
- * from a hand-made original in assets/og/blog/originals/<slug>.{png,jpg,jpeg}.
- *
- * assets/og/blog/originals/ is gitignored (full-res source art, too heavy to
- * commit — same reasoning as PNG logos vs their WebP grid previews in
- * build-webp-previews.js). This script is what regenerates the committed,
- * size-optimized copies from that source on every build:
- *   - assets/og/blog/social/<slug>.png → og:image / JSON-LD "image"
- *             (ogImageFor() in build-blog.js always expects this path, and
- *             PNG is the format social-share scrapers most reliably parse)
- *   - assets/og/blog/webp/<slug>.webp  → on-page cover (post frontmatter
- *             `cover:`), where only browsers render it and file weight beats
- *             crawler compat
- *
- * Only touches slugs that actually have an original — most posts have no
- * assets/og/blog/originals/<slug>.* file and are untouched (their
- * assets/og/blog/social/<slug>.png stays owned by build-blog-og-images.js's
- * gradient generator).
- *
- * Usage:
- *   node scripts/build-blog-covers.js            # build all
- *   node scripts/build-blog-covers.js --dry-run  # list paths without writing
+ * from assets/og/blog/originals/<slug>.{webp,png,jpg,jpeg} (local only).
+ * Copy pre-encoded WebP verbatim. Keep the existing PNG/JPEG resize workflow.
+ * A hold removes scheduled Markdown files but leaves private originals in place.
+ * Only emit assets for slugs that are still present after the hold.
  */
 
 const fs   = require('fs');
@@ -40,7 +23,20 @@ async function main() {
     return;
   }
 
-  const files = fs.readdirSync(SRC_DIR).filter(f => /\.(png|jpe?g)$/i.test(f));
+  // Same slug resolution as cleanup-orphaned-pages.js.
+  const postsDir = path.join(ROOT, 'blog', 'posts');
+  const slugs = new Set();
+  for (const file of fs.readdirSync(postsDir)) {
+    if (!file.endsWith('.md')) continue;
+    const raw = fs.readFileSync(path.join(postsDir, file), 'utf8');
+    slugs.add(raw.match(/^slug:\s*(\S+)/m)?.[1] || path.basename(file, '.md'));
+  }
+  const files = fs.readdirSync(SRC_DIR).filter(f =>
+    /\.(png|jpe?g|webp)$/i.test(f) && slugs.has(path.parse(f).name)
+  );
+  if (new Set(files.map(f => path.parse(f).name)).size !== files.length) {
+    throw new Error('Multiple cover originals for one post');
+  }
   if (!files.length) {
     console.log('  No originals in assets/og/blog/originals/ — nothing to do');
     return;
@@ -48,7 +44,7 @@ async function main() {
 
   if (DRY_RUN) {
     for (const f of files) {
-      const slug = f.replace(/\.(png|jpe?g)$/i, '');
+      const slug = path.parse(f).name;
       console.log(`assets/og/blog/originals/${f}  →  assets/og/blog/social/${slug}.png + assets/og/blog/webp/${slug}.webp`);
     }
     console.log(`\nTotal: ${files.length}`);
@@ -62,20 +58,29 @@ async function main() {
   let written = 0, skipped = 0;
 
   for (const f of files) {
-    const slug = f.replace(/\.(png|jpe?g)$/i, '');
+    const slug = path.parse(f).name;
     const srcPath = path.join(SRC_DIR, f);
     const pngPath = path.join(PNG_OUT_DIR, `${slug}.png`);
     const webpPath = path.join(WEBP_OUT_DIR, `${slug}.webp`);
 
-    const srcMtime = fs.statSync(srcPath).mtimeMs;
-    const upToDate = [pngPath, webpPath].every(p =>
-      fs.existsSync(p) && fs.statSync(p).mtimeMs >= srcMtime
-    );
+    // A Git checkout may have newer mtimes than the artwork it replaces.
+    const isWebp = /\.webp$/i.test(f);
+    const upToDate = isWebp
+      ? fs.existsSync(pngPath) && fs.existsSync(webpPath)
+        && fs.readFileSync(srcPath).equals(fs.readFileSync(webpPath))
+      : [pngPath, webpPath].every(p =>
+          fs.existsSync(p) && fs.statSync(p).mtimeMs >= fs.statSync(srcPath).mtimeMs
+        );
     if (upToDate) { skipped++; continue; }
 
     const img = sharp(srcPath).resize({ width: MAX_WIDTH, withoutEnlargement: true });
-    await img.clone().png({ compressionLevel: 9 }).toFile(pngPath);
-    await img.clone().webp({ quality: 82 }).toFile(webpPath);
+    if (isWebp) {
+      await img.png({ palette: true, colours: 256, effort: 2, dither: 0, compressionLevel: 7 }).toFile(pngPath);
+      fs.copyFileSync(srcPath, webpPath);
+    } else {
+      await img.clone().png({ compressionLevel: 9 }).toFile(pngPath);
+      await img.clone().webp({ quality: 82 }).toFile(webpPath);
+    }
 
     written++;
     console.log(`  ✓ ${slug}  (.png + .webp)`);
