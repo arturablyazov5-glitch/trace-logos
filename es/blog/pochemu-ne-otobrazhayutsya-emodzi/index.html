@@ -232,7 +232,7 @@
       </header>
       <div class="blog-body">
         <p>Alguien te envía un mensaje y contiene una caja hy. O un diamante con una marca de preguntas. O letras sencillas RU donde debe estar una bandera de país. El remitente está seguro de que enviaron un buen emoji, ves basura, y ninguno de ustedes sabe qué rompió. Relájate: nada rompió — así es como funciona el sistema emoji. Vamos a diagnosticar todo tipo de carácter de basura, su causa y su cura.</p>
-      <div class="callout callout-note"><div class="callout-head"><svg class="callout-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span>TL;DR</span></div><div class="callout-body"><p>Una caja significa <strong>tu dispositivo no sabe ese personaje</strong> — generalmente el emoji es más nuevo que su sistema. La cura es actualizar el sistema operativo o la aplicación. Las banderas de país mostradas como letras (RU, EE.UU.) son un caso especial: <strong><a href="/es/logos/tech/windows/" target="_blank" rel="noopener">Windows<img class="blog-mention-icon" src="/assets/logos/svgs/windows.svg?v=20261223" alt="" width="20" height="20" loading="lazy" decoding="async"></a> deliberadamente no dibuja la bandera emoji</strong>, y ninguna configuración lo arregla. significa que el personaje se corrompió en tránsito por un error de codificación.</p></div></div>
+      <div class="callout callout-note"><div class="callout-head"><svg class="callout-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><span>TL;DR</span></div><div class="callout-body"><p>Una caja significa <strong>tu dispositivo no sabe ese personaje</strong> — generalmente el emoji es más nuevo que su sistema. La cura es actualizar el sistema operativo o la aplicación. Las banderas de país mostradas como letras (RU, EE.UU.) son un caso especial: <strong><a href="/es/logos/tech/windows/" target="_blank" rel="noopener">Windows<img class="blog-mention-icon" src="/assets/logos/svgs/windows.svg?v=20261225" alt="" width="20" height="20" loading="lazy" decoding="async"></a> deliberadamente no dibuja la bandera emoji</strong>, y ninguna configuración lo arregla. significa que el personaje se corrompió en tránsito por un error de codificación.</p></div></div>
       <h2 id="como-un-emoji-llega-a-tu-pantalla">Cómo un emoji llega a tu pantalla</h2>
       <p>La mecánica rápida (historia completa en <a href="/es/blog/pochemu-emodzi-otobrazhayutsya-po-raznomu/" target="_blank" rel="noopener">por qué emoji se ve diferente en todas partes</a>): un emoji es un código de caracteres Unicode, y la imagen es dibujada por su <strong>sistema fuente</strong> (Aplicar Color Emoji, Segoe UI Emoji, Noto). La consecuencia: si la fuente no tiene ninguna obra para un código entrante, no hay nada que mostrar: el sistema dibuja un marcador de posición. El aspecto del titular de la casa es su diagnóstico.</p>
       <div class="blog-ad-slot"><!-- Yandex.RTB R-A-19679616-3 -->
@@ -249,7 +249,7 @@ window.yaContextCb.push(() => {
       <p><strong>Diagnóstico.</strong> Un emoji de una versión estándar fresca llegó, y su sistema operativo lo preda. Nuevo barco emoji cada año (actualizaciones de unicode en el otoño; plataformas desplegaron obras de arte en el año siguiente), por lo que los símbolos más nuevos se convierten en cajas para todos los que no han actualizado.</p>
       <p><strong>Tratamiento:</strong></p>
       <ol>
-      <li><strong>Actualizar el sistema</strong> — nuevos emojis se ponen en contacto con iOS, Android, <a href="/es/logos/tech/windows/" target="_blank" rel="noopener">Windows<img class="blog-mention-icon" src="/assets/logos/svgs/windows.svg?v=20261223" alt="" width="20" height="20" loading="lazy" decoding="async"></a> y actualizaciones de macOS. La única cura real.</li>
+      <li><strong>Actualizar el sistema</strong> — nuevos emojis se ponen en contacto con iOS, Android, <a href="/es/logos/tech/windows/" target="_blank" rel="noopener">Windows<img class="blog-mention-icon" src="/assets/logos/svgs/windows.svg?v=20261225" alt="" width="20" height="20" loading="lazy" decoding="async"></a> y actualizaciones de macOS. La única cura real.</li>
       <li><strong>Actualizar la aplicación.</strong> Algunos mensajeros (Telegrama, WhatsApp) dibujan emoji con sus propios sets y muestran nuevos incluso en sistemas antiguos.</li>
       <li>Entonces, honestamente —no se corrige: sin obras de arte en la fuente, el personaje no puede renderizar. Al menos puede ver cómo es el misterio emoji en un catálogo web — por ejemplo, <a href="/es/emoji/" target="_blank" rel="noopener">nuestra</a>.</li>
       </ol>
@@ -258,7 +258,7 @@ window.yaContextCb.push(() => {
       <p><strong>Diagnóstico.</strong> es el &quot;caracter especial de reposición&quot;: los bytes se mangled — en algún lugar el texto fue recodificado incorrectamente. escenas de crimen clásica: exportaciones de sistemas heredados, correos electrónicos con codificación errónea, cadenas de copiar‑paste a través de programas, bases de datos sin soporte de cuatro bytes (antiguo utf8 de MySQL en lugar de utf8mb4 — la famosa trampa que comió millones de emoji).</p>
       <p><strong>Tratamiento.</strong> En el extremo receptor — ninguno: la información se ha ido; pedir un reenvío. Si el nace en su propio sistema (sitio, base de datos, exportación) — fijar la codificación: UTF-8 en todas partes, utf8mb4 en MySQL.</p>
       <h2 id="banderas-como-letras-ru-en-lugar-de-una-bandera">Banderas como letras: RU en lugar de una bandera</h2>
-      <p>El caso más curioso. Una bandera de país en Unicode es <strong>no un solo personaje, sino un par de letras indicadoras</strong>: RU = R + U, y la fuente en sí mismo fusiona el par en el arte de la bandera. Y aquí está la cosa: <strong><a href="/es/logos/tech/windows/" target="_blank" rel="noopener">Windows<img class="blog-mention-icon" src="/assets/logos/svgs/windows.svg?v=20261223" alt="" width="20" height="20" loading="lazy" decoding="async"></a> es la única plataforma importante que deliberadamente no dibuja banderas de país</strong> — Microsoft nunca los agregó a Segoe UI Emoji, así que usted ve las letras. Es una decisión consciente (la geopolítica del plano es un campo de minas, y Microsoft decidió no responder tales preguntas con una fuente), no un mal funcionamiento.</p>
+      <p>El caso más curioso. Una bandera de país en Unicode es <strong>no un solo personaje, sino un par de letras indicadoras</strong>: RU = R + U, y la fuente en sí mismo fusiona el par en el arte de la bandera. Y aquí está la cosa: <strong><a href="/es/logos/tech/windows/" target="_blank" rel="noopener">Windows<img class="blog-mention-icon" src="/assets/logos/svgs/windows.svg?v=20261225" alt="" width="20" height="20" loading="lazy" decoding="async"></a> es la única plataforma importante que deliberadamente no dibuja banderas de país</strong> — Microsoft nunca los agregó a Segoe UI Emoji, así que usted ve las letras. Es una decisión consciente (la geopolítica del plano es un campo de minas, y Microsoft decidió no responder tales preguntas con una fuente), no un mal funcionamiento.</p>
       <p><strong>Tratamiento:</strong></p>
       <ul>
       <li>En los navegadores — extensiones que sustituyen los emojis web (por ejemplo, Twemoji) parcialmente ayudan.</li>
@@ -269,7 +269,7 @@ window.yaContextCb.push(() => {
       <p><strong>Diagnóstico.</strong> El personaje existe en dos presentaciones: texto (contorno de monocromo) y emoji (artes de color) — y la aplicación escogida texto. Word y algunos editores se comportan de esta manera: 😊 en lugar de  .</p>
       <p><strong>Tratamiento.</strong> Normalmente innecesario: en los teléfonos de los receptores se hace en color. Para forzar el color, un &quot;emoji&quot; invisible selector de presentación&quot; (VS16) sigue el personaje — catálogos y paneles emoji generalmente insertan símbolos con él ya conectado.</p>
       <h2 id="la-tabla-de-diagnostico">La tabla de diagnóstico</h2>
-      <div class="blog-table-wrap"><table class="blog-table"><thead><tr><th>Lo que ves</th><th>Causa</th><th>Fijación</th></tr></thead><tbody><tr><td>н caja</td><td>emoji más nuevo que su sistema operativo</td><td>actualización OS/app</td></tr><tr><td>diamante</td><td>encoding corrupted in transit</td><td>reenviar; fijar UTF-8</td></tr><tr><td>RU, US as letters</td><td><a href="/es/logos/tech/windows/" target="_blank" rel="noopener">Windows<img class="blog-mention-icon" src="/assets/logos/svgs/windows.svg?v=20261223" alt="" width="20" height="20" loading="lazy" decoding="async"></a> no dibuja banderas</td><td>extensión del navegador / aceptación</td></tr><tr><td>▪ Esbozo monocromo</td><td>presentación de texto del símbolo</td><td>Normalmente no se necesita</td></tr><tr><td>vacío</td><td>un personaje de control invisible (ZWJ, etc.)</td><td>es un personaje de servicio, todo está bien</td></tr></tbody></table></div>
+      <div class="blog-table-wrap"><table class="blog-table"><thead><tr><th>Lo que ves</th><th>Causa</th><th>Fijación</th></tr></thead><tbody><tr><td>н caja</td><td>emoji más nuevo que su sistema operativo</td><td>actualización OS/app</td></tr><tr><td>diamante</td><td>encoding corrupted in transit</td><td>reenviar; fijar UTF-8</td></tr><tr><td>RU, US as letters</td><td><a href="/es/logos/tech/windows/" target="_blank" rel="noopener">Windows<img class="blog-mention-icon" src="/assets/logos/svgs/windows.svg?v=20261225" alt="" width="20" height="20" loading="lazy" decoding="async"></a> no dibuja banderas</td><td>extensión del navegador / aceptación</td></tr><tr><td>▪ Esbozo monocromo</td><td>presentación de texto del símbolo</td><td>Normalmente no se necesita</td></tr><tr><td>vacío</td><td>un personaje de control invisible (ZWJ, etc.)</td><td>es un personaje de servicio, todo está bien</td></tr></tbody></table></div>
       <h2 id="comprobando-un-emoji-especifico">Comprobando un emoji específico</h2>
       <ol>
       <li>Abre el <a href="/es/emoji/" target="_blank" rel="noopener">emoji catálogo</a> y encontrar el símbolo — verás cómo debe mirar (Apple y Google Styles), su nombre y cuando fue introducido.</li>
@@ -287,7 +287,7 @@ window.yaContextCb.push(() => {
 })
 </script></div>
       <h2 id="en-resumen">En resumen</h2>
-      <p>Una caja — actualización; el diamante de la pregunta — el personaje murió en la codificación, pedir un reenvío; banderas en <a href="/es/logos/tech/windows/" target="_blank" rel="noopener">Windows<img class="blog-mention-icon" src="/assets/logos/svgs/windows.svg?v=20261223" alt="" width="20" height="20" loading="lazy" decoding="async"></a> — no un error, sino la política de Microsoft. Un emoji es un código que cada sistema dibuja con su propia fuente: cuando falta la obra, usted consigue un marcador de posición.</p>
+      <p>Una caja — actualización; el diamante de la pregunta — el personaje murió en la codificación, pedir un reenvío; banderas en <a href="/es/logos/tech/windows/" target="_blank" rel="noopener">Windows<img class="blog-mention-icon" src="/assets/logos/svgs/windows.svg?v=20261225" alt="" width="20" height="20" loading="lazy" decoding="async"></a> — no un error, sino la política de Microsoft. Un emoji es un código que cada sistema dibuja con su propia fuente: cuando falta la obra, usted consigue un marcador de posición.</p>
       <p>Revise cualquier emoji — su mirada, nombre y quién lo verá— en nuestro <a href="/es/emoji/" target="_blank" rel="noopener">emoji catálogo</a>: Manzana y Google obras de arte lado a lado, copia de un clic.</p>
       </div>
       
@@ -311,7 +311,7 @@ window.yaContextCb.push(() => {
           <div class="blog-card-cta">Leer el artículo<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
         </div>
       </a>
-      <a class="blog-card" href="/es/blog/kak-sdelat-svoi-emodzi-v-telegram/" data-date="2026-08-11" data-views="5582">
+      <a class="blog-card" href="/es/blog/kak-sdelat-svoi-emodzi-v-telegram/" data-date="2026-08-11" data-views="5598">
         <div class="blog-card-cover" aria-hidden="true"><div class="blog-card-tags"><span class="blog-card-tag">¿Cómo?</span><span class="blog-card-tag">Emoji</span><span class="blog-card-tag">Telegram</span></div><img src="/assets/og/blog/webp/kak-sdelat-svoi-emodzi-v-telegram.webp" alt="" width="1200" height="675" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover"></div>
         <div class="blog-card-body">
           <div class="blog-card-meta">
@@ -319,7 +319,7 @@ window.yaContextCb.push(() => {
             
           <div class="blog-card-views">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 2px; opacity: 0.7;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            5582
+            5598
           </div>
           </div>
           <div class="blog-card-title">Cómo hacer Emoji personalizado y pegatinas en Telegram — Guía completa</div>
@@ -343,7 +343,7 @@ window.yaContextCb.push(() => {
           <div class="blog-card-cta">Leer el artículo<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
         </div>
       </a>
-      <a class="blog-card" href="/es/blog/istoriya-smajlika/" data-date="2026-08-06" data-views="85">
+      <a class="blog-card" href="/es/blog/istoriya-smajlika/" data-date="2026-08-06" data-views="86">
         <div class="blog-card-cover" aria-hidden="true"><div class="blog-card-tags"><span class="blog-card-tag">Emoji</span><span class="blog-card-tag">Historias</span><span class="blog-card-tag">Básicos</span></div><img src="/assets/og/blog/webp/istoriya-smajlika.webp" alt="" width="1200" height="675" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover"></div>
         <div class="blog-card-body">
           <div class="blog-card-meta">
@@ -351,7 +351,7 @@ window.yaContextCb.push(() => {
             
           <div class="blog-card-views">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 2px; opacity: 0.7;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            85
+            86
           </div>
           </div>
           <div class="blog-card-title">La historia de la sonrisa — Desde la Insignia Amarilla de 1963 a Emoji</div>
@@ -359,7 +359,7 @@ window.yaContextCb.push(() => {
           <div class="blog-card-cta">Leer el artículo<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
         </div>
       </a>
-      <a class="blog-card" href="/es/blog/logotipy-strimingovyh-servisov/" data-date="2026-10-16" data-views="84">
+      <a class="blog-card" href="/es/blog/logotipy-strimingovyh-servisov/" data-date="2026-10-16" data-views="85">
         <div class="blog-card-cover" aria-hidden="true"><div class="blog-card-tags"><span class="blog-card-tag">Colecciones</span><span class="blog-card-tag">Marcas</span><span class="blog-card-tag">Medios de comunicación</span></div><img src="/assets/og/blog/webp/logotipy-strimingovyh-servisov.webp" alt="" width="1200" height="675" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover"></div>
         <div class="blog-card-body">
           <div class="blog-card-meta">
@@ -367,7 +367,7 @@ window.yaContextCb.push(() => {
             
           <div class="blog-card-views">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 2px; opacity: 0.7;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            84
+            85
           </div>
           </div>
           <div class="blog-card-title">Logos de servicio de streaming — Netflix, YouTube, Twitch y Más</div>
@@ -375,7 +375,7 @@ window.yaContextCb.push(() => {
           <div class="blog-card-cta">Leer el artículo<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
         </div>
       </a>
-      <a class="blog-card" href="/es/blog/bento-setka/" data-date="2026-08-08" data-views="187">
+      <a class="blog-card" href="/es/blog/bento-setka/" data-date="2026-08-08" data-views="188">
         <div class="blog-card-cover" aria-hidden="true"><div class="blog-card-tags"><span class="blog-card-tag">Diseño</span><span class="blog-card-tag">Te aseguro</span><span class="blog-card-tag">2026 Tendencias</span></div><img src="/assets/og/blog/webp/bento-setka.webp" alt="" width="1200" height="675" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover"></div>
         <div class="blog-card-body">
           <div class="blog-card-meta">
@@ -383,7 +383,7 @@ window.yaContextCb.push(() => {
             
           <div class="blog-card-views">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px; margin-right: 2px; opacity: 0.7;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            187
+            188
           </div>
           </div>
           <div class="blog-card-title">El Bento Grid — El diseño modular que llevó más de 2026 diseño</div>

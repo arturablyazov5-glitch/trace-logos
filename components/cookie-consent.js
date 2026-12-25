@@ -8,15 +8,19 @@ const LABELS = {
   es: { text: 'Usamos cookies para que el sitio sea cómodo para ti', btn: 'Entendido', btnAccepted: 'Listo', more: 'Más información', moreHref: '/en/consent/' },
 };
 
-function mount() {
-  if (localStorage.getItem(STORAGE_KEY) === '1') return;
+function mount(reopen = false) {
+  if (document.getElementById('cookie-consent')) return;
+  const stats = typeof traceChoice !== 'undefined' && traceChoice.enabled;
+  if (!reopen && (stats ? traceChoice.decided() : localStorage.getItem(STORAGE_KEY) === '1')) return;
 
   const lang = (typeof window.__LANG__ === 'string' ? window.__LANG__ : null)
     || (['en', 'es', 'pt-br'].includes(location.pathname.split('/').filter(Boolean)[0])
       ? location.pathname.split('/').filter(Boolean)[0]
       : 'ru')
     || 'ru';
-  const { text, btn, btnAccepted, more, moreHref } = LABELS[lang] ?? LABELS.ru;
+  const original = LABELS[lang] ?? LABELS.ru;
+  const { btnAccepted, more, moreHref } = original;
+  const [text,btn,decline] = stats ? traceChoice.labels : [original.text,original.btn];
 
   if (!document.getElementById('cookie-consent-style')) {
     const style = document.createElement('style');
@@ -59,7 +63,7 @@ function mount() {
         right: 16px;
         bottom: 16px;
         z-index: 9999;
-        max-width: 240px;
+        max-width: min(329px,calc(100vw - 32px)); max-height: 85dvh; 
         padding: 32px 20px 20px;
         background: #fff;
         border-radius: 16px;
@@ -97,7 +101,7 @@ function mount() {
         line-height: 1.45;
         color: #1a1a1a;
       }
-      #cookie-consent-accept {
+      #cookie-consent-decline, #cookie-consent-accept {
         appearance: none;
         border: none;
         background: #f0f0f0;
@@ -109,7 +113,8 @@ function mount() {
         cursor: pointer;
         overflow: hidden;
       }
-      #cookie-consent-accept:hover { background: #e4e4e4; }
+      #cookie-consent-decline { margin-top: 6px; }
+      #cookie-consent-decline:hover, #cookie-consent-accept:hover { background: #e4e4e4; }
       #cookie-consent-accept.cookie-consent-accepted {
         background: #ece3fb;
         color: #5b21b6;
@@ -148,13 +153,23 @@ function mount() {
   el.setAttribute('aria-labelledby', 'cookie-consent-text');
   el.innerHTML = `
     <span class="cookie-consent-emoji" aria-hidden="true">🍪</span>
-    <p id="cookie-consent-text">${text}. <a class="cookie-consent-more" href="${moreHref}" target="_blank" rel="noopener">${more}</a></p>
+    <p id="cookie-consent-text">${text}${stats ? "" : "."} <a class="cookie-consent-more" href="${moreHref}" target="_blank" rel="noopener">${more}</a></p>
     <button type="button" id="cookie-consent-accept"><span class="cookie-consent-btn-text">${btn}</span></button>
+    ${stats ? `<button id="cookie-consent-decline" type="button">${decline}</button>` : ''}
   `;
   document.body.appendChild(el);
+  el.querySelector('#cookie-consent-decline')?.addEventListener('click', () => {
+    localStorage.setItem(STORAGE_KEY,'1');
+    traceChoice.choose('off');
+    el.remove();
+  });
 
   el.querySelector('#cookie-consent-accept').addEventListener('click', (e) => {
     localStorage.setItem(STORAGE_KEY, '1');
+    if (stats) {
+      el.querySelector('#cookie-consent-decline').remove();
+      traceChoice.choose('replay');
+    }
     const btnEl = e.currentTarget;
     btnEl.disabled = true;
     btnEl.classList.add('cookie-consent-accepted');
@@ -190,8 +205,12 @@ function mount() {
   });
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', mount);
-} else {
+function initConsent() {
+  if (typeof traceChoice !== 'undefined') traceChoice.setup(mount);
   mount();
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initConsent);
+} else {
+  initConsent();
 }

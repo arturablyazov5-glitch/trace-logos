@@ -182,6 +182,7 @@ function graphSize(relEntry) {
 // each other versus staying separate tags.
 const CLASSIC_BUNDLES = {
   'components/site-chrome.min.js': [
+    'components/analytics-choice.js',
     'components/cookie-consent.js',
     'components/lang-switcher.js',
     'components/search-box.js',
