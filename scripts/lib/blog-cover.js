@@ -11,6 +11,32 @@ const fs = require('fs');
 const path = require('path');
 
 // On a fresh checkout the published WebP files exist even without private originals.
+const coverLanguages = ['en', 'es', 'pt-br'];
+
+function blogPostSlugs() {
+  // Mirrors slug resolution in build-blog.js: frontmatter `slug:` if present, else the filename.
+  const postsDir = path.resolve(__dirname, '../../blog/posts');
+  const expected = new Set();
+
+  for (const f of fs.readdirSync(postsDir)) {
+    if (!f.endsWith('.md')) continue;
+    const raw = fs.readFileSync(path.join(postsDir, f), 'utf8');
+    const m = raw.match(/^slug:\s*(\S+)/m);
+    const slug = m ? m[1] : path.basename(f, '.md');
+    expected.add(slug);
+  }
+  return expected;
+}
+
+// Localized originals are optional. Both generated files use the same stem.
+function coverStem(slug, lang) {
+  if (coverLanguages.includes(lang)) {
+    const stem = lang + '/' + slug;
+    if (fs.existsSync(path.join(__dirname, '../../assets/og/blog/webp', stem + '.webp'))) return stem;
+  }
+  return slug;
+}
+
 function authoredCover(slug) {
   const url = `/assets/og/blog/webp/${slug}.webp`;
   return fs.existsSync(path.join(__dirname, '../..', url)) ? url : '';
@@ -483,4 +509,4 @@ function pickIcon(slug) {
   return SLUG_ICON[slug] || "sparkles";
 }
 
-module.exports = { authoredCover, iconSvg, coverGradient, pickIcon };
+module.exports = { coverLanguages, blogPostSlugs, coverStem, authoredCover, iconSvg, coverGradient, pickIcon };

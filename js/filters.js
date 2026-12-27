@@ -77,10 +77,16 @@ function syncControl(ctrl) {
   if (thumb) thumb.style.transform = `translateX(${idx * 100}%)`;
 }
 
-// A card matches when no format is selected, or its source file matches.
-// SVG = vector logos; PNG = raster-only logos (source-of-truth = item.file ext).
+// The compact grid loads before full variant data. Keep PNG scoped to
+// raster originals, but include brands offering SVG as an alternate file.
 export function matchesFormat(item) {
   if (formatState.format === 'all') return true;
-  const isPng = item.file.endsWith('.png');
-  return formatState.format === 'png' ? isPng : !isPng;
+  const isPng = /\.png$/i.test(item.file);
+  if (formatState.format === 'png') return isPng;
+  return !isPng || !!item.svgVariant || !!item.variants?.some(v => /\.svg$/i.test(v.file));
+}
+
+export function initialVariantIndex(variants) {
+  if (formatState.format !== 'svg') return 0;
+  return Math.max(0, variants.findIndex(v => /\.svg$/i.test(v.file)));
 }

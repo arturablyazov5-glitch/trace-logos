@@ -339,7 +339,7 @@
   // (window.__ttHelperPromoAssets), который подключён первым в том же
   // content_scripts-блоке.
 
-  const TT_TRACE_LOGOS_URL = "https://trace-logos.ru/?utm_source=taptop-helper&utm_medium=extension"
+  const TT_TRACE_LOGOS_URL = "https://trace-logos.ru/?utm_source=taptop-helper&utm_medium=extension&utm_campaign=promotion&utm_content=overlay"
   const TT_DONATE_URL = "https://app.lava.top/products/6f3c8efd-27c3-41a8-acb1-559b83ea3b46/d9261f0e-d716-418c-b91d-764e83f1c01c?currency=RUB"
 
   // forms = [один, два-четыре, пять-и-больше]

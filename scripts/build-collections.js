@@ -23,6 +23,7 @@
 const fs   = require('fs');
 const path = require('path');
 const { loadTemplate } = require('./lib/render');
+const { selectCollectionLogos } = require('./lib/collection-items');
 const { loadDict, bakeI18n, makePathsAbsolute, hreflangBlock } = require('./lib/en-transform');
 
 const BASE_URL = 'https://trace-logos.ru';
@@ -37,37 +38,6 @@ function esc(str) {
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 const relPath = u => (u || '').replace(BASE_URL + '/', '');
-const norm = s => (s || '').toLowerCase().replace(/ё/g, 'е');
-
-function pickLogos(logos, matches = [], excludedSlugs = [], selectedSlugs) {
-  if (selectedSlugs) {
-    const bySlug = new Map(logos.map(l => [String(l.url || '').replace(/^.*\/logos\//, '').replace(/\/+$/, ''), l]));
-    return selectedSlugs.map(slug => {
-      const logo = bySlug.get(slug);
-      if (!logo || !(logo.svgUrl || logo.pngUrl) || (logo.svgUrl || logo.pngUrl).includes('placeholder')) {
-        throw new Error(`Collection logo not found or unavailable: ${slug}`);
-      }
-      return logo;
-    });
-  }
-  const wants = matches.map(norm);
-  const excluded = new Set(excludedSlugs);
-  const seen = new Set();
-  const picked = [];
-  for (const w of wants) {
-    for (const l of logos) {
-      const slug = String(l.url || '').replace(/^.*\/logos\//, '').replace(/\/+$/, '');
-      if (excluded.has(slug)) continue;
-      if (seen.has(l.url)) continue;
-      if (!norm(l.name).includes(w)) continue;
-      const asset = l.svgUrl || l.pngUrl || '';
-      if (!asset || asset.includes('placeholder')) continue;
-      seen.add(l.url);
-      picked.push(l);
-    }
-  }
-  return picked;
-}
 
 const REL_TO_ROOT = '../../';
 
@@ -89,7 +59,7 @@ function buildCards(items, lang = 'ru') {
       ? `/en/${relPath(l.url)}`
       : `${REL_TO_ROOT}${relPath(l.url)}`;
     const displayName = (lang === 'en' && l.name_en) ? l.name_en : l.name;
-    return `<a class="logo-card" href="${href}">
+    return `<a class="logo-card" href="${href}" data-source="/${esc(relPath(l.svgUrl || l.pngUrl))}">
         <img src="${REL_TO_ROOT}${asset}" alt="${altPrefix} ${esc(displayName)}" width="32" height="32" loading="lazy">
         <span class="logo-card-name">${esc(displayName)}</span>
       </a>`;
@@ -220,8 +190,20 @@ function main() {
   const catalogCount = logosJson.total ?? logos.length;
   let written = 0;
 
+  const bySlug = new Map(collections.map(col => [col.slug, col]));
   for (const col of collections) {
-    const items = pickLogos(logos, col.match, col.exclude, col.logos);
+    const related = (col.related || []).map(slug => {
+      const other = bySlug.get(slug);
+      if (!other || other === col) throw new Error('Invalid collection link: ' + slug);
+      return other;
+    });
+    function relatedLinks(lang) {
+      const label = lang === 'ru' ? 'Все подборки' : 'All collections';
+      return [`<a href="/#h-collections">${label}</a>`, ...related.map(other =>
+        `<a href="/collections/${other.slug}/">${esc(lang === 'ru' ? other.h1 : other.h1_en)}</a>`
+      )].join(' ');
+    }
+    const items = selectCollectionLogos(logos, col);
     const fullUrlRu = `${BASE_URL}/collections/${col.slug}/`;
     const fullUrlEn = `${BASE_URL}/en/collections/${col.slug}/`;
 
@@ -249,6 +231,9 @@ function main() {
       OG_IMAGE: `${BASE_URL}/assets/og/collection-${col.slug}.png`,
       JSON_LD: buildJsonLd(col, fullUrlRu, items, faqRu, 'ru'),
       ICON: col.icon || '🏷',
+      SLUG: col.slug,
+      RELATED: relatedLinks('ru'),
+      ZIP_LABEL: 'Скачать подборку · ZIP',
       H1: esc(col.h1),
       LEAD: esc(col.lead),
       INTRO_SECTION: buildIntroSection(col, 'ru'),
@@ -281,6 +266,9 @@ function main() {
       OG_IMAGE: `${BASE_URL}/assets/og/collection-${col.slug}.png`,
       JSON_LD: buildJsonLd(col, fullUrlEn, items, faqEn, 'en'),
       ICON: col.icon || '🏷',
+      SLUG: col.slug,
+      RELATED: relatedLinks('en'),
+      ZIP_LABEL: 'Download collection · ZIP',
       H1: esc(col.h1_en || col.h1),
       LEAD: esc(col.lead_en || col.lead),
       INTRO_SECTION: buildIntroSection(col, 'en'),

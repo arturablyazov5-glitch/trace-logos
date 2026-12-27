@@ -10,8 +10,11 @@ const status = document.getElementById('partner-copy-status');
 const imageUrl = new URL(image.getAttribute('src'), 'https://trace-logos.ru/partnership/').href;
 
 function updateEmbed() {
-  const source = service.value.trim() || 'your-service';
-  const url = `https://trace-logos.ru/?utm_source=${encodeURIComponent(source)}`;
+  const codeName = service.value.trim().toLowerCase();
+  const valid = /^[a-z][a-z0-9_-]{0,39}$/.test(codeName) && !/\d{7}|[a-f0-9]{24}|(?:token|secret|password)[-_]/.test(codeName);
+  service.setCustomValidity(valid ? '' : t('partnershipServiceHint'));
+  const source = valid ? codeName : 'your-service';
+  const url = `https://trace-logos.ru/?utm_source=${encodeURIComponent(source)}&utm_medium=partner&utm_campaign=badge&utm_content=embed`;
   badge.href = url;
   document.querySelectorAll('[data-partner-link]').forEach(element => { element.href = url; });
   document.querySelectorAll('[data-partner-name]').forEach(element => {
@@ -26,6 +29,7 @@ function updateEmbed() {
 
 service.addEventListener('input', updateEmbed);
 copy.addEventListener('click', async () => {
+  if (!service.reportValidity()) return;
   try {
     await navigator.clipboard.writeText(code.value);
     status.textContent = t('partnershipCopied');

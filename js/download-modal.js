@@ -11,7 +11,7 @@
 import { downloadAsIco, downloadAllAsZip, estimateIcoSize, estimateZipSize } from './export.js';
 import { downloadFormat, estimateFormatSize, renderToCanvas, resolveAspectRatio, sourceForFile, supportsWebp } from './format-export.js';
 import { formatFileSize } from './utils.js';
-import { t } from './i18n.js';
+import { getLang, t } from './i18n.js';
 // Side-effect import: registers <support-btn> so the modal can reuse the exact
 // same button (components/support-btn.js) instead of building its own.
 import '../components/support-btn.js';
@@ -124,6 +124,7 @@ function buildDom() {
         ${ICON_ZIP}<span class="btn-label" data-label="dlZipAll">${t('dlZipAll')}</span><span class="btn-size"></span>
         <span class="btn-progress"></span>
       </button>
+      <a class="dl-favicon" id="dl-favicon" target="_blank" rel="noopener" href="/tools/favicon-generator/">${t('footerTool_favicon-generator')} ↗</a>
       <support-btn></support-btn>
     </div>`;
   document.body.appendChild(overlay);
@@ -311,6 +312,11 @@ export async function openDownloadModal(item, file = item.file, isSquare = true,
   if (!dom) buildDom();
   state = { item, file, isSquare, darkBg, size: DEFAULT_SIZE, radiusPct: 0, aspectRatio: 1 };
 
+  const lang = getLang();
+  const link = dom.overlay.querySelector('#dl-favicon');
+  link.hidden = !item.figma?.startsWith('Icon/') || file.startsWith('blob:') || file.startsWith('/');
+  link.href = (lang === 'ru' ? '' : '/' + lang) + '/tools/favicon-generator/#' +
+    new URLSearchParams({ file, name: item.name || '' });
   dom.squareRows.forEach(el => el.classList.toggle('hidden', !isSquare));
   dom.radiusRow.classList.toggle('hidden', !isSquare);
   dom.webp.classList.toggle('hidden', !supportsWebp());

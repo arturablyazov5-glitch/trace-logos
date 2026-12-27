@@ -38,6 +38,8 @@
 const fs   = require('fs');
 const path = require('path');
 const { PAIR_DIR_NAME } = require('./lib/en-landings');
+const { escHtml } = require('./lib/en-transform');
+const { PERSON } = require('./lib/site-publisher');
 
 const ROOT      = path.resolve(__dirname, '..');
 const WARN_ONLY = process.argv.includes('--warn-only');
@@ -107,8 +109,23 @@ const isLogoPage = rel => {
 
 const logoControlIds = html => Array.from(html.matchAll(/\bid="([^"]+)"/g), match => match[1]).join('\n');
 
+// Read the source independently so a dropped frontmatter field cannot pass
+// just because the byline and JSON-LD both fell back to the same person.
+function blogAuthors() {
+  const dir = path.join(ROOT, 'blog/posts');
+  const authors = new Map();
+  for (const file of fs.readdirSync(dir).filter(name => name.endsWith('.md'))) {
+    const meta = fs.readFileSync(path.join(dir, file), 'utf8').split('\n---', 1)[0];
+    const slug = attr(meta, /^slug:([^\n]*)/m) || path.basename(file, '.md');
+    authors.set(slug, attr(meta, /^author:([^\n]*)/m));
+  }
+  return authors;
+}
+
 function main() {
   const pages = walkHtml(ROOT);
+  const authors = blogAuthors();
+  let authorChecks = 0;
   const canonicals = new Map(); // canonical → [rel-путь, …]
   const hreflangs  = new Map(); // rel-путь → { ru, en }
 
@@ -142,13 +159,28 @@ function main() {
     if (ph.length) at(`незамещённые плейсхолдеры: ${ph.map(k => `{{${k}}}`).join(', ')}`);
 
     // 2. JSON-LD парсится.
-    let hasOrganization = false;
+    let hasOrganization = false, article;
     for (const m of html.matchAll(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
       let parsed;
       try { parsed = JSON.parse(m[1]); }
       catch (e) { at(`битый JSON-LD: ${e.message}`); continue; }
       const graph = Array.isArray(parsed['@graph']) ? parsed['@graph'] : [parsed];
+      article ??= graph.find(node => node?.['@type'] === 'BlogPosting');
       if (graph.some(node => node && node['@type'] === 'Organization')) hasOrganization = true;
+    }
+
+    const post = rel.match(/^(?:(en|es|pt-br)\/)?blog\/([^/]+)\/index\.html$/);
+    if (post && authors.has(post[2]) && !isRedirectStub) {
+      authorChecks++;
+      const byline = html.match(/<(span|a) class="blog-author"([^>]*)>([^<]*)<\/\1>/);
+      const guest = authors.get(post[2]);
+      const expected = guest || (post[1] ? PERSON.alternateName : PERSON.name);
+      if (article?.author?.name !== expected || byline?.[3] !== escHtml(expected).replace(/"/g, '&quot;')) {
+        at('подпись и BlogPosting.author должны указывать автора из исходника: ' + expected);
+      }
+      if (guest && (byline?.[2].includes('/rafael-mansurov/') || article?.author?.['@id'] === PERSON['@id'] || article?.author?.url === PERSON.url)) {
+        at('статья гостевого автора ссылается на профиль основателя');
+      }
     }
 
     // 9. Страница логотипа обязана нести Organization в @graph (E-E-A-T/publisher —
@@ -217,6 +249,7 @@ function main() {
   }
 
   console.log(`\n[html] страниц: ${pages.length}, canonical: ${canonicals.size}, hreflang-пар: ${hreflangs.size}`);
+  if (!authorChecks) fail('не проверено ни одной подписи автора в блоге');
   if (warns)  console.warn(`${warns} предупреждений`);
   if (errors) { console.error(`\n✗ html: ${errors} ошибок — сборка остановлена`); process.exit(1); }
   console.log('✓ html: разметка в порядке');

@@ -1042,21 +1042,209 @@ function itemEcosystems(item) {
 
 // ── Search helpers (RU↔EN layout switch + ё→е, mirror of site utils.js) ──────
 
-const RU_TO_EN = 'йцукенгшщзхъфывапролджэячсмитьбю'.split('').reduce((m, c, i) => {
-  m[c] = "qwertyuiop[]asdfghjkl;'zxcvbnm,.".split('')[i]; return m; }, {});
-const EN_TO_RU = Object.fromEntries(Object.entries(RU_TO_EN).map(([r, e]) => [e, r]));
+// LOGO_SEARCH:START
+var TraceSearch = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-function switchLayout(str) {
-  const hasRu = /[а-яё]/i.test(str);
-  const map = hasRu ? RU_TO_EN : EN_TO_RU;
-  return str.split('').map(c => map[c.toLowerCase()] ?? c).join('');
-}
+  // <stdin>
+  var stdin_exports = {};
+  __export(stdin_exports, {
+    logoKey: () => logoKey,
+    rankLogos: () => rankLogos,
+    switchLayout: () => switchLayout
+  });
+
+  // js/search-terms.js
+  var RU_TO_EN = "йцукенгшщзхъфывапролджэячсмитьбю".split("").reduce((m, c, i) => {
+    m[c] = "qwertyuiop[]asdfghjkl;'zxcvbnm,.".split("")[i];
+    return m;
+  }, {});
+  var EN_TO_RU = Object.fromEntries(Object.entries(RU_TO_EN).map(([r, e]) => [e, r]));
+  function switchLayout(str) {
+    const hasRu = /[а-яё]/i.test(str);
+    const map = hasRu ? RU_TO_EN : EN_TO_RU;
+    return str.split("").map((c) => map[c.toLowerCase()] ?? c).join("");
+  }
+  var STOP_WORDS = /* @__PURE__ */ new Set(["логотип", "лого", "logo", "logotype", "логотипы", "logotipo", "logotipos"]);
+  function stripSearchPunctuation(s) {
+    return s.replace(/[-/]/g, "");
+  }
+  function tokenizeQuery(q) {
+    const trimmed = q.trim();
+    const searchable = trimmed.replace(/^(?:(?:descargar|descarga)\s+)?(?:(?:el|los)\s+)?(?:logos?|logotipos?|iconos?)\s+de\s+/i, "");
+    const words = stripSearchPunctuation(searchable.toLowerCase()).split(/\s+/).filter((w) => w && !STOP_WORDS.has(w));
+    const rawWords = trimmed.split(/\s+/).filter(Boolean);
+    return { words, rawWords };
+  }
+
+  // js/logo-search.js
+  var aliases = new Map(Object.entries({
+    "ВКонтакте": ["vk", "вк", "в контакте"],
+    Telegram: ["tg", "тг", "телега", "телеграм", "телеграмм"],
+    Wildberries: ["wb", "вб", "вайлдберриз", "валдберис"],
+    WhatsApp: ["wa", "ватсап", "вотсап", "вацап"],
+    Instagram: ["инста", "инстаграм", "ig"],
+    Facebook: ["фейсбук", "fb"],
+    YouTube: ["ютуб", "ютюб", "yt"],
+    Одноклассники: ["ок", "ok"],
+    "X (Twitter)": ["x", "twitter", "твиттер", "твитер"],
+    "Т-Банк": ["тинькофф", "тиньков", "тинькоф", "тинькофф банк", "tinkoff", "tinkoff bank", "tinkov"],
+    "Т-Инвестиции": ["тинькофф инвестиции", "tinkoff investments"],
+    "Т-Бизнес": ["тинькофф бизнес", "tinkoff business"],
+    "Т-Мобайл": ["тинькофф мобайл", "tinkoff mobile"],
+    "Т-Страхование": ["тинькофф страхование", "tinkoff insurance"],
+    Сбер: ["сбербанк", "sberbank"],
+    t2: ["т2", "теле2", "tele2"],
+    ЮMoney: ["юмани", "яндекс.деньги", "яндекс деньги", "yandex money", "yandex.money"],
+    Мегамаркет: ["сбермегамаркет", "sbermegamarket"],
+    Купер: ["сбермаркет", "sbermarket"],
+    "Яндекс Маркет": ["беру.ру"],
+    "hh.ru": ["hh", "headhunter", "хэдхантер"],
+    Max: ["макс", "мессенджер макс", "макс мессенджер", "мессенджер max", "max мессенджер", "max messenger", "messenger max"],
+    Мир: [
+      "карта мир",
+      "карты мир",
+      "платежная система мир",
+      "mir card",
+      "mir cards",
+      "mir payment system",
+      "mir pay",
+      "mirpay",
+      "мир pay",
+      "мир пэй",
+      "мирпэй",
+      "мир пей",
+      "мирпей"
+    ],
+    Google: ["гугл"],
+    Chrome: ["google chrome", "гугл хром"],
+    Gemini: ["google gemini", "google bard", "bard"],
+    Firefox: ["mozilla firefox"],
+    Edge: ["microsoft edge"],
+    "VK Видео": ["вк видео"],
+    "ВК Мессенджер": ["вк мессенджер", "vk мессенджер"],
+    "Яндекс Пэй": ["яндекс пей", "яндекс pay"],
+    SberPay: ["сбер пэй", "сбер пей", "сбер pay", "sber pay"],
+    "Яндекс Дзен": ["дзен", "dzen"],
+    Ozon: ["озон"],
+    Bitrix24: ["битрикс24", "битрикс 24"],
+    "Microsoft Excel": ["excel", "эксель"],
+    "Альфа Банк": ["альфа банк", "альфабанк", "alpha bank"],
+    Figma: ["фигма"],
+    OpenAI: ["оупенаи", "опенаи", "openai.com"]
+  }));
+  function logoAliases(name) {
+    return aliases.get(name) || [];
+  }
+  function normalize(text) {
+    return text.normalize("NFKC").toLowerCase().replace(/ё/g, "е").replace(/[«»“”"]/g, "").replace(/[-‐‑‒–—/]+/g, " ").trim().replace(/\s+/g, " ");
+  }
+  var compact = (text) => text.replace(/[\s._]/g, "");
+  function logoKey(item) {
+    const names = [item.name, item.name_en].filter(Boolean).map(normalize);
+    const other = [item.alt_name, item.alt_name_en, ...logoAliases(item.name)].filter(Boolean).map(normalize);
+    const labels = [.../* @__PURE__ */ new Set([...names, ...other])];
+    const tags = normalize(item.tags || "").split(" ").filter(Boolean);
+    return {
+      names: names.map(compact),
+      aliases: other.map(compact),
+      labels,
+      tagText: " " + tags.join(" ") + " ",
+      tokens: [.../* @__PURE__ */ new Set([...labels.flatMap((label) => label.split(" ")), ...tags])],
+      path: (item.figma || "").toLowerCase(),
+      popularity: Math.max(0, Math.min(99, Number(item.popularity) || 0))
+    };
+  }
+  function form(text) {
+    return { text, full: compact(text), words: text.split(" ") };
+  }
+  function logoQuery(raw) {
+    const text = normalize(raw);
+    const { words } = tokenizeQuery(text);
+    const main = words.filter((w) => !["скачать", "значок", "иконка", "download", "svg", "png"].includes(w));
+    const base = main.filter((w) => !["old", "старый", "старое", "новый", "белый", "черный", "white", "black"].includes(w));
+    const query = (main.length ? main : words).join(" ");
+    const alt = switchLayout(query);
+    return {
+      raw: raw.toLowerCase().trim(),
+      direct: form(query),
+      base: base.length && base.length < main.length ? compact(base.join(" ")) : "",
+      layout: alt === query ? null : form(alt)
+    };
+  }
+  function typo(a, b) {
+    if (a.length < 4 || b.length < 4 || Math.abs(a.length - b.length) > 1) return false;
+    if (a.length > b.length) return typo(b, a);
+    let i = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    if (a.length !== b.length) return a.slice(i) === b.slice(i + 1);
+    return a.slice(i + 1) === b.slice(i + 1) || a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
+  }
+  function relevance(key, q) {
+    const { full, words, text } = q;
+    if (!full) return 0;
+    if (key.names.includes(full)) return 12;
+    if (key.aliases.includes(full)) return 11;
+    if (key.labels.some((n) => n.startsWith(text + " "))) return 9;
+    if (key.names.some((n) => n.startsWith(full))) return 8;
+    if (key.aliases.some((n) => n.startsWith(full))) return 7;
+    if (words.length > 1) {
+      if (key.tagText.includes(" " + text + " ")) return 6;
+      if (key.tagText.includes(" " + text)) return 5;
+      if (words.every((w) => key.tokens.includes(w)) && words.some((w) => key.names.includes(w))) return 5;
+      if (key.labels.some((label) => words.every((w) => label.split(" ").some((t) => t.startsWith(w))))) return 5;
+      return 0;
+    }
+    if (key.tokens.includes(text)) return 6;
+    if (text.length > 1 && key.tokens.some((t) => t.startsWith(text))) return 5;
+    if (full.length >= 3 && key.names.some((n) => n.includes(full))) return 4;
+    if (full.length >= 4 && !full.endsWith("pay") && (key.names.some((n) => typo(full, n)) || key.aliases.some((n) => typo(full, n)))) return 3;
+    if (text.length >= 3 && key.tokens.some((t) => t.includes(text))) return 2;
+    return 0;
+  }
+  function logoScore(key, query) {
+    if (key.path && query.raw === key.path) return 1300;
+    const primary = relevance(key, query.direct);
+    const corrected = primary >= 8 || !query.layout ? 0 : relevance(key, query.layout);
+    const alternate = corrected >= 11 ? 7 : corrected >= 7 ? corrected - 3 : query.direct.full.length >= 4 ? corrected - 2 : 0;
+    const variant = query.base && (key.names.includes(query.base) || key.aliases.includes(query.base)) ? 6 : 0;
+    const score = Math.max(primary, alternate, variant);
+    return score ? score * 100 + key.popularity : 0;
+  }
+  function rankLogos(items, raw, getKey = (item) => item.key) {
+    const query = logoQuery(raw);
+    const results = [];
+    for (const item of items) {
+      const score = logoScore(getKey(item), query);
+      if (score) results.push({ item, score });
+    }
+    return results.sort((a, b) => b.score - a.score).map((result) => result.item);
+  }
+  return __toCommonJS(stdin_exports);
+})();
+// LOGO_SEARCH:END
 
 const norm = s => (s || '').toLowerCase().replace(/ё/g, 'е').replace(/э/g, 'е');
 
 function matchWord(word, haystack) {
   if (haystack.includes(word)) return true;
-  const alt = switchLayout(word);
+  const alt = TraceSearch.switchLayout(word);
   return alt !== word && haystack.includes(alt);
 }
 
@@ -1292,7 +1480,10 @@ async function load(tab = 'logos') {
     allLogos = list.filter(l => !l.comingSoon && (l.svgUrl || l.pngUrl));
 
     // Precompute normalized search string once per item
-    allLogos.forEach(l => { l._search = norm(l.name + ' ' + (l.tags || '')); });
+    allLogos.forEach(l => {
+      if (activeTab === 'logos') l._logoKey = TraceSearch.logoKey(l);
+      else l._search = norm(l.name + ' ' + (l.tags || ''));
+    });
 
     const catMap = new Map([['all', 'Все']]);
     allLogos.forEach(l => {
@@ -1379,12 +1570,11 @@ function renderFilters(catMap) {
 // ── Grid ──────────────────────────────────────────────────────────────────────
 
 function getFiltered() {
+  const items = activeCategory === 'all' ? allLogos : allLogos.filter(l => l.categorySlug === activeCategory);
+  if (!searchQuery.trim()) return items;
+  if (activeTab === 'logos') return TraceSearch.rankLogos(items, searchQuery, l => l._logoKey);
   const words = norm(searchQuery).split(/\s+/).filter(Boolean);
-  return allLogos.filter(l => {
-    const matchCat = activeCategory === 'all' || l.categorySlug === activeCategory;
-    const matchSearch = !words.length || words.every(w => matchWord(w, l._search));
-    return matchCat && matchSearch;
-  });
+  return items.filter(l => words.every(w => matchWord(w, l._search)));
 }
 
 function cardHtml(l, idx) {

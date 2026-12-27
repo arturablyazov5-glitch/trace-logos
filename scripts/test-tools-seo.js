@@ -44,10 +44,19 @@ for (const lang of ['', 'en', 'es', 'pt-br']) {
       const links = Array.from(brands.matchAll(/href="([^"]+)"/g), m => m[1]);
       assert.equal(new Set(links).size, 12, target + ' distinct brands');
       for (const href of links) assert(href.startsWith(prefix + '/logos/'), href);
-      // Unlike the catalog links, sample files are shared by all locales.
-      const files = Array.from(result.matchAll(/<a\b[^>]*\bdownload\b[^>]*href="([^"]+)"/g), m => m[1]);
-      assert.equal(files.length, 4, target + ' sample downloads');
-      for (const href of files) assert(href.startsWith('/') && fs.existsSync(href.slice(1)), target + ' ' + href);
+      // The current finder uses four interactive examples, not download links.
+      const examples = result.match(/<div class="lf-samples"[\s\S]*?<\/section>/)?.[0] || '';
+      assert.deepEqual([...examples.matchAll(/name="lf-sample" value="([^"]+)"/g)].map(m => m[1]), ['svg', 'png', 'ico', 'full'], target);
+      assert.equal((examples.match(/class="lf-example /g) || []).length, 4);
+      assert(examples.includes('class="lf-curve"'), target + ' SVG example');
+      const files = Array.from(examples.matchAll(/<img\b[^>]*src="([^"?]+)/g), m => m[1]);
+      assert.equal(files.length, 3, target + ' raster, favicon and full logo examples');
+      for (const src of files) assert(src.startsWith('/') && fs.existsSync(src.slice(1)), target + ' ' + src);
+    }
+    if (slug === 'favicon-generator') {
+      for (const id of ['file', 'browse', 'download', 'search']) assert(result.includes('id="fv-' + id + '"'), target + ' ' + id);
+      assert.equal((result.match(/data-theme="/g) || []).length, 2, target);
+      assert(result.includes('/js/favicon-generator.min.js'), target);
     }
     if (lang && utilityPaths.has(url)) {
       const visible = result.replace(/<!--[\s\S]*?-->|<(script|style)[^>]*>[\s\S]*?<\/\1>|<[^>]*>/g, '');

@@ -1,15 +1,18 @@
+import { catalogPreview } from './catalog-preview.js';
 import { t, localizeSitePath } from './i18n.js';
 import { applyLabels, LABELS, TOASTS } from './labels.js';
 import { triggerConfetti } from './svg-utils.js';
 import { formatFileSize, showToast } from './utils.js';
 import { svgForFigma, downloadAsIco } from './export.js';
 import { svgRawCache } from './color.js';
+import { finderSignal } from './finder-signals.js';
 import { catalogRoute, publicAddress, normalize, displayAddress } from './logo-finder-route.js';
 import { inspectPixels, distinct, previewKind } from './logo-finder-artwork.js';
 
 const byId = id => document.getElementById('lf-' + id);
 const text = key => t('finder.' + key);
 const form = byId('form'), field = byId('url'), clear = byId('clear');
+form.dataset.finderSignals = '1';
 const submit = form.querySelector('[type=submit] span'), initialLabel = submit.textContent;
 submit.parentNode.dataset.label = initialLabel;
 const output = byId('output'), grid = byId('grid'), demo = byId('demo');
@@ -61,20 +64,6 @@ function getDirectory() {
     .then(r=>{ if (!r.ok) throw Error(); return r.json(); })
     .catch(()=>{ directory = null; return null; });
   return directory;
-}
-
-// Empty HTML blur layers exported by Figma taint the canvas in Chromium.
-// Use only the vector layers for preview and raster export. Keep the original
-// blob for downloads and clipboard, and never inject the document into the UI.
-async function catalogPreview(blob) {
-  if (blob.type.split(';',1)[0] !== 'image/svg+xml') return blob;
-  const source = await blob.text();
-  if (!/<foreignObject\b/i.test(source)) return blob;
-  const doc = new DOMParser().parseFromString(source,'image/svg+xml');
-  const layers = [...doc.querySelectorAll('foreignObject')];
-  if (!layers.length || layers.some(el=>el.textContent.trim() || el.querySelector('img,svg,canvas'))) return blob;
-  for (const layer of layers) layer.remove();
-  return new Blob([new XMLSerializer().serializeToString(doc)],{type:blob.type});
 }
 
 async function catalogFiles(files, signal, onReady, more) {
@@ -173,13 +162,14 @@ function catalogActions(item, name, fallback) {
   const figma = 'Finder/'+name;
   const on = (el,fn) => {
     el.onclick = async () => {
-      try { await fn(); } catch { showToast(text('failed')); }
+      try { await fn(); } catch { finderSignal(form, 'failed'); showToast(text('failed')); }
     };
   };
   function copied(el,notice) {
     if (!el.isConnected || el.disabled) return;
     const label = el.querySelector('span');
     const original = label.textContent;
+    finderSignal(form, 'copied');
     triggerConfetti(el);
     label.textContent = LABELS.copied;
     el.disabled = true;
@@ -207,7 +197,10 @@ function catalogActions(item, name, fallback) {
   original.classList.toggle('hidden',item.format==='png');
   original.querySelector('.btn-size').textContent = formatFileSize(item.blob.size);
   if (!svg) original.querySelector('[data-label]').textContent = text('download')+' '+item.format.toUpperCase();
-  on(original,()=>download(name+'.'+item.format,item.originalSrc || item.src).click());
+  on(original,()=>{
+    download(name+'.'+item.format,item.originalSrc || item.src).click();
+    finderSignal(form, 'prepared');
+  });
   button('copy').classList.toggle('hidden',!svg);
   button('copy-png').classList.toggle('hidden',svg);
   const raster = () => item.png ??= png(item);
@@ -233,6 +226,7 @@ function catalogActions(item, name, fallback) {
   on(pngButton,async()=>{
     const src = URL.createObjectURL(await raster());
     download(name+'.png',src).click();
+    finderSignal(form, 'prepared');
     setTimeout(()=>URL.revokeObjectURL(src),30000);
   });
 
@@ -406,7 +400,7 @@ function recordSearch(url, result, started) {
   } catch { /* Analytics must not block downloads. */ }
 }
 
-async function run() {
+async function run(origin = 'manual') {
   reset();
   const url = normalize(field.value);
   if (!url) {
@@ -416,6 +410,7 @@ async function run() {
     field.focus();
     return;
   }
+  finderSignal(form, origin);
   field.value = displayAddress(url);
   field.blur();
   const started = performance.now();
@@ -456,6 +451,7 @@ async function run() {
     }
     if (!items.length) return;
     if (first) {
+      finderSignal(form, items[0].source === 'catalog' ? 'catalog' : 'site');
       output.hidden = false;
       demo.hidden = true;
       busy(false);
@@ -531,6 +527,7 @@ async function run() {
   recordSearch(target,{items,error:items.length ? undefined : error},started);
   if (!items.length) {
     active = null;
+    finderSignal(form, error && error !== 'empty' ? 'error' : 'empty');
     showError(error || 'empty');
     return;
   }
@@ -585,7 +582,7 @@ cancel.onclick = () => { reset(); field.focus(); };
 document.addEventListener('keydown', event=>{
   if (!cancel.hidden && event.key === 'Escape') cancel.click();
 });
-retry.onclick = run;
+retry.onclick = () => run('retry');
 edit.onclick = () => { reset(); field.focus(); field.select(); };
 clear.onclick = () => { field.value = ''; reset(); field.focus(); };
 form.onsubmit = event => {
@@ -593,7 +590,7 @@ form.onsubmit = event => {
   if (!submit.parentNode.disabled) run();
 };
 for (const button of document.querySelectorAll('.lf-try button')) {
-  button.onclick = () => { field.value = button.dataset.domain; run(); };
+  button.onclick = () => { field.value = button.dataset.domain; run('example'); };
 }
 
 // Only start a lookup for an address explicitly submitted in this tab.
@@ -606,7 +603,7 @@ if (location.hash === '#from-catalog') {
   } catch { /* The form still works without storage. */ }
   if (address) {
     field.value = address;
-    run();
+    run('auto');
   }
 } else if (location.hash.startsWith('#website=')) {
   field.value = new URLSearchParams(location.hash.slice(1)).get('website');

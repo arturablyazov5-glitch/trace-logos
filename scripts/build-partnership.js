@@ -20,7 +20,7 @@ for (const lang of ['ru', 'en']) {
       .map(([key, value]) => [key, escape(value)])),
     REL: '../', HOME_REL: '../', CANONICAL_URL: `${BASE}/partnership/`,
     HREFLANG_TAGS: hreflangBlock(`${BASE}/partnership/`, `${BASE}/en/partnership/`),
-    EMBED_CODE: escape(`<a href="${BASE}/?utm_source=your-service">\n  <img src="${BASE}/assets/partnership/badge-dark.svg" alt="${dict.partnershipBadgeAlt}" width="199" height="63">\n</a>`),
+    EMBED_CODE: escape(`<a href="${BASE}/?utm_source=your-service&utm_medium=partner&utm_campaign=badge&utm_content=embed">\n  <img src="${BASE}/assets/partnership/badge-dark.svg" alt="${dict.partnershipBadgeAlt}" width="199" height="63">\n</a>`),
     JSON_LD: JSON.stringify({
       '@context': 'https://schema.org', '@type': 'WebPage',
       name: dict.partnershipTitle, description: dict.partnershipDescription,

@@ -10,6 +10,7 @@
 const fs   = require('fs');
 const path = require('path');
 
+const { coverLanguages, blogPostSlugs } = require('./lib/blog-cover');
 const ROOT         = path.resolve(__dirname, '..');
 const SRC_DIR       = path.join(ROOT, 'assets', 'og', 'blog', 'originals');
 const PNG_OUT_DIR   = path.join(ROOT, 'assets', 'og', 'blog', 'social');
@@ -17,21 +18,11 @@ const WEBP_OUT_DIR  = path.join(ROOT, 'assets', 'og', 'blog', 'webp');
 const DRY_RUN   = process.argv.includes('--dry-run');
 const MAX_WIDTH = 1280; // 16:9 → 1280×720, matches css/blog.css cover boxes
 
-async function main() {
-  if (!fs.existsSync(SRC_DIR)) {
-    console.log('  assets/og/blog/originals/ not found — nothing to do');
-    return;
-  }
+async function buildLanguage(lang, slugs) {
+  const source = path.join(SRC_DIR, lang);
+  if (!fs.existsSync(source)) return;
 
-  // Same slug resolution as cleanup-orphaned-pages.js.
-  const postsDir = path.join(ROOT, 'blog', 'posts');
-  const slugs = new Set();
-  for (const file of fs.readdirSync(postsDir)) {
-    if (!file.endsWith('.md')) continue;
-    const raw = fs.readFileSync(path.join(postsDir, file), 'utf8');
-    slugs.add(raw.match(/^slug:\s*(\S+)/m)?.[1] || path.basename(file, '.md'));
-  }
-  const files = fs.readdirSync(SRC_DIR).filter(f =>
+  const files = fs.readdirSync(source).filter(f =>
     /\.(png|jpe?g|webp)$/i.test(f) && slugs.has(path.parse(f).name)
   );
   if (new Set(files.map(f => path.parse(f).name)).size !== files.length) {
@@ -44,22 +35,22 @@ async function main() {
 
   if (DRY_RUN) {
     for (const f of files) {
-      const slug = path.parse(f).name;
-      console.log(`assets/og/blog/originals/${f}  →  assets/og/blog/social/${slug}.png + assets/og/blog/webp/${slug}.webp`);
+      const slug = path.join(lang, path.parse(f).name);
+      console.log(`assets/og/blog/originals/${path.join(lang, f)}  →  assets/og/blog/social/${slug}.png + assets/og/blog/webp/${slug}.webp`);
     }
     console.log(`\nTotal: ${files.length}`);
     return;
   }
 
   const sharp = require('sharp');
-  fs.mkdirSync(PNG_OUT_DIR, { recursive: true });
-  fs.mkdirSync(WEBP_OUT_DIR, { recursive: true });
+  fs.mkdirSync(path.join(PNG_OUT_DIR, lang), { recursive: true });
+  fs.mkdirSync(path.join(WEBP_OUT_DIR, lang), { recursive: true });
 
   let written = 0, skipped = 0;
 
   for (const f of files) {
-    const slug = path.parse(f).name;
-    const srcPath = path.join(SRC_DIR, f);
+    const slug = path.join(lang, path.parse(f).name);
+    const srcPath = path.join(source, f);
     const pngPath = path.join(PNG_OUT_DIR, `${slug}.png`);
     const webpPath = path.join(WEBP_OUT_DIR, `${slug}.webp`);
 
@@ -88,6 +79,11 @@ async function main() {
 
   console.log(`\n✓ Written:  ${written}`);
   console.log(`  Skipped:  ${skipped} (up to date)`);
+}
+
+async function main() {
+  const slugs = blogPostSlugs();
+  for (const lang of ['', ...coverLanguages]) await buildLanguage(lang, slugs);
 }
 
 main().catch(err => { console.error(err); process.exit(1); });

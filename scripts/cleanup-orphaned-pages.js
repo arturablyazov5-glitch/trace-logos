@@ -15,6 +15,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const DRY_RUN = process.argv.includes('--dry-run');
+const { coverLanguages, blogPostSlugs } = require('./lib/blog-cover');
 const { LANDINGS } = require('./lib/en-landings');
 
 // --- Helpers ---
@@ -115,28 +116,6 @@ function getExpectedOgSlugs(manifestPath) {
   return expected;
 }
 
-function getExpectedBlogSlugs() {
-  // Mirrors slug resolution in build-blog.js: frontmatter `slug:` if present, else the filename.
-  const postsDir = path.join(ROOT, 'blog', 'posts');
-  const expected = new Set();
-  if (!fs.existsSync(postsDir)) return expected;
-
-  for (const f of fs.readdirSync(postsDir)) {
-    if (!f.endsWith('.md')) continue;
-    const raw = fs.readFileSync(path.join(postsDir, f), 'utf8');
-    const m = raw.match(/^slug:\s*(\S+)/m);
-    const slug = m ? m[1] : path.basename(f, '.md');
-    expected.add(slug);
-  }
-  return expected;
-}
-
-function getExpectedBlogOgSlugs() {
-  // Mirrors build-blog-og-images.js / build-blog-covers.js:
-  // assets/og/blog/social/<slug>.png + assets/og/blog/webp/<slug>.webp
-  return getExpectedBlogSlugs();
-}
-
 function getExpectedCollectionOgSlugs() {
   // Mirrors build-collection-og-images.js: assets/og/collection-<slug>.png
   const file = path.join(ROOT, 'collections.json');
@@ -175,13 +154,11 @@ function cleanupOgImages(expectedSlugs) {
   console.log(`${DRY_RUN ? 'Found' : 'Deleted'} ${deletedCount} orphaned OG images.`);
 }
 
-function cleanupBlogOgImages() {
-  // Mirrors build-blog-og-images.js / build-blog-covers.js output layout.
-  const expected = getExpectedBlogOgSlugs();
-  const dirs = [
-    { dir: path.join(ROOT, 'assets', 'og', 'blog', 'social'), ext: '.png' },
-    { dir: path.join(ROOT, 'assets', 'og', 'blog', 'webp'),   ext: '.webp' },
-  ];
+function cleanupBlogOgImages(expected) {
+  const dirs = ['', ...coverLanguages].flatMap(lang => [
+    { dir: path.join(ROOT, 'assets', 'og', 'blog', 'social', lang), ext: '.png' },
+    { dir: path.join(ROOT, 'assets', 'og', 'blog', 'webp', lang), ext: '.webp' },
+  ]);
   let deletedCount = 0;
 
   for (const { dir, ext } of dirs) {
@@ -331,7 +308,8 @@ function main() {
     cleanupOgImages(expectedOg);
   }
 
-  cleanupBlogOgImages();
+  const expectedBlog = blogPostSlugs();
+  cleanupBlogOgImages(expectedBlog);
 
   // 2. Emoji
   const emojiManifest = path.join(ROOT, 'emoji', 'manifest.json');
@@ -358,7 +336,6 @@ function main() {
   // was removed or temporarily moved out (e.g. by the daily-blog-publish embargo
   // workflow). Without this, a stale page — and everything it links to/from —
   // stays live/deployable even after its source disappears.
-  const expectedBlog = getExpectedBlogSlugs();
   cleanupFlat(path.join(ROOT, 'blog'), expectedBlog, 'blog');
   cleanupFlat(path.join(ROOT, 'en', 'blog'), expectedBlog, 'EN blog');
 

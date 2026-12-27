@@ -3,7 +3,8 @@
    this file only styles the preview column + format-button grid, self-contained
    (no dependency on detail.css/seo-page.css so the modal renders the same on both). */
 
-.dl-modal--wide { max-width: 560px; }
+.icns-modal.dl-modal--wide { max-width: 560px; box-sizing: border-box; max-height: calc(100dvh - 32px); overflow-y: auto; }
+.dl-modal--wide > * { flex-shrink: 0; }
 
 .dl-modal-body {
   display: grid;
@@ -131,3 +132,7 @@
   width: 0;
   transition: width .15s linear;
 }
+
+.dl-favicon { display:block; text-align:center; font-size:14px; font-weight:600; color:#bdaaff; text-decoration:none; padding:10px 0; }
+.dl-favicon[hidden] { display:none }
+.dl-favicon:hover { text-decoration:underline; }

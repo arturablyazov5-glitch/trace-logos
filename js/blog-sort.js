@@ -7,17 +7,24 @@
   const list = document.getElementById('blog-list');
   if (!select || !list) return;
 
+  // Restore the server order (including the local editorial queue) and keep ad slots in place.
+  const initial = Array.from(list.children);
   function sortCards(mode) {
-    const cards = Array.from(list.querySelectorAll('.blog-card'));
+    if (mode === 'new') {
+      list.replaceChildren(...initial);
+      return;
+    }
+    const cards = initial.filter(el => el.classList.contains('blog-card'));
     cards.sort((a, b) => {
       if (mode === 'popular') {
         return (Number(b.dataset.views) || 0) - (Number(a.dataset.views) || 0);
       }
       const da = a.dataset.date || '';
       const db = b.dataset.date || '';
-      return mode === 'old' ? da.localeCompare(db) : db.localeCompare(da);
+      return da.localeCompare(db);
     });
-    cards.forEach(c => list.appendChild(c));
+    let i = 0;
+    list.replaceChildren(...initial.map(el => el.classList.contains('blog-card') ? cards[i++] : el));
   }
 
   select.addEventListener('change', () => sortCards(select.value));

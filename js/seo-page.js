@@ -656,7 +656,7 @@ function currentFile() {
 // fresh on every open, rather than caching it.
 async function openDownloadModalForCurrent() {
   const { openDownloadModal } = await import('./download-modal.js');
-  openDownloadModal(ITEM, currentFile(), !currentWide, currentDarkBg);
+  openDownloadModal({ ...ITEM, name: PAGE.name }, currentFile(), !currentWide, currentDarkBg);
 }
 
 if (dlGroup && ITEM) {

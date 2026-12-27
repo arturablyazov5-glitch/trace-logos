@@ -105,15 +105,7 @@ export function highlight(text, words) {
   return result;
 }
 
-const RU_TO_EN = 'йцукенгшщзхъфывапролджэячсмитьбю'.split('').reduce((m, c, i) => {
-  m[c] = 'qwertyuiop[]asdfghjkl;\'zxcvbnm,.'.split('')[i]; return m; }, {});
-const EN_TO_RU = Object.fromEntries(Object.entries(RU_TO_EN).map(([r, e]) => [e, r]));
-
-export function switchLayout(str) {
-  const hasRu = /[а-яё]/i.test(str);
-  const map = hasRu ? RU_TO_EN : EN_TO_RU;
-  return str.split('').map(c => map[c.toLowerCase()] ?? c).join('');
-}
+export { switchLayout } from './search-terms.js';
 
 export const SVG_URL_V = ASSET_VERSION;
 

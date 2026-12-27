@@ -54,30 +54,11 @@ export function openSearchSelection() {
   return true;
 }
 
-// Единый источник правды для разбора запроса и подсчёта релевантности — им
-// пользуется не только этот модуль (сетка каталога), но и home-search.js
-// (живой поиск на главной) и header-search.js (живой поиск в шапке SEO-страниц),
-// чтобы стоп-слова и правила совпадения не расходились по трём копиям.
-export const STOP_WORDS = new Set(['логотип', 'лого', 'logo', 'logotype', 'логотипы', 'logotipo', 'logotipos']);
+import { tokenizeQuery, stripSearchPunctuation } from './search-terms.js';
+import { logoQuery, logoScore } from './logo-search.js';
+export { STOP_WORDS, tokenizeQuery, stripSearchPunctuation } from './search-terms.js';
 
-// Единая точка правки для символов-разделителей, которые не должны мешать
-// совпадению («т-банк»/«тбанк», «1c/»/«1c»). Один источник — используется и
-// для запроса (tokenizeQuery), и для строящихся haystack/nameLow в этом
-// модуле, home-search.js, header-search.js и main.js — не дублировать regex.
-export function stripSearchPunctuation(s) {
-  return s.replace(/[-/]/g, '');
-}
-
-// q → { words, rawWords }. words — для подсчёта релевантности (без дефисов
-// и слэшей, без стоп-слов); rawWords — для highlight() на исходном написании запроса.
-export function tokenizeQuery(q) {
-  const trimmed = q.trim();
-  const searchable = trimmed.replace(/^(?:(?:descargar|descarga)\s+)?(?:(?:el|los)\s+)?(?:logos?|logotipos?|iconos?)\s+de\s+/i, '');
-  const words = stripSearchPunctuation(searchable.toLowerCase()).split(/\s+/).filter(w => w && !STOP_WORDS.has(w));
-  const rawWords = trimmed.split(/\s+/).filter(Boolean);
-  return { words, rawWords };
-}
-
+// Emoji and icon searches retain symbol matching and fuzzy tags.
 // Схлопывает подряд идущие одинаковые буквы («оззо» → «озо») — типичный
 // эффект залипания/двойного клика клавиши при быстром наборе.
 function dedupeChars(s) {
@@ -172,6 +153,7 @@ function updateSearchCount(visible, hasQuery) {
 export function filterCards(q, { animate = false } = {}) {
   const { words, rawWords } = tokenizeQuery(q);
   const hasQuery = words.length > 0;
+  const query = logoQuery(q);
   let visibleCardCount = 0;
   const hitSections = [];
 
@@ -185,7 +167,7 @@ export function filterCards(q, { animate = false } = {}) {
         const score = !_matchesFormat(card._item) ? 0
           : !hasQuery ? 1
           : card._item.comingSoon ? 0 // excluded from search matching — not part of the ready-catalog denominator
-          : scoreCard(words, card);
+          : card._logoKey ? logoScore(card._logoKey, query) : scoreCard(words, card);
         const match = score > 0;
         card.classList.toggle('hidden', !match);
         if (!match) return;

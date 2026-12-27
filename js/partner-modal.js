@@ -4,7 +4,7 @@ import { ensureStyles } from './donate.js';
 import { VISUAL_PARTNER } from './partner-visual.js';
 
 const BADGE_URL = 'https://trace-logos.ru/assets/partnership/badge-dark.svg';
-const PARTNER_URL = 'https://trace-logos.ru/?utm_source=your-service';
+const PARTNER_URL = 'https://trace-logos.ru/?utm_source=your-service&utm_medium=partner&utm_campaign=badge&utm_content=embed';
 let overlay = null;
 let lastFocused = null;
 let copyTimer = null;

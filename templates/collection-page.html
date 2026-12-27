@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-{{> metrika}}
   <meta charset="UTF-8">
+{{> metrika}}
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{TITLE}}</title>
   <meta name="description" content="{{META_DESC}}">
@@ -55,12 +55,16 @@
   <div class="category-hero">
     <h1>{{H1}}</h1>
     <p class="category-desc">{{LEAD}}</p>
+    <button class="collection-download" type="button" data-zip="{{SLUG}}">{{ZIP_LABEL}}</button>
+    <span class="collection-status" role="status"></span>
   </div>
 
   <div class="collection-grid">
     {{CARDS}}
   </div>
 {{INTRO_SECTION}}
+  <nav class="collection-links">{{RELATED}}</nav>
+  <script type="module" src="/js/collection-download.min.js"></script>
 
 {{FAQ_SECTION}}
   <div class="catalog-cta">

@@ -1,3 +1,4 @@
+import { ICO_SIZES, packIco } from './ico.js';
 import { svgRawCache, colorState, applyColorMap, loadRawSvg } from './color.js';
 import { showToast, svgUrl, trackExport } from './utils.js';
 import { TOASTS } from './labels.js';
@@ -7,7 +8,6 @@ import { FORMAT_BUILDERS } from './format-export.js';
 
 const ZIP_EXTRA_FORMATS = ['webp', 'pdf', 'ai', 'eps'];
 
-const ICO_SIZES = [256, 48, 32, 16];
 const ICO_RADIUS_RATIO = 0.20;
 
 // Renders a square PNG blob for one ICO frame. Source is either SVG text or an image URL.
@@ -96,40 +96,7 @@ async function buildIcoBlobForFile(file) {
   const pngBlobs = await Promise.all(
     ICO_SIZES.map(size => icoFrameBlob(spec.source, size, spec.rounded))
   );
-  const pngBuffers = await Promise.all(pngBlobs.map(b => b.arrayBuffer()));
-
-  const headerSize = 6;
-  const dirEntrySize = 16;
-  const dataStart = headerSize + dirEntrySize * ICO_SIZES.length;
-
-  const offsets = [];
-  let pos = dataStart;
-  for (const buf of pngBuffers) { offsets.push(pos); pos += buf.byteLength; }
-
-  const icoBuffer = new ArrayBuffer(pos);
-  const dv = new DataView(icoBuffer);
-  dv.setUint16(0, 0, true);
-  dv.setUint16(2, 1, true);
-  dv.setUint16(4, ICO_SIZES.length, true);
-
-  for (let i = 0; i < ICO_SIZES.length; i++) {
-    const base = headerSize + i * dirEntrySize;
-    const sz = ICO_SIZES[i];
-    dv.setUint8(base + 0, sz === 256 ? 0 : sz);
-    dv.setUint8(base + 1, sz === 256 ? 0 : sz);
-    dv.setUint8(base + 2, 0);
-    dv.setUint8(base + 3, 0);
-    dv.setUint16(base + 4, 1, true);
-    dv.setUint16(base + 6, 32, true);
-    dv.setUint32(base + 8, pngBuffers[i].byteLength, true);
-    dv.setUint32(base + 12, offsets[i], true);
-  }
-
-  let dataPos = dataStart;
-  const u8 = new Uint8Array(icoBuffer);
-  for (const buf of pngBuffers) { u8.set(new Uint8Array(buf), dataPos); dataPos += buf.byteLength; }
-
-  return new Blob([icoBuffer], { type: 'image/x-icon' });
+  return packIco(pngBlobs);
 }
 
 export async function estimateIcoSize(file) {

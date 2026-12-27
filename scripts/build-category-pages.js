@@ -138,7 +138,7 @@ function applyEnChrome(html, slug) {
 
 // «Вектор» в title/description категории — только если в ней есть хоть один SVG.
 function categoryHasVector(items) {
-  return items.some(i => !i.comingSoon && /\.svg$/i.test(i.file || ''));
+  return items.some(i => !i.comingSoon && (/\.svg$/i.test(i.file) || i.variants?.some(v => /\.svg$/i.test(v.file))));
 }
 
 function buildPage({ section, sectionEn, slug, count, items }) {

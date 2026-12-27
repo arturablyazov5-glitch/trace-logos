@@ -29,7 +29,7 @@
 // Префикс id/классов — "ttyp-", отдельный от "tth-" у taptop-helper:
 // оба расширения могут быть одновременно активны на одной странице
 // Taptop, общие id/классы столкнулись бы.
-const TTYP_TRACE_LOGOS_URL = 'https://trace-logos.ru/?utm_source=trace-typograf-extension&utm_medium=extension';
+const TTYP_TRACE_LOGOS_URL = 'https://trace-logos.ru/?utm_source=trace-typograf-extension&utm_medium=extension&utm_campaign=promotion&utm_content=overlay';
 const TTYP_DONATE_URL = 'https://app.lava.top/products/6f3c8efd-27c3-41a8-acb1-559b83ea3b46/d9261f0e-d716-418c-b91d-764e83f1c01c?currency=RUB';
 
 function ttypAsset(name) {

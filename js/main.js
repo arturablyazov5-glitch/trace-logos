@@ -1,3 +1,4 @@
+import { logoKey } from './logo-search.js';
 import { showToast, highlight, svgUrl, previewUrl, setAssetBase, setPreviewBase, animateContainerHeight, formatFileSize, trackLogoView, trackExport, trackSearchQuery, flushSearchQuery } from './utils.js';
 import './search-shortcut.js';
 import './donate.js';   // hosting fundraiser modal — self-wires to the `tl:export` event
@@ -17,7 +18,7 @@ import {
   resetContentScroll,
 } from './virtual.js';
 import { initSearch, filterCards, moveSearchSelection, openSearchSelection, stripSearchPunctuation } from './search.js';
-import { initFilters, matchesFormat, formatState, setFormat } from './filters.js';
+import { initFilters, matchesFormat, formatState, setFormat, initialVariantIndex } from './filters.js';
 import { animateSectionReflow } from './reflow.js';
 import { openReportModal } from './suggest.js';
 import { openHelpModal } from './help.js';
@@ -213,10 +214,14 @@ function buildCard(item, sectionState) {
   card._item = item;
   card._sectionState = sectionState;
 
-  const figmaLow = item.figma.toLowerCase();
-  const raw = (item.name + ' ' + (item.name_en || '') + ' ' + (item.localizedName || '') + ' ' + (item.tags || '') + ' ' + figmaLow).toLowerCase();
-  const extra = raw.split(/\s+/).map(w => stripSearchPunctuation(w)).join(' ');
-  card.dataset.search = raw + ' ' + extra;
+  if (_pathSection === 'logos') {
+    card._logoKey = logoKey(item);
+  } else {
+    const figmaLow = item.figma.toLowerCase();
+    const raw = (item.name + ' ' + (item.name_en || '') + ' ' + (item.localizedName || '') + ' ' + (item.tags || '') + ' ' + figmaLow).toLowerCase();
+    const extra = raw.split(/\s+/).map(w => stripSearchPunctuation(w)).join(' ');
+    card.dataset.search = raw + ' ' + extra;
+  }
 
   const wrap = existing?.querySelector('.icon-wrap') || document.createElement('div');
   wrap.className = 'icon-wrap';
@@ -788,6 +793,7 @@ if (emptyFinder) {
       website.reportValidity();
       return;
     }
+    document.dispatchEvent(new CustomEvent('tl:catalog-finder'));
     openLogoFinder(url);
   });
 }
@@ -1005,7 +1011,7 @@ openDetailFn = async function (item, card) {
   });
 
   if (variantCards.length > 0) {
-    const { vDef, vc } = variantCards[0];
+    const { vDef, vc } = variantCards[initialVariantIndex(allVariants)];
     selectVariant(vDef, vc, item, allVariants, colorEditingDisabled);
   } else {
     selectVariant({ type: '_original', file: item.file }, null, item, allVariants, colorEditingDisabled);

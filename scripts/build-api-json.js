@@ -67,6 +67,10 @@ function stripHtml(str) {
     .trim();
 }
 
+// A bounded tie-breaker, computed once for the site, plugin and MCP feeds.
+const { downloads } = require('../logos/download-stats.json');
+const popularity = item => Math.min(99, Math.round(6 * Math.log2(1 + (downloads[item.figma] || 0)))) || undefined;
+
 function buildEntry(item, catSlug, catName, includeCategorySlug, includeAbout) {
   const url = itemUrl(item);
   if (!url) return null;
@@ -119,6 +123,7 @@ function buildEntry(item, catSlug, catName, includeCategorySlug, includeAbout) {
     ...(item.name_en ? { name_en: item.name_en } : {}),
     ...(item.alt_name ? { alt_name: item.alt_name } : {}),
     ...(item.alt_name_en ? { alt_name_en: item.alt_name_en } : {}),
+    popularity: popularity(item),
     tags:      item.tags || '',
     url:       `${BASE_URL}${url}`,
     dateAdded: item.dateAdded,
@@ -179,8 +184,12 @@ function main() {
 
     grid.push({
       ...cat,
-      items: items.map(({ name, name_en, tags, figma, file, thumb, ecosystem, comingSoon, prerendered }) =>
-        ({ name, name_en, tags, figma, file, thumb, ecosystem, comingSoon, prerendered })),
+      items: items.map(item => {
+        const { name, name_en, alt_name, alt_name_en, tags, figma, file, thumb, ecosystem, comingSoon, prerendered } = item;
+        return { name, name_en, alt_name, alt_name_en, tags, figma, file, thumb, ecosystem, comingSoon, prerendered,
+          svgVariant: /\.png$/i.test(file) && item.variants?.some(v => /\.svg$/i.test(v.file)) ? true : undefined,
+          popularity: popularity(item) };
+      }),
     });
     const catEntries = [];
     let catReady = 0;

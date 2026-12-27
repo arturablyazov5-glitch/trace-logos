@@ -1,3 +1,4 @@
+import { logoKey, rankLogos } from './logo-search.js';
 import { renderEmptySearch } from './search-empty.js';
 import { loadSearchFeed } from './search-feeds.js';
 // ─────────────────────────────────────────────────────────────────────────────
@@ -55,7 +56,7 @@ if (form && input && dropdown) {
         name: useLatinName ? (l.name_en || l.name) : l.name,
         url: localizeLogoSearchPath(l.url.replace(/^https:\/\/trace-logos\.ru(?=\/)/, '')),
         img: l.svgUrl || l.pngUrl || '',
-        search: (l.name + ' ' + (l.name_en || '') + ' ' + (l.tags || '')).toLowerCase(),
+        key: logoKey(l),
       }));
       const emoji = (er.emoji || []).map(e => {
         const ch = (e.tags || '').trim().split(/\s+/)[0] || '';
@@ -74,7 +75,7 @@ if (form && input && dropdown) {
     return loadPromise;
   }
 
-  function rank(items, words) {
+  function rankEmoji(items, words) {
     const out = [];
     for (const it of items) {
       const nameLow = stripSearchPunctuation(it.name.toLowerCase());
@@ -130,8 +131,8 @@ if (form && input && dropdown) {
     if (!words.length) { trackSearchQuery('', 0); close(); return; }
     const d = await loadData();
     if (input.value.trim() !== raw) return;
-    const logosAll = rank(d.logos, words);
-    const emojiAll = WITH_EMOJI ? rank(d.emoji, words) : [];
+    const logosAll = rankLogos(d.logos, raw);
+    const emojiAll = WITH_EMOJI ? rankEmoji(d.emoji, words) : [];
     // Считаем до среза MAX: в статистику должно уходить реальное число
     // совпадений, а не размер выпадашки.
     trackSearchQuery(raw, logosAll.length + emojiAll.length);

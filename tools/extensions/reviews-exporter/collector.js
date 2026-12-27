@@ -10,10 +10,11 @@
 // Подключается как обычный content script (manifest.json → content_scripts),
 // поэтому объявление идемпотентно: повторная инъекция просто
 // переопределит функцию тем же кодом, побочных эффектов нет.
-const RVW_TRACE_LOGOS_URL = 'https://trace-logos.ru/?utm_source=reviews-exporter&utm_medium=extension';
+const RVW_PROMO_URL = 'https://trace-logos.ru/?utm_source=reviews-exporter&utm_medium=extension&utm_campaign=promotion';
+const RVW_TRACE_LOGOS_URL = RVW_PROMO_URL + '&utm_content=export';
 const RVW_DONATE_URL = 'https://app.lava.top/products/6f3c8efd-27c3-41a8-acb1-559b83ea3b46/d9261f0e-d716-418c-b91d-764e83f1c01c?currency=RUB';
 const RVW_VERSION_URL = 'https://trace-logos.ru/tools/extensions/reviews-exporter/version.json';
-const RVW_DOWNLOAD_PAGE_URL = 'https://trace-logos.ru/tools/extensions/reviews-exporter/';
+const RVW_DOWNLOAD_PAGE_URL = 'https://trace-logos.ru/tools/extensions/reviews-exporter/?utm_source=reviews-exporter&utm_medium=extension&utm_campaign=update&utm_content=banner';
 
 function rvwIsNewerVersion(remote, current) {
   const r = String(remote).split('.').map(Number);
@@ -82,7 +83,7 @@ function rvwPromoInnerHtml() {
     <div style="font-size:15px; font-weight:600; margin-bottom:6px;">Trace Logos</div>
     <div style="font-size:12px; opacity:.65; line-height:1.45; margin-bottom:16px;">3000+ SVG/PNG-логотипов брендов — бесплатно, без регистрации</div>
     <div class="rvw-logo-grid">${logosGridHtml}</div>
-    <a class="rvw-btn rvw-btn-primary" href="${RVW_TRACE_LOGOS_URL}" target="_blank" rel="noopener noreferrer">
+    <a class="rvw-btn rvw-btn-primary" href="${RVW_PROMO_URL}&amp;utm_content=button" target="_blank" rel="noopener noreferrer">
       Перейти на сайт
     </a>
     <a class="rvw-btn rvw-btn-secondary" href="${RVW_DONATE_URL}" target="_blank" rel="noopener noreferrer">

@@ -38,6 +38,7 @@ const PAGES = [
   { relPath: 'tools/compress-webp/index.html',     rel: '../../' },
   { relPath: 'tools/typograph/index.html', rel: '../../' },
   { relPath: 'tools/optimize-svg/index.html', rel: '../../' },
+  { relPath: 'tools/favicon-generator/index.html', rel: '../../' },
   { relPath: 'tools/logo-finder/index.html', rel: '../../' },
   { relPath: 'tools/edit-image/index.html',        rel: '../../' },
   { relPath: 'tools/ios-call-screen/index.html',   rel: '../../' },

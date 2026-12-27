@@ -12,8 +12,8 @@ function write(file, content) {
 const pool = {};
 for (const kind of ['logos', 'emoji']) {
   const feed = read(kind + '.json')[kind].filter(item => !item.comingSoon);
-  const items = feed.map(({name, name_en, tags, url, svgUrl, pngUrl}) => ({
-    name, name_en, tags, url: url && new URL(url).pathname,
+  const items = feed.map(({name, name_en, alt_name, alt_name_en, popularity, tags, url, svgUrl, pngUrl}) => ({
+    name, name_en, alt_name, alt_name_en, popularity, tags, url: url && new URL(url).pathname,
     svgUrl: svgUrl && new URL(svgUrl).pathname, pngUrl: pngUrl && new URL(pngUrl).pathname,
   }));
   write(kind + '/search-index.json', JSON.stringify({[kind]: items}));

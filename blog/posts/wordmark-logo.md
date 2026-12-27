@@ -13,8 +13,8 @@ tags: Шрифты, Логотипы, Дизайн
 tags_en: Fonts, Logos, Design
 og_custom: true
 cover: /assets/og/blog/webp/wordmark-logo.webp
-cover_alt: Белая надпись Forma на тёмной типографской сетке с фиолетовыми направляющими.
-cover_alt_en: White Forma wordmark on a dark typographic grid with purple guides.
+cover_alt: Золотая надпись Velvet на бордовой крышке коробки шоколада.
+cover_alt_en: Gold Velvet lettering on a burgundy chocolate box.
 ---
 
 Некоторые из самых узнаваемых логотипов в мире состоят из одного названия. Ни символа, ни маскота, ни хитроумной картинки. Вся работа ложится на тщательно подобранные буквы.

@@ -104,8 +104,7 @@
 }
 .directory-hero h1 { font-size:clamp(34px,5.25vw,62px); margin:auto; max-width:82%; }
 .directory-hero .accent {
-  display:block; background:linear-gradient(112deg,#cebfff 8%,#9878ff 48%,#84bdff 86%);
-  color:#b597ff; background-clip:text; -webkit-text-fill-color:transparent;
+  display:block; color:var(--accent);
 }
 .directory-hero>p {font-size:17px;line-height:1.5;letter-spacing:-.015em;max-width:510px;margin:20px auto 28px;color:#c6c3d3;text-wrap:balance}
 .directory-marks {position:absolute;inset:0;z-index:-1;pointer-events:none}
@@ -310,3 +309,21 @@
 .plugin-page .steps h3 {margin:24px 0 12px;font-size:21px;letter-spacing:-.03em}
 .plugin-page .steps p {font-size:15px;line-height:1.55;color:#c4c2cf}
 .tool-directory :is(a,summary):focus-visible {outline:3px solid #a088ff;outline-offset:3px}
+
+/* Favicon studio — preview the same mark at tab and app sizes. */
+.directory-tools #favicon-generator {
+  grid-column:1/-1; justify-content:center; min-height:156px; padding-right:42%;
+  background:radial-gradient(ellipse 42% 185% at 79% 100%,#523687,transparent),#1d192b;
+}
+#favicon-generator .directory-go { position:static; color:#c7b5ff; display:flex; gap:5px; margin-top:14px; align-items:center; font-size:14px }
+.favicon-specimen { position:absolute; width:290px; top:50%; right:7%; transform:translateY(-50%); height:90px }
+.favicon-specimen span { position:absolute; left:0; top:19px; display:flex; gap:10px; align-items:center; width:178px; padding:13px 15px; color:#241f37; font-weight:600; background:white; border-radius:14px; box-shadow:0 12px 30px #15064450; transform:rotate(-7deg) }
+.favicon-specimen span:after { content:'×'; margin-left:auto; color:#7e7590 }
+.favicon-specimen>img { position:absolute; right:22px; top:8px; border-radius:22px; transform:rotate(12deg); box-shadow:0 15px 32px #170e5566 }
+@media(max-width:930px) { .favicon-specimen { transform:translateY(-50%) scale(.8); transform-origin:right; right:4% } }
+@media(max-width:640px) {
+  .directory-tools #favicon-generator { padding:18px 104px 18px 18px }
+  .favicon-specimen { width:92px }
+  .favicon-specimen span { display:none }
+  .favicon-specimen>img { right:3px }
+}

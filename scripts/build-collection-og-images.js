@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Generates per-collection OG preview images: assets/og/collection-<slug>.png (1200×630).
- * Isolated from build-og-images.js (per-logo) / build-blog-og-images.js (per-post) /
+ * Isolated from build-og-images.js (per-logo) / build-blog-covers.js (per-post) /
  * build-og-home.js (homepage) — one concern per file.
  *
  * Without this, build-collections.js still emits a collection-<slug>.png OG URL
@@ -25,7 +25,7 @@ const DRY_RUN  = process.argv.includes('--dry-run');
 const CHROME   = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const LOGO_B64 = fs.readFileSync(path.join(ROOT, 'assets', 'brand', 'logo.png')).toString('base64');
 
-// Cycled by collection index — same accent-on-dark idea as build-blog-og-images.js.
+// Cycle the accent colour by collection index.
 const ACCENTS = ['#8a6bff', '#34d399', '#fbbf24', '#f87171', '#60a5fa'];
 
 function esc(str) {

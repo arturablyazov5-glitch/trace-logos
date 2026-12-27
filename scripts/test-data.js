@@ -281,26 +281,8 @@ function runPost() {
       }
     }
   }
-  // Blog OG images: every post should have assets/og/blog/social/<slug>.png.
-  // Warning, not error: this check runs (test-data --post) BEFORE
-  // build-blog-og-images.js in build-all.js's fast tier, so a brand-new
-  // post always warns here and then gets its image a few steps later in
-  // the same run — that's expected, not a real gap. build-blog-og-images.js
-  // is mandatory in the fast tier (not opt-in) since 2026-07; a warning that
-  // survives a full `npm run build` means that step actually failed.
-  let blogOgChecked = 0;
-  const postsDir = path.join(ROOT, 'blog', 'posts');
-  for (const f of fs.readdirSync(postsDir).filter(f => f.endsWith('.md'))) {
-    const raw = fs.readFileSync(path.join(postsDir, f), 'utf8');
-    const m = raw.match(/^slug:\s*(\S+)/m);
-    const slug = m ? m[1] : path.basename(f, '.md');
-    blogOgChecked++;
-    if (!fs.existsSync(path.join(ROOT, 'assets', 'og', 'blog', 'social', `${slug}.png`))) {
-      warn(`нет OG-картинки: assets/og/blog/social/${slug}.png — запустить build-blog-og-images.js (входит в fast tier, должен был отработать позже в этом же билде)`);
-    }
-  }
-
-  console.log(`[post] проверено WebP: ${checked}, OG логотипов: ${ogChecked}, OG постов блога: ${blogOgChecked}`);
+  // test-blog-covers.js checks article artwork after build-blog-covers.js.
+  console.log(`[post] проверено WebP: ${checked}, OG логотипов: ${ogChecked}`);
 }
 
 if (RUN_PRE) runPre();

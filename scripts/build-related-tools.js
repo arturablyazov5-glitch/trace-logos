@@ -11,7 +11,8 @@ const links = {
   'plates-to-component': ['clean-layers', 'style-scanner'],
   'compress-webp': ['optimize-svg', 'edit-image'],
   'optimize-svg': ['logo-finder', 'compress-webp', 'pdf-to-svg'],
-  'logo-finder': ['optimize-svg', 'compress-webp'],
+  'logo-finder': ['favicon-generator', 'optimize-svg', 'compress-webp'],
+  'favicon-generator': ['logo-finder', 'optimize-svg', 'compress-webp'],
   typograph: ['typograf', 'trace-typograf'],
   'edit-image': ['compress-webp', 'watermark'],
   watermark: ['edit-image', 'compress-webp'],
@@ -27,6 +28,7 @@ const links = {
   'reviews-exporter': ['trace-typograf', 'typograf'],
 };
 const labels = {
+  'favicon-generator': ['Генератор фавиконок', 'Favicon generator', 'Generador de favicons', 'Gerador de favicons'],
   'logo-finder': ['label', 'label_en', 'label_es', 'label_pt_br'].map(field => tools.find(tool => tool.slug === 'logo-finder')[field]),
   'optimize-svg': ['Оптимизировать SVG', 'Optimize SVG', 'Optimizar SVG', 'Otimizar SVG'],
   typograph: ['Типограф онлайн', 'Online typographer', 'Tipógrafo en línea', 'Tipógrafo online'],
@@ -134,6 +136,7 @@ function withRelatedTools(original, slug, lang) {
     const kind = routes.get(id).startsWith('figma-plugins/') ? 'Figma' :
       routes.get(id).startsWith('extensions/') ? 'Chrome' : 'Web';
     const marks = {
+      'favicon-generator': ['✦', 'ICO'],
       'logo-finder': ['URL', 'SVG'], 'compress-webp': ['JPG', 'WebP'], 'optimize-svg': ['&lt;/&gt;', 'SVG'],
       'edit-image': ['⌗', '9:16'], watermark: ['✦', '↺'], 'merge-pdf': ['+', 'PDF'],
       'pdf-to-svg': ['PDF', '✳'], 'clean-layers': ['◇', '✦'], 'style-scanner': ['◉', 'Aa'],

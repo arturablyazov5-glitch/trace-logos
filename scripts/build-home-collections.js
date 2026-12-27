@@ -4,8 +4,8 @@
  * collections.json.
  *
  * collections.json — источник истины. Каждая запись обязана нести:
- *   - `match`          — строки для выбора логотипов в той же очередности,
- *                        что и на странице подборки
+ *   - `logos` или `match` — точные адреса или строки для выбора логотипов
+ *                         в той же очередности, что и на странице подборки
  *   - `home_label` / `home_label_en` — короткая RU/EN подпись для футера
  *     (в отличие от h1/h1_en, которые длиннее и предназначены для <title>/<h1>
  *     страницы подборки)
@@ -33,6 +33,7 @@
 
 const fs   = require('fs');
 const path = require('path');
+const { selectCollectionLogos } = require('./lib/collection-items');
 
 const ROOT             = path.resolve(__dirname, '..');
 const COLLECTIONS_JSON = path.join(ROOT, 'collections.json');
@@ -71,38 +72,6 @@ function jsStr(s) {
 }
 
 const BASE_URL = 'https://trace-logos.ru/';
-const norm = s => String(s || '').toLowerCase().replace(/ё/g, 'е');
-
-function pickLogos(logos, matches, excludedSlugs = []) {
-  const excluded = new Set(excludedSlugs);
-  const seen = new Set();
-  const picked = [];
-  for (const match of matches.map(norm)) {
-    for (const logo of logos) {
-      if (!norm(logo.name).includes(match)) continue;
-      const slug = String(logo.url || '').replace(/^.*\/logos\//, '').replace(/\/+$/, '');
-      if (excluded.has(slug)) continue;
-      if (seen.has(logo.url)) continue;
-      const asset = logo.svgUrl || logo.pngUrl || '';
-      if (!asset || asset.includes('placeholder')) continue;
-      seen.add(logo.url);
-      picked.push(logo);
-    }
-  }
-  return picked;
-}
-
-function pickListedLogos(logos, slugs, excludedSlugs = []) {
-  const bySlug = new Map(logos.map(logo => [
-    decodeURIComponent(String(logo.url || '')).replace(/^.*\/logos\//, '').replace(/\/+$/, ''),
-    logo,
-  ]));
-  const excluded = new Set(excludedSlugs);
-  return [...new Set(slugs)].filter(slug => !excluded.has(slug))
-    .map(slug => bySlug.get(slug))
-    .filter(logo => logo && (logo.svgUrl || logo.pngUrl) &&
-      !(logo.svgUrl || logo.pngUrl).includes('placeholder'));
-}
 
 function readThumbnails() {
   const { categories } = JSON.parse(fs.readFileSync(path.join(ROOT, 'logos/manifest.json'), 'utf8'));
@@ -136,11 +105,18 @@ function main() {
     );
   }
 
+  const selections = collections.map(collection => selectCollectionLogos(logos, collection));
+  if (DRY_RUN) {
+    console.log(`collections: ${collections.length}`);
+    console.log(collections.map((c, i) =>
+      `  ${c.slug} → ${selections[i].length} / "${c.home_label}" / "${c.home_label_en}"`
+    ).join('\n'));
+    return;
+  }
+
   const thumbnails = readThumbnails();
-  const tiles = collections.map(c => {
-    const picked = Array.isArray(c.logos)
-      ? pickListedLogos(logos, c.logos, c.exclude)
-      : pickLogos(logos, c.match, c.exclude);
+  const tiles = collections.map((c, i) => {
+    const picked = selections[i];
     const preview = picked.slice(0, 4).map(logo =>
       `<img src="${thumbnailPath(logo, thumbnails)}" alt="" width="20" height="20" loading="lazy">`
     ).join('');
@@ -154,32 +130,31 @@ function main() {
             <span class="catalog-cat-count">${picked.length}</span>
           </span>
         </a>`;
-  }).join('\n');
+  });
 
-  const items = collections.map(c =>
+  // Keep the footer compact on every page. All collections stay crawlable
+  // on the homepage, in the HTML sitemap and in the XML sitemap.
+  const featured = collections.slice(0, 15);
+  const extra = tiles.slice(featured.length);
+  const grid = tiles.slice(0, featured.length).join('\n') + (extra.length ? `
+        <details class="collection-more">
+          <summary><span data-i18n="collectionsMore">Ещё подборки</span> · ${extra.length}</summary>
+          <div class="catalog-cats">${extra.join('\n')}</div>
+        </details>` : '');
+
+  const items = featured.map(c =>
     `          <li><a href="{{REL}}collections/${c.slug}/"><span data-i18n="footerColl_${c.slug}">${c.home_label}</span></a></li>`
-  ).join('\n');
+  ).join('\n') + (extra.length ? '\n          <li><a href="{{REL}}#h-collections"><span data-i18n="collectionsAll">Все подборки</span> ↗</a></li>' : '');
 
-  const dictKeyWidth = Math.max(...collections.map(c => `'footerColl_${c.slug}':`.length));
-  const dictRu = collections.map(c =>
+  const dictKeyWidth = Math.max(...featured.map(c => `'footerColl_${c.slug}':`.length));
+  const dictRu = featured.map(c =>
     `  ${(`'footerColl_${c.slug}':`).padEnd(dictKeyWidth)} ${jsStr(c.home_label)},`
   ).join('\n');
-  const dictEn = collections.map(c =>
+  const dictEn = featured.map(c =>
     `  ${(`'footerColl_${c.slug}':`).padEnd(dictKeyWidth)} ${jsStr(c.home_label_en)},`
   ).join('\n');
 
-  if (DRY_RUN) {
-    console.log(`collections: ${collections.length}`);
-    console.log(collections.map(c => {
-      const picked = Array.isArray(c.logos)
-        ? pickListedLogos(logos, c.logos, c.exclude)
-        : pickLogos(logos, c.match, c.exclude);
-      return `  ${c.slug} → ${picked.length} / "${c.home_label}" / "${c.home_label_en}"`;
-    }).join('\n'));
-    return;
-  }
-
-  const changedIndex  = patchBetweenMarkers(INDEX_HTML, HTML_MARKER_RE, tiles);
+  const changedIndex  = patchBetweenMarkers(INDEX_HTML, HTML_MARKER_RE, grid);
   const changedFooter = patchBetweenMarkers(FOOTER_PARTIAL, HTML_MARKER_RE, items);
   const changedRu     = patchBetweenMarkers(I18N_DICT_RU, JS_MARKER_RE, dictRu);
   const changedEn     = patchBetweenMarkers(I18N_DICT_EN, JS_MARKER_RE, dictEn);

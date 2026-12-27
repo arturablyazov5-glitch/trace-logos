@@ -11,13 +11,13 @@
  *
  * Usage:
  *   node scripts/build-all.js            # весь пайплайн
- *   node scripts/build-all.js --dry-run  # preview every step, write nothing
+ *   node scripts/build-all.js --dry-run  # print the plan only; launch no subprocesses
  *
  * НЕТ опциональных шагов и нет флагов «а ещё запусти вот это». Раньше был
  * «slow tier» из четырёх Puppeteer-скриптов, включаемых флагами — и каждый раз
  * это кончалось одинаково: шаг забывали, артефакт уезжал в прод битым или
  * протухшим. Хронология: 125/176 постов блога уехали без OG-картинки
- * (build-blog-og-images.js был за флагом --og-blog); логотип Ozon Profit — без
+ * (генерация превью была за флагом --og-blog); логотип Ozon Profit — без
  * OG (build-og-images.js был за --with-og); assets/og/home.png и
  * figma-plugin/assets/thumbnail.png провисели с июня с устаревшими счётчиками
  * логотипов, потому что их пересборка была за --og-home / --plugin-assets.
@@ -47,6 +47,7 @@ const DRY_RUN   = argv.includes('--dry-run');
 //   everything → sitemap.js (sole owner of sitemap.xml, must run last)
 const STEPS = [
   { file: 'build-plates-to-component.js',   label: 'Figma-плагин «Плашки в компонент»: модульный vanilla JS → code.js' },
+  { file: 'build-figma-search.js',         label: 'Общий поиск логотипов в плагине Figma' },
   { file: 'build-figma-typograf.js',       label: 'Запекание правил типографики из _shared/typograf-rules.js в code.js Figma-плагина — до apply-typography.js, который читает тот же источник' },
   { file: 'test-typograf-sync.js',         label: 'Тест: правила типографики в плагине и на сайте — из одного источника' },
   { file: 'build-figma-yo.js',             label: 'Запекание словаря ёфикатора из resources/yo.js в code.js плагина Typograf (только плагин, не сайт)' },
@@ -67,6 +68,7 @@ const STEPS = [
   { file: 'build-seo-pages.js',           label: 'SEO-страницы логотипов (logos/<cat>/<slug>/)' },
   { file: 'cleanup-orphaned-pages.js',     label: 'Удаление осиротевших страниц' },
   { file: 'build-api-json.js',             label: 'Публичный API (logos.json, logos/<cat>.json)' },
+  { file: 'build-home-collections.js',     label: 'Блок «Подборки» на главной и в футере (из collections.json)' },
   { file: 'build-cdn.js',                  label: 'CDN-зеркало по коротким слагам (cdn-dist/)' },
   { file: 'build-collections.js',          label: 'Подборки (collections/<slug>/)' },
   { file: 'build-credits.js',              label: 'Стена благодарностей (credits/) — из credits.json, после logos.json' },
@@ -79,6 +81,7 @@ const STEPS = [
   { file: 'build-emoji-category-pages.js', label: 'Категории и статическая сетка каталогов эмодзи' },
   { file: 'build-emoji-json.js',           label: 'emoji.json' },
   { file: 'build-browser-feeds.js',         label: 'Компактные данные поиска и анимации заголовка' },
+  { file: 'test-logo-search.js',          label: 'Ранжирование логотипов, прежние названия и синхронизация поиска Figma' },
   { file: 'build-emoji-category-json.js',  label: 'GEO-экспорт для LLM (emoji-index.json, emoji/<slug>.json)' },
   { file: 'build-og-images.js',            label: 'OG-превью логотипов (assets/og/<slug>.png)' },
   { file: 'build-og-extensions.js',        label: 'OG-превью лендингов расширений (assets/og/tools-<slug>.png)' },
@@ -87,12 +90,11 @@ const STEPS = [
   { file: 'build-figma-pdfjs.js',           label: 'pdf.js, запечённый в ui.html плагина PDF → Figma' },
   { file: 'build-figma-promo.js',          label: 'Промо-блок Trace Logo\'s в ui.html остальных Figma-плагинов — тоже со счётчиками' },
   { file: 'build-blog-covers.js',          label: 'Обложки постов из assets/og/blog/originals (PNG + WebP)' },
+  { file: 'test-blog-covers.js',           label: 'Проверка обложек статей и языковых вариантов (WebP + PNG)' },
   { file: 'build-blog.js',                 label: 'Страницы блога' },
-  { file: 'build-blog-og-images.js',       label: 'OG-превью постов блога (assets/og/blog/social/<slug>.png)' },
   { file: 'build-blog-rss.js',             label: 'blog/rss.xml' },
   { file: 'build-home-popular.js',         label: 'Блок «Популярные логотипы» на главной (по статистике)' },
   { file: 'build-home-categories.js',      label: 'Блок «Категории логотипов» на главной (из logos/manifest.json)' },
-  { file: 'build-home-collections.js',     label: 'Блок «Подборки» на главной и в футере (из collections.json)' },
   { file: 'build-tools-hub.js',            label: 'SEO каталога инструментов из карточек и FAQ' },
   { file: 'build-og-tools.js',             label: 'OG-превью каталога инструментов' },
   { file: 'build-partnership.js',          label: 'Страница партнерства (RU + EN) с плашкой и кодом вставки' },
@@ -121,7 +123,7 @@ const STEPS = [
 
 function runStep({ file, label, args: stepArgs = [] }) {
   const scriptPath = path.join(__dirname, file);
-  const args = [...stepArgs, ...(DRY_RUN ? ['--dry-run'] : [])];
+  const args = [...stepArgs];
   process.stdout.write(`\n\x1b[36m▶ ${file}\x1b[0m — ${label}\n`);
   const start = process.hrtime.bigint();
   execFileSync(process.execPath, [scriptPath, ...args], { cwd: ROOT, stdio: 'inherit' });
@@ -130,8 +132,17 @@ function runStep({ file, label, args: stepArgs = [] }) {
 }
 
 function main() {
+  // A plan must not launch steps: some of them start Chrome even without writes.
+  if (DRY_RUN) {
+    console.log(`build-all (dry-run) — план: ${STEPS.length} шагов; сборка не запускалась`);
+    for (const { file, label, args = [] } of STEPS) {
+      console.log(`  ${[file, ...args].join(' ')} — ${label}`);
+    }
+    return;
+  }
+
   const steps = STEPS;
-  console.log(`\x1b[1mbuild-all${DRY_RUN ? ' (dry-run)' : ''}\x1b[0m — ${steps.length} шагов, все обязательные`);
+  console.log(`\x1b[1mbuild-all\x1b[0m — ${steps.length} шагов, все обязательные`);
 
   const timings = [];
   const overallStart = process.hrtime.bigint();

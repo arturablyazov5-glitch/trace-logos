@@ -55,9 +55,16 @@ function validateTranslation(translation, lang, slug) {
   return { title, description, body, tags };
 }
 
-function loadLocalizedPosts(root, posts) {
+// A local build can render scheduled translations alongside the RU/EN sources.
+// Never change the publication clock or promote a future entry into public JSON.
+function blogBuildPosts(posts) {
+  if (process.env.TRACE_BLOG_INCLUDE_SCHEDULED === '1') return posts;
   const day = localPublicationDay();
-  const due = posts.filter(post => post.date <= day);
+  return posts.filter(post => post.date <= day);
+}
+
+function loadLocalizedPosts(root, posts) {
+  const due = blogBuildPosts(posts);
   return Object.fromEntries(Object.keys(LOCALES).map(lang => {
     const translations = {
       ...readTranslations(privateTranslationsDir(root), lang),
@@ -109,4 +116,4 @@ function pruneLocalizedPosts(directory, posts) {
   }
 }
 
-module.exports = { LOCALES, localDate, localPublicationDay, loadLocalizedPosts, promoteLocalBlogTranslations, pruneLocalizedPosts };
+module.exports = { LOCALES, localDate, localPublicationDay, blogBuildPosts, loadLocalizedPosts, promoteLocalBlogTranslations, pruneLocalizedPosts };
