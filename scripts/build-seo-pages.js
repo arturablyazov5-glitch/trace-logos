@@ -737,7 +737,7 @@ function buildCatalogGridSection(categories, homeRel, assetRel, itemsByCat, lang
             <span class="catalog-cat-thumbs" aria-hidden="true">${thumbs}${more}</span>
             <span class="catalog-cat-bottom">
               <span class="catalog-cat-name" data-section-en="${esc(c.section_en || c.section)}">${nm}</span>
-              <span class="catalog-cat-count">${c.count}<span class="catalog-cat-count-label" data-en=" ${countWordEn}"> ${countWordRu}</span></span>
+              <span class="catalog-cat-count">${c.count}<span class="catalog-cat-count-label" data-en=" ${countWordEn}"> ${en ? countWordEn : countWordRu}</span></span>
             </span>
           </a>`;
   }).join('\n          ');
