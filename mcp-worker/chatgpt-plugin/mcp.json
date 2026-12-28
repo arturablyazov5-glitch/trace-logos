@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "trace-logos": {
+      "type": "streamable-http",
+      "url": "https://mcp.tlgo.workers.dev/chatgpt",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://mcp.tlgo.workers.dev/oauth/authorize",
+            "tokenUrl": "https://mcp.tlgo.workers.dev/oauth/token",
+            "registrationUrl": "https://mcp.tlgo.workers.dev/oauth/register",
+            "client": { "mode": "dcr" },
+            "resource": "https://mcp.tlgo.workers.dev/chatgpt",
+            "baseScopes": ["mcp:read"],
+            "defaultScopes": ["offline_access"]
+          }
+        }
+      }
+    }
+  }
+}

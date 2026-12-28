@@ -30,6 +30,8 @@ const { localizedLogoItems } = require('./lib/localized-logo-pages');
 const { emojiCategoryPaths } = require('./build-emoji-category-pages');
 const { LANGS, DEFAULT } = require('./lib/en-transform');
 const { catalogPaths, mcpPath, blogPaths, sourceBlogPosts, sections, sitePageFile } = require('./lib/localized-site');
+const { collection, caseSitemap } = require('./lib/case-schema');
+const { cases } = require('./lib/client-cases');
 const pageMetadata = require('./lib/sitemap-page-metadata.json');
 
 const BASE_URL = 'https://trace-logos.ru';
@@ -121,8 +123,8 @@ function wrapUrlset(entries, withImageNs = false) {
 function main() {
   // ── Pages sitemap: static + logo categories + emoji categories + collections ──
   const pageEntries = [];
-  const pushPage = (loc, freq, priority, lastmod) => {
-    pageEntries.push(urlEntry(loc, freq, priority, pageMetadata[loc.slice(BASE_URL.length)]?.lastmod ?? lastmod));
+  const pushPage = (loc, freq, priority, lastmod, images = []) => {
+    pageEntries.push(urlEntry(loc, freq, priority, pageMetadata[loc.slice(BASE_URL.length)]?.lastmod ?? lastmod, images));
     pushEn(loc, freq, priority, lastmod);
   };
   pushPage(`${BASE_URL}/`,        'weekly',  '1.0');
@@ -148,6 +150,10 @@ function main() {
   // (см. templates/credits-page.html). Вернуть строку, когда снимем noindex.
   pushPage(`${BASE_URL}/partnership/`, 'yearly', '0.4');
   pushPage(`${BASE_URL}/rafael-mansurov/`, 'monthly', '0.5');
+  const imageBlock = url => `    <image:image><image:loc>${escXml(url)}</image:loc></image:image>`;
+  for (const { url, images, lastmod } of caseSitemap(cases)) {
+    pushPage(url, 'monthly', url === collection.href ? '0.6' : '0.5', lastmod, images.map(imageBlock));
+  }
   pushPage(`${BASE_URL}/developers/`, 'monthly', '0.5');
   pushPage(`${BASE_URL}${mcpPath}`, 'monthly', '0.6');
   pushPage(`${BASE_URL}/terms/`,  'yearly',  '0.3');
@@ -220,7 +226,7 @@ function main() {
   }
 
   // ── Write child sitemaps ──
-  fs.writeFileSync(path.join(ROOT, 'sitemap-pages.xml'), wrapUrlset(pageEntries), 'utf8');
+  fs.writeFileSync(path.join(ROOT, 'sitemap-pages.xml'), wrapUrlset(pageEntries, true), 'utf8');
   fs.writeFileSync(path.join(ROOT, 'sitemap-logos.xml'), wrapUrlset(logoEntries, true), 'utf8');
   fs.writeFileSync(path.join(ROOT, 'sitemap-emoji.xml'), wrapUrlset(emojiEntries), 'utf8');
   fs.writeFileSync(path.join(ROOT, 'sitemap-en.xml'),    wrapUrlset(enEntries), 'utf8');

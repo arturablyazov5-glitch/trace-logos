@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{PAGE_TITLE}}</title>
+  <link rel="canonical" href="{{URL}}">
+  <meta name="description" content="{{DESCRIPTION}}">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:url" content="{{URL}}">
+  <meta property="og:title" content="{{PAGE_TITLE}}">
+  <meta property="og:description" content="{{DESCRIPTION}}">
+  <meta property="og:image" content="{{URL}}{{COVER}}">
+  <meta property="og:image:width" content="{{COVER_WIDTH}}">
+  <meta property="og:image:height" content="{{COVER_HEIGHT}}">
+  <meta property="og:image:alt" content="{{ALT}}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/css/seo-page.bundle.css">
+  <link rel="stylesheet" href="/css/page-bg.css">
+  <link rel="stylesheet" href="/assets/fonts/inter.css">
+  <link rel="stylesheet" href="/css/founder.css">
+  <link rel="stylesheet" href="/css/client-case.css">
+  <script type="application/ld+json">{{GRAPH}}</script>
+  <script type="application/ld+json">{{BREADCRUMBS}}</script>
+  <script defer src="/js/client-case.js"></script>
+  {{> metrika}}
+</head>
+<body class="founder-page">
+{{> nav-header}}
+<main class="founder client-case" id="main">
+  <article{{BACKDROP}}>
+    <header class="study-intro">
+      <nav class="breadcrumbs" aria-label="Хлебные крошки">
+        {{CRUMBS}}
+      </nav>
+      <div>
+        <h1>{{TITLE}} <em>{{ACCENT}}</em></h1>
+        <div class="study-author">
+          <img src="{{PROFILE}}portrait.jpg" width="42" height="42" alt="">
+          <div><a href="{{PROFILE}}" rel="author">{{AUTHOR}}</a><span>{{ROLE}}</span></div>
+        </div>
+      </div>
+      <div class="study-lead">
+        <p>{{SUMMARY}}</p>
+        <a class="btn main" href="{{SITE}}"{{OPEN}}>{{ACTION}} {{> founder-arrow}}</a>
+      </div>
+    </header>
+    <figure class="study-cover">
+      <div class="study-stage">
+        <a class="study-window" href="{{COVER}}" aria-label="Увеличить первый экран сайта" target="_blank" rel="noopener">
+          <span class="study-bar" aria-hidden="true">
+            <i></i>
+            <span>{{DOMAIN}}</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+          </span>
+          <img src="{{COVER}}" {{COVER_SIZE}} fetchpriority="high" alt="{{ALT}}">
+        </a>
+      </div>
+      {{NOTE}}
+    </figure>
+    {{SECTIONS}}
+    <div class="study-notes">
+      <div class="study-reading">{{RELATED}}{{READING}}</div>
+      <span>{{DATES}}</span>
+    </div>
+    <section class="study-contact">
+      <div>
+        <h2>{{CTA_TITLE}}</h2>
+        <p>{{CTA_TEXT}}</p>
+        <a class="btn main" href="{{CONTACT}}">{{BUTTON}} {{> founder-arrow}}</a>
+      </div>
+      <div class="study-portrait" aria-hidden="true">
+        <img src="{{PROFILE}}portrait.jpg" width="160" height="160" loading="lazy" alt="">
+      </div>
+    </section>
+  </article>
+</main>
+{{> site-footer}}
+</body>
+</html>

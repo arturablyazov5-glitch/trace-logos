@@ -1,88 +1,236 @@
 ---
-title: Фавикон в поиске и ответах нейросетей — почему это важно в 2026
-title_en: The Favicon in Search and AI Answers — Why It Matters in 2026
-description: Почему в 2026 году фавикон стал лицом бренда в поиске и ответах нейросетей. Где показывается иконка сайта, как её видят Google, Яндекс и ИИ‑ассистенты, и как подготовить фавикон, чтобы бренд узнавали.
-description_en: Why in 2026 the favicon became a brand's face in search and AI answers. Where the site icon shows up, how Google, Yandex, and AI assistants see it, and how to prepare a favicon so the brand is recognized.
+title: Почему фавикон виден во вкладке, но пропал из поиска
+title_en: Why your favicon appears in a browser tab but disappears from search
+description: Как проверить фавикон в Google, Яндексе и списке источников у ИИ. Размеры, адрес файла и пример поиска старой иконки после смены логотипа.
+description_en: Troubleshoot missing or outdated favicons in Google, Yandex and AI source lists. Check sizes, file URLs and a worked example after a rebrand.
 date: 2026-07-23
+updated: 2026-12-27
 slug: favicon-v-poiske-i-nejrosetyah
-tags: Фавикон, SEO, Тренды 2026
-tags_en: Favicon, SEO, 2026 Trends
+tags: Фавикон, SEO, Поиск
+tags_en: Favicon, SEO, Search
+figure: example.webp 1440x810
 ---
 
-Раньше фавикон был технической мелочью — иконкой во вкладке браузера, на которую мало кто смотрел. В 2026 году эта же 16‑пиксельная картинка встречает пользователя в результатах поиска, в закладках и всё чаще в ответах нейросетей. То есть фавикон перестал быть мелочью и стал лицом бренда в цифре. А если он стал лицом, возникает первый вопрос: где именно это лицо теперь показывается?
+Во вкладке уже месяц новая иконка, а рядом со ссылкой в поиске до сих пор старая. Вы обновляете страницу на телефоне, просите коллегу посмотреть с другого компьютера и получаете третий вариант, серый значок без логотипа. Какую из трёх картинок теперь исправлять?
 
-## Где показывается фавикон
+Сначала найдите, откуда взялась каждая. **Фавикон** служит маленькой меткой сайта во вкладках и закладках. Поисковики тоже могут показать его рядом со ссылкой. Но браузер и поисковый робот способны выбрать разные файлы и загружают их в разное время. Для списка источников в ответе нейросети придётся проверить ещё и адрес, который она цитирует.
 
-Ответ в том, что фавикон давно вышел за пределы вкладки браузера — и разошёлся по всем местам, где человек ищет и выбирает. В результатах поиска и [Google](../../logos/search/google/), и [Яндекс](../../logos/search/yandex/) ставят иконку сайта прямо перед заголовком ссылки, особенно на мобильных. Та же иконка отличает сайты в закладках и истории, где текст мелкий и почти не читается, и она же — единственное, что различает два десятка открытых вкладок. А в последние годы фавикон добрался и до ответов нейросетей: ИИ‑ассистенты, отвечая со ссылками на источники, всё чаще показывают рядом с ними иконки сайтов. И даже сайт, добавленный на домашний экран телефона, использует иконку, близкую к фавикону, — то есть почти [иконку приложения](../ikonka-prilozheniya/).
+## Где именно вы видите старый знак
 
-Во всех этих местах у бренда есть буквально 16‑32 пикселя, чтобы быть узнанным. Именно это и делает фавикон одним из самых нагруженных элементов идентичности — и подводит ко второму вопросу: почему всё это случилось именно сейчас?
+Откройте страницу из поиска и скопируйте её адрес после загрузки. Сравните с адресом главной, на которой вы проверяли новую картинку. Особенно внимательно прочитайте часть между двумя косыми чертами и первой одиночной чертой. Магазин, журнал и справочный центр одной компании могут жить на разных поддоменах.
 
-## Почему это стало трендом именно сейчас
+Пусть у нас есть сайт фотошколы `example.org`, раздел с уроками `example.org/lessons/` и отдельное расписание `classes.example.org`. Все три страницы оформлены одинаково. Для посетителя это одна школа. Для поиска у первых двух страниц общее имя хоста, у третьей своё.
 
-Причин две, и они усиливают друг друга. Первая — поиск стал визуальным: выдача давно не список голубых ссылок, а иконки, картинки и карточки, и фавикон в ней — первое, что замечает глаз, ещё до заголовка. Вторая причина серьёзнее: нейросети стали новым «привратником». Всё чаще пользователь не заходит на сайт, а получает готовый ответ ИИ‑ассистента со ссылками на источники — и рядом с этими ссылками показывается фавикон. От того, узнаваем ли он, теперь зависит, кликнут ли именно по вашему бренду.
+В [правилах показа фавиконов](https://developers.google.com/search/docs/appearance/favicon-in-search) поисковик [Google](../../logos/search/google/) привязывает значок к имени хоста. У двух разделов в разных папках одного хоста в выдаче будет один значок, если поисковик его покажет. У расписания на отдельном поддомене может быть свой.
 
-:::tip Правило «16 пикселей и 16 футов»
-У дизайнеров есть формула: сильный знак должен читаться и на 16 пикселях (как фавикон), и с 16 футов (как вывеска). Если ваш знак узнаётся в размере фавикона — он готов к 2026 году. Если превращается в пятно — нужна упрощённая версия, ровно как в [адаптивном логотипе](../adaptivnyj-logotip/).
+Если вы заменили иконку только в шаблоне урока, во вкладке с уроком появится новый знак. Поисковый робот ищет указание на значок на главной странице соответствующего хоста. Поэтому первая проверка начинается с главной, даже когда из поиска посетители попадают сразу на урок.
+
+| Где заметили проблему | Какой адрес открыть для проверки |
+| --- | --- |
+| Во вкладке с уроком | Сам урок и указанные в его коде картинки |
+| В выдаче рядом с уроком | Главную страницу школы и указанные на ней картинки |
+| Рядом со ссылкой на расписание | Главную страницу поддомена расписания |
+| В списке источников у ИИ | Полную ссылку, которую дал сервис, и конечный адрес после перехода |
+
+Сделайте снимок каждой проблемной строки вместе с названием страницы. Через несколько дней по одному вырезанному значку уже трудно вспомнить, относился он к уроку или к расписанию. Дата, адрес и название сервиса помогут отличить повторную ошибку от старого снимка.
+
+## Как найти все файлы, из которых выбирает браузер
+
+На главной странице откройте исходный код через меню браузера. Найдите слово `icon` и просмотрите строки с тегом `link` в начале документа. В записи `<link rel="icon" href="/school.png" sizes="120x120">` вас интересуют путь `href` и заявленный размер `sizes`.
+
+Путь с косой чертой в начале отсчитывается от корня сайта. Для главной страницы нашей школы это `https://example.org/school.png`. Откройте такой адрес в отдельной вкладке и посмотрите, какой рисунок отдаёт сервер. Повторите для каждой найденной иконки, включая `apple-touch-icon`. Выпишите отдельно, что лежит по привычному адресу `/favicon.ico`.
+
+Важна и сама косая черта. Если на странице `https://example.org/lessons/` в коде указано `school.png` и базовый адрес документа не переопределён, браузер запросит `https://example.org/lessons/school.png`. На главной та же запись ведёт к `https://example.org/school.png`. Один и тот же кусок шаблона дал два адреса. У разработчика может быть только один файл.
+
+Если адрес ведёт на страницу входа или показывает обычную главную с меню, это ещё не успех. Сайт мог подставить её вместо отсутствующей картинки. Во вкладке сетевых запросов проверьте тип ответа и содержимое. Для PNG вы ожидаете `image/png` и сам рисунок. Ответ с кодом 200 и текстом главной страницы такого файла не заменяет.
+
+## Как у школы остались три разные иконки
+
+Представим, что школа сменила знак. Вместо чёрной камеры в круге дизайнер нарисовал красную диафрагму. Он подготовил SVG для шапки и несколько картинок для маленьких размеров. Разработчик обновил верхнюю часть сайта. После описанной проверки получилась такая ведомость.
+
+| Файл | Что открылось | Где нашли ссылку |
+| --- | --- | --- |
+| `/mark.svg` | Красная диафрагма | Главная и уроки |
+| `/favicon.ico` | Чёрная камера | Старый шаблон главной |
+| `/school-120.png` | Страница с меню | Главная |
+| `/apple-touch-icon.png` | Чёрная камера | Главная и уроки |
+| `https://classes.example.org/favicon.ico` | Синий календарь | Расписание |
+
+Теперь у трёх наблюдений есть объяснение, которое можно проверить. Браузер умеет показывать новый рисунок. На главной остались два старых. А растровая версия размером 120 пикселей вообще не открывается. По одной выдаче нельзя доказать, какой файл выбрал робот, но мы уже знаем, какие копии нужно заменить.
+
+![Диафрагма, старая камера и страница меню по трём адресам иконок](/assets/blog/favicon-v-poiske-i-nejrosetyah/example.webp "Откройте каждый адрес отдельно. В примере ссылка с окончанием .png возвращает страницу сайта.")
+
+Отдельно решим судьбу календаря. Если расписание ведёт школа и у неё есть доступ к шаблону поддомена, поставим туда ту же диафрагму. Если запись на урок идёт через чужой сайт, сначала узнаем, кому принадлежит страница. Подменить значок сторонней площадки правкой школьного сайта не получится.
+
+Для собственного домена заново выгрузим весь набор из одного рисунка. Вернём PNG по указанному адресу. Откроем каждую ссылку ещё раз и проверим содержимое на светлом и тёмном фоне. В список исправлений запишем, какие файлы сохранили свои имена и когда в них появилась новая картинка. Эта дата пригодится при проверке повторного обхода.
+
+## Какие размеры подготовить для поиска
+
+У [Google](../../logos/search/google/) минимальный размер квадратного изображения составляет 8 × 8 пикселей. В документации рекомендуют использовать картинку крупнее 48 × 48. Среди поддерживаемых поиском форматов есть PNG и ICO. Если в браузере работает SVG, всё равно дайте роботу подходящую растровую версию.
+
+[Яндекс](../../logos/search/yandex/) в [справке для владельцев сайтов](https://yandex.ru/support/webmaster/ru/search-results/favicon) перечисляет размеры 120 × 120, 32 × 32 и 16 × 16 пикселей. Для чёткого отображения в сервисах поисковика подойдёт крупный вариант или SVG. Там же есть важное для нашей школы уточнение. Робот может выбрать любую подходящую иконку из нескольких и даже взять её из `apple-touch-icon`.
+
+Квадратный PNG со стороной 120 пикселей удовлетворяет рекомендациям по размеру для обеих систем. Полезно иметь его даже тогда, когда дизайнер предпочитает [хранить оригинал в векторе](../svg-ili-png-dlya-logotipa/). Уберите устаревшие дубли из разметки и убедитесь, что все оставшиеся размеры показывают один и тот же знак.
+
+:::tip Где посмотреть результат до публикации
+В [генераторе фавиконок](../../tools/favicon-generator/) можно загрузить свой рисунок, посмотреть его во вкладке, сравнить размеры 16, 32 и 48 пикселей и скачать комплект файлов. Как связать их со страницей, объясняем в [инструкции по установке фавикона](../kak-sdelat-favicon/).
 :::
 
-## Как поисковики и нейросети «видят» фавикон
+## Что останется от знака в 16 пикселях
 
-Раз всё решают эти 16‑32 пикселя, стоит понять, что вообще происходит с иконкой на той стороне. А происходит вот что: ни поисковик, ни ИИ не «понимают» смысл иконки — они берут файл, уменьшают его и показывают. Значит, всё зависит только от того, как знак выглядит в мелком размере, — и отсюда три следствия. Мелкие детали в размере 16 px сливаются, поэтому работает только простая, контрастная форма. Название почти никогда не помещается, поэтому на фавиконе живёт символ или [монограмма](../chto-takoe-monogramma/), а не логотип целиком. А фон в выдаче и в ответах ИИ бывает и светлым, и тёмным, поэтому иконка с непрозрачным белым квадратом выделяется некрасивым прямоугольником — про это подробно в статье [логотип для тёмной темы](../logotip-dlya-temnoj-temy/).
+У красной диафрагмы шесть лепестков и полоска белого фона между ними. На холсте шириной 120 пикселей полоска занимает три. При уменьшении до 16 её расчётная ширина составит 0,4 пикселя. Вместо белой линии получится светло‑красный край. Если все шесть линий исчезнут, на вкладке останется красный кружок.
 
-## Как подготовить фавикон, чтобы бренд узнавали
+Сделайте второй вариант с более широким отверстием в центре и увеличенными промежутками между лепестками. Положите обе копии среди иконок других [образовательных сервисов](../logotipy-obrazovatelnyh-servisov/). Посмотрите на них при обычном масштабе страницы. Получается ли сразу найти диафрагму, когда рядом есть ещё три красных кружка?
 
-Эти три следствия прямо подсказывают, что делать. Раз название не читается, за основу берут не весь знак, а его ядро — символ или первую букву, а не полное [начертание названия](../shrift-dlya-logotipa/); это тот же принцип упрощения, что в [адаптивном логотипе](../adaptivnyj-logotip/). Раз детали исчезают, знак упрощают до предела, убирая тонкие линии, мелкий текст и тени, — хороший фавикон почти пиктограмма. Раз фон бывает тёмным, готовят отдельную версию под тёмную тему (современные браузеры умеют её подставлять — как настроить, в статьях [как сделать фавикон](../kak-sdelat-favicon/) и [логотип для тёмной темы](../logotip-dlya-temnoj-temy/)). И раз иконка нужна в разных размерах — 16, 32, 180 px, — исходник держат в [SVG](../svg-ili-png-dlya-logotipa/), из которого любой размер выходит чётким, тогда как из [PNG](../png-ili-jpg-chto-luchshe/) фиксированного размера — уже нет (почему так — в статье [вектор и растр](../vektor-i-rastr-raznica/)). Последний шаг — посмотреть, как иконка выглядит в реальной выдаче и в закладках, а не только в дизайн‑макете.
+Если знак всё ещё сливается, попробуйте оставить один характерный вырез или [монограмму](../chto-takoe-monogramma/). Выберите деталь, которая встречается и в полном логотипе. Когда человек вернётся со страницы поиска на сайт, он должен узнать ту же школу. Это один из поводов подготовить [адаптивный логотип](../adaptivnyj-logotip/) ещё до разработки сайта.
 
-:::warning Фавикон ≠ уменьшенный логотип
-Из всего этого следует и самая частая ошибка — просто «засунуть» полный логотип в фавикон. Название и мелкие детали превращаются в нечитаемое пятно, и бренд теряет узнаваемость там, где она нужнее всего. Фавикон — это отдельная, упрощённая версия знака, а не сжатый оригинал; другие типовые промахи — в статье ошибки в дизайне логотипа.
-:::
+Посмотрите на рисунок на тёмной подложке. Прозрачная середина диафрагмы теперь станет тёмной, белая останется белой. Решите, какой эффект вам нужен. Если в [тёмной теме](../logotip-dlya-temnoj-temy/) край значка исчезает, попробуйте сплошную подложку или измените контраст самой формы. Проверьте и самый простой PNG, который может попасть в выдачу независимо от темы браузера.
 
-## Фавикон, иконка приложения и логотип
+### Как сравнить значок во вкладке, закладке и на домашнем экране
 
-Здесь легко запутаться в трёх похожих вещах, поэтому разведём их по размеру. Логотип — это полный знак бренда. [Иконка приложения](../ikonka-prilozheniya/) — его квадратная версия для магазинов и домашнего экрана. Фавикон — самая мелкая иконка для браузера и выдачи. Все три обычно строятся из одного ядра, но упрощаются по‑разному, потому что живут в разных размерах. Про разницу иконки и логотипа — в статье [иконка и логотип — в чём разница](../ikonka-i-logotip-raznica/), а про базовое устройство знака — в статье [что такое логотип](../chto-takoe-logotip/).
+Проверку разных вариантов удобно провести на одной странице. Выберите урок, который ученики будут часто открывать с телефона, и подготовьте рядом все файлы, указанные в его разметке. Откройте страницу урока среди нескольких других страниц. Сохраните её в закладках. Добавьте сайт на домашний экран тестового телефона, если этой возможностью пользуются ваши ученики. Сравните результаты с исходниками. На телефоне вокруг диафрагмы может оказаться больше свободного места, чем во вкладке. Для ярлыка на экране предусмотрены свои варианты иконок.
 
-## Короткий вывод
+Допустим, в закладках и на телефоне знак получился разным. Откройте в редакторе обе версии в одинаковом размере и временно сделайте их чёрно‑белыми. Сравните количество лепестков, положение центрального отверстия и направление, в котором они закручиваются. При разном цвете подложки эти особенности помогут узнать одну школу. Если в одной версии отверстие круглое, а в другой шестиугольное, проверьте, какой вариант утвердил дизайнер.
 
-В 2026 году фавикон перестал быть технической мелочью и стал лицом бренда в цифре: он показывается в выдаче [Google](../../logos/search/google/) и [Яндекса](../../logos/search/yandex/), в закладках, во вкладках и в ответах нейросетей. Всё решают эти 16‑32 пикселя, а поскольку поисковик и ИИ просто уменьшают файл и показывают, знак должен быть предельно простым, контрастным, работать на светлом и тёмном фоне и строиться из ядра логотипа, а не из полного знака. Держите исходник в [векторе](../svg-ili-png-dlya-logotipa/) — тогда иконка любого размера делается за минуту, а бренд узнают там, где у него есть всего доля секунды.
+Не пытайтесь любой ценой добиться совпадения всех внешних полей. У [иконки приложения](../ikonka-prilozheniya/) нужно оставить место на случай обрезки углов. Во вкладке эти же поля отнимут у рисунка несколько ценных пикселей. Сохраните общее очертание и назначьте отступы для каждого размера отдельно.
 
-Скачать логотип бренда в SVG, упростить его и сделать фавикон под любой размер можно прямо из [каталога Trace Logo's](../../logos/).
+В конце попросите ученика найти среди открытых вкладок сайт школы и вернуться к уроку. Если у всех уроков один значок, различить конкретные страницы помогут их заголовки. Начните заголовок со слов «Ночная съёмка» или «Свет в студии». Когда название школы стоит первым на каждой странице, во вкладках видно одно и то же начало. Дорисовывать для этого отдельный комплект иконок к каждому уроку не придётся.
+
+## Что увидит поисковый робот
+
+Откройте главную и адрес картинки в окне, где вы не вошли в кабинет сайта. Убедитесь, что для просмотра не нужна авторизация. Затем проверьте правила `robots.txt` на хосте главной страницы и на хосте файла, если изображение хранится отдельно. Одного удачного просмотра со своего компьютера для проверки доступа робота мало.
+
+Для поиска [Google](../../logos/search/google/) главная должна открываться роботу Googlebot, а сам файл нужен Googlebot‑Image. Поисковик рекомендует сохранять стабильный адрес иконки. После замены можно запросить повторную индексацию главной через инструмент проверки URL. Даже при соблюдении всех требований сервис оставляет за собой решение, показывать ли значок.
+
+У [Яндекса](../../logos/search/yandex/) посмотрите раздел диагностики сайта в кабинете вебмастера. В справке указан срок до двух недель после загрузки фавиконки роботом. Считайте его от события на стороне поисковика. День, когда дизайнер передал архив разработчику, ничего не говорит о дате обхода.
+
+Если значок сменился во вкладке и на главной, адрес открывается и робот забрал новый файл, дайте выдаче обновиться. Ежедневная смена имени картинки затруднит проверку. В журнале запросов будет непонятно, какую из пяти версий искать.
+
+## Почему в ответе нейросети может быть другая иконка
+
+Возьмём вопрос «Где записаться на вечерний курс фотографии?». В ответе могут встретиться название школы, выдержка из обзора и ссылка на форму записи. Прежде чем разбирать значок, раскройте список источников. Какая страница стоит рядом с ним? Если обзор вышел в городском журнале, к ссылке на обзор вполне подходит знак редакции.
+
+Даже если в ответе упомянут правильный сайт, ссылка может вести сразу к расписанию. Тогда снова проверьте имя хоста. Если совпадает и оно, запишите дату, запрос, сервис и полный адрес. Сравните значок со всеми версиями из своей ведомости. Иногда одного этого сравнения достаточно, чтобы узнать забытый файл со старой камерой.
+
+Правила конкретного поисковика нельзя автоматически переносить на все сервисы с ответами ИИ. В одном представлении есть маленькая картинка, в другом виден только домен. По значку нельзя установить, почему система выбрала именно эту страницу для ответа. Как подготовить сам материал для цитирования, разбираем в статье о [сайте для нейросетей](../sajt-dlya-nejrosetej-geo/).
+
+Запишите адрес страницы, на которую ведёт результат. Если он открывает поддомен школы, повторите проверку на главной странице этого поддомена. У него может быть своя иконка, хотя расписание выглядит точно так же.
+
+## Что приложить к заявке разработчику
+
+Для школы заявка может звучать так. «На главной и в уроках во вкладке видна красная диафрагма. В поиске рядом с уроком остаётся чёрная камера. В исходном коде главной есть ссылки на две старые картинки, а по адресу школьного PNG открывается меню. Прилагаю таблицу адресов, снимок выдачи и архив с новой диафрагмой. Расписание находится на другом хосте, его проверяем отдельно».
+
+После исправления добавьте в таблицу дату проверки каждой ссылки и дату следующего обхода. Тогда на вопрос «Почему во вкладке уже новая, а там ещё старая?» можно ответить точно. Либо на сайте осталась конкретная старая картинка, либо следующий шаг уже зависит от сервиса, который показывает ссылку.
 
 ---EN---
 
-The favicon used to be a technical trifle — an icon in the browser tab that few people looked at. In 2026 that same 16-pixel picture greets the user in search results, in bookmarks, and increasingly in AI answers. In other words, the favicon stopped being a trifle and became a brand's face in the digital world. And if it became a face, the first question arises: where exactly is that face now shown?
+Your browser tab has shown the new icon for a month. Search results still show the old one. A colleague checks on a different computer and sends a screenshot with a third version, a generic gray symbol. Which of the three should you fix?
 
-## Where the favicon shows up
+First find out where each image came from. A **favicon** identifies a site in browser tabs and bookmarks. Search engines can also display it next to a link. The browser and the search crawler may choose different files and retrieve them at different times. With a list of sources in an AI answer, there is one more thing to check before you touch the artwork. Where does the citation actually lead?
 
-The answer is that the favicon long ago left the browser tab — and spread to all the places where a person searches and chooses. In search results both [Google](../../logos/search/google/) and [Yandex](../../logos/search/yandex/) put the site's icon right before the link title, especially on mobile. The same icon distinguishes sites in bookmarks and history, where the text is tiny and barely legible, and it's also the only thing telling apart two dozen open tabs. And in recent years the favicon reached AI answers too: AI assistants, replying with links to sources, increasingly show site icons next to them. And even a site added to a phone's home screen uses an icon close to the favicon — that is, almost an [app icon](../ikonka-prilozheniya/).
+## Find the page that still has the old mark
 
-In all these places a brand has literally 16–32 pixels to be recognized. That's exactly what makes the favicon one of the most loaded elements of an identity — and leads to the second question: why did all this happen right now?
+Open the result and copy the address once the page has loaded. Compare it with the address of the homepage where you checked the new design. Pay particular attention to the part between the double slash and the next single slash. A store, a magazine and a help center for the same company can all use different subdomains.
 
-## Why it became a trend right now
+Imagine a photography school at `example.org`, a collection of lessons at `example.org/lessons/` and a timetable at `classes.example.org`. All three pages share a layout. To a student, they belong to the same school. The first two share a hostname. The timetable has a hostname of its own.
 
-There are two reasons, and they reinforce each other. The first — search became visual: results are no longer a list of blue links but icons, images, and cards, and the favicon in them is the first thing the eye catches, before the title. The second reason is more serious: AI became the new "gatekeeper." More and more often a user doesn't visit a site but gets a ready AI assistant's answer with links to sources — and the favicon shows next to those links. Whether it's recognizable now decides whether your brand gets the click.
+In its [favicon guidelines](https://developers.google.com/search/docs/appearance/favicon-in-search), [Google](../../logos/search/google/) associates a single icon with each hostname. Two directories on that host share a favicon in search results if the engine displays one. The timetable on its separate subdomain can have a different icon.
 
-:::tip The "16 pixels and 16 feet" rule
-Designers have a formula: a strong mark must read at 16 pixels (as a favicon) and from 16 feet (as a sign). If your mark is recognizable at favicon size — it's ready for 2026. If it turns into a blob — you need a simplified version, exactly as in an [adaptive logo](../adaptivnyj-logotip/).
+Suppose you updated the lesson template alone. The new artwork appears in the tab when you open a lesson. The crawler looks for a favicon reference on the homepage of that host. So start there, even if most visitors land directly on individual lessons.
+
+| Where the problem appears | What to inspect |
+| --- | --- |
+| Browser tab for a lesson | That lesson and the images referenced in its source |
+| Search result for the lesson | The school homepage and the files it references |
+| Link to the timetable | The homepage of the timetable subdomain |
+| Source in an AI answer | The citation URL and the final address after redirects |
+
+Save a screenshot of each affected result with the page title visible. A few days from now a tiny crop of the icon alone will tell you little about whether it came from a lesson or the timetable. Record the date, address and service so you can distinguish a new observation from an old screenshot.
+
+## Find all the files the browser can choose from
+
+Open the homepage source using your browser menu. Find `icon` and look through the `link` elements near the beginning of the document. In `<link rel="icon" href="/school.png" sizes="120x120">`, the useful pieces are the file path in `href` and the declared dimensions in `sizes`.
+
+A path beginning with a slash starts at the site root. For our school that means `https://example.org/school.png`. Open the address in a new tab to see the image the server returns. Repeat for every icon you find, including `apple-touch-icon`. Record what you get at the conventional address `/favicon.ico` as well.
+
+That first slash makes a difference. If the page at `https://example.org/lessons/` references `school.png` and the document has no special base URL, the browser requests `https://example.org/lessons/school.png`. On the homepage the very same reference resolves to `https://example.org/school.png`. One line in a shared template has produced two addresses. The developer may only have uploaded one file.
+
+An address that brings up a login screen or the homepage menu still needs attention. The site may have returned a web page in place of a missing image. Look at the content type and response body in the network panel. For a PNG, expect `image/png` and the image itself. A successful response with status 200 and a page of text will leave you without the picture.
+
+## How a school ended up with three icons
+
+The school used to have a black camera inside a circle. A designer created a red aperture, prepared an SVG for the header and exported several small images. A developer updated the top of the site. Here is what our investigation might turn up.
+
+| File | What opened | Where the reference appeared |
+| --- | --- | --- |
+| `/mark.svg` | Red aperture | Homepage and lessons |
+| `/favicon.ico` | Black camera | Old homepage template |
+| `/school-120.png` | Page with a menu | Homepage |
+| `/apple-touch-icon.png` | Black camera | Homepage and lessons |
+| `https://classes.example.org/favicon.ico` | Blue calendar | Timetable |
+
+We now have an explanation worth testing. A browser can display the new design. The homepage still references two old copies. The 120-pixel raster file fails to open altogether. The search result alone cannot tell us which file the crawler picked, but the list already tells us which copies need replacing.
+
+![A new aperture, an old camera and a menu at three icon URLs](/assets/blog/favicon-v-poiske-i-nejrosetyah/example.webp "Open each URL separately. In this example the address ending in .png returns a web page.")
+
+Consider the calendar separately. If the school runs the timetable and controls the subdomain template, give it the same aperture. If an outside provider handles bookings, find out who owns the page first. Editing the school homepage cannot change the artwork of another company's website.
+
+On the school's domain, export the full set from the same drawing. Restore the PNG at its declared address. Visit each URL again and check the contents against light and dark backgrounds. Record which files kept their names and when the new artwork became available. That date will be helpful when you review the next crawl.
+
+## Which sizes to prepare for search
+
+[Google](../../logos/search/google/) requires a square image of at least 8 × 8 pixels. Its documentation recommends a file larger than 48 × 48. The supported formats for search include PNG and ICO. Even if your browser displays an SVG, give the crawler a suitable raster option too.
+
+[Yandex](../../logos/search/yandex/) lists 120 × 120, 32 × 32 and 16 × 16 pixels in its [guide for site owners](https://yandex.ru/support/webmaster/ru/search-results/favicon). The larger size or an SVG can improve definition across its services. The same guide explains something particularly relevant to the school. A crawler can select any suitable file from several options, including the image specified as `apple-touch-icon`.
+
+A square PNG measuring 120 pixels per side meets both size recommendations. It makes a useful export even if the designer keeps a [vector master](../svg-ili-png-dlya-logotipa/). Remove obsolete duplicate references and make sure every remaining size shows the same mark.
+
+:::tip Check the result before publishing
+The [favicon generator](../../tools/favicon-generator/) accepts your artwork, previews it in a tab and shows 16, 32 and 48 pixel versions side by side. Download the package and follow our [installation guide](../kak-sdelat-favicon/) to connect the files to your pages.
 :::
 
-## How search engines and AI "see" a favicon
+## What survives at 16 pixels?
 
-Since it all comes down to these 16–32 pixels, it's worth understanding what actually happens to the icon on the other side. And here's what happens: neither a search engine nor an AI "grasps" the meaning of the icon — they take the file, shrink it, and show it. So everything depends only on how the mark looks at small size — and from that come three consequences. Small details merge at 16 px, so only a simple, contrasty shape works. The name almost never fits, so a symbol or a [monogram](../chto-takoe-monogramma/) lives on a favicon, not the whole logo. And the background in results and AI answers can be light or dark, so an icon with an opaque white square stands out as an ugly rectangle — covered in detail in [a logo for dark mode](../logotip-dlya-temnoj-temy/).
+The red aperture has six blades separated by narrow white gaps. In a 120-pixel square each gap measures three pixels. Scale the image to 16 pixels and the calculated width falls to 0.4 pixels. A white line may become a pale red edge. Lose all six lines and the tab contains a red dot.
 
-## How to prepare a favicon so the brand is recognized
+Make another version with a wider central opening and more room between the blades. Place both versions among the icons of other [education services](../logotipy-obrazovatelnyh-servisov/). View the page at normal zoom. Can you pick out the aperture when there are three more red circles nearby?
 
-These three consequences directly suggest what to do. Since the name doesn't read, you base it not on the whole mark but on its core — a symbol or first letter, not the full [name lettering](../shrift-dlya-logotipa/); it's the same simplification principle as in an [adaptive logo](../adaptivnyj-logotip/). Since details vanish, you simplify the mark to the limit, removing thin lines, small text, and shadows — a good favicon is almost a pictogram. Since the background can be dark, you prepare a separate version for dark mode (modern browsers can substitute it — how to set it up, in [how to make a favicon](../kak-sdelat-favicon/) and [a logo for dark mode](../logotip-dlya-temnoj-temy/)). And since the icon is needed at different sizes — 16, 32, 180 px — you keep the source in [SVG](../svg-ili-png-dlya-logotipa/), from which any size comes out crisp, whereas from a fixed-size [PNG](../png-ili-jpg-chto-luchshe/) it no longer does (why so — in [vector vs raster](../vektor-i-rastr-raznica/)). The last step is to see how the icon looks in real results and bookmarks, not just in a design mockup.
+If the image still blends in, keep a distinctive cutout or try a [monogram](../chto-takoe-monogramma/). Choose a detail that also appears in the full logo. Someone going from a result to the site should recognize the same school. This is a practical reason to prepare a [responsive logo](../adaptivnyj-logotip/) before building the site.
 
-:::warning A favicon ≠ a shrunken logo
-From all this follows the most common mistake — simply "stuffing" the full logo into a favicon. The name and small details turn into an unreadable blob, and the brand loses recognizability exactly where it's needed most. A favicon is a separate, simplified version of the mark, not a compressed original; other typical slip-ups — in logo design mistakes.
-:::
+Put the design against a dark surface. A transparent opening in the aperture will now look dark. A white opening will stay white. Decide which effect you want. If the edge disappears in [dark mode](../logotip-dlya-temnoj-temy/), try a solid backing or adjust the contrast of the shape itself. Check the simplest PNG too. It may show up in search regardless of the browser theme.
 
-## Favicon, app icon, and logo
+### Compare tabs, bookmarks and the home screen
 
-It's easy to confuse three similar things here, so let's separate them by size. A logo is the full brand mark. An [app icon](../ikonka-prilozheniya/) is its square version for stores and the home screen. A favicon is the smallest icon for the browser and results. All three are usually built from one core but simplified differently, because they live at different sizes. On the icon-vs-logo difference — in [icon vs logo](../ikonka-i-logotip-raznica/), and on the basic build of a mark — in [what a logo is](../chto-takoe-logotip/).
+Use a lesson that students frequently revisit on their phones. Open it among several other pages, save it to bookmarks and add the site to a test phone's home screen if your students use that option. Compare the three results with the source files. A phone shortcut can have a different amount of space around the aperture because it draws from a separate set of icons.
 
-## The short takeaway
+Suppose the bookmark and phone shortcut look different. Open both images at the same size in an editor and temporarily remove color. Compare the number of blades, the position of the opening and the direction in which they turn. These details should identify the school even if the backgrounds differ. If one aperture has a round opening and the other a hexagon, check which drawing the designer approved.
 
-In 2026 the favicon stopped being a technical trifle and became a brand's face in the digital world: it shows in [Google](../../logos/search/google/) and [Yandex](../../logos/search/yandex/) results, in bookmarks, in tabs, and in AI answers. It all comes down to these 16–32 pixels, and since a search engine and an AI simply shrink the file and show it, the mark must be extremely simple, contrasty, work on light and dark backgrounds, and be built from the logo's core rather than the full mark. Keep the source as [vector](../svg-ili-png-dlya-logotipa/) — then an icon of any size is a minute's work, and the brand is recognized where it has only a fraction of a second.
+The outer margins can vary. An [app icon](../ikonka-prilozheniya/) may need room for cropped corners. In a tab the same margins could take several precious pixels away from the drawing. Keep the outline consistent and choose spacing to suit each size.
 
-You can download a brand logo in SVG, simplify it, and make a favicon of any size right from the [Trace Logo's catalog](../../logos/).
+Finally ask a student to find the school among open tabs and return to a particular lesson. If every lesson shares an icon, the page titles have to distinguish them. Put "Night Photography" or "Studio Lighting" at the beginning of the title. Leading with the school name on every page can leave a row of identical title fragments. A simple change of wording saves you from drawing a separate set of icons for each lesson.
+
+## What can the crawler retrieve?
+
+Open the homepage and image in a browser window where you have signed out of your account. Make sure both are publicly accessible. Check the `robots.txt` rules on the main host and on the image host if the files live elsewhere. A successful visit from your computer only establishes what your browser can see.
+
+For [Google](../../logos/search/google/) search, Googlebot needs access to the homepage and Googlebot-Image needs access to the file. The search engine recommends keeping the favicon URL stable. After a replacement you can request another crawl of the homepage through the URL inspection tool. Meeting all the requirements still leaves the decision to display an icon with the search engine.
+
+For [Yandex](../../logos/search/yandex/), check the diagnostics in the webmaster dashboard. The guide allows up to two weeks after the crawler retrieves the favicon. Count from that event. The day the designer delivered the archive tells you little about the date of the crawl.
+
+Once the tab and homepage look right, the address works and the crawler has retrieved the new file, allow time for search results to change. Renaming the image daily will make the investigation harder. You would need to look for five different versions in the request logs.
+
+## Why an AI answer might use a different picture
+
+Imagine asking where to sign up for an evening photography class. An answer might mention the school, quote a review and link to a booking form. Expand the sources before investigating the picture. Which page appears beside it? If a city magazine published the review, its own mark makes sense beside that citation.
+
+Even a citation to the right site can lead straight to the timetable. Check the hostname again. If it matches, record the date, prompt, service and full address. Compare the picture with every version in your file inventory. Sometimes that comparison alone reveals a forgotten copy of the old camera.
+
+Each service can present sources differently. One view may include a small image while another lists a domain alone. The icon cannot explain why a particular source made it into an answer. Our article on [preparing a site for AI search](../sajt-dlya-nejrosetej-geo/) looks at the content of the page itself.
+
+Copy the destination of the result. If it leads to a school subdomain, repeat the check on that subdomain's home page. It can have its own icon even when the timetables look identical.
+
+## What to send the developer
+
+The school can now write a precise request. "The homepage and lesson tabs show a red aperture. Search results for the lesson still have a black camera. The homepage source references two old files, and the school PNG address opens the navigation menu. Attached are the URL inventory, a screenshot of the result and the new aperture files. We are checking the timetable on its separate host."
+
+After the fix, record when you verified each address and when the next crawl took place. The next time someone sees a new icon in a tab and an old one elsewhere, you can show which copy still needs work or which service has yet to refresh its result.

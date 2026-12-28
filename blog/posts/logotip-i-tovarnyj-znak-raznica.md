@@ -1,122 +1,204 @@
 ---
-title: Логотип и товарный знак — в чём разница и что это значит для бизнеса
-title_en: Logo vs Trademark — the Difference and Why It Matters
-description: Чем логотип отличается от товарного знака и торговой марки: юридический статус, что даёт регистрация, что охраняется без неё, символы ® и ™. Простыми словами.
-description_en: How a logo differs from a trademark: legal status, what registration grants, what's protected without it, the ® and ™ symbols. In plain words.
+title: Чем логотип отличается от товарного знака и как проверить права в России
+title_en: Logo or trademark? How to check rights to a name and design in Russia
+description: Как прочитать договор с дизайнером и запись Роспатента, что означают ® и ™ и какие документы собрать, если к логотипу возникли претензии
+description_en: A pottery studio receives two claims about one logo. Learn how to check the artwork contract, read a Russian trademark record and decide where ® belongs.
 date: 2026-08-17
+updated: 2026-12-27
 slug: logotip-i-tovarnyj-znak-raznica
 tags: Право, Брендинг, Основы
 tags_en: Legal, Branding, Basics
+figure: example.webp 1440x810
 ---
 
-«Мы сделали логотип — значит, у нас есть товарный знак?» Нет. «Конкурент скопировал наш логотип, мы его засудим?» Зависит от того, что вы успели сделать до этого. Логотип и товарный знак — понятия из разных миров: первое — из дизайна, второе — из юриспруденции, и путаница между ними ежегодно стоит бизнесам миллионы. Разбираем разницу простыми словами — с примерами, символами ® и ™ и планом действий.
+Владелица мастерской получила два письма. Дизайнер просит доплатить за право печатать рисунок на посуде. Соседний магазин требует убрать с вывески название, хотя у него совсем другой рисунок. Чтобы разобраться в первом письме, понадобятся эскизы и договор. Для второго придётся открыть реестр товарных знаков и прочитать перечень товаров и услуг.
 
-:::note Коротко
-**Логотип** — это изображение: результат работы дизайнера, объект авторского права. **Товарный знак** — это юридический статус обозначения: государство зарегистрировало его за вами для конкретных товаров и услуг, и теперь только вы вправе его использовать. Логотип без регистрации защищён слабо (только авторским правом), товарным знаком может быть не только логотип — но и название, слоган, цвет и даже звук. Как проходит регистрация — [отдельная инструкция](../kak-zaregistrirovat-logotip/).
+В этом условном примере у мастерской один логотип и два отдельных вопроса о правах. Их можно задать ещё до заказа вывески. Разберём на примере России, как выяснить, что именно принадлежит бизнесу, чего пока не хватает в документах и когда стоит показать их специалисту.
+
+:::note Чем отличаются логотип и товарный знак
+Логотип помогает узнать компанию по рисунку или начертанию имени. Товарный знак отличает товары одного производителя от товаров других и получает правовую охрану. Для услуг закон использует термин «знак обслуживания». Одна и та же картинка может быть логотипом, произведением графики и зарегистрированным товарным знаком. Для каждого вывода нужны свои основания.
 :::
 
-## Два мира: дизайн и право
+## Что останется, если снять вывеску
 
-**Логотип** — категория дизайна. Это знак, который [рисуют в Figma](../kak-narisovat-logotip-v-figma/) или [Illustrator](../kak-sdelat-logotip-v-illustrator/), он бывает [семи типов](../vidy-logotipov/), у него есть цвет и шрифт. Логотип существует с момента создания — независимо от какой‑либо бюрократии.
+Представьте круглую печать на дне чашки. Внутри нарисована ласточка с надломленным хвостом, по краю идёт название мастерской, внизу мелко написано «ручная керамика». На вывеске художник разместил птицу слева, название справа и убрал пояснение. На сайте в углу вкладки видна одна ласточка. Покупатель может узнать мастерскую по любой из этих версий.
 
-**Товарный знак** — категория права. Это **зарегистрированное** обозначение, отличающее ваши товары и услуги от чужих. В России его регистрирует Роспатент, действует регистрация 10 лет с продлением, охрана распространяется на классы МКТУ, указанные в заявке. Обиходное «торговая марка» — калька с английского trademark — юридически означает то же самое; в законе термин один: товарный знак.
+В [классификации логотипов](../vidy-logotipov/) такие варианты удобно описывать через композицию. В договоре с художником фраза «комплект логотипов» оставляет вопрос, какие конкретно варианты он нарисовал и сдал. А для проверки товарного знака нужно увидеть изображение из реестра. Там вполне может оказаться одно слово без птицы или только круглая композиция целиком.
 
-Соотношение такое: логотип **может стать** товарным знаком, если его зарегистрировать. А товарным знаком может быть далеко не только логотип:
+Положите рядом три распечатки. Под каждой напишите, где покупатель встречает эту версию и как он будет искать товар позже. Если чашки дарят в коробках без названия, у получателя остаётся только оттиск на дне. Если заказы приходят по телефону, человек произносит имя и вовсе не видит оттиск. От этих наблюдений зависит, какие элементы проверять по отдельности.
 
-- **словесное обозначение** — название («Сбер», «Яндекс») и слоган;
-- **изобразительное** — сам знак: [шеврон Сбера](../istoriya-logotipa-sbera/), [самолётик Telegram](../istoriya-logotipa-telegram/);
-- **комбинированное** — знак + название вместе (самый частый вариант);
-- **экзотика** — цвет (фирменный зелёный Сбербанку удалось зарегистрировать как знак), звук (позывные радиостанций), форма упаковки, голограммы.
-
-## Что даёт авторское право без регистрации
-
-Логотип охраняется авторским правом с момента создания — но эта охрана отвечает на другой вопрос. Авторское право защищает **произведение от копирования**: нельзя взять ваш файл и использовать. Оно не защищает **обозначение на рынке**: конкурент может нарисовать похожий (не скопированный!) знак, назваться похожим именем — и авторское право тут почти бессильно. Плюс в споре придётся доказывать, что автор — вы и что права переданы вам корректно — именно поэтому [передача прав — ключевой пункт договора с дизайнером](../kak-zakazat-logotip-u-dizajnera/).
-
-Товарный знак закрывает именно рыночную защиту: после регистрации никто в ваших классах МКТУ не вправе использовать не только идентичное, но и **сходное до степени смешения** обозначение. Плата за нарушение — компенсация до 5 млн рублей, изъятие контрафакта, блокировки на маркетплейсах по жалобе правообладателя.
-
-##  ® и ™: что означают значки
-
-| Символ | Значение | Можно ли ставить в России |
+| Что видит покупатель | Что искать в документах | Какой вопрос остаётся |
 | --- | --- | --- |
-| ** ™** | «заявляю это как свой знак» (заявка подана или просто претензия) | не запрещён, юридической силы не имеет |
-| ** ®** | знак зарегистрирован | ⚠️ только при действующей регистрации: ложное проставление — правонарушение |
-| без значка | ничего не значит | регистрация действует и без значка |
+| Название в строке поиска | Словесное обозначение и перечень товаров | Есть ли более раннее сходное имя |
+| Птицу на чашке | Эскиз, договор и изображение знака | Кто разрешил наносить рисунок на изделия |
+| Птицу и слова в круге | Комбинированное обозначение целиком | Какие элементы исключены из самостоятельной охраны |
+| Новую горизонтальную вывеску | Утверждённую версию и запись в реестре | Насколько изменились отличительные признаки |
 
-Вывод: значки — информационные, охрану даёт регистрация, а не символ рядом с логотипом.
+Разговорное выражение «торговая марка» не добавляет к этой таблице ещё один вид права. Услышав его от поставщика, попросите номер регистрации и уточните страну. Если человек имел в виду линейку посуды, он сможет пояснить, кто выпускает изделия и под каким именем. Для оценки права на знак всё равно потребуется найти основание охраны.
 
-## Типичные сценарии из жизни
+## Как проверить права на ласточку
 
-1. **«Мы 5 лет работаем под этим логотипом, он наш».** Увы: в России право на знак получает тот, кто первым **зарегистрировал**, а не первым использовал. Известны истории, когда компании выкупали собственное название у опередившего регистратора или проходили [вынужденный ребрендинг](../chto-takoe-rebrending/).
-2. **«Заказали логотип на фрилансе, можно регистрировать?»** Только если в договоре есть отчуждение исключительных прав и дизайнер не собрал знак из шаблонов и стоков — [Canva‑шаблон, например, зарегистрировать не получится](../kak-sdelat-logotip-v-canva/).
-3. **«Наш знак похож на чужой, но мы в другой сфере».** Классы МКТУ решают: одинаковые знаки могут мирно жить в разных классах (если чужой знак не общеизвестный). Именно поэтому заявку подают с продуманным перечнем классов.
-4. **«Используем чужой логотип в обзоре — это нарушение?»** Информационное использование (обзор, сравнение, новость) — легально; имитация принадлежности или использование в своих товарах — нет, [разбираем подробно отдельно](../mozhno-li-ispolzovat-chuzhoy-logotip/).
+По статьям 1259 и 1228 [части четвёртой ГК РФ](https://www.wipo.int/wipolex/en/text/579513) произведение графики может получить авторскую охрану без регистрации. Нужен творческий результат, выраженный в объективной форме. Сохранённый эскиз помогает показать, как выглядел этот результат к определённому моменту. Сама идея поместить птицу в круг остаётся доступной другим художникам.
 
-## План действий для бизнеса
+![Эскиз ласточки и её оттиск на посуде](/assets/blog/logotip-i-tovarnyj-znak-raznica/example.webp "Положите утверждённый эскиз рядом с пробой. Найдите в договоре пункт об использовании рисунка на продукции.")
 
-1. **До влюблённости в имя и знак** — поиск по базам Роспатента на занятость и [остальные проверки нейминга](../kak-pridumat-nazvanie-brenda/).
-2. **При заказе дизайна** — договор с передачей исключительных прав по [чек‑листу приёмки](../kak-zakazat-logotip-u-dizajnera/).
-3. **При запуске** — заявка на регистрацию комбинированного знака в нужных классах МКТУ — [сам процесс подачи](../kak-zaregistrirovat-logotip/) описан отдельно: дата приоритета фиксируется по дате подачи, так что тянуть невыгодно.
-4. **После регистрации** — следить за продлением (каждые 10 лет) и использовать знак: неиспользуемую 3 года регистрацию конкуренты могут аннулировать через суд.
+Для мастерской эта разница имеет практическое следствие. Допустим, художник сам придумал силуэт, построил хвост из двух неравных дуг и оставил между крылом и грудкой просвет в форме капли. Сохраните ранний рисунок, переписку о правке хвоста и финальную версию. Если позже на чужой упаковке найдётся та же птица, специалист сможет сравнить конкретные линии и последовательность их появления.
 
-:::warning Самая дорогая ошибка
-Строить бренд годами без регистрации — значит строить дом на чужой земле: любой может зарегистрировать ваше обозначение на себя и предъявить претензии вам же. Проверка баз бесплатна, пошлины за регистрацию несопоставимы со стоимостью ребрендинга и потерянных маркетплейс‑магазинов.
+С обычным кругом и названием, набранным стандартным шрифтом, вопрос творческого вклада сложнее. Судить о нём по цене заказа или числу часов в счёте бессмысленно. Попросите автора показать, какие очертания он разработал сам. Отдельно выясните происхождение шрифта, рамки и декоративных элементов. Разрешение на использование одного элемента ещё ничего не говорит об остальных.
+
+Теперь откройте договор. Кто его подписал со стороны исполнителя? При прямом заказе у художника проверьте условия авторского заказа по статье 1288. Если студия привлекла иллюстратора, запросите подтверждение, что она вправе передать заказчику обещанные права. Для произведения, созданного по заказу у компании, и для работы штатного сотрудника действуют свои правила. По одному платёжному поручению такую цепочку восстановить трудно.
+
+Ищите фразу о том, что получает заказчик. При отчуждении исключительного права оно переходит в полном объёме. При лицензии сверяют разрешённые способы использования, срок и территорию. Авторство в любом случае остаётся за человеком, создавшим работу. Эти различия пригодятся уже при [заказе логотипа у дизайнера](../kak-zakazat-logotip-u-dizajnera/), когда ещё можно согласовать условия и приложить к ним образцы.
+
+Вернёмся к требованию доплатить. Допустим, в приложении нарисована именно эта птица, но лицензия прямо предусматривает только размещение на сайте и в печатной рекламе. Покажите юристу договор целиком и образец чашки. До следующего тиража выясните условия нанесения на товар для продажи, передачи макета подрядчику и адаптации рисунка под штамп. Запишите договорённость с правообладателем так, чтобы через год её понял другой менеджер.
+
+Прежде чем отвечать на письмо, сравните файлы глазами. В нашем примере мастер отправил изготовителю штампа фотографию старой чашки. Тот обвёл птицу заново и соединил два штриха, чтобы хвост не отломился при изготовлении формы. Вектор из архива студии и оттиск на посуде уже отличаются. Уточните, кто согласовал эту правку и сохранился ли чертёж подрядчика. От его содержания зависит, какой вариант показывать специалисту вместе с претензией.
+
+Такую проверку удобно провести и в обратную сторону. Возьмите исходный рисунок и найдите все места, куда он попал. Допустим, магазин с разрешения мастерской использовал фотографию чашки в каталоге, затем вырезал птицу из снимка для своих ценников. Разрешение размещать фотографии товара и право воспроизводить рисунок отдельно могут иметь разные пределы. Приложите оба примера и текст согласия на публикацию. Описывайте каждое действие отдельно, даже если всё делал один сотрудник магазина.
+
+## Что можно узнать из одной записи в реестре
+
+Во втором письме магазин ссылается на свидетельство. Начните с номера и найдите запись через [поиск Роспатента](https://searchplatform.rospatent.gov.ru/trademarks). Сверьте правообладателя и статус. Если письмо подписал другой человек, уточните, от чьего имени он обращается и на каком основании. Сохраните дату просмотра и полную запись со всеми изменениями.
+
+Затем выпишите обозначение так, как оно зарегистрировано. Словесный знак может иметь значение для вывески даже с совершенно новой графикой. При сравнении названий учитывают звучание, вид и смысл. Прочитайте оба вслух и попробуйте записать со слуха. Этот простой опыт подскажет, какое сходство обсудить с поверенным, хотя сам по себе спор не решит.
+
+У комбинированного знака изучите композицию и сведения о неохраняемых элементах. Слова «ручная керамика» могут просто описывать товар. Даже если они видны на изображении в реестре, из этого нельзя вывести монополию на такое описание. Статья 1483 допускает включение некоторых элементов без самостоятельной охраны при определённых условиях. Посмотрите, какая часть привлекает внимание при обычном взгляде на упаковку и что останется в памяти после покупки.
+
+Наконец, прочитайте весь перечень. В статье 1484 для сходных обозначений важны товары, для которых зарегистрирован знак, однородные с ними товары и вероятность смешения. Номер класса Международной классификации товаров и услуг помогает найти записи. Совпадение номеров само по себе не доказывает однородность, а разные номера не гарантируют безопасности.
+
+Допустим, магазин ссылается на регистрацию для чашек. Мастерская продаёт наборы из чайника и пиал. Подготовьте для сравнения сведения о назначении изделий, материалах, местах продажи и покупателях. Может ли покупатель принять набор за выпуск того же производителя? Что он видит в карточке товара до перехода на сайт продавца? Именно эти обстоятельства теряются, когда в переписку вставляют только крупные изображения двух птиц.
+
+Другой вариант письма касается занятий по лепке. Участники оплачивают урок, забирают сделанную своими руками чашку и получают приглашение на следующий курс. Приложите программу, условия участия и страницу записи. Если рядом продаётся готовая посуда, зафиксируйте эту продажу отдельно. Специалисту нужно понять, какие товары и услуги обозначает спорное имя в каждом месте.
+
+## Почему пять лет работы и значок ® отвечают на разные вопросы
+
+Мастерская открылась пять лет назад. Первая вывеска попала на фотографии городского праздника, сохранились договор аренды и заказы. Соберите их по датам. Они могут пригодиться для оценки более ранних прав, например на коммерческое обозначение при соблюдении условий закона. Сам стаж работы под названием не заменяет регистрацию товарного знака.
+
+Выпишите ещё три даты из реестра. Дата приоритета помогает сопоставить притязания на обозначение и обычно связана с подачей заявки. Дата регистрации показывает, когда появилась запись о зарегистрированном знаке. Срок исключительного права по общему правилу составляет десять лет с даты подачи заявки. По статье 1491 его можно продлевать на десять лет неоднократно. Поэтому старая дата на бумажном свидетельстве требует проверки текущего статуса.
+
+| Пометка | Что она сообщает читателю | Что проверить перед печатью |
+| --- | --- | --- |
+| ® или R | Правообладатель указывает на охрану знака в России по статье 1485 | Действует ли охрана именно этого обозначения |
+| ™ | Владелец использует пометку для обозначения марки | Есть ли заявка или регистрация, по символу судить нельзя |
+| Без пометки | Владелец не указал статус на изделии | Ту же запись в реестре |
+
+:::warning Если на коробке несколько обозначений
+Предположим, зарегистрировано только название мастерской. На новой коробке рядом появилась птица приглашённого иллюстратора и название коллекции. Перед печатью проверьте, к чему визуально относится ®. В макете для согласования можно убрать необязательную пометку до уточнения статуса. Копировать её вместе со старой композицией рискованно.
 :::
 
-Смежные материалы: [как зарегистрировать логотип](../kak-zaregistrirovat-logotip/) — процедура по шагам, [можно ли использовать чужой логотип](../mozhno-li-ispolzovat-chuzhoy-logotip/) — рамки легального использования, [сколько стоит логотип](../skolko-stoit-logotip/) — во что обходится сам дизайн. А убедиться, насколько ваш знак отличается от существующих, помогает насмотренность — [каталог логотипов](../../logos/) к вашим услугам.
+## Как подготовить материалы для ответа на претензию
+
+Разложите переписку по двум папкам. В первую положите документы об изображении и образец фактического использования. Во вторую добавьте запись о знаке, сведения о товарах и страницы, которые видит покупатель. Если спор возник на торговой площадке, сохраните адрес страницы, дату, название продавца и снимок карточки целиком. Вырезанная из неё миниатюра не покажет, кому покупатель мог приписать товар.
+
+Полезно сделать одностраничную хронологию. В каждой строке укажите событие, подтверждающий документ и пробел в сведениях. Например, в мае художник прислал эскиз, в июне студия подписала акт, в августе подрядчик изготовил штамп. В акте стоит номер заказа, но отсутствует изображение. Найдите письмо, где этот номер связан с файлом, и уточните у студии, какая версия вошла в передачу.
+
+Сохраните и само требование вместе с приложениями и сведениями о получении. Отметьте срок, который назвал отправитель, и отдельно проверьте с юристом обязательные сроки для вашей ситуации. Не ждите окончания поиска старых эскизов, если уже пришло судебное извещение. Решение о приостановке конкретного тиража можно обсудить сразу, имея на руках макет и сведения об объёме выпуска.
+
+Если письмо отправляете вы, сформулируйте наблюдение так, чтобы его можно было проверить. Например, на фотографии продавца виден оттиск с тем же характерным просветом, что в приложении к договору. Укажите адрес фотографии и дату. Вопрос о том, кто вправе предъявить требование и на каком основании, решайте после сверки документов. Использование изображения в обзоре требует [отдельной оценки контекста](../mozhno-li-ispolzovat-chuzhoy-logotip/).
+
+## Что оставить в папке бренда после проверки
+
+У мастерской получится короткая ведомость. Напротив ласточки стоит имя автора и ссылка на условия использования. Напротив названия есть результат поиска и перечень спорных товаров. Для круглого оттиска указан файл, с которого изготовили штамп. У каждой нерешённой задачи есть ответственный и ближайшая дата, когда решение повлияет на заказ.
+
+Если мастерская только [выбирает название](../kak-pridumat-nazvanie-brenda/), начните с поиска до заказа графики. Когда станет ясно, чем покупатели пользуются по отдельности, обсудите с поверенным, какие обозначения подавать. Расходы и порядок действий разбираем в [инструкции по регистрации](../kak-zaregistrirovat-logotip/). Для поиска похожих композиций удобно открыть [каталог логотипов](../../logos/). Сведения о правах проверяют в реестрах.
+
+После запуска сохраняйте примеры использования с датами и привязкой к товарам. Три года непрерывного неиспользования могут стать основанием для досрочного прекращения охраны полностью или частично по требованию заинтересованного лица в установленном статьёй 1486 порядке. Автоматического исчезновения записи через три года не происходит.
+
+Когда мастерская решит [обновить рисунок](../redizajn-ili-refresh-logotipa/), положите новую пробную чашку рядом со старой. Сверьте, разрешена ли переработка изображения и сохранились ли признаки зарегистрированного обозначения. Эти два вопроса можно решить до изготовления нового штампа. При реальном споре выводы по документам стоит поручить юристу по интеллектуальным правам.
 
 ---EN---
 
-"We made a logo — so we have a trademark, right?" No. "A competitor copied our logo, can we sue?" Depends on what you did beforehand. Logo and trademark are concepts from different worlds — design and law respectively — and confusing them costs businesses millions every year. Here's the difference in plain words, with examples, the ® and ™ symbols and an action plan.
+A pottery studio receives two letters. The designer wants an extra fee for putting a drawing on tableware. A neighboring shop wants the name taken off the studio sign, even though its own artwork looks completely different. To investigate the first letter, the owner needs the sketches and the design contract. For the second, she needs a trademark record and its list of goods and services.
 
-:::note TL;DR
-A **logo** is an image: a designer's work product, an object of copyright. A **trademark** is a legal status: the state has registered a designation to you for specific goods and services, and now only you may use it. An unregistered logo is weakly protected (copyright only), and a trademark can be far more than a logo — a name, a slogan, a color, even a sound. The registration procedure is [a separate guide](../kak-zaregistrirovat-logotip/).
+This fictional studio has one logo and two separate questions about rights. You can ask both before ordering a sign. We'll use Russian law to work out what the business owns, where the gaps in the paperwork are and when to seek professional advice.
+
+:::note The difference between a logo and a trademark
+A logo identifies a business through a drawing or distinctive lettering. A trademark distinguishes one producer's goods from those of others and enjoys legal protection. Russian law uses the term "service mark" for services. The same picture can be a logo, a work of graphic art and a registered trademark. Each conclusion needs its own evidence.
 :::
 
-## Two worlds: design and law
+## What survives when the sign comes down?
 
-A **logo** is a design category. It's the mark you [draw in Figma](../kak-narisovat-logotip-v-figma/) or [Illustrator](../kak-sdelat-logotip-v-illustrator/), it comes in [seven types](../vidy-logotipov/), it has color and type. A logo exists from the moment of creation — no bureaucracy involved.
+Imagine a round stamp on the bottom of a cup. Inside is a swallow with a kink in its tail. The studio name runs around the edge with "handmade ceramics" in small letters below. On the shop sign the artist placed the bird on the left and the name on the right, dropping the description. Only the swallow appears in the browser tab. A customer might recognize the studio from any one of these versions.
 
-A **trademark** is a legal category: a **registered** designation distinguishing your goods and services from others'. Registration typically lasts 10 years with renewals, and protection covers the Nice classes listed in the application. Colloquial "brand mark" or "trade mark" spellings all point to the same legal concept.
+A [guide to logo types](../vidy-logotipov/) would describe the layouts. In an artist's contract, the phrase "logo package" leaves open exactly which versions the artist drew and delivered. To check a trademark you need the representation on the register. It might show just a word without a bird or the entire circular composition.
 
-The relationship: a logo **can become** a trademark if registered. And a trademark can be much more than a logo:
+Lay out three prints. Under each, write where customers encounter that version and how they might look for the product later. Someone given a cup in a plain box has only the stamp underneath to go on. Someone ordering over the phone says the name without seeing the stamp. These observations help you decide which elements deserve separate searches.
 
-- **word marks** — the name ("Sber", "Yandex") and slogans;
-- **figurative marks** — the mark itself: [Sber's chevron](../istoriya-logotipa-sbera/), [Telegram's paper plane](../istoriya-logotipa-telegram/);
-- **combined marks** — mark + name together (the most common filing);
-- **exotics** — a color (Sberbank managed to register its green), sounds (radio jingles), packaging shapes, holograms.
-
-## What copyright gives you without registration
-
-A logo is copyrighted from creation — but that protection answers a different question. Copyright protects **the work from copying**: nobody may take your file and use it. It does not protect **the designation in the market**: a competitor may draw a similar (not copied!) mark or take a similar name — and copyright is nearly powerless there. Plus, in a dispute you must prove authorship and a correct chain of rights — which is exactly why [the rights transfer is the key contract clause](../kak-zakazat-logotip-u-dizajnera/).
-
-A trademark covers exactly the market side: after registration nobody in your classes may use a designation that is identical — or **confusingly similar**. Violations cost real money: statutory compensation, seizure of counterfeits, marketplace takedowns on the rights holder's complaint.
-
-## ® and ™: what the symbols mean
-
-| Symbol | Meaning | Notes |
+| What a customer sees | What to find in the paperwork | Question to resolve |
 | --- | --- | --- |
-| ** ™** | "I claim this as my mark" (application filed, or a bare claim) | no legal force by itself |
-| ** ®** | the mark is registered | ⚠️ only with an active registration: false use is an offense |
-| none | means nothing | registration works without any symbol |
+| A name in a search field | Word mark and list of goods | Is there a similar earlier name? |
+| A bird on a cup | Sketch, agreement and mark as filed | Who authorized use on the product? |
+| Words and a bird in a circle | The entire combined mark | Are any elements excluded from independent protection? |
+| A new horizontal sign | Approved artwork and register entry | How far have distinctive features changed? |
 
-Conclusion: the symbols are informational; protection comes from registration, not from the glyph next to the logo.
+The informal Russian expression for a trade brand adds no separate right to this table. If a supplier uses it, ask for a registration number and a country. They may simply mean a line of tableware and be able to explain who makes it and under what name. You'll still need to establish the basis for any trademark protection.
 
-## Typical real-life scenarios
+## Who owns the swallow?
 
-1. **"We've used this logo for 5 years — it's ours"** Alas: rights go to whoever **registered first**, not used first. Companies have had to buy back their own names from faster registrants or go through a [forced rebrand](../chto-takoe-rebrending/).
-2. **"We commissioned a logo on a freelance site — can we register it?"** Only if the contract transfers exclusive rights and the designer didn't assemble the mark from templates and stock — [a Canva template, for instance, won't register](../kak-sdelat-logotip-v-canva/).
-3. **"Our mark resembles someone's, but we're in a different industry"** The Nice classes decide: identical marks can coexist in different classes (unless the other mark is famous). That's why applications are filed with a considered class list.
-4. **"We show someone's logo in a review — is that infringement?"** Informational use (review, comparison, news) is legal; implying affiliation or using it on your own goods is not — we cover [the detailed breakdown](../mozhno-li-ispolzovat-chuzhoy-logotip/) separately.
+Under Articles 1259 and 1228 of [Part Four of the Russian Civil Code](https://www.wipo.int/wipolex/en/text/579513), a graphic work can qualify for copyright protection without registration. It takes creative work expressed in an objective form. A saved sketch helps show what that work looked like at a particular time. Other artists remain free to explore the idea of a bird in a circle.
 
-## The business action plan
+![Swallow sketch and the same bird on pottery](/assets/blog/logotip-i-tovarnyj-znak-raznica/example.webp "Put the approved drawing next to the sample. Find the clause in the agreement that covers use on products.")
 
-1. **Before falling for a name and mark** — search the trademark registers and run [the other naming checks](../kak-pridumat-nazvanie-brenda/).
-2. **When commissioning design** — a contract with exclusive rights transfer, per [the acceptance checklist](../kak-zakazat-logotip-u-dizajnera/).
-3. **At launch** — file for the combined mark in the right classes — [the filing process itself](../kak-zaregistrirovat-logotip/) is covered separately: the priority date is the filing date, so delay is expensive.
-4. **After registration** — watch the renewals (every 10 years) and actually use the mark: a registration unused for 3 years can be cancelled by competitors in court.
+Suppose the illustrator devised the silhouette, drew the tail with two unequal arcs and left a teardrop of light between wing and breast. Keep the early sketch, the exchange about changes to the tail and the final design. Should the bird turn up on someone else's packaging, a specialist can compare particular lines and trace when they appeared.
 
-:::warning The costliest mistake
-Building a brand for years without registration is building a house on someone else's land: anyone can register your designation and turn the claims on you. Register searches are free; the fees are nothing next to a rebrand and lost marketplace stores.
+A plain circle around a name in an ordinary typeface raises harder questions about creative contribution. Neither the price nor the hours on the invoice will settle them. Ask the artist to show which outlines they developed. Check the source of the typeface, frame and ornaments separately. Permission to use one element tells you little about the others.
+
+Open the agreement and check who signed on the supplier's side. For a direct commission from the artist, review the terms under Article 1288. If a design agency hired the illustrator, ask for evidence that the agency can convey the rights it offers. Different provisions apply to works commissioned from companies and to employee works. A bank transfer alone rarely explains that chain of title.
+
+Look for the clause describing what the customer receives. An assignment transfers the exclusive right in full. With a license, check the permitted uses, duration and territory. Authorship stays with the person who made the work. Address these distinctions when [hiring a logo designer](../kak-zakazat-logotip-u-dizajnera/), while you can still negotiate terms and attach examples.
+
+Back to the demand for extra payment. Say the schedule shows the right bird but the license expressly covers only the website and printed advertising. Show counsel the entire contract and a cup. Before another production run, clarify use on goods for sale, supplying the artwork to a contractor and adapting it for a stamp. Record the agreement with the rights holder in terms a new manager could understand next year.
+
+Before replying, compare the actual files. In our example the potter sent a photograph of an old cup to the stamp maker. The contractor traced the bird again and joined two strokes to keep the tail intact when cutting the mold. The agency's vector file and the impression on the cup now differ. Find out who approved the change and whether the contractor still has the drawing. That determines which version goes to counsel with the letter.
+
+You can also trace the original artwork forward. Imagine the store had permission to put a photo of the cup in its catalog, then cropped the bird out for its own price tags. Permission to publish product photography and permission to reproduce the illustration separately may differ in scope. Include both examples and the original consent. Describe each use separately even if one store employee handled both.
+
+## What a single registry entry can tell you
+
+The second letter cites a certificate. Look up the number on [Rospatent's search platform](https://searchplatform.rospatent.gov.ru/trademarks). Check the holder and current status. If someone else signed the letter, ask whom they represent and on what authority. Save the complete entry with amendments and the date you checked it.
+
+Then copy the mark exactly as registered. A word mark may matter to a sign even with entirely new graphics. Sound, appearance and meaning all count when comparing names. Read both aloud and try writing them down from dictation. That small experiment may identify a similarity to discuss with a trademark professional. It cannot settle the dispute.
+
+For a combined mark, examine the layout and any exclusions from protection. "Handmade ceramics" may simply describe the goods. Its presence in the registered image hardly establishes a monopoly over the description. Article 1483 allows certain elements to appear without independent protection under specific conditions. Consider what catches the eye in an ordinary glance at the box and what buyers remember after a purchase.
+
+Finally, read the whole list. Under Article 1484, relevant considerations for similar signs include the goods covered by registration, related goods and the likelihood of confusion. A Nice Classification number helps locate records. A shared class alone cannot establish that the goods are related. Different classes offer no guarantee of safety either.
+
+Suppose the store cites a registration covering cups. The studio sells sets of teapots and bowls. Gather information on function, materials, sales outlets and customers. Could a buyer take the set for another release from the same maker? What does the listing show before someone visits the seller's page? A pair of enlarged bird drawings in an email leaves out all this context.
+
+Another possible letter concerns pottery classes. Students pay for a lesson, take home a cup they made and receive an invitation to another course. Attach the syllabus, participation terms and booking page. Document any sale of finished pottery alongside the classes separately. Counsel needs to know which goods and services the disputed name identifies in each setting.
+
+## Five years in business and the meaning of ®
+
+The studio opened five years ago. Its first sign appears in photos of a town festival. The lease and early orders still exist. Sort them by date. They may help assess earlier rights, including rights in a commercial designation if the legal conditions are met. Years of trading under a name do not themselves confer trademark registration.
+
+Copy three dates from the register. Priority helps establish the order of competing claims and usually relates to filing. The registration date tells you when the mark entered the register. The exclusive right generally runs for ten years from filing. Article 1491 allows repeated ten-year renewals. An old date on a paper certificate is a reason to check current status.
+
+| Label | What it communicates | What to check before printing |
+| --- | --- | --- |
+| ® or R | The holder indicates protection in Russia under Article 1485 | Does protection cover this particular mark today? |
+| ™ | Someone is presenting the sign as a mark | The symbol alone tells you nothing about an application or registration |
+| No symbol | The owner has left the status off the product | Check the same register |
+
+:::warning Several signs on one box
+Suppose only the studio name is registered. A guest illustrator's bird and a collection name now appear beside it. Check what ® seems to refer to in the new layout. Leave the optional symbol off the proof while you clarify status. Copying it across with the old composition can be misleading.
 :::
 
-Related reading: [how to register a logo](../kak-zaregistrirovat-logotip/) — the step-by-step procedure, [can you use someone else's logo](../mozhno-li-ispolzovat-chuzhoy-logotip/) — the legal-use boundaries, [how much a logo costs](../skolko-stoit-logotip/) — the design side of the budget. And visual literacy helps you judge how distinct your mark really is — the [logo catalog](../../logos/) is at your service.
+## Prepare a response to each claim
+
+Make two folders. Put records about the artwork and a sample of actual use in the first. Put the trademark entry, product information and pages customers see in the second. For a marketplace dispute, capture the URL, date, seller name and entire listing. A cropped thumbnail leaves out clues about who buyers might think made the goods.
+
+Draw up a one-page timeline. Give each event a supporting document and identify missing information. For instance, the artist emailed a sketch in May, the agency signed a delivery record in June and a contractor made a stamp in August. The delivery record cites an order number but shows no artwork. Find an email linking the number to a file and ask the agency which version the handover covered.
+
+Keep the claim itself, attachments and evidence of receipt. Mark the sender's requested response date and check mandatory deadlines with counsel separately. If court papers have arrived, seek advice while the search for old sketches continues. With the artwork and order quantities in hand you can already discuss whether to pause a particular production run.
+
+If you're writing the letter, state an observation someone can verify. Perhaps the seller's photograph shows an impression with the same distinctive gap as the drawing attached to the contract. Give the URL and date. Establish who can make a claim and on what grounds after checking the paperwork. Use in a review calls for [a separate look at context](../mozhno-li-ispolzovat-chuzhoy-logotip/).
+
+## What to keep in your brand folder
+
+The studio now has a short inventory. Beside the swallow sits the artist's name and a link to the terms of use. Beside the name are search results and the goods at issue. The circular stamp has a reference to the production file. Every open question has an owner and a date when it will affect an order.
+
+If you're still [choosing a name](../kak-pridumat-nazvanie-brenda/), search before commissioning artwork. Once you know which elements customers use independently, discuss potential filings with a professional. Our [registration guide](../kak-zaregistrirovat-logotip/) covers costs and procedure. Browse the [logo catalog](../../logos/) for similar compositions and use official registers to check legal status.
+
+After launch, keep dated examples of use tied to specific goods. Three consecutive years of non-use can support a request by an interested party to end protection in whole or part under Article 1486. The record does not automatically disappear after three years.
+
+When the studio decides to [update the drawing](../redizajn-ili-refresh-logotipa/), set a new sample cup beside the old one. Does the agreement allow changes to the drawing? Does the updated mark retain its distinctive features? Resolve both questions before cutting another stamp. For a live dispute, have an intellectual property lawyer review the evidence.

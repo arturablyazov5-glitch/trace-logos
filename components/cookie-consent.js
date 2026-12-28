@@ -1,26 +1,14 @@
-// Cookie consent banner — shown on every page until the user accepts it once.
-const STORAGE_KEY = 'cookieConsentAccepted';
-
-const LABELS = {
-  ru: { text: 'Мы используем куки, чтобы делать сайт удобным для вас', btn: 'Хорошо', btnAccepted: 'Кайф!', more: 'Подробнее', moreHref: '/consent/' },
-  en: { text: 'We use cookies to make this site convenient for you', btn: 'Got it', btnAccepted: 'Nice!', more: 'Learn more', moreHref: '/en/consent/' },
-  'pt-br': { text: 'Usamos cookies para melhorar a sua experiência no site', btn: 'Entendi', btnAccepted: 'Pronto!', more: 'Saiba mais', moreHref: '/en/consent/' },
-  es: { text: 'Usamos cookies para que el sitio sea cómodo para ti', btn: 'Entendido', btnAccepted: 'Listo', more: 'Más información', moreHref: '/en/consent/' },
-};
-
+// Loaded after analytics-choice.js in the shared site chrome.
 function mount(reopen = false) {
-  if (document.getElementById('cookie-consent')) return;
-  const stats = typeof traceChoice !== 'undefined' && traceChoice.enabled;
-  if (!reopen && (stats ? traceChoice.decided() : localStorage.getItem(STORAGE_KEY) === '1')) return;
+  if (document.getElementById('cookie-consent') || (!reopen && traceChoice.decided())) return;
+  const { text, btn, decline, btnAccepted, more, moreHref } = traceChoice.labels;
 
-  const lang = (typeof window.__LANG__ === 'string' ? window.__LANG__ : null)
-    || (['en', 'es', 'pt-br'].includes(location.pathname.split('/').filter(Boolean)[0])
-      ? location.pathname.split('/').filter(Boolean)[0]
-      : 'ru')
-    || 'ru';
-  const original = LABELS[lang] ?? LABELS.ru;
-  const { btnAccepted, more, moreHref } = original;
-  const [text,btn,decline] = stats ? traceChoice.labels : [original.text,original.btn];
+  if (!document.querySelector('link[rel="stylesheet"][href*="/assets/fonts/inter.css"]')) {
+    const font = document.createElement('link');
+    font.rel = 'stylesheet';
+    font.href = '/assets/fonts/inter.css';
+    document.head.appendChild(font);
+  }
 
   if (!document.getElementById('cookie-consent-style')) {
     const style = document.createElement('style');
@@ -63,12 +51,15 @@ function mount(reopen = false) {
         right: 16px;
         bottom: 16px;
         z-index: 9999;
-        max-width: min(329px,calc(100vw - 32px)); max-height: 85dvh; 
+        box-sizing: border-box;
+        width: min(329px, calc(100vw - 32px));
         padding: 32px 20px 20px;
         background: #fff;
         border-radius: 16px;
         box-shadow: 0 8px 30px rgba(0,0,0,0.14);
-        font-family: inherit;
+        font: 400 14px/1.45 Inter, -apple-system, system-ui, "Segoe UI", sans-serif;
+        letter-spacing: normal;
+        text-align: left;
         transform-origin: bottom right;
         animation: cookie-consent-in .6s cubic-bezier(.22,1.4,.36,1);
       }
@@ -97,8 +88,7 @@ function mount(reopen = false) {
       }
       #cookie-consent p {
         margin: 0 0 14px;
-        font-size: 14px;
-        line-height: 1.45;
+        font: inherit;
         color: #1a1a1a;
       }
       #cookie-consent-decline, #cookie-consent-accept {
@@ -106,14 +96,19 @@ function mount(reopen = false) {
         border: none;
         background: #f0f0f0;
         color: #1a1a1a;
-        font-size: 14px;
-        font-weight: 400;
+        font: inherit;
+        line-height: 1.25;
+        letter-spacing: normal;
         padding: 9px 18px;
         border-radius: 12px;
         cursor: pointer;
         overflow: hidden;
       }
-      #cookie-consent-decline { margin-top: 6px; }
+      #cookie-consent .cookie-consent-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
       #cookie-consent-decline:hover, #cookie-consent-accept:hover { background: #e4e4e4; }
       #cookie-consent-accept.cookie-consent-accepted {
         background: #ece3fb;
@@ -135,10 +130,15 @@ function mount(reopen = false) {
         #cookie-consent-accept .cookie-consent-btn-text { animation: none; }
       }
       #cookie-consent .cookie-consent-more {
-        color: #888;
+        font: inherit;
+        color: #666;
         text-decoration: underline;
       }
       #cookie-consent .cookie-consent-more:hover { color: #1a1a1a; }
+      @media (max-height: 440px) {
+        #cookie-consent { max-height: 90dvh; overflow-y: auto; padding-top: 20px; }
+        #cookie-consent .cookie-consent-emoji { display: none; }
+      }
       @media (max-width: 480px) {
         #cookie-consent { right: 10px; bottom: 10px; }
       }
@@ -153,23 +153,21 @@ function mount(reopen = false) {
   el.setAttribute('aria-labelledby', 'cookie-consent-text');
   el.innerHTML = `
     <span class="cookie-consent-emoji" aria-hidden="true">🍪</span>
-    <p id="cookie-consent-text">${text}${stats ? "" : "."} <a class="cookie-consent-more" href="${moreHref}" target="_blank" rel="noopener">${more}</a></p>
-    <button type="button" id="cookie-consent-accept"><span class="cookie-consent-btn-text">${btn}</span></button>
-    ${stats ? `<button id="cookie-consent-decline" type="button">${decline}</button>` : ''}
+    <p id="cookie-consent-text">${text} <a class="cookie-consent-more" href="${moreHref}" target="_blank" rel="noopener">${more}</a></p>
+    <div class="cookie-consent-actions">
+      <button type="button" id="cookie-consent-accept"><span class="cookie-consent-btn-text">${btn}</span></button>
+      <button id="cookie-consent-decline" type="button">${decline}</button>
+    </div>
   `;
   document.body.appendChild(el);
-  el.querySelector('#cookie-consent-decline')?.addEventListener('click', () => {
-    localStorage.setItem(STORAGE_KEY,'1');
+  el.querySelector('#cookie-consent-decline').addEventListener('click', () => {
     traceChoice.choose('off');
     el.remove();
   });
 
   el.querySelector('#cookie-consent-accept').addEventListener('click', (e) => {
-    localStorage.setItem(STORAGE_KEY, '1');
-    if (stats) {
-      el.querySelector('#cookie-consent-decline').remove();
-      traceChoice.choose('replay');
-    }
+    el.querySelector('#cookie-consent-decline').remove();
+    traceChoice.choose('replay');
     const btnEl = e.currentTarget;
     btnEl.disabled = true;
     btnEl.classList.add('cookie-consent-accepted');
@@ -206,7 +204,7 @@ function mount(reopen = false) {
 }
 
 function initConsent() {
-  if (typeof traceChoice !== 'undefined') traceChoice.setup(mount);
+  traceChoice.setup(mount);
   mount();
 }
 if (document.readyState === 'loading') {

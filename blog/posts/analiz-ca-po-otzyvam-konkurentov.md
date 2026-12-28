@@ -202,13 +202,13 @@ The extension works inside the open tab: it scrolls the list for you, expands co
 The output is one Markdown file: a header with the numbers, then every review in order, numbered, with its date and score.
 
 ```
-# Отзывы
+# Reviews
 
-- **Организация:** Мебель на заказ «Пример»
-- **Собрано отзывов:** 812
-- **Средний рейтинг:** 4.62/5
+- **Business:** Example Custom Furniture
+- **Reviews collected:** 812
+- **Average rating:** 4.62/5
 
-### Распределение по оценкам
+### Ratings breakdown
 
 - 5★: 640
 - 4★: 92
@@ -218,13 +218,13 @@ The output is one Markdown file: a header with the numbers, then every review in
 
 ---
 
-## 1. Мария
+## 1. Maria
 
-- **Дата:** 12 июня 2026
-- **Оценка:** 5/5
-- **Реакции:** 👍 3
+- **Date:** June 12, 2026
+- **Rating:** 5/5
+- **Reactions:** 👍 3
 
-Долго выбирала между тремя мастерскими, боялась, что кухню привезут без…
+I spent ages choosing between three workshops. I was worried they would deliver the kitchen without…
 ```
 
 The header answers "where do I start reading". One- and two-star reviews carry the longest texts: a satisfied customer writes "thanks, all great", while someone who was let down lays out the entire story — the comparison, the expectations, the list of what mattered to them. In the example above that's 42 reviews out of 812, and they yield more raw material for offers than the six hundred five-star ones.
@@ -274,17 +274,17 @@ Fifteen files of a thousand reviews each are unreadable by hand, full stop. A la
 Upload every collected file at once to [Claude](../../logos/ai/claude/) — it carries fifteen of them in one conversation without losing them halfway through. [ChatGPT](../../logos/ai/chatgpt/) handles it too, it just drifts into summarizing instead of counting more often on long files. The prompt is worth taking whole:
 
 ```
-Изучи и проанализируй все отзывы из файлов
+Read and analyze all the reviews in the attached files.
 
-Дай мне:
+Include the following in your report.
 
-1. Самые частотные комментарии — топ 5-10 фраз, которые встречаются чаще всего — укажи какое количество раз они встречались
+1. The 5 to 10 most frequent phrases and the number of times each appears.
 
-2. Список того, на что люди чаще жалуются — топ 10-15 пунктов
+2. The 10 to 15 most common complaints.
 
-3. Список того, за что люди благодарят и чем довольны — топ 10-15 пунктов
+3. The 10 to 15 things customers most often praise or express gratitude for.
 
-4. Напиши, что ещё полезного увидел в отзывах — инсайты
+4. Any other useful insights you noticed in the reviews.
 ```
 
 Every item there earns its place. The first delivers the frequency the whole collection was for: the model counts repetitions and names a number, and that number takes a second to verify by searching the file. The second and third split those repetitions into pains and praise, which is to say into headlines and the how-we-work block. The fourth catches whatever fell outside the seven categories, and that's usually where an unexpected argument for the client comes from.

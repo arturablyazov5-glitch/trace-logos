@@ -19,7 +19,7 @@ async function run(browser) {
     req.url().startsWith('http') && !req.url().startsWith(origin) ? req.abort() : req.continue(),
   );
   await page.evaluateOnNewDocument(() => {
-    localStorage.setItem('cookieConsentAccepted', '1');
+    localStorage.setItem('trace_analytics_consent', 'off');
     localStorage.setItem('tl_notrack', '1');
     // Inspect the browser-created ZIP without writing downloads into the user's Downloads folder.
     const native = URL.createObjectURL;

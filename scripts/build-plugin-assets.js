@@ -20,9 +20,17 @@ const LOGO_COUNT = getLogoReadyCount();
 const CATEGORY_COUNT = getLogoCategoryCount();
 const EMOJI_COUNT = getEmojiCount();
 
+// Render the store thumbnail from the assets in this release.
+const ASSETS = path.resolve(__dirname, '../assets');
+const dataUri = (file, mime) =>
+  `data:${mime};base64,${fs.readFileSync(path.join(ASSETS, file)).toString('base64')}`;
+const logoSrc = slug => dataUri(`logos/svgs/${slug}.svg`, 'image/svg+xml');
+const fontStyles = fs.readFileSync(path.join(ASSETS, 'fonts/inter.css'), 'utf8')
+  .replace(/url\(\/assets\/(fonts\/[^)]+)\)/g, (_, file) => `url(${dataUri(file, 'font/woff2')})`);
+
 const THUMBNAIL_HTML = `<!DOCTYPE html><html><head><meta charset="UTF-8">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+${fontStyles}
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
   width: 1920px; height: 1080px;
@@ -251,13 +259,13 @@ body::before {
     <div class="section-header">Мессенджеры и соцсети</div>
     ${['telegram','whatsapp','vk','instagram','youtube','max'].map(s => `
     <div class="plugin-card">
-      <img src="https://trace-logos.ru/assets/logos/svgs/${s}.svg">
+      <img src="${logoSrc(s)}">
       <div class="plugin-card-name">${s.charAt(0).toUpperCase()+s.slice(1)}</div>
     </div>`).join('')}
     <div class="section-header">Банки</div>
     ${[['sber','Сбер'],['t-bank','Т-Банк'],['alfa-bank','Альфа'],['vtb','ВТБ'],['ozon-bank','Ozon Банк'],['mir','Мир']].map(([s,n]) => `
     <div class="plugin-card">
-      <img src="https://trace-logos.ru/assets/logos/svgs/${s}.svg">
+      <img src="${logoSrc(s)}">
       <div class="plugin-card-name">${n}</div>
     </div>`).join('')}
   </div>
@@ -290,7 +298,8 @@ async function generate() {
   // Thumbnail 1920×1080
   const thumbPage = await browser.newPage();
   await thumbPage.setViewport({ width: 1920, height: 1080, deviceScaleFactor: 1 });
-  await thumbPage.setContent(THUMBNAIL_HTML, { waitUntil: 'networkidle0' });
+  await thumbPage.setContent(THUMBNAIL_HTML, { waitUntil: 'load' });
+  await thumbPage.evaluate(() => document.fonts.ready);
   writeIfChanged('thumbnail.png', await thumbPage.screenshot({ clip: { x: 0, y: 0, width: 1920, height: 1080 } }));
 
   await browser.close();

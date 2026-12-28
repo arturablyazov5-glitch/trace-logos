@@ -17,6 +17,7 @@
 const fs   = require('fs');
 const path = require('path');
 const { loadDict, transformToEn } = require('./lib/en-transform');
+const { collection } = require('./lib/case-schema');
 const { loadTemplate } = require('./lib/render');
 const { getLogoReadyCount, getLogoCategoryCount } = require('./lib/counts');
 
@@ -187,6 +188,7 @@ function main() {
     { name: 'Блог', name_en: 'Blog', href: `${REL}blog/` },
     { name: 'Люди, благодаря которым каталог жив', name_en: 'Credits', href: `${REL}credits/` },
     { name: 'Рафаэль Мансуров — основатель Trace Logos', name_en: 'Rafael Mansurov, founder of Trace Logos (RU)', href: '/rafael-mansurov/' },
+    { name: 'Кейсы Рафаэля Мансурова', name_en: 'Rafael Mansurov’s case studies (RU)', href: collection.pathname },
     { name: 'Партнерство', name_en: 'Partnership', href: `${REL}partnership/`, i18n: 'footerPartnership' },
     { name: 'Для разработчиков', name_en: 'For developers', href: `${REL}developers/`, i18n: 'footerDevelopersPage' },
     { name: 'Правила использования', name_en: 'Terms of use', href: `${REL}terms/` },

@@ -163,23 +163,8 @@ function graphSize(relEntry) {
 // and build-home-sitemap.js's splice into index.html. Editing nav-header.html
 // once (done alongside this bundle) propagates through all three.
 //
-// cookie-consent.js has NO single source: templates/partials/metrika.html,
-// each tools/*.html, and the hand-authored catalog/terms/consent pages each
-// carry their own separate copy of the tag. It's included in the bundle
-// anyway — the four files here have no interaction with each other, nothing
-// about being bundled requires a shared source — but every one of those
-// standalone tags had to be hand-removed alongside nav-header.html's edit,
-// there being no splice mechanism to do it for them. If a future page adds
-// its own cookie-consent tag by copy-pasting an old one instead of pulling
-// from metrika.html/nav-header.html, it'll silently go back to being a
-// separate request — same drift risk the metrika.html/nav-header.html split
-// already carried before this change, not a new one this bundle introduces.
-//
-// Safety: verified before writing this (see the CLAUDE.md entry) — none of
-// the four declare `document.currentScript`, none share a top-level
-// identifier, and classic <script> tags already share one global lexical
-// scope on the page, so concatenation changes nothing about how they see
-// each other versus staying separate tags.
+// Keep analytics-choice before cookie-consent: they share a single set of
+// localized labels and a single consent decision across all site pages.
 const CLASSIC_BUNDLES = {
   'components/site-chrome.min.js': [
     'components/analytics-choice.js',

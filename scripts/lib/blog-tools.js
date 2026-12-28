@@ -18,12 +18,20 @@ const tasks = [
 ];
 
 function blogTool(slug, lang) {
+  let caseLinks = '';
+  if (lang === 'ru') {
+    const studies = require('./client-cases').casesForPost(slug);
+    if (studies.length) caseLinks = `<aside class="callout callout-tip blog-body">
+      <span class="callout-head">${studies.length > 1 ? 'Кейсы' : 'Кейс'} Рафаэля Мансурова</span>
+      ${studies.map(({ href, label }) => `<a href="${href}">${label}</a>`).join('<br>')}
+    </aside>`;
+  }
   const task = tasks.find(([, posts]) => posts.includes(slug));
-  if (!task) return '';
+  if (!task) return caseLinks;
   const locale = ['ru', 'en', 'es', 'pt-br'].indexOf(lang);
   if (locale < 0) throw new Error('Unsupported tool locale ' + lang);
   const title = ['Инструмент по теме', 'Related tool', 'Herramienta relacionada', 'Ferramenta relacionada'][locale];
-  return `<aside id="related-tool" style="scroll-margin-top:90px" class="callout callout-tip blog-body"><a href="/tools/${task[0]}/" style="display:flex;align-items:center;justify-content:space-between;gap:16px;text-decoration:none;padding:8px 4px"><span><span class="callout-head">${title}</span><strong>${task[locale + 2]}</strong></span><span aria-hidden="true">↗</span></a></aside>`;
+  return caseLinks + `<aside id="related-tool" style="scroll-margin-top:90px" class="callout callout-tip blog-body"><a href="/tools/${task[0]}/" style="display:flex;align-items:center;justify-content:space-between;gap:16px;text-decoration:none;padding:8px 4px"><span><span class="callout-head">${title}</span><strong>${task[locale + 2]}</strong></span><span aria-hidden="true">↗</span></a></aside>`;
 }
 // The localized builds rewrite the shortcut URL.
 const finderGuides = new Set(['kak-skachat-logotip-s-sajta', 'svg-ili-png-dlya-logotipa', 'kak-vstavit-logotip-v-figma']);

@@ -1,120 +1,222 @@
 ---
-title: Как подготовить сайт для нейросетей — GEO и llms.txt в 2026
-title_en: How to Prepare a Site for AI — GEO and llms.txt in 2026
-description: Что такое GEO (оптимизация под нейросети), зачем нужны llms.txt и структурированные данные и как сделать сайт и бренд заметными в ответах ИИ‑ассистентов в 2026 году. Практический разбор и чек‑лист.
-description_en: What GEO (AI optimization) is, why llms.txt and structured data matter, and how to make a site and brand visible in AI assistants' answers in 2026. A practical breakdown and checklist.
+title: Как подготовить сайт для нейросетей и проверить, откуда ИИ берёт ответ
+title_en: How to prepare a site for AI search and trace an answer to its source
+description: Проверяем GEO на одной странице. Как найти источник ошибки в ответе ИИ, проверить доступ роботов, сверить разметку и решить, нужен ли сайту llms.txt.
+description_en: Audit one page for AI search. Find conflicting information, check crawler access and structured data, and decide whether an llms.txt file would help readers.
 date: 2026-08-10
+updated: 2026-12-27
 slug: sajt-dlya-nejrosetej-geo
-tags: SEO, Нейросети, Тренды 2026
-tags_en: SEO, AI, 2026 Trends
+tags: SEO, Нейросети, GEO
+tags_en: SEO, AI search, GEO
+figure: example.webp 1440x810
 ---
 
-Всё чаще пользователь не открывает десять сайтов из поисковой выдачи, а получает готовый ответ от нейросети — с парой ссылок на источники. Это меняет правила игры: теперь важно не только попасть в поиск, но и быть «понятным» для ИИ‑ассистента. Подход, который это решает, называют GEO. Разберём, что это такое, при чём тут файл llms.txt и структурированные данные, и как сделать сайт и бренд заметными в ответах нейросетей.
+Представьте, что у вашей мастерской спросили, можно ли забрать заказ в воскресенье. Ассистент уверенно ответил, что можно, и дал ссылку на ваш сайт. Вы открываете страницу и видите крупную надпись «По воскресеньям закрыто». С чего начать исправление?
 
-:::note Коротко
-**GEO** (Generative Engine Optimization) — оптимизация сайта под нейросети, аналог SEO для эпохи ИИ‑поиска. Чтобы ассистент «увидел» и корректно процитировал вас, сайту нужны машиночитаемые данные: разметка Schema, чёткая структура, FAQ‑блоки и файл **llms.txt** — «карта» контента для ИИ. Заодно растёт роль [фавикона](../favicon-v-poiske-i-nejrosetyah/): именно он показывается рядом со ссылкой в ответе нейросети.
+Сохраните ответ целиком и откройте все ссылки под ним. Найдите фразу, на которую мог опереться ассистент. В нашем вымышленном примере на странице контактов указаны часы работы мастерской, в старой новости описана воскресная ярмарка, а на странице доставки осталась фраза «Самовывоз ежедневно». Исправлять в первую очередь придётся страницу доставки.
+
+:::note Что называют GEO
+GEO расшифровывается как Generative Engine Optimization. Так называют работу над видимостью сайта в ответах генеративных систем. Владелец сайта может сделать сведения доступными, точными и удобными для проверки. Выбор источников и формулировка ответа остаются за конкретным сервисом.
 :::
 
-## Что такое GEO и чем отличается от SEO
+## Как отделить ошибку на сайте от ошибки в пересказе
 
-**SEO** (Search Engine Optimization) — это оптимизация под поисковики: чтобы сайт ранжировался в выдаче [Google](../../logos/search/google/) и Яндекса. **GEO** (Generative Engine Optimization) — то же самое, но под нейросети: чтобы ИИ‑ассистент нашёл ваш контент, правильно его понял и процитировал в своём ответе.
+Начните с одного вопроса, который клиент действительно задавал сотруднику. Сохраните его формулировку, дату проверки, язык и регион. Запишите название сервиса и отметьте, был ли включён поиск в интернете. Ответ в длинном диалоге может зависеть от того, какой город или филиал обсуждали выше. Сохраните эту часть контекста отдельно, удалив личные данные.
 
-Разница в потребителе. Поисковик показывает список ссылок, и по ним кликает человек. Нейросеть **читает** контент и пересказывает его пользователю, часто со ссылкой на источник. Значит, контент должен быть не только полезным для человека, но и «удобным для чтения» машиной.
+Рядом напишите правильный ответ в пределах одного абзаца. Укажите источник, по которому сотрудник может его проверить. У нашей мастерской два адреса. Заказы выдают на Лесной со вторника по субботу. На Речной по воскресеньям проходят занятия, готовые заказы туда вообще не привозят. Теперь есть с чем сравнивать каждое утверждение.
 
-## Почему это важно в 2026
+![Недельное расписание выдачи заказов и занятий](/assets/blog/sajt-dlya-nejrosetej-geo/example.webp "Дни идут с понедельника. Воскресная отметка относится к занятиям. Получить посылку можно со вторника по субботу.")
 
-- **Меняется путь пользователя.** Часть аудитории теперь получает ответы прямо от ИИ, не заходя на сайты. Если вас там нет — вас не увидят.
-- **ИИ‑ассистенты стали «привратниками».** Они решают, какие бренды упомянуть и на кого сослаться. Это новый канал видимости, и его нельзя игнорировать.
-- **Фавикон — лицо в ИИ‑выдаче.** Рядом с процитированной ссылкой ассистент часто показывает иконку сайта. Про это — в статье [фавикон в поиске и ответах нейросетей](../favicon-v-poiske-i-nejrosetyah/).
+| Что видит проверяющий | Что проверить следующим |
+| --- | --- |
+| Ассистент цитирует старое расписание | Дата события и ссылка на действующие часы работы |
+| Ассистент путает два филиала | Есть ли адрес рядом с каждым расписанием |
+| Ссылка ведёт на главную | Можно ли открыть расписание отдельной ссылкой |
+| Источник указан верно, день перепутан | Какое предложение стоит рядом с названием дня |
+| Источников в ответе нет | Воспроизводится ли ошибка в режиме с поиском |
 
-## Что делает сайт «понятным» для нейросетей
+Последняя строка особенно важна. По ответу без ссылок трудно установить, видел ли сервис вашу страницу. Даже при наличии ссылки нельзя уверенно приписать ей весь абзац. Сравните с источником каждую часть фразы. Адрес может совпадать, часы работы относиться к другому месту, а про выдачу в документе вообще ничего нет.
 
-### Структурированные данные (Schema)
+## Как найти противоречие, которое пропустил редактор
 
-Разметка Schema.org описывает содержимое страницы на языке, понятном машине: где название, где автор, где цена, где вопрос‑ответ. Это помогает и поисковикам, и нейросетям правильно интерпретировать контент.
+Выгрузите список страниц, где встречается название услуги. Для маленького сайта хватит поиска по текстам в системе управления. Поищите варианты «забрать», «получить», «самовывоз», «пункт выдачи». Отдельно пройдитесь по названиям улиц. Так вы захватите старую заметку о переезде, в которой услуга названа иначе.
 
-### FAQ‑блоки
+Откройте найденные страницы на узком экране. На компьютере два столбца с часами стоят под крупными названиями филиалов. На телефоне при неудачном порядке блоков сначала идут оба адреса, затем оба расписания. Попробуйте скопировать текст в пустой документ. Можно ли понять, какое время к чему относится, если исчезли рамки и цветные метки?
 
-Чёткие блоки «вопрос — ответ» — идеальный формат для ИИ: ассистенты легко вытаскивают из них готовые ответы. Плюс это структурирует статью и для человека.
+Перепишем проблемный фрагмент. Вместо общего заголовка «Наш график» и двух плашек с днями недели поставим заголовок «Где забрать готовый заказ». Под ним напишем «Заказы выдаём на Лесной, 8, со вторника по субботу с 10 до 18 часов. В воскресенье и понедельник выдача закрыта». Второй адрес получит свой заголовок «Где проходят занятия».
 
-### Файл llms.txt
+Теперь разберёмся с новостью о ярмарке. В ней есть фотографии, отзывы и ссылка на программу, поэтому у читателя есть повод туда вернуться. Сохраним заметку, добавим год события в заголовок и поставим в начале ссылку на текущие условия выдачи. Проблема возникла из‑за слова «воскресенье» без даты. Удаление всей истории ради одного слова лишило бы читателя полезного материала.
 
-**llms.txt** — это файл в корне сайта, своего рода «карта контента для нейросетей»: он подсказывает ИИ, какие страницы важны и как устроен сайт. По духу это аналог `robots.txt` и sitemap, но адресованный языковым моделям. Отдельно бренды выкладывают машиночитаемые данные (например, каталог в JSON), которые ИИ может прочитать напрямую.
-
-:::tip Хороший контент для ИИ = хороший контент для человека
-GEO — это не «обман алгоритма». Нейросети ценят ровно то же, что и читатель: ясную структуру, честные факты, понятные заголовки, ответы на реальные вопросы. Чёткая статья с [заголовками](../shrift-dlya-logotipa/), списками и FAQ одинаково хороша и для человека, и для ассистента.
+:::tip Проверьте ответ в отрыве от страницы
+Отправьте коллеге один абзац без заголовка и попросите сказать, куда и когда он поедет за заказом. Если ему понадобится соседний абзац, перенесите в первый ключевое уточнение. Для расписания это адрес, для цены может понадобиться единица расчёта.
 :::
 
-## Как связать бренд и GEO
+## Что проверить, если правильной страницы вообще нет среди источников
 
-Для бренда GEO — это не только текст, но и узнаваемость ассетов:
+У обычного поиска и ответов с поиском есть общая техническая часть. В [руководстве по генеративным функциям](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) компания [Google](../../logos/search/google/) объясняет, что использует свой поисковый индекс. Поэтому проверьте, как поисковик видит нужный адрес. Присутствие страницы в индексе ещё не гарантирует показ по вашему запросу.
 
-- **Фавикон и логотип.** Иконка бренда должна быть узнаваемой в ответе ИИ — см. [фавикон в поиске и ответах нейросетей](../favicon-v-poiske-i-nejrosetyah/).
-- **Согласованность.** Чем консистентнее бренд подаёт себя, тем надёжнее ИИ его идентифицирует — про это в статье [согласованность бренда](../soglasovannost-brenda/).
-- **Лёгкость сайта.** Быстрый, лёгкий сайт лучше индексируется и парсится — см. [экологичный веб‑дизайн](../ekologichnyj-veb-dizajn/).
+Откройте точную ссылку в новом окне без авторизации. На сайте с выбором города вы можете видеть расписание из сохранённых настроек. У другого посетителя по той же ссылке откроется предложение выбрать район. Дайте каждому филиалу постоянный адрес страницы и свяжите его с общим разделом контактов обычной текстовой ссылкой.
 
-:::warning GEO не отменяет SEO
-Оптимизация под нейросети не заменяет поисковую, а дополняет её. Люди по‑прежнему пользуются поиском, кликают по [фавиконам](../favicon-v-poiske-i-nejrosetyah/) в выдаче и заходят на сайты. GEO — это ещё один канал видимости, а не замена старым. Не бросайте SEO ради GEO — работайте с обоими.
+Дальше посмотрите, какой ответ возвращает сервер. Если ссылка ведёт через перенаправление на общий список филиалов, проверьте конечный адрес. При успешном ответе с кодом 200 прочитайте и содержимое. Иногда сервер с таким кодом отдаёт заглушку, которая предлагает принять условия или войти в кабинет.
+
+Сравните исходный HTML с тем, что появляется после загрузки страницы. Расписание может приходить отдельным запросом только после нажатия кнопки. Для публичных часов выдачи удобно поместить основной текст сразу в документ. Кнопку оставьте для подробного календаря или выбора свободного времени. Проверьте результат инструментом проверки URL в панели поисковой системы, если у вас есть доступ.
+
+Посмотрите правила обхода в `robots.txt`, директивы в HTML и заголовок ответа `X-Robots-Tag`. Они решают разные задачи. Например, поисковый робот должен суметь загрузить страницу, чтобы увидеть на ней `noindex`. Если раздел закрыт для обхода, одной проверки исходного кода будет мало. Подробности и примеры есть в [документации по директивам индексации](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag).
+
+:::warning Разрешения зависят от сервиса
+В [описании поисковых роботов](https://developers.openai.com/api/docs/bots) для поиска предусмотрен `OAI-SearchBot`, для обучения моделей указан `GPTBot`. Владелец может задать разные правила. Перед изменением выясните назначение каждой директивы. Личные кабинеты и закрытые документы защищайте проверкой прав доступа на сервере.
 :::
 
-## Короткий вывод
+Бывает, что сайт открывается у редактора и при этом отдаёт роботу страницу проверки посетителя. Попросите администратора сопоставить время обхода с журналом ответов сервера и защитного сервиса. Для обсуждения достаточно адреса публичной страницы, времени и кода ответа. Уберите из примеров персональные данные и параметры частных заказов.
 
-GEO — это оптимизация сайта под нейросети, аналог SEO для эпохи ИИ‑поиска. Чтобы ассистент нашёл, понял и процитировал вас, сайту нужны машиночитаемые данные: разметка Schema, чёткая структура, FAQ‑блоки и файл llms.txt как «карта» контента для ИИ. Заодно растёт роль [фавикона](../favicon-v-poiske-i-nejrosetyah/) и [согласованности бренда](../soglasovannost-brenda/) — по ним ассистент идентифицирует и показывает вас. Главное: хороший контент для ИИ — это тот же ясный, честный, структурированный контент, что и для человека, а GEO дополняет, но не заменяет привычное SEO.
+## Какие сведения стоит размечать
 
-Готовые логотипы и их машиночитаемый каталог для интеграций можно найти в [каталоге Trace Logo's](../../logos/).
+После исправления текста найдите на странице блоки структурированных данных. Разметка со словарём [Schema.org](https://schema.org/LocalBusiness) позволяет явно указать, к какой организации относятся адрес и часы работы. Выберите один филиал и прочитайте его запись целиком. В нашей мастерской ошибка могла появиться, когда разработчик скопировал карточку Лесной для Речной и поменял только видимое название.
+
+Заполните небольшую таблицу сверки. В первой колонке поставьте поле из системы управления, во второй его значение на странице, в третьей значение в разметке. Начните с названия, адреса и часов. Если два поля получают расписание из разных мест, договоритесь с разработчиком, откуда брать актуальное значение при следующем изменении.
+
+Есть тонкость с видами деятельности. Мастерская может быть открыта до восьми вечера, хотя сотрудник выдачи уходит в шесть. Если вы просто скопируете часы выдачи в общие часы работы организации, посетители вечерних занятий получат неверную информацию. Сохраните различие в видимом тексте и размечайте только те сведения, которые точно соответствуют выбранному полю.
+
+Для повторяющихся вопросов пригодится раздел с ответами. Если вопрос один, поставьте ответ рядом с кнопкой заказа. Делать копию всех условий в конце каждой страницы рискованно. При следующем изменении у редактора появится ещё несколько мест, где можно забыть прежнее расписание.
+
+## Кто заметит устаревшие сведения после праздников
+
+Предположим, мастерская решила открыть выдачу в последнее воскресенье декабря. Менеджер уже написал об этом в рассылке. Если редактор заменит на сайте слово «суббота» на «воскресенье», со следующей недели обещание окажется ложным. Оставьте основной график на месте и добавьте рядом исключение с полной датой и временем. Повторите в нём адрес.
+
+Решите заранее, что произойдёт с сообщением в понедельник. На странице контактов временное объявление можно снять по расписанию. В архиве новостей останется датированный текст. Для рассылки подготовьте ссылку на актуальный график. Даже если человек откроет письмо через месяц, он сможет сверить часы перед поездкой.
+
+Заодно осмотрите перевод страницы. У русского текста и его английской версии нередко разные редакторы. Попросите одного из них пройти путь иностранного посетителя от выбора языка до адреса самовывоза. Если переключатель языка возвращает его на главную, сохраните прямую ссылку на переведённую страницу в задании разработчику. Вопросы о том, что менять для другого рынка, разобраны в статье про [локализацию бренда](../lokalizaciya-brenda/).
+
+В конце составьте короткую памятку для дежурного менеджера. В ней достаточно указать, кто утверждает исключение, в каком поле меняется дата и на каких страницах нужно проверить результат. Добавьте пример с декабрьским воскресеньем. Через год коллега увидит, почему нельзя просто менять день закрытия в общей карточке филиала.
+
+## Когда пригодится файл llms.txt
+
+В отличие от расписания, справочник для разработчиков может содержать сотни страниц с похожими заголовками. Человеку, который подключает каталог к приложению, пригодится короткий указатель. В [предложении о формате llms.txt](https://llmstxt.org/) авторы описывают текстовый документ с заголовком, кратким пояснением и ссылками на материалы в формате Markdown.
+
+Посмотрите, как устроен [указатель Trace Logos](https://trace-logos.ru/llms.txt). Для вопроса об истории знака читателя можно направить на страницу в [каталоге](../../logos/). Для программной загрузки нужны другие сведения. В указателе перечислены адреса файлов с данными и объяснено, какие поля искать. Например, наличие формата в списке `formats` и наличие прямой ссылки `pngUrl` отвечают на разные вопросы.
+
+Представьте, что вы описываете подобную выгрузку. Откройте одну запись с вектором и одну с растровым оригиналом. Попробуйте получить файл, пользуясь только указателем. Если читателю приходится угадывать расширение или собирать ссылку по названию бренда, добавьте объяснение про поле с адресом. Так можно проверить пользу документа ещё до появления первых обращений к нему.
+
+Для мастерской с двумя филиалами такой указатель вряд ли окупит время редактора. В руководстве [Google](../../logos/search/google/) прямо сказано, что для генеративных функций поиска специальные файлы вроде `llms.txt` и особая разметка не требуются. Файл не управляет доступом роботов. Если вы решите его вести, назначьте человека, который проверит ссылки при переезде документации.
+
+## Как понять, помогли ли изменения
+
+Составьте небольшой набор вопросов до редактирования. В нашем примере нужны три разных намерения. Один человек спрашивает, где получить заказ в выходные. Второй хочет прийти на занятие в воскресенье. Третий знает адрес на Речной и спрашивает, выдадут ли там его покупку. Для каждого сохраните ожидаемый ответ и страницу, где это можно проверить.
+
+После исправления откройте страницы из новой сессии и убедитесь, что все три ответа можно найти на сайте. Запишите дату правки и отдельно дату, когда поисковик в следующий раз увидел обновлённый документ, если такая информация доступна. Старый снимок страницы и свежая версия могут некоторое время расходиться.
+
+Повторите вопросы в отдельных диалогах при тех же настройках языка и региона. Для каждой попытки запишите, упомянул ли сервис мастерскую, дал ли ссылку на нужную страницу и верно ли назвал условие выдачи. Это три разных результата. Ответ с верными часами и ссылкой на старую ярмарку всё ещё неудобен человеку, который хочет проверить адрес.
+
+Оцените, узнаёт ли человек вашу ссылку среди других. Короткое название филиала в заголовке поможет выбрать нужную страницу. Если интерфейс показывает [фавикон](../favicon-v-poiske-i-nejrosetyah/), проверьте, как выглядит маленькая иконка рядом с названием. Убедитесь, что на сайте и в справочниках одинаково написано имя организации. Подробнее об этом в материале про [согласованность бренда](../soglasovannost-brenda/).
+
+Одна удачная попытка мало скажет о дальнейших ответах. Если завтра ассистент снова ошибётся, но каждый указанный им источник уже верен, сохраните конкретный пример для обратной связи сервису. Не переписывайте заодно все страницы. Сначала посмотрите, какой факт сервис добавил от себя и можно ли подтвердить его хотя бы одной из приведённых ссылок.
+
+Сохраните исходный вопрос дословно. «Можно забрать в воскресенье?» и «Когда откроется пункт на Речной в воскресенье?» задают разные условия. Если в начале проверки вы указали филиал, повторите его и в конце. Иначе легко принять подсказку в самом вопросе за результат правки сайта.
+
+Для самой мастерской полезен ещё один показатель. Попросите сотрудников некоторое время отмечать обращения людей, которые приехали за закрытой дверью. Записывайте, откуда человек узнал расписание, если он сам об этом рассказал. Иногда следующая полезная правка ждёт вас на старой фотографии вывески в справочнике. Журнал вопросов подскажет, где её искать.
 
 ---EN---
 
-More and more often a user doesn't open ten sites from search results but gets a ready answer from a neural network — with a couple of links to sources. This changes the rules of the game: now it matters not only to appear in search but to be "understandable" to an AI assistant. The approach that solves this is called GEO. Let's break down what it is, what the llms.txt file and structured data have to do with it, and how to make a site and brand visible in AI answers.
+Suppose someone asks whether they can collect an order from your workshop on Sunday. An assistant confidently says yes and links to your site. You open the page and see "Closed Sundays" in large letters. Where do you start fixing the problem?
 
-:::note TL;DR
-**GEO** (Generative Engine Optimization) is optimizing a site for neural networks, the analog of SEO for the era of AI search. For an assistant to "see" and correctly cite you, a site needs machine-readable data: Schema markup, a clear structure, FAQ blocks, and an **llms.txt** file — a content "map" for AI. The role of the [favicon](../favicon-v-poiske-i-nejrosetyah/) grows too: it's shown next to the link in an AI answer.
+Save the full answer and open every link beneath it. Look for a phrase the assistant might have relied on. In our fictional example, the contact page lists workshop hours, an old news item describes a Sunday fair and the delivery page still says "Pickup available daily." The delivery page needs attention first.
+
+:::note What GEO means
+GEO stands for Generative Engine Optimization. It refers to work on a site's visibility in answers from generative systems. Site owners can make information accessible, accurate and easy to check. Each service still chooses its sources and how to phrase its answer.
 :::
 
-## What GEO is and how it differs from SEO
+## How to distinguish a website error from a mistake in the summary
 
-**SEO** (Search Engine Optimization) is optimizing for search engines: so a site ranks in [Google](../../logos/search/google/) and Yandex results. **GEO** (Generative Engine Optimization) is the same, but for neural networks: so an AI assistant finds your content, understands it correctly, and cites it in its answer.
+Start with one question a customer actually asked a staff member. Save the wording, test date, language and region. Record the service name and whether web search was on. An answer in a long conversation can depend on which city or branch came up earlier. Save that part of the context separately after removing personal details.
 
-The difference is the consumer. A search engine shows a list of links, and a human clicks them. A neural network **reads** the content and retells it to the user, often with a link to the source. So content must be not only useful to a human but "easy to read" for a machine.
+Write the correct answer alongside it in a single paragraph. Identify the source an employee can use to check it. Our workshop has two locations. Customers collect orders on Lesnaya Street from Tuesday through Saturday. The Rechnaya Street branch holds Sunday classes and never receives finished orders. Now we have something to check each claim against.
 
-## Why it matters in 2026
+![Weekly timetable for pickups and classes](/assets/blog/sajt-dlya-nejrosetej-geo/example.webp "The week starts on Monday. The Sunday tick belongs to classes. Pickup runs Tuesday through Saturday.")
 
-- **The user journey is changing.** Part of the audience now gets answers straight from AI without visiting sites. If you're not there — you won't be seen.
-- **AI assistants became "gatekeepers"** They decide which brands to mention and whom to cite. This is a new visibility channel that can't be ignored.
-- **The favicon is a face in AI output.** Next to a cited link an assistant often shows the site's icon. About it — in [the favicon in search and AI answers](../favicon-v-poiske-i-nejrosetyah/).
+| What the reviewer sees | What to check next |
+| --- | --- |
+| The assistant quotes an old schedule | The event date and a link to current hours |
+| The assistant confuses two branches | Whether each schedule has an address beside it |
+| The link goes to the homepage | Whether the schedule has its own URL |
+| The right source is cited with the wrong day | The sentence next to the day of the week |
+| The answer gives no sources | Whether the error recurs with web search enabled |
 
-## What makes a site "understandable" to AI
+That last row is especially important. Without links it's difficult to establish whether the service saw your page. Even when there's a link, you can't confidently attribute a whole paragraph to it. Check each part of the sentence against the source. The address might match, the hours might belong to another location and the document may say nothing about pickup.
 
-### Structured data (Schema)
+## How to find a contradiction an editor missed
 
-Schema.org markup describes a page's content in a language a machine understands: where the title is, the author, the price, the question-answer. This helps both search engines and neural networks interpret the content correctly.
+Collect a list of pages mentioning the service. For a small site, a text search in the content management system will do. Try variations such as "collect," "pick up," "store pickup" and "collection point." Search separately for the street names. That can catch an old announcement about a move that used a different name for the service.
 
-### FAQ blocks
+Open the pages on a narrow screen. On a computer, two columns of hours might sit under large branch names. On a phone, a poor arrangement of blocks can show both addresses first and both schedules afterward. Copy the text into an empty document. Once borders and colored labels disappear, can you still match each set of hours to its location?
 
-Clear "question — answer" blocks are an ideal format for AI: assistants easily extract ready answers from them. Plus this structures the article for a human too.
+Let's rewrite the part causing trouble. Replace the general heading "Our hours" and two panels listing weekdays with "Where to collect your order." Under it write "Collect orders at 8 Lesnaya Street, Tuesday through Saturday from 10 a.m. to 6 p.m. The pickup desk is closed on Sundays and Mondays." Give the second address its own heading, "Where classes take place."
 
-### The llms.txt file
+Now consider the old news story about the fair. It contains photographs, reviews and a link to the program, so readers have a reason to return. Keep the story, add the event year to the heading and link to current pickup arrangements at the top. The problem came from the word "Sunday" without a date. Deleting the entire story over one word would cost readers useful material.
 
-**llms.txt** is a file in the site root, a kind of "content map for neural networks": it tells AI which pages are important and how the site is organized. In spirit it's an analog of `robots.txt` and a sitemap, but addressed to language models. Separately, brands publish machine-readable data (for example, a catalog in JSON) that AI can read directly.
-
-:::tip Good content for AI = good content for humans
-GEO isn't "tricking the algorithm" Neural networks value exactly what a reader does: a clear structure, honest facts, understandable headings, answers to real questions. A clear article with [headings](../shrift-dlya-logotipa/), lists, and an FAQ is equally good for a human and an assistant.
+:::tip Test the answer away from the page
+Send a colleague one paragraph without the heading and ask where and when they'd go to collect an order. If they need a neighboring paragraph, move the crucial detail into the first one. For a schedule that's the address. For a price it might be the unit you're charging for.
 :::
 
-## How to connect a brand and GEO
+## What to check if the right page never appears among the sources
 
-For a brand GEO is not only text but asset recognizability:
+Traditional search and answers based on web search share some technical requirements. In its [guide to generative search features](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide), [Google](../../logos/search/google/) explains that it uses its search index. Check how the search engine sees the URL you need. Being in the index still leaves open whether the page will appear for your query.
 
-- **Favicon and logo.** The brand icon must be recognizable in an AI answer — see [the favicon in search and AI answers](../favicon-v-poiske-i-nejrosetyah/).
-- **Consistency.** The more consistently a brand presents itself, the more reliably AI identifies it — see [brand consistency](../soglasovannost-brenda/).
-- **A light site.** A fast, light site is indexed and parsed better — see [sustainable web design](../ekologichnyj-veb-dizajn/).
+Open the exact link in a new window while signed out. On a site with a city selector, saved preferences might bring up your local schedule. Another visitor following the same link might be asked to choose a district. Give each branch a permanent page address and connect it to the main contact section with an ordinary text link.
 
-:::warning GEO doesn't cancel SEO
-Optimizing for AI doesn't replace search optimization but complements it. People still use search, click [favicons](../favicon-v-poiske-i-nejrosetyah/) in results, and visit sites. GEO is another visibility channel, not a replacement for the old ones. Don't drop SEO for GEO — work on both.
+Next, inspect the server response. If the link redirects to a general list of locations, check the final address. Even with a successful 200 response, read the contents. Sometimes a server returns that status with a placeholder asking visitors to accept terms or sign in.
+
+Compare the original HTML with what appears after the page loads. The schedule might arrive in a separate request triggered only by a button click. For public pickup hours, put the essential text directly in the document. Keep the button for a detailed calendar or a choice of available times. Check the result with the search engine's URL inspection tool if you have access.
+
+Look at crawl rules in `robots.txt`, directives in HTML and the `X-Robots-Tag` response header. They serve different purposes. For example, a crawler has to fetch a page to see a `noindex` directive on it. If crawling is blocked for the section, inspecting the source alone won't tell you enough. The [indexing directives documentation](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag) has details and examples.
+
+:::warning Permissions vary by service
+The [crawler documentation](https://developers.openai.com/api/docs/bots) identifies `OAI-SearchBot` for search and `GPTBot` for model training. The owner can set different rules. Find out what each directive does before changing it. Protect private accounts and restricted documents with server-side access checks.
 :::
 
-## The short takeaway
+A site can open normally for its editor while serving a visitor verification page to a crawler. Ask the administrator to compare the crawl time with response logs from the server and protection service. The public page URL, time and status code are enough for the discussion. Remove personal data and private order parameters from examples.
 
-GEO is optimizing a site for neural networks, the analog of SEO for the era of AI search. For an assistant to find, understand, and cite you, a site needs machine-readable data: Schema markup, a clear structure, FAQ blocks, and an llms.txt file as a content "map" for AI. The role of the [favicon](../favicon-v-poiske-i-nejrosetyah/) and [brand consistency](../soglasovannost-brenda/) grows too — an assistant identifies and shows you by them. The key: good content for AI is the same clear, honest, structured content as for a human, and GEO complements but doesn't replace familiar SEO.
+## Which details to include in structured data
 
-Ready logos and their machine-readable catalog for integrations can be found in the [Trace Logo's catalog](../../logos/).
+After correcting the copy, locate the structured data blocks on the page. Using the [Schema.org](https://schema.org/LocalBusiness) vocabulary, you can explicitly associate an address and opening hours with an organization. Pick one branch and read its entire entry. At our workshop, the mistake might date back to a developer copying the Lesnaya listing for Rechnaya and changing only the visible name.
+
+Make a small comparison table. Put the content management field in the first column, its visible value in the second and the value in the markup in the third. Start with name, address and hours. If two fields pull schedules from different places, agree with the developer on which source to use next time the schedule changes.
+
+Different activities introduce a subtlety. The workshop might stay open until eight while the person staffing pickup leaves at six. Simply copying pickup hours into the organization's general opening hours would mislead people attending evening classes. Keep the distinction in visible copy and mark up only information that fits the field you've chosen.
+
+An FAQ section can help with recurring questions. For a single question, put the answer beside the order button. Duplicating every condition at the bottom of every page adds risk. The next time something changes, editors will have several more opportunities to leave the old schedule in place.
+
+## Who will notice outdated information after the holidays?
+
+Suppose the workshop decides to open the pickup desk on the last Sunday in December. The manager has already announced it in a newsletter. If the editor changes "Saturday" to "Sunday" on the website, that promise will be wrong the following week. Keep the usual schedule in place and add an exception with the full date and time beside it. Repeat the address in the notice.
+
+Decide in advance what happens to the message on Monday. You can schedule the temporary notice to come down on the contact page. A dated story can stay in the news archive. Include a link to current hours in the newsletter. Even someone who opens the email a month later can check before setting out.
+
+Inspect the translated page too. The Russian and English versions often have different editors. Ask one of them to follow a foreign visitor's route from choosing a language to finding the pickup address. If the language switcher returns them to the homepage, include a direct link to the translated page in the developer's task. Our guide to [brand localization](../lokalizaciya-brenda/) covers what to change for another market.
+
+Finally, write a short note for the manager on duty. Identify who approves an exception, which field holds the date and which pages to check afterward. Include the December Sunday example. A year from now a colleague will see why changing the closing day on the general branch listing would cause problems.
+
+## When an llms.txt file can help
+
+A developer reference can have hundreds of pages with similar titles. Someone connecting a catalog to an application could use a short index. In the [llms.txt format proposal](https://llmstxt.org/), the authors describe a text document with a heading, a short explanation and links to materials using Markdown.
+
+See how the [Trace Logos index](https://trace-logos.ru/llms.txt) works. For a question about a mark's history, you can send someone to its [catalog](../../logos/) page. Downloading files programmatically takes different information. The index lists data file URLs and explains which fields to look for. For instance, finding a format in the `formats` list and finding a direct `pngUrl` link answer different questions.
+
+Imagine documenting a similar export. Open one entry with a vector and one with a raster original. Try getting a file using only the index. If readers have to guess an extension or construct a link from a brand name, explain the address field. You can test the document's usefulness before anyone asks for help.
+
+For a workshop with two branches, an index like this is unlikely to repay the editor's time. The [Google](../../logos/search/google/) guide explicitly says that generative search features require no special files such as `llms.txt` or custom markup. The file doesn't control crawler access. If you decide to maintain one, assign someone to check its links when documentation moves.
+
+## How to tell whether the changes helped
+
+Prepare a small set of questions before editing. Our example needs three distinct intentions. One person asks where to collect an order on the weekend. Another wants to attend a Sunday class. A third knows the Rechnaya address and asks whether they can get their purchase there. Save the expected answer and a page where someone can verify it for each question.
+
+After making the changes, open the pages in a new session and check that all three answers are available on the site. Record the edit date and, separately, the next time the search engine saw the updated document if that information is available. An older snapshot and the live version can differ for a while.
+
+Repeat the questions in separate conversations with the same language and region settings. For each attempt, record whether the service mentioned the workshop, linked to the right page and stated the pickup condition accurately. Those are three separate outcomes. An answer with the right hours and a link to the old fair still makes life difficult for someone checking the address.
+
+Assess separately whether people can recognize your link among others. A short branch name in the page title helps them choose. If the interface shows a [favicon](../favicon-v-poiske-i-nejrosetyah/), check the tiny icon beside the name. Make sure the organization spells its name consistently on the site and in directories. Our article on [brand consistency](../soglasovannost-brenda/) goes into more detail.
+
+One successful attempt tells you little about future answers. If the assistant makes another mistake tomorrow and all its cited sources are already accurate, save the specific example for feedback to the service. Hold off on rewriting every page. First identify what fact the service added and whether any cited link supports it.
+
+Keep the exact wording. "Can I collect it on Sunday?" and "When does the River Street branch open on Sunday?" give the assistant different clues. Repeat the branch name if you used it in the first test. Otherwise your new prompt could explain the improvement.
+
+The workshop has another useful measure. For a while, ask staff to record reports from customers who arrived to find a locked door. If someone volunteers where they found the hours, note that too. Sometimes the next useful correction is waiting in an old photograph of a sign in a directory listing. The question log will tell you where to look.

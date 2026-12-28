@@ -191,6 +191,12 @@
   }
 }
 
+/* Short screens cannot fit the full consent prompt above the MCP banner. */
+@media (max-height: 540px) {
+  body:has(#cookie-consent) .mcp-beta { display: none; }
+  body:has(.mcp-beta:not([hidden])) #cookie-consent { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+}
+
 /* Keep the form clear of the two fixed panels on compact screens. */
 @media (max-width: 900px) {
   body:has(#empty.empty-logos.show):has(#cookie-consent) .mcp-beta { display: none; }

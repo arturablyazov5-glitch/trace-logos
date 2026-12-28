@@ -1,0 +1,77 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "mcp",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-09",
+  "workers_dev": true,
+  "minify": true,
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "preview_urls": false,
+  "rules": [
+    { "type": "Text", "globs": ["**/*.svg", "**/telegram-consent.css", "**/chatgpt-view.widget"], "fallthrough": true }
+  ],
+  "observability": {
+    "logs": { "enabled": true, "invocation_logs": false }
+  },
+  "vars": {
+    "MCP_AUTH_PROVIDER": "telegram",
+    "TRACE_MCP_PRODUCT_METRICS": "true",
+    "MCP_RESOURCE": "https://mcp.tlgo.workers.dev/",
+    "TRACE_MCP_BRIDGE_URL": "https://wezryybxxwicysnbmhkz.supabase.co/functions/v1/trace-mcp",
+    "TELEGRAM_CLIENT_ID": "8617772760"
+  },
+  "d1_databases": [
+    {
+      "binding": "MCP_USAGE",
+      "database_name": "trace-logos-mcp-usage",
+      "database_id": "8b185471-e265-4ad1-8d21-b715e0eaa98a"
+    }
+  ],
+  "kv_namespaces": [
+    { "binding": "OAUTH_KV", "id": "20a702497ce44655a5c6b27b0e90a551" }
+  ],
+  "ratelimits": [
+    { "name": "REQUEST_LIMIT", "namespace_id": "310845", "simple": { "limit": 120, "period": 60 } },
+    { "name": "MCP_SIGN_IN_LIMIT", "namespace_id": "310849", "simple": { "limit": 30, "period": 60 } }
+  ],
+  "env": {
+    "auth-staging": {
+      "name": "mcp-auth-staging",
+      "workers_dev": true,
+      "preview_urls": false,
+      "vars": {
+        "MCP_AUTH_REQUIRED": "true",
+        "MCP_RESOURCE": "https://mcp-auth-staging.tlgo.workers.dev/"
+      },
+      "d1_databases": [
+        {
+          "binding": "MCP_USAGE",
+          "database_name": "trace-logos-mcp-auth-staging",
+          "database_id": "67dbc351-dfa3-44fc-8deb-84e572ca49fe"
+        }
+      ],
+      "ratelimits": [
+        { "name": "REQUEST_LIMIT", "namespace_id": "310847", "simple": { "limit": 120, "period": 60 } },
+        { "name": "MCP_SIGN_IN_LIMIT", "namespace_id": "310848", "simple": { "limit": 6, "period": 60 } }
+      ]
+    },
+    "auth-preview": {
+      "workers_dev": false,
+      "vars": {
+        "MCP_AUTH_REQUIRED": "true",
+        "MCP_RESOURCE": "http://127.0.0.1:8793/"
+      },
+      "d1_databases": [
+        {
+          "binding": "MCP_USAGE",
+          "database_name": "trace-logos-mcp-preview",
+          "database_id": "00000000-0000-4000-8000-000000000001"
+        }
+      ],
+      "ratelimits": [
+        { "name": "REQUEST_LIMIT", "namespace_id": "310845", "simple": { "limit": 120, "period": 60 } },
+        { "name": "MCP_SIGN_IN_LIMIT", "namespace_id": "310846", "simple": { "limit": 6, "period": 60 } }
+      ]
+    }
+  }
+}

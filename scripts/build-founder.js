@@ -5,6 +5,9 @@ const { loadTemplate } = require('./lib/render');
 const { renderCatalogStats } = require('./lib/catalog-stats');
 const { ORGANIZATION, PERSON, profiles, channels, projectLinks } = require('./lib/site-publisher');
 
+const { collection, collectionRef, articleRef } = require('./lib/case-schema');
+const { cases, casePath, renderCase, renderCaseCard, renderCollection } = require('./lib/client-cases');
+
 const root = path.resolve(__dirname, '..');
 const fullName = 'Мансуров Рафаэль Радионович';
 const profile = {
@@ -71,7 +74,7 @@ function graph() {
         '@type': 'ProfilePage', ...ref(url + '#profile'), url, name: title, description,
         inLanguage: 'ru', author: ref(person['@id']), mainEntity: ref(person['@id']),
         breadcrumb: ref(url + '#breadcrumbs'), publisher: ref(ORGANIZATION['@id']),
-        about: ref(person['@id']), mentions: ref(url + '#service'), hasPart: ref(url + '#faq'),
+        about: ref(person['@id']), mentions: ref(url + '#service'), hasPart: [ref(url + '#faq'), collectionRef, ...cases.map(articleRef)],
       },
       person,
       ...channels.map(({ name, url }) => ({
@@ -99,7 +102,7 @@ function graph() {
 }
 
 function linkButtons(links, personal = false) {
-  const arrow = loadTemplate(path.join(root, 'templates/partials/founder-arrow.html'));
+  const arrow = partial('founder-arrow.html');
   return links.map(({ name, url, icon }) => {
     const mark = icon
       ? `<img loading="lazy" class="logo" src="/assets/logos/svgs/${icon}.svg" width="21" height="21" alt="">`
@@ -112,7 +115,7 @@ function render(content) {
   const directory = new URL(profile.url).pathname.slice(1);
   const rel = '../'.repeat(directory.split('/').length - 1);
   const vars = {
-    FULL_NAME: fullName, REL: rel, HOME_REL: rel, TITLE: profile.title, DESCRIPTION: profile.description, URL: profile.url,
+    FULL_NAME: fullName, LATIN_NAME: PERSON.alternateName, REL: rel, HOME_REL: rel, TITLE: profile.title, DESCRIPTION: profile.description, URL: profile.url,
     GRAPH: JSON.stringify(graph(), null, 2),
     PROFILES: linkButtons(profiles, true),
     CHANNELS: linkButtons(channels),
@@ -138,49 +141,50 @@ function hasPublishedCase() {
   throw new Error('Missing blog card for ' + caseSlug);
 }
 
-// Only the opt-in local preview gets empty layouts. Published slides are
-// individual HTML partials, so their contents and source links work without JS.
-function clientMaterials(preview) {
-  const partial = file => loadTemplate(path.join(root, 'templates/partials', file));
-  const sections = [
-    {
-      id: 'client-cases', heading: 'Сайты для <em>заказчиков</em>',
-      description: 'В каждом кейсе разберу задачу заказчика, покажу решение и расскажу, как мы оценили результат после запуска',
-      slides: [],
-      previewSlides: () => [
-        ['design', 'Выбор упаковки по весу'],
-        ['prototype', 'Страница фабрики подарков'],
-        ['comparison', 'Сравнение сайтов конкурентов'],
-      ].map(([image, title]) => partial('founder-case-slot.html')
-        .replace('{{IMAGE}}', image).replace('{{TITLE}}', title)),
-    },
-    {
-      id: 'reviews', heading: 'Почему заказчики хотят <em>работать со мной снова</em>',
-      slides: ['founder-reviews.html'],
-    },
-  ];
-  return sections.map(section => {
-    const { id, heading, description, slides, previewSlides } = section;
-    if (!slides.length && !preview) return '';
-    const items = slides.length ? slides.map(partial) : previewSlides();
-    const vars = { ID: id, HEADING: heading, INTRO: description ? `<p class="slider-intro">${description}</p>` : '', SLIDES: items.join('\n') };
-    return partial('founder-clients.html').replace(/\{\{(\w+)\}\}/g, (_, key) => vars[key]);
-  }).join('\n');
+function clientSlider({ id, heading, description, slides }) {
+  if (!slides.length) return '';
+  const vars = {
+    ID: id, HEADING: heading, SLIDES: slides.join('\n'),
+    INTRO: description ? `<p class="slider-intro">${description}</p>` : '',
+    MORE: id === 'client-cases' ? `<a class="all-cases" href="${collection.pathname}">Все кейсы ${partial('founder-arrow.html')}</a>` : '',
+  };
+  return partial('founder-clients.html').replace(/\{\{(\w+)\}\}/g, (_, key) => vars[key]);
 }
 
-function renderProfile(hasCase, { preview = false } = {}) {
+const partial = file => loadTemplate(path.join(root, 'templates/partials', file));
+
+async function renderProfile(hasCase) {
   return render({
-    CLIENT_MATERIALS: clientMaterials(preview),
+    CLIENT_CASES: clientSlider({
+      id: 'client-cases', heading: 'Как мои сайты помогают выбрать <em>ёлку, офис или филиал автошколы</em>',
+      slides: await Promise.all(cases.map(renderCaseCard)),
+    }),
+    CLIENT_REVIEWS: clientSlider({
+      id: 'reviews', heading: 'Почему заказчики хотят <em>работать со мной снова</em>',
+      slides: [partial('founder-reviews.html')],
+    }),
     FAQ: renderQuestions([...questions, ...terms]),
-    CASE_STUDY: hasCase ? loadTemplate(path.join(root, 'templates/partials/founder-case.html'))
+    CASE_STUDY: hasCase ? partial('founder-case.html')
       .replace('{{CASE_URL}}', `/blog/${caseSlug}/`) : '',
     CATALOG_STATS: renderCatalogStats('ru', { compact: true }),
   });
 }
 
 module.exports = { caseSlug, renderProfile };
-if (require.main === module) {
-  const html = renderProfile(hasPublishedCase());
+async function build() {
+  const html = await renderProfile(hasPublishedCase());
+  const listing = await renderCollection();
+  if (!process.argv.includes('--dry-run')) {
+    const dir = path.join(root, collection.pathname);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'index.html'), listing);
+  }
+  for (const item of cases) {
+    const page = await renderCase(item);
+    const dir = path.join(root, casePath(item));
+    if (!process.argv.includes('--dry-run')) fs.writeFileSync(path.join(dir, 'index.html'), page);
+    console.log('✓ ' + casePath(item));
+  }
   const directory = new URL(profile.url).pathname.slice(1);
   if (!process.argv.includes('--dry-run')) {
     const dir = path.join(root, directory);
@@ -189,3 +193,7 @@ if (require.main === module) {
   }
   console.log(`✓ /${directory} · ${profile.title}`);
 }
+if (require.main === module) build().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});

@@ -1,35 +1,39 @@
 ---
-title: Что такое брендбук и гайдлайн — и почему нельзя растягивать логотип
-title_en: What Brand Books and Guidelines Are — and Why You Can't Stretch a Logo
-description: Чем брендбук отличается от гайдлайна и логобука, что внутри: охранное поле, запрещённые искажения, цвета, шрифты. И зачем это малому бизнесу.
-description_en: Brand book vs guidelines vs logobook — clear space, forbidden distortions, colors, fonts. And why small businesses need one too.
+title: Что такое брендбук и как составить гайдлайн на восемь страниц
+title_en: What is a brand book? How to write an eight-page style guide
+description: Чем брендбук отличается от логобука и гайдлайна. На примере подарочного сертификата разбираем поля, минимальный размер логотипа и приёмку макета.
+description_en: Compare a brand book, a logo manual and a style guide. Use a gift certificate to work out clear space, minimum logo size and how to review a design.
 date: 2026-06-07
+updated: 2026-12-27
 slug: chto-takoe-brendbuk
 tags: Брендинг, Гайдлайны, Логотипы
 tags_en: Branding, Guidelines, Logos
+figure: example.webp 1440x810
 ---
 
-Маркетолог растянул логотип по ширине, чтобы «влез в шапку». Подрядчик напечатал знак фиолетовым, потому что «зелёный плохо смотрелся на макете». Секретарь поставила логотип на ярко‑красный фон поздравительной открытки. Каждый действовал из лучших побуждений, а бренд в трёх местах выглядит как три разные компании. Ровно от этого защищает документ, о котором сегодня поговорим. И у него есть неочевидное свойство: бренд почти всегда собирают чужие руки, а значит, чем чаще эти руки меняются, тем нужнее письменные правила. Поэтому малому бизнесу гайдлайн нужнее, чем корпорации с постоянным штатом дизайнеров.
+Маркетолог растянул логотип по ширине, чтобы «влез в шапку». Подрядчик напечатал знак фиолетовым, потому что «зелёный плохо смотрелся на макете». Секретарь поставила логотип на ярко‑красный фон поздравительной открытки. Каждый действовал из лучших побуждений, а бренд в трёх местах выглядит как три разные компании.
 
-:::note Коротко
-**Гайдлайн** — технические правила использования айдентики: как можно и как нельзя обращаться с логотипом, цветами и шрифтами. **Брендбук** — шире: туда входит и платформа бренда (миссия, ценности, tone of voice). **Логобук** — уже: правила только для логотипа. В быту всё это называют «брендбуком», и это нестрашно — главное, чтобы документ был.
-:::
+От всех трёх ошибок могла спасти одна страница из брендбука. На ней стоило показать, какой файл взять для узкой шапки, куда ставить зелёный знак и что делать, если заказчик настаивает на красной открытке. Чем чаще меняются люди, которые оформляют ваши материалы, тем полезнее записать эти решения.
 
-## Три документа, которые все путают
+## Чем брендбук отличается от гайдлайна и логобука
 
-| Документ | Что внутри | Кому нужен |
+**Брендбук** объясняет, для кого работает компания, что обещает клиентам и как это выражается в словах и оформлении. Технические правила работы с фирменным стилем можно собрать в отдельный **гайдлайн**. Самую узкую задачу решает **логобук**, инструкция по использованию логотипа.
+
+| Документ | Что внутри | На какой вопрос ответит |
 | --- | --- | --- |
-| Логобук | правила логотипа: версии, поля, запреты | микробизнес, стартапы |
-| Гайдлайн | + цвета, шрифты, носители, макеты | большинство компаний |
-| Брендбук | + стратегия: миссия, ценности, ЦА, tone of voice | средний и крупный бизнес |
+| Логобук | Версии логотипа, поля, размеры, запреты | Какой знак поместится на ярлыке |
+| Гайдлайн | Ещё и цвета, шрифты, носители, макеты | Как оформить весь ярлык |
+| Брендбук | Ещё и аудитория, миссия, ценности, манера общения | Что сказать покупателю на ярлыке и почему |
 
-Названия на практике гуляют: «брендбуком» называют и десятистраничный логобук. Спорить о терминах бессмысленно — смотрите на содержание.
+На практике «брендбуком» называют и десятистраничный логобук. Если вы заказываете работу у дизайнера, перечислите задачи, которые сможете решить после сдачи документа. Владелец [небольшого салона](../logotip-dlya-beauti-salona/) хочет сам менять цену в подарочном сертификате. Значит, к правилам ему понадобится редактируемый шаблон. Сотруднику, который отвечает на отзывы, нужны примеры [голоса бренда](../golos-brenda/). Одна страница с палитрой ему ничего не подскажет.
 
-## Что внутри гайдлайна: главные разделы
+## Что включить в гайдлайн
+
+Начнём с сертификата. Администратор открыл шаблон, вставил в него новое фото и заметил, что название салона на снимке теряется. По каким разделам он пойдёт искать ответ?
 
 ### Версии логотипа
 
-Основная, сокращённая (знак без текста), горизонтальная и вертикальная компоновка, монохром, версия для тёмного фона. Для каждой — когда её использовать. Именно отсюда дизайнер узнаёт, что в фавикон идёт знак: полный логотип со слоганом там нечитаем.
+Покажите основную и сокращённую версии, горизонтальную и вертикальную компоновку, монохром и вариант для тёмного фона, если они у вас есть. Под каждым изображением дайте имя файла и одно предложение о том, когда его брать. «Белый знак для тёмной фотографии» администратор найдёт быстрее, чем «Вариант 3б, инверсия».
 
 ### Охранное поле
 
@@ -37,13 +41,13 @@ tags_en: Branding, Guidelines, Logos
 
 ### Минимальный размер
 
-Порог, ниже которого логотип нечитаем: например, «не менее 24 px в цифре и 15 мм в печати». Ниже порога используется сокращённый знак.
+Укажите порог, ниже которого надпись уже трудно прочитать. Проверьте его отдельно в печати и на экране. Если у сокращённой версии есть свой минимум, поставьте оба образца рядом в предельном размере. Подпишите, где можно оставить один значок, а где клиенту обязательно нужно прочитать название компании.
 
 ### Запрещённые искажения
 
-Самый практичный разворот документа — галерея «как нельзя»:
+Покажите, почему нельзя растягивать логотип. Возьмите знак с кругом и уменьшите только его ширину на четверть. Круг превратится в овал, вертикальные штрихи букв похудеют, горизонтальные останутся прежними. Если рядом с искажённой версией поставить сокращённую компоновку той же ширины, подрядчик увидит, как решить задачу.
 
-:::danger Классический список запретов
+:::danger Что нельзя менять в готовом логотипе
 - растягивать и сжимать непропорционально;
 - менять фирменные цвета и добавлять свои;
 - поворачивать, наклонять, отражать;
@@ -53,216 +57,244 @@ tags_en: Branding, Guidelines, Logos
 - обводить логотип рамкой или вписывать в фигуры.
 :::
 
-Если вам когда‑нибудь казалось, что «чуть‑чуть растянуть — не страшно»: пропорции знака — часть его узнаваемости, глаз ловит искажение мгновенно, даже не понимая, что именно не так.
+Уточните запреты под свой знак. Для логотипа со специально нарисованной тенью правило «уберите все тени» даст обратный эффект. Покажите исходный рисунок и рядом пример с дополнительной тенью, которую редактор предлагает наложить на картинку.
 
 ### Цвета
 
-Фирменная палитра с точными кодами: HEX и RGB для экранов, CMYK и Pantone для печати. Плюс правила: какой цвет основной, какие допустимы для фонов, каков контраст текста. Почему цвет фиксируют кодом и чем опасен подбор «на глаз», разбирали в статье [про цвета брендов](../firmennye-cveta-izvestnyh-brendov/).
+Укажите коды HEX и RGB для экранов. Для печати согласуйте с типографией значения CMYK под нужную бумагу и профиль, сохраните утверждённую цветопробу. Подпишите, какой цвет основной, какие допустимы для фонов и какого цвета делать текст на каждом фоне. Почему опасно подбирать оттенки на глаз, разбирали в статье [про цвета брендов](../firmennye-cveta-izvestnyh-brendov/).
 
 ### Шрифты
 
-Фирменная гарнитура, начертания, правила замены (что использовать в письмах и презентациях, где фирменного шрифта нет). Без этого раздела корпоративные документы разъезжаются на десять разных шрифтов за полгода.
+Кроме названия гарнитуры и начертаний дайте правила замены. Впишите в шаблон сертификата длинную фамилию и сумму прописью. Откройте копию на компьютере администратора. Если вторая строка легла поверх номера, подберите доступный ему шрифт и покажите, как перенести текст.
 
 ### Носители
 
 Примеры применения: визитки, бланки, презентации, соцсети, транспорт, вывески, упаковка. Чем больше готовых макетов, тем меньше подрядчики импровизируют. Раздел удобно наполнять постепенно: каждый раз, когда для нового носителя приняли удачное решение, оно отправляется в документ примером и перестаёт изобретаться заново.
 
-## Зачем это малому бизнесу
+## Как рассчитать место под логотип на сертификате
 
-Кажется, что гайдлайн — игрушка корпораций. Практика обратная: малому бизнесу он нужнее, потому что подрядчики меняются чаще — сегодня SMM‑щик один, завтра другой, дизайнер на фрилансе, типография по акции. Без документа каждый трактует стиль по‑своему, и через год у бренда пять оттенков фирменного цвета и три версии логотипа в обороте.
+Положим, дизайнер оставил над фотографией полосу шириной 54 мм и высотой 16 мм. Здесь должны поместиться название салона и знак. В исходнике логотип в четыре раза шире своей высоты. Охранное поле со всех сторон равно половине высоты рисунка. По пробному оттиску заказчик утвердил минимальную ширину полной версии в 36 мм. Все цифры относятся к нашему примеру.
 
-Есть и денежная сторона. Каждый новый подрядчик без документа тратит оплаченное вами время на вопросы «а какой у вас синий» и «пришлите логотип в кривых», а часть работы переделывает после правок. Гайдлайн снимает этот круг: исполнитель получает ответы сразу и берётся за задачу вместо переписки.
+Подрядчик вписал логотип по ширине полосы. Сам рисунок занял 54 × 13,5 мм. На первый взгляд он даже поместился с запасом. Но по бокам совсем не осталось места, а сверху и снизу до края полосы всего по 1,25 мм. Правило требует по 6,75 мм.
 
-Мини‑гайдлайна на 5‑10 страниц достаточно: версии логотипа, поля, размеры, запреты, цвета кодами, шрифты. Такой документ студии обычно включают в пакет с логотипом — за что вы и платите на «студийном» уровне цен (подробнее — в статье [сколько стоит логотип](../skolko-stoit-logotip/)).
+Уменьшим рисунок до разрешённого минимума. При ширине 36 мм получим высоту 9 мм и отступы по 4,5 мм. Вся композиция займёт 45 × 18 мм. Проблема оказалась в высоте. Нам не хватает двух миллиметров, хотя по горизонтали свободны ещё девять.
+
+![Логотип с охранным полем в полосах высотой 16 и 18 мм](/assets/blog/chto-takoe-brendbuk/example.webp "Ширина логотипа в обеих пробах 36 мм. Слева пунктир выходит за границы полосы на миллиметр сверху и снизу.")
+
+| Вариант | Рисунок, мм | Вместе с полями, мм | Решение |
+| --- | --- | --- | --- |
+| На всю ширину | 54 × 13,5 | 67,5 × 27 | Выйдет за границы |
+| Минимальная полная версия | 36 × 9 | 45 × 18 | Увеличить высоту полосы на 2 мм |
+| Полная версия по высоте полосы | 32 × 8 | 40 × 16 | Нарушен минимум ширины |
+
+Проще всего сдвинуть фотографию на два миллиметра вниз. Если кадр уже согласовали и двигать его нельзя, поставьте знак в другое место. Для сокращённой версии проверьте собственные поля и размер. Оставить один символ на сертификате, который дарят новому клиенту, можно, если название салона ясно читается рядом с адресом.
+
+Запишем результат так, чтобы через месяц администратор сумел повторить удачный макет.
+
+:::success Правило для подарочного сертификата
+В верхней полосе высотой 18 мм поставьте полную версию шириной 36 мм по центру. Фотография начинается от нижнего края полосы. Если нужна фотография навылет, возьмите второй шаблон с названием внизу рядом с адресом. Оба шаблона лежат в папке «Подарочные сертификаты».
+:::
+
+В этом правиле нет расчётов. Для повторного заказа достаточно двух чисел и ссылки на папку. А схему с половиной высоты сохраните в общем разделе. Она понадобится дизайнеру, когда салон закажет первую вывеску или [оформление для сотрудников](../logotip-dlya-hr-brenda/).
 
 ## Что делать, если гайдлайна нет, а логотип уже разъехался
 
-Типичная ситуация: документа никогда не было, зато в обороте четыре версии знака и три оттенка фирменного цвета. Начинать здесь стоит с ревизии, потому что писать правила поверх хаоса бессмысленно.
+Допустим, у вас уже в работе четыре версии знака и три оттенка фирменного цвета. Если за образец взять последний сертификат, случайная правка печатника рискует стать правилом для всей компании.
 
 Первый шаг — собрать всё, что реально используется. Пройдите по своим носителям и сложите в одну папку каждый найденный вариант: логотип с сайта, из подписи в почте, с последней презентации, с вывески, из шапки соцсетей, с визитки. Обычно уже на этом этапе выясняется, что версий больше, чем помнил владелец.
 
-Второй шаг — выбрать канон. Из собранного отбирается одна правильная версия, желательно исходный векторный файл от автора знака. Если исходник потерялся, канон восстанавливают по самому качественному из найденных вариантов, а при необходимости [переводят в вектор](../kak-perevesti-logotip-v-vektor/) заново.
+Второй шаг состоит в том, чтобы выбрать эталон. Найдите исходный векторный файл от автора знака и проверьте, когда его утвердили. Если исходник потерялся, восстановите логотип по самому качественному из найденных вариантов и при необходимости [переведите в вектор](../kak-perevesti-logotip-v-vektor/).
 
-Третий шаг — зафиксировать отличия. Пройдите по остальным находкам и выпишите, чем каждая расходится с каноном: растянута, перекрашена, обрезана, с чужой тенью. Этот список станет разделом «запреты» вашего будущего гайдлайна, причём с живыми примерами вместо абстрактных.
+Третий шаг — зафиксировать отличия. Пройдите по остальным находкам и выпишите, чем каждая расходится с эталоном: растянута, перекрашена, обрезана, с чужой тенью. Этот список станет разделом «запреты» вашего будущего гайдлайна, причём с живыми примерами вместо абстрактных.
 
 Четвёртый шаг — заменить. Разошлите правильный файл всем, у кого висит старая версия, и проследите за подменой. Без этого шага документ останется теорией: подрядчик продолжит брать логотип оттуда, откуда брал всегда.
 
-## Где посмотреть хорошие примеры
+## Как составить мини‑гайдлайн на восьми страницах
 
-У многих компаний гайдлайны публичные: ищите «brand guidelines» + имя бренда. Публичные разделы brand assets есть у Google, Telegram, Spotify и других — с версиями логотипов, кодами цветов и правилами использования. Это лучший учебник: видно, как крупный бренд формализует то, что кажется интуицией.
-
-## Как составить мини‑гайдлайн самостоятельно: скелет на 8 страниц
-
-Если студийного бюджета нет, соберите документ сами — в [Figma](../../logos/design/figma/), Google Docs или PDF. Проверенная структура:
+Если студийного бюджета нет, соберите документ сами в [Figma](../../logos/design/figma/) или привычном текстовом редакторе. У вас уже есть эталон, примеры ошибок и один разобранный макет. Разложите их по страницам.
 
 1. **Обложка** — логотип, название документа, версия и дата (версия важна: гайдлайны живут и обновляются).
 2. **Версии логотипа** — полный, знак, монохром, инверсия; для каждой одно предложение «когда использовать».
 3. **Охранное поле и минимальный размер** — схема с размерами через элемент знака.
-4. **Запреты** — 6‑8 картинок «как нельзя» с перечёркиванием. Самый рабочий разворот: подрядчики смотрят именно его.
+4. **Запреты** — 6‑8 картинок «как нельзя» с перечёркиванием. Рядом поместите допустимые решения.
 5. **Цвета** — свотчи с HEX/RGB/CMYK. Если цвета ещё не зафиксированы кодами — сейчас самое время; [как снять точный цвет](../kak-uznat-cvet-logotipa/), мы разбирали отдельно.
 6. **Типографика** — фирменный шрифт, начертания, шрифт‑замена для писем и презентаций.
 7. **Примеры применения** — 3‑4 носителя: визитка, шапка сайта, аватарка, презентация.
 8. **Контакт и ссылка на папку с файлами** — чтобы вместе с правилами подрядчик сразу получал правильные исходники.
 
-День работы, и у бизнеса появляется документ, который годами экономит переписку и нервные клетки.
+Попросите человека, который видит гайдлайн впервые, сделать на его основе следующий сертификат. Не подсказывайте, где лежат исходники. Если он сделал снимок логотипа со страницы документа, узнайте почему. Возможно, надпись «Скачать файлы» выглядит как заголовок, ссылка ведёт в закрытую папку или в архиве пять файлов с пометкой «финал».
 
-## Как заставить гайдлайн работать (а не лежать)
+### Когда одной страницы с логотипом мало
 
-Главная болезнь брендбуков — их не читают. Приёмы против:
+Владелец салона решил вложить в конверт записку для получателя. В гайдлайне есть шрифт и пример верстки, но никто не договорился, можно ли обращаться к клиенту на «ты». Сравните «Выбери удобное время, мы тебя ждём» и «Запишитесь на удобное время по телефону на обороте». Макет один, характер у записок разный.
 
-- **Ссылка в каждом ТЗ.** Строка «материалы и правила: [ссылка]» в каждом заказе подрядчику — единственный надёжный способ доставки.
-- **Файлы рядом с правилами.** Гайдлайн без папки правильных исходников провоцирует «нашёл логотип в Google». Держите их вместе (как организовать папку — в [гиде по форматам](../v-kakom-formate-nuzhen-logotip/)).
-- **Одностраничная выжимка.** Полный документ — для дизайнеров; для секретаря и SMM — одна страница: правильный логотип, два главных запрета, коды цветов.
-- **Ревизия раз в год.** Появились новые носители (тёмная тема, анимация) — документ дополняется, версия и дата обновляются.
+Если такие вопросы возникают постоянно, дополните руководство примерами общения. Возьмите три фразы из переписки с клиентами, которые вы готовы повторить от имени компании. Под каждой объясните, что в ней ценно. Например, во второй фразе получатель сразу узнаёт, где искать номер. Теперь у автора следующей записки есть основание сохранить эту подсказку, даже если изменится весь текст.
+
+## Кому дать доступ к файлам
+
+Заведите одну [общую папку в облаке](../logotipy-oblachnyh-servisov/) для выдачи материалов. Положите туда действующий гайдлайн и файлы, названия которых совпадают с подписями под картинками. Обновлять оригиналы поручите одному сотруднику. Подрядчику дайте возможность скачать нужную версию. Проверьте ссылку из окна, где вы не вошли в свой аккаунт.
+
+Старые версии пригодятся, когда понадобится допечатать сертификаты к уже готовому тиражу. Держите их в отдельном архиве с датами и пометкой о заказе. Иначе поиск по имени «сертификат» снова выдаст несколько одинаково убедительных кандидатов.
+
+В шаблон задания подрядчику добавьте ссылку на документ и номер нужной страницы. Для сотрудников, которые работают только с готовыми шаблонами, сделайте одностраничную памятку. В неё войдут правильный логотип, два главных запрета, коды цветов и ссылка на [файлы нужных форматов](../v-kakom-formate-nuzhen-logotip/).
 
 ## Как проверять работу подрядчика
 
-Документ начинает окупаться в момент приёмки, и проверка занимает пару минут, если знать, куда смотреть. Четыре пункта закрывают почти все реальные нарушения.
+Попросите прислать макет в размере выпуска. Наложите эталон на присланный знак, совместив один край и выставив ту же ширину. Если второй край совпал, а верх и низ разошлись, проверьте пропорции. Сравнивайте контуры по самому рисунку. Прозрачные поля в файлах могут отличаться.
 
-Сначала пропорции: наложите присланный макет на канон и убедитесь, что знак не растянут по одной оси. Дальше цвет: возьмите пипетку и сверьте код с палитрой, потому что «похожий» оттенок глаз пропускает, а рядом с оригиналом он заметен сразу. Затем охранное поле: проверьте, что в отступ вокруг логотипа не залезли текст, картинки или край макета. И наконец размер: если знак мельче заявленного минимума, вместо него должна стоять сокращённая версия.
+Дальше проверьте цвет. В цифровом макете возьмите пипеткой пробу внутри сплошной заливки. На сглаженном краю результат будет зависеть от фона. Для печати сравните оттиск с утверждённым образцом на той же бумаге. Затем измерьте охранное поле до ближайшего текста или края фотографии и проверьте минимальный размер.
 
 Нарушение проще исправлять на приёмке, чем после печати тиража. Поэтому ссылку на гайдлайн и эти четыре пункта имеет смысл держать прямо в шаблоне задачи подрядчику.
 
-## Частые вопросы
+## О чём договориться с дизайнером до заказа
 
-**Сколько стоит брендбук?** Мини‑логобук обычно входит в студийную цену логотипа; полный гайдлайн — отдельная работа, сопоставимая по цене с самим знаком; стратегический брендбук — уровень агентств (порядок цен разбирали в статье [сколько стоит логотип](../skolko-stoit-logotip/)).
+**Что входит в цену?** Попросите показать оглавление, список файлов и образец страницы с правилами. Сравните отдельно стоимость разработки знака, описания стиля и подготовки шаблонов. Из чего складывается бюджет первой части, объясняем в статье [«Сколько стоит логотип»](../skolko-stoit-logotip/).
 
-**Обязателен ли брендбук юридически?** Нет, это внутренний документ. Но он помогает и юридически: фиксирует канон знака, отклонения от которого проще квалифицировать как искажение при спорах.
+**Что делать раньше, логотип или брендбук?** Аудиторию и обещание клиенту можно описать до первого эскиза. Для инструкции по работе с рисунком понадобится сам рисунок. А минимальный размер станет известен только после пробы на конкретном носителе.
 
-**Что первично — брендбук или логотип?** Логотип. Гайдлайн описывает существующую айдентику; заказывать «сразу брендбук» без знака — путаница в терминах, за которой обычно продают шаблон.
-
-## Коротко
-
-Брендбук/гайдлайн — это инструкция по эксплуатации айдентики: версии логотипа, поля, размеры, запреты, точные цвета, шрифты. Нужен он затем, чтобы бренд выглядел одинаково у всех подрядчиков во всех средах. Нет гайдлайна — есть хаос с отложенным счётом.
-
-Официальные, неискажённые версии логотипов сотен брендов — в нашем [каталоге](../../logos/): каждая карточка — это та самая «правильная версия» знака в SVG и PNG, с фирменными цветами, извлечёнными из оригинала.
+**Как понять, что документ готов?** Вернитесь к заданиям, которые выписали перед заказом. Дайте администратору новую фотографию и другое имя получателя. Если он выбрал нужный шаблон, вписал имя и передал в типографию сертификат с верными полями, главную для него страницу брендбука можно принимать.
 
 ---EN---
 
-The marketer stretched the logo horizontally so it would "fit the header". The contractor printed the mark in purple because "green didn't look right". The office manager put the logo on the bright red background of a greeting card. Everyone meant well, and the brand now looks like three different companies in three places. This is exactly what today's document protects against. And it has a non-obvious property: a brand is almost always assembled by other people's hands, which means the more often those hands change, the more written rules are needed. So a small business needs a guideline more than a corporation with an in-house design team does.
+A marketer stretches a logo to make it fit the header. A supplier prints it purple because the green looked odd in the layout. The office manager places it on a vivid red greeting card. Everyone means well. In three different places the brand now looks like three different companies.
 
-:::note TL;DR
-**Guidelines** are the technical rules of identity use: what you may and may not do with the logo, colors and fonts. A **brand book** is broader — it adds the brand platform (mission, values, tone of voice). A **logobook** is narrower: logo rules only. Colloquially it's all called a "brand book", which is fine — what matters is that the document exists.
-:::
+One page from a brand book could have prevented all three mistakes. Show which file fits a narrow header, where the green mark belongs and what to do when a client insists on a red card. The more often different people make things for your business, the more those written decisions earn their keep.
 
-## Three documents everyone confuses
+## Brand book, style guide or logo manual?
 
-| Document | Contents | Who needs it |
+A **brand book** explains who the company serves, what it promises those people and how that promise comes across in words and design. A visual style guide covers the decisions needed to produce the materials. A logo manual concentrates on the mark itself.
+
+| Document | What it covers | Question it can answer |
 | --- | --- | --- |
-| Logobook | logo rules: versions, clear space, don'ts | micro-business, startups |
-| Guidelines | + colors, fonts, carriers, templates | most companies |
-| Brand book | + strategy: mission, values, audience, tone | mid-size and large business |
+| Logo manual | Versions, clear space, sizes and restrictions | Which mark will fit on the label? |
+| Style guide | Also colours, type, applications and layouts | How should I design the whole label? |
+| Brand book | Also audience, purpose, values and voice | What should we tell the buyer on the label, and why? |
 
-In practice the names wander. Arguing terminology is pointless — look at the contents.
+In practice a ten-page logo manual can also be sold as a brand book. Ask for the contents and a list of things the team will be able to do afterwards. A salon might need a [logo for the window and booking page](../logotip-dlya-beauti-salona/) this week. If different people also answer complaints and write gift notes, examples of the [brand voice](../golos-brenda/) may be worth commissioning too.
 
-## Inside the guidelines: the key sections
+## What goes into a style guide?
 
-### Logo versions
+Start with a gift certificate. A receptionist opens a template, drops in a new photograph and finds the lettering disappearing into the client's hair. Which version of the logo should they choose? Can the picture move? Is there a second template? Those questions make a useful contents page.
 
-Primary, compact (mark without text), horizontal and vertical lockups, monochrome, dark-background version — each with rules on when to use it. This is where a designer learns the favicon gets the mark, not the full logo with a tagline.
+### Versions of the logo
+
+Show the full and compact versions, horizontal and stacked arrangements, and approved artwork for light and dark surfaces. Give every picture the actual filename and one sentence about when to use it. If two versions look similar, put them beside the placements that explain the difference. Someone choosing a file in a hurry needs a reason to pick one.
 
 ### Clear space
 
-The minimum margin around the logo where no text, images or edges may intrude. Usually defined by an element of the mark itself: "the margin equals the height of letter X". Clear space is what separates tidy layouts from "logo glued into the corner".
+Define the minimum area around the mark that must stay free of type, images and other graphics. Use a feature people can measure, such as half the height of the drawing. Show where that measurement begins. An accent above a letter or a long tail can change the outer edge considerably.
 
 ### Minimum size
 
-The threshold below which the logo is illegible: e.g. "no smaller than 24 px digital, 15 mm print". Below it, the compact mark takes over.
+Give the point below which the name becomes hard to read. Check it separately in print and on screen. Print a strip of progressively smaller marks on the actual stock and view a set of exports on a phone. Say which compact version to use when the full name reaches its limit.
 
-### Forbidden distortions
+### Changes to avoid
 
-The most practical spread of the document — the "don'ts" gallery:
+Show why stretching matters. Take a mark with a circle and reduce only its width. The circle becomes an oval and the vertical strokes in the lettering look thinner. Put an approved narrow alternative beside it so the next person with a tight space has somewhere to go.
 
-:::danger The classic list
-- stretching or squeezing disproportionately;
-- changing brand colors or adding your own;
-- rotating, tilting, mirroring;
-- adding shadows, outlines, gradients, glows;
-- placing the color version on busy or clashing backgrounds;
-- recomposing elements (moving the mark relative to the text);
-- boxing the logo in frames or shapes.
+:::danger What to leave unchanged in the final logo
+- Stretching or compressing one dimension
+- Substituting colours or adding new ones
+- Turning, tilting or mirroring the mark
+- Adding shadows, outlines, gradients or glows
+- Putting the colour version on a busy or clashing background
+- Moving the symbol in relation to the lettering
+- Adding a border or enclosing the mark in a shape
 :::
 
-If "stretching it a little" ever seemed harmless: a mark's proportions are part of its recognizability. The eye catches distortion instantly, without even knowing what's wrong.
+Tailor the restrictions to your artwork. A logo with a carefully drawn shadow needs a distinction between the shadow already in the file and an extra effect a supplier applies in a page layout. A picture of each will settle that question faster than a paragraph of exceptions.
 
-### Colors
+### Colours
 
-The palette with exact codes: HEX and RGB for screens, CMYK and Pantone for print, plus rules on primary color, backgrounds and text contrast. Why colors are fixed as codes, not "by eye" — in [our brand colors article](../firmennye-cveta-izvestnyh-brendov/).
+Give HEX and RGB values for screens. Agree on print values and a reference proof with the printer for the material you're using. Show the combinations approved for text and backgrounds. The examples of [established brand colours](../firmennye-cveta-izvestnyh-brendov/) are useful for seeing how a dominant colour and an accent share the work.
 
-### Fonts
+### Type
 
-The brand typeface, weights, and substitution rules (what to use in emails and decks where the brand font is unavailable). Without this section, corporate documents drift into ten fonts within six months.
+Alongside the typeface and weights, give a fallback for people who don't have the font. Put a long service name, a price and a telephone number into the template. Open it on the computer at reception. If the replacement pushes the price onto a new page, change the layout while the designer is still involved.
 
-### Carriers
+### Applications
 
-Application examples: business cards, letterheads, decks, social media, vehicles, signage, packaging. The more ready templates, the less contractors improvise.
+Choose the things the team actually makes. A business card, a booking page, a shop sign and a gift certificate may tell a small salon more than a beautiful fleet of delivery vans. Include one completed example and an editable starting point for each recurring job.
 
-## Why small businesses need one
+## Working out how much space a certificate needs
 
-Guidelines seem like corporate toys. Practice says the opposite: small businesses need them more, because contractors rotate faster — a new SMM person, a freelance designer, a discount print shop. Without the document each interprets the style their own way, and a year later the brand has five shades of its color and three logo versions in circulation.
+Suppose the designer has left a strip 54 mm wide and 16 mm high above the photograph. The salon name and symbol must fit there. The artwork is four times as wide as it is high. Clear space on each side must equal half the height of the drawing. After looking at a proof the owner approved a minimum width of 36 mm for the full version. All the figures belong to this example.
 
-There's a money side too. Without the document, every new contractor spends hours you paid for on questions like "which blue is yours" and "send the logo in outlines", then redoes part of the work after review. A guideline breaks that loop: the contractor gets the answers up front and starts on the task, skipping the correspondence.
+The supplier fits the logo to the width of the strip. The drawing occupies 54 × 13.5 mm. At first it even looks as if there's room to spare. But there's no space at either side and only 1.25 mm above and below. The rule calls for 6.75 mm on every side.
 
-A 5–10 page mini-guideline suffices: logo versions, clear space, sizes, don'ts, color codes, fonts. Studios usually include one in the logo package — that's part of what the studio price tier buys; we cover [how much a logo costs](../skolko-stoit-logotip/) separately.
+Reduce the drawing to the smallest approved size. At a width of 36 mm it measures 9 mm high and needs margins of 4.5 mm. The complete arrangement occupies 45 × 18 mm. Height is the problem. We're two millimetres short even with nine millimetres to spare horizontally.
 
-## What to do when there's no guideline and the logo has already drifted
+![A logo with clear space in 16 and 18 mm strips](/assets/blog/chto-takoe-brendbuk/example.webp "The logo is 36 mm wide in both proofs. On the left the dashed line extends 1 mm beyond the strip at the top and bottom.")
 
-A typical situation: the document never existed, while four versions of the mark and three shades of the brand color circulate freely. Start with an audit here, because writing rules on top of chaos leads nowhere.
+| Option | Artwork in mm | Including clear space in mm | Decision |
+| --- | --- | --- | --- |
+| Fill the width | 54 × 13.5 | 67.5 × 27 | Exceeds the available space |
+| Minimum full version | 36 × 9 | 45 × 18 | Add 2 mm to the strip height |
+| Fit the strip height | 32 × 8 | 40 × 16 | Below the minimum width |
 
-The first step is collecting everything actually in use. Walk your own media and drop every variant you find into one folder: the logo from the website, from the email signature, from the last deck, from the signage, from social headers, from a business card. Usually this stage alone reveals more versions than the owner remembered.
+The easiest fix is to move the photograph down two millimetres. If the crop has already been approved, try a layout with the name at the bottom or measure the compact version using its own rules. Squeezing the full logo to 32 mm would quietly undo the decision made at the proofing stage.
 
-The second step is choosing the canon. From what you collected, pick the one correct version, ideally the original vector file from the mark's author. If the source is lost, rebuild the canon from the best of the found variants, and [convert it to vector](../kak-perevesti-logotip-v-vektor/) again if needed.
+Write down the result in a form the receptionist can use again next month.
 
-The third step is recording the differences. Go through the remaining finds and write down how each departs from the canon: stretched, recolored, cropped, wearing someone's drop shadow. That list becomes the "don'ts" section of your future guideline, built on live examples instead of abstractions.
+:::success Gift certificate rule
+Centre the full logo at a width of 36 mm in the 18 mm top strip. Start the photograph at the bottom of the strip. For a full-bleed photograph use the second template with the name beside the address at the bottom. Both templates are in Gift Certificates.
+:::
 
-The fourth step is replacement. Send the correct file to everyone still running an old version and confirm the swap happened. Without this step the document stays theoretical: the contractor will keep taking the logo from wherever they always took it.
+That rule contains no working. Two measurements and a template choice cover a repeat order. The same approach can help with [recruitment materials](../logotip-dlya-hr-brenda/) when a regional office has to fit an unusually long job title into a fixed layout.
 
-## Where to see good examples
+## When the logo has already drifted
 
-Many companies publish their guidelines: search "brand guidelines" + the name. Google, Telegram, Spotify and others keep public brand-asset pages with logo versions, color codes and usage rules — the best textbook there is.
+Suppose four versions of the mark and three shades of green are circulating. Writing rules for the latest file on your computer may leave the most widely used version untouched. Find out where the differences came from.
 
-## Building a mini-guideline yourself: an 8-page skeleton
+First, collect what's actually in use. Walk through the building, photograph the sign, save a booking confirmation and ask staff for the file they sent to the last supplier. Take a sample from the printed stack at reception. Write down who can replace each item.
 
-No studio budget? Assemble the document yourself — in [Figma](../../logos/design/figma/), Google Docs or PDF. The proven structure:
+Next, choose a reference. Look for the original vector and confirm it with the person who approved the design. If all that survives is a small image, decide whether to [rebuild the logo as a vector](../kak-perevesti-logotip-v-vektor/) before distributing another round of copies.
 
-1. **Cover** — logo, document title, version and date (versions matter: guidelines live and get updated).
-2. **Logo versions** — full, mark, monochrome, inverse; one sentence each on when to use it.
-3. **Clear space and minimum size** — a diagram measured via an element of the mark.
-4. **The don'ts** — 6–8 crossed-out "wrong" images. The most-consulted spread: contractors look at exactly this.
-5. **Colors** — swatches with HEX/RGB/CMYK. If the colors aren't code-fixed yet — now is the time; we cover [how to capture the exact color](../kak-uznat-cvet-logotipa/) separately.
-6. **Typography** — the brand typeface, weights, and the substitute font for email and decks.
-7. **Application examples** — 3–4 carriers: business card, site header, avatar, deck.
-8. **A contact and a link to the asset folder** — so rules and correct files arrive together.
+Then record differences. Separate deliberate versions for small spaces from accidental changes in shape, colour or lettering. An old certificate with a different mark may trace back to a template on one employee's laptop. Replacing the picture in the shared drive won't reach that template.
 
-One day of work — and the business gets a document that saves years of correspondence.
+Finally, replace the active copies. Give everyone a link to the current file, update the templates and ask regular suppliers to confirm the artwork attached to the next order. Decide which printed items can wait for the next run and which ones give customers information that needs correcting immediately.
 
-## Making the guideline actually work (not shelf-sit)
+## An eight-page guide you can put together yourself
 
-The chronic disease of brand books is that nobody reads them. The countermeasures:
+If a studio project is out of reach, assemble the first version in [Figma](../../logos/design/figma/) or a page editor your team already uses. Export a copy people can read without opening the design file. Give each page a job.
 
-- **A link in every brief.** The line "assets and rules: [link]" in every contractor order is the only reliable delivery channel.
-- **Files next to rules.** A guideline without the folder of correct sources provokes "found the logo on Google". Keep them together — we cover [folder organization](../v-kakom-formate-nuzhen-logotip/) separately.
-- **A one-page digest.** The full document is for designers; for the office manager and SMM — one page: the correct logo, the two main don'ts, the color codes.
-- **An annual revision.** New carriers appear (dark mode, motion) — the document grows, version and date update.
+1. **Cover.** Include the logo, document title, version and date. A supplier needs to tell two attachments apart.
+2. **Logo versions.** Show the full mark, symbol, single-colour and reversed versions. Add a use and a filename to each.
+3. **Clear space and minimum size.** Diagram the unit, mark the boundaries and include tested figures for print and screen.
+4. **Restrictions.** Show six to eight common mistakes with a correct alternative beside each one.
+5. **Colours.** Include swatches and screen and print values. If the original numbers are missing, start by [checking the logo colours](../kak-uznat-cvet-logotipa/) in the approved file.
+6. **Typography.** List the main typeface, weights and fallback for email and office documents. Include a realistic heading and price.
+7. **Applications.** Show three or four common items. Try a business card, website header, profile picture and certificate.
+8. **Contact and files.** Link to the current folder and name the person who can approve an exception or answer a question.
 
-## How to check a contractor's work
+Ask someone who's never seen the guide to make a certificate from it. Resist the urge to point at the right folder. Note where they stop, what they search for and which file they pick. Revise the page where the first unanswered question arose.
 
-The document starts paying off at handover, and the check takes a couple of minutes once you know where to look. Four points cover almost every real violation.
+### When a page about the logo isn't enough
 
-Proportions first: overlay the delivered layout on the canon and confirm the mark isn't stretched along one axis. Then color: take an eyedropper and compare the code against the palette, because a "similar" shade slips past the eye alone yet shows instantly next to the original. Then clear space: check that no text, image or layout edge has crept into the margin around the logo. And finally size: if the mark is smaller than the stated minimum, the shortened version belongs there instead.
+The salon owner wants to slip a note into the envelope. The guide has a typeface and a layout, but nobody has discussed how familiar to sound. Compare “Pick a time that suits you. We can't wait to see you!” with “Please call the number on the back to arrange your visit.” The layout is identical. The relationship with the recipient feels different.
 
-A violation is far cheaper to fix at handover than after a print run. So the guideline link and these four points are worth keeping right inside the task template you send contractors.
+If these questions keep coming up, add examples of real exchanges. Explain what the salon promises, who receives a gift and how someone can change an appointment. This is a good reason to expand the document into a brand book.
 
-## FAQ
+## Who should have access to the files?
 
-**What does a brand book cost?** A mini-logobook usually ships within a studio's logo price; full guidelines are separate work comparable to the mark itself; a strategic brand book is agency territory; we cover [the price tiers](../skolko-stoit-logotip/) separately.
+Set up one [shared cloud folder](../logotipy-oblachnyh-servisov/) for distribution. Put the current guide there with files named exactly as they are in the captions. Give one person responsibility for updating the originals. Let the supplier download the required version. Test the link in a window where you're signed out.
 
-**Is a brand book legally required?** No — it's an internal document. But it helps legally too: it fixes the mark's canon, making deviations easier to qualify as distortion in disputes.
+Old versions can help when you need extra certificates to match a batch of envelopes already in stock. Keep them in a separate archive with a date and a description of the job. Keep the active folder simple enough to choose from on a phone.
 
-**Which comes first — the brand book or the logo?** The logo. Guidelines describe an existing identity; ordering "a brand book right away" with no mark is a terminology muddle that usually sells a template.
+Add a link and page number to your standard supplier brief. Say [which logo format](../v-kakom-formate-nuzhen-logotip/) you expect to get back with the finished layout. A screenshot is handy for discussion. You'll also need the agreed production file.
 
-## In short
+## How to review a supplier's work
 
-A brand book/guideline is the identity's user manual: logo versions, clear space, sizes, don'ts, exact colors, fonts. It exists so the brand looks identical across all contractors and media. No guidelines — chaos on a delayed invoice.
+Ask for a layout at final size. Place the reference over the supplied mark, align one edge and check the opposite edge. If the two agree in width but differ in height, look for a change in proportions. Measure the clear space to the nearest photograph or line of text.
 
-Official, undistorted logo versions for hundreds of brands are in our [catalog](../../logos/): every card is that "correct version" of the mark in SVG and PNG, with brand colors extracted from the original.
+Then check colour. In a digital layout, sample the inside of a flat area away from softened edges. Compare a print with the approved proof under the same light. A phone photograph of a print can introduce yet another colour shift.
+
+It's easier to fix a discrepancy before a run. Put the guide link in the original brief and use the same page at approval. The supplier can see the exact condition that needs attention.
+
+## What to agree before commissioning a guide
+
+**What's included in the price?** Ask for a contents page, a file list and an example template. The guide to [logo costs](../skolko-stoit-logotip/) helps distinguish design work from preparing the materials people will use.
+
+**Which comes first, the logo or the book?** Decide who the brand serves and what it promises before drawing. Set minimum sizes and clear space once the actual artwork has been tested.
+
+**How do we know it's ready?** Go back to the jobs you listed at the start. Give a receptionist a new photograph, a supplier a narrow strip and a marketer a red card. If each can find a suitable file and deliver a usable layout without calling the designer, you've written a guide the team can use.

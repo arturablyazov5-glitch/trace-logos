@@ -1,200 +1,250 @@
 ---
-title: SVG или PNG для логотипа — что выбрать
-title_en: SVG vs PNG for Logos — Which to Choose
-description: SVG или PNG — что выбрать для логотипа на сайте, в презентации, соцсетях и печати. Технические различия, сравнительная таблица, типовые ошибки и конвертация между форматами.
-description_en: SVG or PNG for a logo — websites, presentations, social media and print. Technical differences, a comparison table, common mistakes, and converting between formats.
+title: SVG или PNG для логотипа на сайте, в письме и в печати
+title_en: SVG or PNG for logos on websites, in email and in print
+description: Как выбрать формат логотипа, рассчитать размер PNG для плотного экрана и проверить, остался ли внутри SVG вектор. Пример для шапки сайта и подписи в письме.
+description_en: Choose the right logo format, size a PNG for a high-density screen and check whether your SVG contains vector paths. Includes a website and email example.
 date: 2026-06-02
+updated: 2026-12-27
 slug: svg-ili-png-dlya-logotipa
 tags: SVG, PNG, Форматы
 tags_en: SVG, PNG, Formats
+figure: example.webp 1440x810
 ---
 
-Вы скачали логотип, вставили в шапку сайта, порадовались, а через неделю заметили, что на телефоне с хорошим экраном он стал слегка размытым, будто снят через запотевшее стекло. Или наоборот: логотип чёткий, но страница грузится вечность, потому что «картинка» весит два мегабайта. И то и другое — последствие одного выбора, который делают на автомате: SVG или PNG. Оба формата на экране выглядят одинаково, но устроены так по‑разному, что перепутать их значит заложить проблему, которая всплывёт позже.
+Вы скачали логотип, вставили в шапку сайта, порадовались, а через неделю заметили, что на телефоне он слегка размыт, будто снят через запотевшее стекло. В папке рядом лежит второй файл с тем же названием. Стоило взять SVG? Если внутри него сохранились контуры знака, попробуйте. Только для подписи в письме оставьте и PNG.
 
-:::note Коротко
-**SVG** — вектор: логотип описан формулами (линии, кривые, заливки), поэтому масштабируется без потери качества и легко перекрашивается. **PNG** — растр: сетка пикселей фиксированного размера, зато формат понимает вообще любая программа, включая старую почту и офисные пакеты. Правильная модель проще: исходник и его отпечаток. Держите логотип в SVG и получайте из него PNG нужного размера.
+:::note Когда нужен SVG и когда пригодится PNG
+Для нарисованного в векторе логотипа удобна пара «исходник и его отпечаток». Держите редактируемый оригинал у себя. На сайт отдавайте SVG с контурами. Для программ, которые принимают только картинки из пикселей, получайте из него PNG нужного размера.
 :::
 
 ## Что лежит внутри файла
 
-Чтобы выбирать осознанно, нужно понять одну вещь: SVG и PNG хранят принципиально разное. Один хранит **инструкцию, как нарисовать**, другой — **уже готовый результат рисования**. Всё остальное вытекает из этого различия.
+Один файл хранит **инструкцию, как нарисовать** знак, другой хранит **готовый результат рисования**. Проверить разницу можно на самой простой букве О.
 
-**SVG** (Scalable Vector Graphics) — текстовый XML‑файл с математическим описанием фигур: координаты точек, кривые Безье, заливки и обводки. Когда браузер или редактор открывает SVG, он **вычисляет** пиксели заново, прямо сейчас, под конкретный размер экрана. Поэтому линия остаётся идеально чёткой хоть при 16 пикселях, хоть при 1600: инструкцию можно выполнить в любом масштабе.
+**SVG** (Scalable Vector Graphics) описывает фигуры в текстовом файле XML. Внешний и внутренний контуры буквы задают точки и кривые Безье. Добавьте к ним заливку или обводку, и получится буква. Когда браузер показывает её на экране, он вычисляет пиксели заново под конкретный размер. Одни и те же кривые годятся для буквы высотой в 16 пикселей и для буквы в 1600.
 
-**PNG** (Portable Network Graphics) устроен наоборот. Это растр: изображение представляет собой фиксированную сетку пикселей, у каждого записан свой цвет. Сетка задаётся один раз, в момент сохранения, и больше не меняется. Пока вы показываете PNG в исходном размере или меньше, всё чётко. Но стоит увеличить его сверх заложенного размера, и программе приходится **достраивать** несуществующие пиксели, угадывая цвет между соседями. Отсюда и то самое «мыло» на хорошем экране: логотип 200 пикселей растянули на 400, а взять недостающие данные неоткуда.
+**PNG** (Portable Network Graphics) хранит фиксированную сетку пикселей. На изгибе буквы видны полупрозрачные точки. Так редактор сгладил края, когда вы сохраняли файл. Стоит увеличить его сверх заложенного размера, и программе приходится достраивать недостающие пиксели, угадывая цвет между соседями. Отсюда и то самое «мыло» на хорошем экране. Букву шириной 200 пикселей растянули на 400, а взять недостающие данные неоткуда.
 
-Именно из этой пары «инструкция против отпечатка» вырастают все практические отличия, ради которых и затевается выбор.
+## Почему вектор иногда тоже размыт
 
-## Что из этого следует на практике
+Загляните в SVG. Внутри вполне может лежать та же растровая буква. Векторный редактор позволяет поместить картинку на холст, добавить надпись и сохранить всю композицию одним файлом. При увеличении надпись останется чёткой, а картинка выдаст своё исходное разрешение.
 
-Раз SVG хранит инструкцию, он ничего не теряет при масштабировании: каждый размер вычисляется с нуля. Раз PNG хранит готовую сетку, он может только терять при увеличении. Это первое и главное следствие, а за ним тянутся остальные.
+[Откройте SVG как текст](../chem-otkryt-svg-fajl/) и найдите `<image`. Этот элемент позволяет [включить другое изображение в SVG](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/image). Длинная строка, которая начинается с `data:image/png`, указывает на встроенный PNG. Посмотрите, какая часть логотипа от него зависит. Одно дело, если это незаметная текстура бумаги под знаком. Совсем другое, если так записан весь рисунок.
 
-Инструкция описывает форму компактно: «круг радиусом 45, залить зелёным» занимает несколько десятков байт, тогда как честная сетка пикселей того же логотипа весит в разы больше. Поэтому простой логотип в **SVG** обычно легче своего же PNG. Инструкция ещё и редактируема: цвет хранится отдельным значением `fill`, его можно поменять, не трогая форму (как это делается за пару кликов, показывали в разборе [как изменить цвет логотипа](../kak-izmenit-cvet-logotipa/)). В **PNG** цвет впечатан в каждый пиксель и перекраска означает перерисовку.
+Второе место, где теряется чёткость, находится уже на экране. Представьте две параллельные линии с просветом в десятую часть их длины. При длине в пять экранных пикселей под просвет останется половина пикселя. Браузер может показать его оттенком серого, но чёткой белой полоски вы не увидите. Для такой задачи пригодится [упрощённый знак](../adaptivnyj-logotip/).
 
-Но у отпечатка есть своя сила, которую инструкция не повторит. PNG понимает буквально любая программа, от древнего почтового клиента до офисного пакета, потому что растр появился раньше и стал общим знаменателем. Ещё PNG честно хранит то, что вектору не описать формулой: фотографические градиенты, тени, сложные текстуры. Там, где SVG пришлось бы городить тяжёлую конструкцию, PNG просто записывает готовые пиксели.
+## Что меняется при работе с файлом
 
-Свести всё это в одну картину проще всего таблицей: здесь свойства просто существуют рядом и сравнивать их удобно построчно.
+Короткая инструкция «круг радиусом 45, залить зелёным» занимает несколько десятков байт. Цвет хранится отдельным значением `fill`, его можно поменять, не трогая форму. Как это делается за пару кликов, показывали в разборе [перекраски логотипа](../kak-izmenit-cvet-logotipa/). В PNG понадобится выделить сам круг вместе со сглаженными краями. Если поменять лишь сплошной зелёный, вокруг нового цвета останется тонкая кайма старого.
 
-| Критерий | SVG | PNG |
+У отпечатка есть своя сила. Представьте эмблему с фотографией гор внутри буквы. В PNG можно заранее проверить, как обрезалось фото, куда легла тень и сохранился ли просвет. Передавать фотографию, маску и параметры тени по отдельности уже незачем. За эту предсказуемость приходится платить возможностью редактировать каждый элемент.
+
+| Критерий | SVG с контурами | PNG |
 | --- | --- | --- |
-| Тип | Вектор (формулы) | Растр (пиксели) |
-| Масштабирование | Без потери качества, любой размер | Только вниз без потерь; вверх — размытие |
-| Вес файла | Обычно меньше для простых логотипов | Больше, особенно в высоком разрешении |
-| Перекраска | Меняете значения `fill` | Нужен редактор, перерисовка пикселей |
-| Прозрачный фон | Да, нативно | Да, через альфа‑канал |
-| Поддержка в почте и мессенджерах | Не везде корректно | Везде |
-| Редактирование в [Figma](../../logos/design/figma/)/[Illustrator](../../logos/design/illustrator/) | Полное: форма, узлы, цвет | Ограничено: картинка целиком, без отдельных объектов |
-| Анимация | Возможна (SMIL, CSS) | Нет, нужен GIF или видео |
-| Печать в типографии | Подходит без ограничений | Не подходит выше исходного разрешения |
+| Тип | Вектор | Растр |
+| Масштабирование | Контуры пересчитываются | При увеличении новых деталей не появляется |
+| Вес файла | Зависит от сложности рисунка | Зависит от размеров сетки и рисунка |
+| Перекраска | Можно менять заливку отдельной фигуры | Нужно выделить нужные пиксели |
+| Прозрачный фон | Можно оставить область незакрашенной | Можно сохранить прозрачность пикселей |
+| Поддержка в почте | Требует проверки | Подходит для подписи с картинкой |
+| Редактирование в [Figma](../../logos/design/figma/) | Можно двигать узлы импортированных контуров | Вставляется единым изображением |
+| Печать | Из вектора готовят макет по требованиям типографии | Проверяют разрешение при размере печати |
 
-Из таблицы видно, что SVG выигрывает почти по всем строкам. Возникает логичный вопрос: зачем тогда вообще PNG, если вектор объективно лучше? Ответ прячется в единственной строке, где стоит «не везде», то есть в поддержке.
+Таблица не подскажет, какой из двух файлов окажется легче. Большая область одного цвета хорошо сжимается и в PNG. Если вектор получен автоматической обводкой и граница круга описана тысячей точек, выиграть может растр. Сравнивайте готовые файлы.
 
-## Где побеждает SVG
+## Как рассчитать PNG для шапки сайта и письма
 
-Везде, где логотип показывает браузер, вектор становится очевидным выбором, и причина ровно та, с которой мы начали. На **сайте** SVG весит меньше и остаётся чётким на любом экране, включая Retina: отдельные `@2x`-версии подключать не придётся. В **редакторах** — [Figma](../../logos/design/figma/), Sketch, [Illustrator](../../logos/design/illustrator/) — вектор можно разобрать на части, перекрасить, подвигать узлы; при работе над макетом в этом и состоит смысл формата. В **типографии** без вектора вообще нельзя: печать увеличивает изображение до размеров баннера, и только SVG переживёт это без потерь. **Анимация** логотипа (плавное появление, поворот, смена цвета) живёт прямо в SVG через CSS, без отдельного видеофайла.
+Возьмём логотип с пропорцией четыре к одному. В шапке сайта он занимает 160 × 40 пикселей по макету. В подписи менеджера места меньше, 120 × 30. У вас есть SVG и прозрачный PNG размером 240 × 60. Хватит ли одного такого отпечатка для обеих задач?
 
-Общий знаменатель простой: если изображение показывает программа, умеющая читать инструкцию, отдавайте ей инструкцию. Проблемы начинаются там, где такой программы нет.
+На экране, где одному пикселю макета соответствуют два физических по каждой оси, под шапку уйдут 320 × 80 точек. Нашему PNG не хватает 80 столбцов и 20 строк. В подпись файл попадёт точно. Размеры для другого экрана можно получить тем же умножением.
 
-## Где нужен PNG
+![Два размера файла для одного места в макете](/assets/blog/svg-ili-png-dlya-logotipa/example.webp "На экране логотип занимает 160 × 40 пикселей. Для плотности 2× удвойте обе стороны файла, сохранив размер показа.")
 
-А нет её в самых консервативных углах цифрового мира. **Почта** — главный из них: часть клиентов, особенно корпоративные на базе [Outlook](../../logos/office/outlook/), не рендерит SVG вообще, и получатель увидит пустое место вместо логотипа. **Презентации** в PowerPoint и Google Slides работают с вектором через раз и теряют часть эффектов. **Соцсети** при загрузке аватарки или обложки всё равно потребуют растр: платформа сама пережмёт файл в свой формат. Наконец, **сложные логотипы** с фотореалистичными градиентами и текстурами в SVG распухают так, что растр оказывается и легче, и надёжнее.
+| Место | Ширина по макету | При плотности 2× | При плотности 3× |
+| --- | --- | --- | --- |
+| Шапка сайта | 160 | 320 | 480 |
+| Подпись в письме | 120 | 240 | 360 |
 
-Есть и технический случай, где PNG остаётся единственным вариантом. Если логотип встраивается в **готовое изображение**, например в OG‑картинку для превью в соцсетях, вокруг него уже растр, и вставлять туда вектор бессмысленно.
+В шапку поставим SVG и зададим ширину 160. Теперь для перехода от одного экрана к другому отдельный файл не понадобится. Если редактор сайта разрешает загружать только растр, экспортируем из исходника нужные размеры и проверим, какой из них редактор действительно отдаёт телефону. Иногда в библиотеке лежит большой оригинал, а в шапку по ошибке вставили миниатюру.
 
-Заметьте: во всех этих случаях мы берём PNG потому, что среда не умеет в вектор. В этом и состоит ключ ко всей путанице, а заодно к типовым ошибкам.
+Для подписи выберем PNG шириной 240 пикселей под плотность 2× и укажем размер показа 120 × 30. Откроем полученное письмо на телефоне. Если логотип вытеснил номер менеджера на следующую строку, проверим, сохранил ли редактор ширину показа. Без неё картинка может занять все 240 пикселей. Тонкости такой проверки разобраны в [руководстве по подписи в почте](../logotip-dlya-email-podpisi/).
 
-## Три ошибки, которые растут из одного непонимания
+Есть ещё одна причина расхождения. Откройте PNG на контрастной подложке. Если слева и справа оставили по 20 прозрачных пикселей, на сам рисунок из 240 придётся всего 200. В письме при ширине 120 видимая часть займёт 100. Уберите случайные поля при экспорте либо учтите их в расчёте. Предусмотренные дизайнером отступы вокруг знака сохраните в макете.
 
-Почти все проблемы с форматами сводятся к одному: отпечаток используют как исходник или наоборот. Отсюда три классических промаха.
+### Как выяснить, на каком этапе пропала резкость
 
-:::warning PNG вместо SVG на сайте
-Самая частая ошибка — вставить в шапку PNG‑логотип на 512 пикселей и растягивать его CSS‑ом. На обычном экране это незаметно, а на Retina логотип «плывёт». Если для логотипа существует SVG, используйте в вебе всегда именно его, каким бы ни был размер макета.
-:::
+Допустим, для шапки вы экспортировали картинку шириной 480 пикселей и по расчёту запаса хватает. Но телефон всё равно показывает размытые буквы. Сохраните картинку с самой страницы и сравните с той, которую загрузили. Если на компьютер вернулся файл шириной 160 пикселей, вы уже нашли место потери. Попросите разработчика проверить размер миниатюры в шаблоне страницы.
 
-:::warning SVG там, где его не поддерживают
-Обратный промах — вставить SVG в письмо рассылки или презентацию. Часть почтовых клиентов не покажет ничего, и вместо логотипа получатель увидит пустоту. Для писем, слайдов и офисных документов берите PNG: ровно тот случай, где отпечаток надёжнее инструкции.
-:::
+Файл вернулся целым? Сделайте снимок экрана на телефоне. Откройте его на компьютере в масштабе сто процентов. Выделите в редакторе прямоугольник ровно по краям логотипа и посмотрите ширину выделения. Так вы узнаете, сколько места рисунок занял на самом деле, даже если на разных страницах действуют разные настройки шапки.
 
-:::warning Увеличение PNG сверх исходного размера
-Если единственный файл — PNG 200×200, а нужен баннер 2000×2000, растягивание убьёт качество: пиксели размножатся без пересчёта. Выход один — найти логотип в SVG или перевести его в вектор; как это делается и где подводные камни, разбирали в статье [как перевести логотип в вектор](../kak-perevesti-logotip-v-vektor/).
-:::
+Теперь экспортируйте из вектора ещё одну копию точно по этой мерке и положите её рядом с фрагментом снимка. Если обе картинки одинаково плохо читаются, поищите причину в рисунке. Возможно, фирменную подпись мелким шрифтом пора убрать из мобильной версии. Если же свежий экспорт заметно чётче, передайте разработчику обе картинки и адрес страницы. Ему будет проще [найти причину размытия](../pochemu-logotip-razmytyj/), когда перед глазами есть образец с теми же габаритами.
 
-Все три ошибки исчезают, если держать в голове иерархию: SVG — исходник, PNG — производная от него. А раз так, то и конвертация должна идти в одну сторону.
+## Какой файл отдать для презентации, соцсетей и печати
 
-## Как получить PNG из SVG и почему не наоборот
+С письмом ответ дал пробный просмотр. У слайдов таких просмотров может быть два. Сначала дизайнер собирает презентацию на своём компьютере, затем менеджер открывает её на ноутбуке в переговорной. Отправьте один пробный слайд с вектором. Если градиент, обрезка или надпись изменились, вставьте заранее подготовленный PNG. Выберите разрешение по самому крупному появлению логотипа в [презентации](../logotip-dlya-prezentacii/).
 
-Правильное направление ведёт от инструкции к отпечатку. Из SVG можно в любой момент отрисовать PNG любого размера и остаться в чётком качестве. В нашем каталоге на каждой странице логотипа обе кнопки — **SVG** и **PNG** — уже готовы, конвертировать вручную ничего не нужно. А если понадобился PNG нестандартного размера, откройте SVG в [Figma](../../logos/design/figma/) или прямо в браузере и экспортируйте в нужном разрешении: так вы получите чёткую картинку под задачу. Полный разбор пяти способов лежит в статье [«Как конвертировать SVG в PNG и обратно»](../kak-konvertirovat-svg-v-png/).
+Для обложки в соцсети удобно положить в макет вектор. Пока вы двигаете фотографию и выбираете кегль заголовка, знак можно увеличивать сколько угодно. Сохраните редактируемый макет отдельно. В растр переводите всю обложку в момент экспорта. Так при подготовке следующего размера не придётся вырезать знак из картинки вместе с куском фотографии.
 
-Обратный путь, из PNG сделать SVG, как раз тот самый компромисс, которого стоит избегать. Программа не знает исходных кривых и может только автоматически обвести контуры (это называется трассировкой) или предложить нарисовать логотип заново вручную. Первое портит сложные формы, второе стоит денег. Поэтому и звучит правило «храните исходник в векторе»: восстановить его из растра куда дороже, чем сгенерировать растр из вектора. Если у вас на руках только PNG, спасение описано в разборе [«Как перевести логотип в вектор»](../kak-perevesti-logotip-v-vektor/).
+В типографии сначала спросят размер изделия. Для примера возьмём тот же PNG шириной 240 пикселей и требование печатника в 300 пикселей на дюйм. Делим 240 на 300 и получаем 0,8 дюйма, чуть больше двух сантиметров. На визитке этого может хватить. На папке шириной в десять сантиметров под один логотип потребуется уже около 1182 пикселей. Запись «300» в свойствах файла новых точек не добавит.
+
+Если сохранились контуры, отдайте их верстальщику. Он подготовит [файл для печати](../logotip-dlya-pechati/) под конкретную технологию. Когда производство просит PDF, пересылать вместо него SVG только на том основании, что оба формата поддерживают вектор, рискованно. В готовом макете подрядчику могут понадобиться и размеры листа, и вылеты под обрез.
+
+## Как получить PNG из SVG и проверить результат
+
+В [каталоге логотипов](../../logos/) откройте нужную версию знака и посмотрите доступные форматы. Если нужен нестандартный размер, возьмите вектор. В [Figma](../../logos/design/figma/) выделите весь логотип и задайте при экспорте ширину в пикселях. Сравните размеры полученного PNG с расчётом. Другие способы собраны в статье [«Как конвертировать SVG в PNG»](../kak-konvertirovat-svg-v-png/).
+
+Перед отправкой положите картинку по очереди на белый, тёмный и цветной фон. На первом легко пропустить белую плашку, на втором исчезнет чёрная надпись, на третьем проявятся полупрозрачные края, которые раньше сливались с фоном. Отдельно увеличьте внутренние просветы букв. При удалении фона с готовой картинки в них порой остаются белые островки.
+
+### Зачем оставлять редактируемую копию надписи
+
+Допустим, знак состоит из круга и названия компании. В редакторе вы видите одно целое, но название по‑прежнему можно исправить с клавиатуры. Если получатель откроет такой SVG без нужного шрифта, надпись может занять больше места и выйти за край холста. Этот дефект легко пропустить на компьютере автора, где установлены все рабочие шрифты.
+
+Сделайте копию и переведите буквы в контуры. Закройте документ, заново откройте экспорт и сравните длину слова и форму характерных букв с оригиналом. На сайт отдайте проверенную копию. В рабочем документе оставьте строку редактируемой. Она пригодится, когда под названием понадобится заменить адрес сайта или набрать подпись на другом языке.
+
+После такой подготовки получить точный PNG можно в любой момент. Даже если получателю нужен исключительно растр, оставьте подготовленный вектор у себя.
+
+Обратный путь из PNG в SVG труднее. Программа не знает исходных кривых и может только автоматически обвести контуры. Это называется трассировкой. Обводка способна повторить и ступеньки, которые появились при уменьшении картинки, поэтому после неё дизайнеру приходится ровнять линии вручную.
 
 ## Что делать, когда PNG сохранили поверх исходника
 
 Отдельный случай, который встречается чаще, чем кажется: вектор существовал, но потерялся. Дизайнер сдал проект, ушёл, и в папке компании остались только PNG для сайта. Формально логотип есть, фактически бренд лишился исходника и теперь при каждой новой задаче упирается в потолок разрешения.
 
-Лечение начинается с поиска и только потом доходит до трассировки. Проверьте по очереди: архив переписки с дизайнером, облако компании, пресс‑кит на собственном сайте (туда вектор часто выкладывали для журналистов), файлы у типографии, которая печатала визитки. Вектор находится в одном из этих мест примерно в половине случаев, и это дешевле любой перерисовки. Заодно сразу положите найденный SVG в место, откуда его не унесёт следующая смена подрядчика.
+Начните с поиска. Проверьте архив переписки с дизайнером, [облачную папку компании](../logotipy-oblachnyh-servisov/), пресс‑кит на собственном сайте и файлы у типографии, которая печатала визитки. Спросите и про AI, EPS и PDF. Внутри них могут сохраниться [редактируемые контуры](../vektornye-formaty-eps-ai-pdf-svg/).
 
-## SVG и PNG не единственные форматы
+Нашли знак на странице старого каталога? Попросите дизайнера открыть документ в векторном редакторе и выделить одну букву. Если видны узлы на контуре, есть из чего собрать исходник. Сверьте его с последней утверждённой версией. У старого логотипа могли отличаться и надпись, и расстояние от неё до знака.
 
-Стоит держать в голове, что этими двумя мир логотипов не ограничивается. Рядом живут векторные AI, EPS и PDF: их используют профессиональные дизайнеры и типографии для печати. Есть и растровый JPG, который в отличие от PNG не умеет прозрачность и потому для логотипов почти не годится, зато незаменим для фотографий. Когда какой из них уместен и чем они отличаются от нашей пары, подробно разложено в обзоре [«В каком формате должен быть логотип»](../v-kakom-formate-nuzhen-logotip/).
+Когда после всех поисков осталась одна маленькая картинка, выберите самый крупный и чистый экземпляр и [восстановите вектор](../kak-perevesti-logotip-v-vektor/). Сразу сохраните его там, откуда он не пропадёт при следующей смене подрядчика.
 
-## Что выбрать в итоге
+### Сколько байтов стоит второй размер
 
-Вернёмся к тому размытому логотипу из начала. Его беда в том, что отпечаток попытались использовать как исходник: растянули готовую сетку пикселей туда, где нужна была инструкция. Держите эту иерархию в голове, и выбор перестанет быть гаданием. **SVG — исходник**, из которого рождается PNG любого размера. **PNG — производная** для тех сред, где вектор не открывается: почты, презентаций, части соцсетей и логотипов со сложными эффектами. Сомневаетесь — берите SVG: из него всегда можно получить PNG, а обратная дорога куда дороже.
+Возьмём [значок Figma](../../logos/design/figma/). В нашем каталоге его SVG весит 510 байт. Мы открыли этот файл в sharp 0.34.5 и вывели три PNG с прозрачностью, уровнем сжатия 9 и выключенной адаптивной фильтрацией. Картинка шириной 64 пикселя заняла 786 байт, 256 пикселей заняли 3 677 байт, 512 пикселей заняли 8 065 байт.
 
-Все логотипы в [каталоге Trace Logo's](../../logos/) доступны сразу и в SVG, и в PNG: исходник и производная в одном месте, скачивайте бесплатно.
+Если в архиве для партнёров нужны все три PNG, положите в него 12 528 байт растровых копий и подпишите размеры. На сайте с поддержкой SVG тот же знак можно показать во всех трёх размерах по одному адресу. Мы сравнили файлы на диске. Сколько данных получил конкретный браузер, покажет [проверка загрузки страницы](../ekologichnyj-veb-dizajn/).
+
+## Какие файлы оставить под рукой
+
+Вернёмся к размытому логотипу из начала. Для шапки мы выбрали SVG. Рядом с ним в папку для коллег положим PNG с подписью «Почта, показывать в размере 120 × 30». Получатель узнает, почему картинка вдвое больше своего места в письме, и не станет уменьшать её перед вставкой.
+
+Когда логотип уходит партнёру, покажите на небольшой иллюстрации, где кончается сам знак и начинаются поля вокруг него. Это особенно полезно для белой версии на прозрачном фоне. Стоит человеку открыть её на белом листе, и файл покажется пустым. Положите рядом пример на тёмной подложке и явно подпишите его как образец. Тогда партнёр сможет проверить, что выбрал нужную версию, ещё до верстки.
+
+Редактируемый оригинал оставьте отдельно. Если однажды понадобится вывеска во всю стену, у вас будет с чего начать.
 
 ---EN---
 
-You downloaded a logo, dropped it into your site header, admired it, and a week later noticed it looks slightly blurry on a good phone screen, as if shot through fogged glass. Or the opposite: the logo is crisp, but the page loads forever because the "image" weighs two megabytes. Both outcomes follow from a single choice made on autopilot: SVG or PNG. On screen the two look identical, yet they are built so differently that mixing them up plants a problem which surfaces later.
+You download a logo, drop it into a website header and admire the result. A week later you notice that on a phone the letters look as if someone has breathed on the glass. There's another file with the same name in the folder. Should you have used the SVG? If it contains the outlines of the mark, try it. Keep the PNG for your email signature.
 
-:::note TL;DR
-**SVG** is vector: the logo is described by formulas (lines, curves, fills), so it scales without quality loss and recolors easily. **PNG** is raster: a fixed grid of pixels, but every program understands it, including old email and office suites. The right mental model is simpler: a master and its print. Keep the logo in SVG and generate a PNG of the needed size from it.
+:::note When to use SVG or PNG
+For a logo drawn in vectors, keep an editable master and make copies for each destination. Give the website an SVG with paths. For applications that accept only pixel images, export a PNG at the size the application needs.
 :::
 
-## What's inside the file
+## What's inside each file?
 
-To choose deliberately, grasp one thing: SVG and PNG store fundamentally different things. One stores **an instruction for how to draw**, the other stores **the already-finished drawing**. Everything else follows from that difference.
+One file can hold **instructions for drawing** the mark. The other stores **the finished picture**. Think of a curved letter with an opening in the middle. Both files can reproduce it exactly the way you want at one particular size. Enlarge it and the difference becomes easier to see.
 
-**SVG** (Scalable Vector Graphics) is a text XML file with a mathematical description of shapes: point coordinates, Bézier curves, fills, strokes. When a browser or editor opens an SVG, it **computes** the pixels anew, right then, for the exact screen size. So a line stays perfectly crisp at 16 pixels or 1600: the instruction runs at any scale.
+**SVG** stands for Scalable Vector Graphics. It's a text file that describes shapes in XML. Points and Bézier curves can define the outside and inside of our letter. Add a fill or a stroke and the letter appears. When a browser draws it on screen, it calculates the pixels for the requested size. The same curves work at a height of 16 pixels and at 1,600.
 
-**PNG** (Portable Network Graphics) works the opposite way. It is raster: the image is a fixed grid of pixels, each with its recorded color. The grid is set once, at save time, and never changes. As long as you show the PNG at its native size or smaller, everything's sharp. But enlarge it past the baked-in size and the software has to **invent** missing pixels, guessing the color between neighbors. Hence the "mush" on a good screen: a 200-pixel logo stretched to 400, with nowhere to get the missing data.
+**PNG** stands for Portable Network Graphics. It holds a fixed grid of pixels. Zoom in on the curve and you'll see partly transparent pixels around the edge. The editor used them to smooth the outline when you saved the file. Enlarge it beyond the available resolution and the program has to estimate the colours between neighbouring samples. A 200-pixel letter stretched across 400 pixels has no extra information to offer.
 
-From this pair, instruction versus print, grow all the practical differences that make the choice matter.
+## Why a vector file can look blurry too
 
-## What this means in practice
+Look inside the SVG. It can contain the very same raster letter. A vector editor can place a photograph or a screenshot on a page and save the whole document as SVG. The page scales beautifully. The screenshot still has the same number of pixels.
 
-Since SVG stores an instruction, it loses nothing when scaled: every size is computed from scratch. Since PNG stores a finished grid, it can only lose when enlarged. That's the first and main consequence, and the rest trail behind it.
+[Open the SVG as text](../chem-otkryt-svg-fajl/) and look for `<image`. This element lets a file [include another image inside the SVG](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/image). A long string starting with `data:image/png` indicates an embedded PNG. Identify the part of the logo that depends on it. A subtle paper texture behind the mark is one thing. An entire wordmark stored that way deserves a closer look.
 
-An instruction describes shape compactly: "circle radius 45, fill green" takes a few dozen bytes, while an honest pixel grid of the same logo weighs many times more. So a simple **SVG** logo is usually lighter than its own PNG. The instruction is also editable: color lives in a separate `fill` value you can change without touching the shape (how that's done in a couple of clicks — see [how to change a logo's color](../kak-izmenit-cvet-logotipa/)). In **PNG**, color is baked into every pixel, and recoloring means repainting.
+The screen itself is a second place where sharpness can disappear. Imagine a fine gap in an elaborate crest. At the requested size the gap occupies less than a physical pixel. A browser can faithfully calculate a grey edge, yet the gap looks closed. This is a job for a simpler [responsive version of the logo](../adaptivnyj-logotip/). An even larger source won't make the gap any wider on the screen.
 
-But the print has its own strength the instruction can't match. PNG is understood by literally any program, from an ancient mail client to an office suite, because raster came first and became the common denominator. PNG also honestly stores what a vector can't capture in a formula: photographic gradients, shadows, complex textures. Where SVG would build a heavy contraption, PNG simply records finished pixels.
+## What changes when you edit the artwork?
 
-The cleanest way to see it all at once is a table: here the properties simply coexist, so comparing them row by row is handy.
+An instruction to draw a circle of radius 45 and fill it green takes a few dozen bytes. The colour lives in a separate `fill` value. You can change it without touching the shape. Our [logo recolouring guide](../kak-izmenit-cvet-logotipa/) shows how. In a PNG you'll have to select the circle including the softened edges. Replace only the solid green and a thin green rim can survive around the new colour.
 
-| Criterion | SVG | PNG |
+The finished picture has advantages of its own. Imagine a badge with a photograph of mountains inside the letters. A PNG can preserve the exact arrangement of highlights, shadows and cutouts across applications. A complex SVG may rely on a linked photograph, clipping paths and effects that another editor interprets differently. Try the file in the application that will actually receive it.
+
+| Question | SVG with paths | PNG |
 | --- | --- | --- |
-| Type | Vector (formulas) | Raster (pixels) |
-| Scaling | Lossless, any size | Lossless down only; up means blur |
-| File size | Usually smaller for simple logos | Larger, especially at high resolution |
-| Recoloring | Change `fill` values | Needs an editor, repaint pixels |
-| Transparent background | Yes, natively | Yes, via alpha channel |
-| Support in email and messengers | Not always correct | Everywhere |
-| Editing in [Figma](../../logos/design/figma/)/[Illustrator](../../logos/design/illustrator/) | Full: shape, nodes, color | Limited: one flat picture, no separate objects |
-| Animation | Possible (SMIL, CSS) | No, needs GIF or video |
-| Print shop | No limits | Fails above native resolution |
+| What kind of artwork? | Vector | Raster |
+| What happens when enlarged? | Paths are rendered again | No new detail appears |
+| What determines file size? | Complexity of the drawing | Pixel dimensions and image content |
+| How do I recolour it? | Change a shape's fill | Select the relevant pixels |
+| Can it be transparent? | Leave an area unpainted | Store pixel transparency |
+| Does it work in email? | Test the receiving software | Useful for an image signature |
+| Can I edit it in [Figma](../../logos/design/figma/)? | Move points on imported paths | Placed as a single picture |
+| Can it go to print? | Prepare the layout to the printer's specifications | Check resolution at final size |
 
-The table shows SVG winning almost every row. Which raises the logical question: why keep PNG at all if vector is objectively better? The answer hides in the one row that reads "not always", meaning support.
+The table can't tell you which actual file will be smaller. A large area of one colour can compress very well in PNG. A tracing with thousands of unnecessary points can make an SVG surprisingly large. Measure the files you have and inspect what each contains.
 
-## Where SVG wins
+## Calculating a PNG for a website header and an email
 
-Everywhere a browser shows the logo, vector becomes the obvious pick, for exactly the reason we started with. On a **website** SVG weighs less and stays crisp on any screen, Retina included: separate `@2x` versions never need wiring up. In **editors** — [Figma](../../logos/design/figma/), Sketch, [Illustrator](../../logos/design/illustrator/) — vector can be split apart, recolored, its nodes nudged; for layout work that is the whole point of the format. In **print** you can't work without vector: printing enlarges the image to banner size, and only SVG survives it losslessly. Logo **animation** (a smooth fade, a rotation, a color shift) lives right inside the SVG via CSS, with no separate video.
+Take a logo four times as wide as it is tall. In the website design it occupies 160 × 40 pixels. A manager's email signature has room for 120 × 30. You have an SVG and a transparent PNG measuring 240 × 60. Will that one PNG do both jobs?
 
-The common denominator is simple: if the image is shown by a program that reads the instruction, hand it the instruction. Trouble starts where no such program exists.
+On a screen with two physical pixels for every layout pixel along each axis, the header needs 320 × 80 samples. Our PNG is short by 80 columns and 20 rows. In the signature it fits exactly. Multiply by the density along each axis to get the figures for another screen.
 
-## Where PNG is needed
+![Two file sizes for one space in a layout](/assets/blog/svg-ili-png-dlya-logotipa/example.webp "The logo occupies 160 × 40 CSS pixels. For a 2× display, double both file dimensions and keep the layout size.")
 
-And it doesn't exist in the most conservative corners of the digital world. **Email** is the main one: some clients, especially corporate ones on [Outlook](../../logos/office/outlook/), don't render SVG at all, and the recipient sees blank space instead of a logo. **Presentations** in PowerPoint and Google Slides handle vector hit-or-miss and lose some effects. **Social networks**, when you upload an avatar or cover, still demand raster: the platform re-compresses the file into its own format. Finally, **complex logos** with photorealistic gradients and textures balloon in SVG until raster turns out both lighter and safer.
+| Placement | Layout width | At 2× density | At 3× density |
+| --- | --- | --- | --- |
+| Website header | 160 | 320 | 480 |
+| Email signature | 120 | 240 | 360 |
 
-There's also a technical case where PNG remains the only option. If the logo is embedded into a **finished image**, say an OG preview card for social networks, everything around it is already raster, and inserting a vector makes no sense.
+Use the SVG in the header and set its width to 160. One file now covers the different screens. If the site editor accepts raster images only, export the required sizes from the master and check which one it actually sends to the phone. A large original can be sitting in the library while the header requests a thumbnail.
 
-Notice: in all these cases we take PNG because the environment can't do vector. That is the key to the whole confusion, and to the typical mistakes as well.
+For the signature, take the 240-pixel PNG for a 2× screen and set the display size to 120 × 30. Open a received message on a phone. If the mark pushes the manager's number onto another line, check whether the editor retained the display width. Without it the picture can occupy all 240 pixels. The [email signature guide](../logotip-dlya-email-podpisi/) covers testing across mail applications.
 
-## Three mistakes that grow from one misunderstanding
+One more detail can throw off the calculation. Open the PNG on a contrasting background. With 20 transparent pixels on either side, the drawing occupies only 200 of the 240 pixels. At a display width of 120, the visible mark takes up 100. Remove accidental margins during export or include them in your calculations. Keep the intended clear space around the mark in the layout.
 
-Almost every format problem comes down to one thing: the print gets used as a master, or the other way around. Hence three classic slips.
+### Finding the point where sharpness went missing
 
-:::warning PNG instead of SVG on a website
-The most common mistake — dropping a 512-pixel PNG logo into the header and stretching it with CSS. On a regular screen this is invisible, while on Retina the logo goes "floaty". If an SVG of the logo exists, always use it on the web, whatever the layout size.
-:::
+Suppose you've exported a 480-pixel version for the header. The numbers look good and the phone still shows blurry letters. Save the image the page actually loaded and compare it with the upload. If the file coming back measures 160 pixels across, you've found the loss. Ask the developer to check the thumbnail size in the header template.
 
-:::warning SVG where it isn't supported
-The reverse slip — putting SVG into a newsletter or presentation. Some mail clients show nothing, and the recipient gets blank space instead of the logo. For emails, slides and office documents use PNG: precisely the case where the print beats the instruction.
-:::
+Did the file come back intact? Take a screenshot on the phone and open the original screenshot on a computer. Measure how many pixels the mark occupies in that image. Avoid sending it through a messenger that resizes photographs. Include any transparent margins when comparing the result with your source.
 
-:::warning Enlarging PNG past its native size
-If the only file is a PNG 200×200 and you need a 2000×2000 banner, stretching kills quality: pixels multiply without recomputation. The only way out is to find the logo in SVG or convert it to vector; how that's done and where the pitfalls are — see [how to convert a logo to vector](../kak-perevesti-logotip-v-vektor/).
-:::
+Export a fresh copy from the vector at exactly that size. Place it beside the relevant section of the screenshot at actual pixels. If both lose the same fine lines, try a simpler drawing. If only the screenshot suffers, look for a second resize or a fractional position in the layout. The [blurry logo checklist](../pochemu-logotip-razmytyj/) covers more places to look.
 
-All three vanish if you keep the hierarchy in mind: SVG is the master, PNG is derived from it. And if so, conversion should run one way.
+## What to supply for slides, social posts and print
 
-## How to get PNG from SVG, and why not the reverse
+A received message settled the email decision. With slides you may need several trials. Open the file on the presenting computer, export the deck as a PDF and check the version that goes to attendees. If a graphic changes on import, keep a PNG at the required size as a backup. See [logos in presentations](../logotip-dlya-prezentacii/) for placement and contrast checks.
 
-The right direction runs from instruction to print. From an SVG you can render a PNG of any size at any moment and stay crisp. In our catalog both buttons — **SVG** and **PNG** — are ready on every logo page, so no manual conversion is needed. And if you need a PNG of an unusual size, open the SVG in [Figma](../../logos/design/figma/) or right in the browser and export at the needed resolution: that gives you a sharp image made for the task. A full walk-through of five methods sits in [«How to convert SVG to PNG and back»](../kak-konvertirovat-svg-v-png/).
+For a social cover, place the vector in the working layout. You can move the photograph, change the crop and enlarge the mark without going back for another export. Then save the finished cover in a format the platform accepts. Inspect the thumbnail people will actually see. A crisp logo can still land underneath a profile picture or a row of controls.
 
-The reverse path, making SVG from PNG, is exactly the compromise to avoid. The software doesn't know the original curves and can only auto-trace the outlines (this is called tracing) or offer to redraw the logo by hand. The first ruins complex shapes, the second costs money. That's why the rule "keep the master in vector" exists: recovering it from raster is far pricier than generating raster from vector. If all you have is a PNG, the rescue is in [«How to convert a logo to vector»](../kak-perevesti-logotip-v-vektor/).
+A printer will ask for the physical size first. Take the same 240-pixel PNG and suppose the printer requests 300 pixels per inch. Divide 240 by 300 and you get 0.8 inches, just over two centimetres. That might work on a business card. A ten-centimetre logo on a folder would need about 1,182 pixels to meet the same target. Typing 300 into the file properties won't add any samples.
 
-## What to do when the PNG replaced the master
+If you have the outlines, give them to the person preparing the layout. They can supply a [print file](../logotip-dlya-pechati/) that meets the shop's requirements for colour, page size and finishing. Ask for a proof at actual size, especially for fine reversed lettering on a dark background.
 
-A separate case shows up more often than you'd expect: the vector existed but got lost. The designer delivered the project, moved on, and the company folder holds only PNGs for the website. Formally the logo exists; in practice the brand has lost its master and now hits a resolution ceiling with every new task.
+## Exporting and checking a PNG from SVG
 
-The cure starts with searching, and only then with tracing. Check in order: the email archive with the designer, the company cloud, the press kit on your own site (the vector was often published there for journalists), and the files at the print shop that produced the business cards. The vector turns up in one of those places roughly half the time, and that beats any redraw on cost. While you're at it, store the recovered SVG somewhere the next change of contractor can't carry it away.
+In the [logo catalogue](../../logos/), open the version of the mark you need and check the available formats. For a custom size, take the vector. In [Figma](../../logos/design/figma/), select the whole mark and set the export width in pixels. Compare the resulting dimensions with your calculation. The guide to [converting SVG to PNG](../kak-konvertirovat-svg-v-png/) covers other ways to do it.
 
-## SVG and PNG aren't the only formats
+Before sending the picture, put it on white, dark and coloured backgrounds in turn. Look for an unexpected white rectangle, a pale rim, a clipped accent or an invisible part of the drawing. Open the final export in another viewer. A white canvas in an editor can hide a surprisingly large area of white paint.
 
-Worth keeping in mind that these two don't exhaust the logo world. Nearby live the vector AI, EPS and PDF, used by professional designers and print shops. There's also the raster JPG, which unlike PNG can't do transparency and so barely suits logos, yet is irreplaceable for photos. When each is appropriate and how they differ from our pair is laid out in [«What format should a logo be in»](../v-kakom-formate-nuzhen-logotip/).
+### Why keep editable lettering?
 
-## What to choose in the end
+Suppose a logo consists of a circle and the company name. In your editor the lettering uses an installed font. Open the file on a colleague's machine without that font and the width of the word might change. The last letter can run straight into the circle.
 
-Back to that blurry logo from the start. Its trouble came from using a print as a master: a finished pixel grid was stretched where an instruction was needed. Keep this hierarchy in mind and the choice stops being a guess. **SVG is the master**, from which a PNG of any size is born. **PNG is the derivative** for environments where vector won't open: email, presentations, some social networks, and logos with complex effects. In doubt, take SVG: from it you can always get a PNG, while the road back is far costlier.
+Make a copy and convert the lettering to paths. Close the document, reopen the copy and compare the width and spacing with the approved design. Keep the version with editable text separately. If the company changes a descriptor, the designer can return to real letters.
 
-Every logo in the [Trace Logo's catalog](../../logos/) comes in both SVG and PNG at once: master and print in one place, free to download.
+You can now make a precise PNG whenever you need one. Even if a partner wants an unusual banner size next week, the export starts from the same approved shapes.
+
+Going back from PNG to SVG is harder. An application has to infer curves from a grid. Tracing can fit a surprising number of points to the softened edge of a circle. Check the result at large size before calling it a master.
+
+## When someone saved a PNG over the original
+
+Sometimes the vector existed. It just vanished from the folder after someone saved a convenient copy. Before paying to redraw the logo, look for the file that left the business the last time it ordered a sign, a set of cards or a trade show stand.
+
+Check correspondence with the designer, the [shared cloud folder](../logotipy-oblachnyh-servisov/) and previous production packages. Look for [EPS, AI, PDF and SVG files](../vektornye-formaty-eps-ai-pdf-svg/). A PDF proof can contain a perfectly useful set of paths or a single flattened photograph of the page.
+
+Found the mark on a page of an old catalogue? Ask a designer to inspect it in a vector editor. Can they select the individual outlines? Compare the lettering with the current approved version before bringing it back into circulation.
+
+If the search leaves you with one small picture, find the largest and cleanest available reference and plan the [conversion back to vector](../kak-perevesti-logotip-v-vektor/). Check repeated letters, round corners and symmetrical parts against each other. A blocky edge in a tiny PNG gives you very little evidence about the exact shape of the original curve.
+
+### What does a second size cost?
+
+Take the [Figma icon](../../logos/design/figma/). The SVG in our catalog is 510 bytes. We opened it in sharp 0.34.5 and exported three transparent PNGs with compression level 9 and adaptive filtering off. At 64 pixels wide the file took 786 bytes. At 256 pixels it took 3,677 bytes and at 512 pixels it took 8,065 bytes.
+
+If partners need all three PNGs, label them by size and include the 12,528 bytes of raster copies in their kit. On a website that supports SVG one URL can serve all three sizes. We measured files on disk. A [page load test](../ekologichnyj-veb-dizajn/) will show how much data a particular browser received.
+
+## Which files to keep close at hand
+
+Back to the cloudy logo at the beginning. We chose the SVG for the header. Beside it in the team folder, put a PNG labelled “Email, display at 120 × 30”. The recipient now knows why the picture is twice the size of its slot and can leave the file alone before inserting it.
+
+When a partner needs the logo, include a small example showing where the drawing ends and the required clear space begins. Specify a background and the intended display size. That example can save an entire round of messages about why the mark looks smaller than the one next to it.
+
+Keep the editable original separately. When someone orders a shop sign a year from now, they'll have the curves the designer drew, all the way back before a mail editor or website thumbnail ever touched them.

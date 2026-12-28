@@ -1,140 +1,266 @@
 ---
-title: Когда пора менять логотип — 7 честных признаков
-title_en: When It's Time to Change Your Logo — 7 Honest Signs
-description: Как понять, что логотип устарел и мешает бизнесу: 7 признаков, что пора на редизайн, 3 ситуации, когда трогать знак нельзя, и чек‑лист перед запуском
-description_en: How to tell your logo is outdated and hurting the business: 7 signs it's time for a redesign, 3 cases when you must not touch the mark, and a launch checklist
+title: Когда пора менять логотип. Семь признаков и проверка до редизайна
+title_en: When to change a logo. Seven signs to investigate before a redesign
+description: Как отличить проблему логотипа от плохого файла, тесной вывески или устаревшей подписи. Проверим семь причин для редизайна и составим задание дизайнеру.
+description_en: Is the logo failing, or is the problem a poor file, a cramped sign or an outdated tagline? Test seven possible causes and write a design brief.
 date: 2026-08-14
+updated: 2026-12-27
 slug: kogda-pora-menyat-logotip
 tags: Брендинг, Редизайн, Бизнес
 tags_en: Branding, Redesign, Business
+figure: example.webp 1440x810
 ---
 
-«Может, нам пора обновить логотип?» — вопрос, который в каждой компании всплывает регулярно, обычно после смены маркетолога. Проблема в том, что менять знак и вредно, и полезно — смотря когда. [Сбер](../../logos/bank/sber/) сменой логотипа объявил о превращении банка в экосистему, а сотни компаний потратили миллионы на редизайн, который никто не заметил. Разбираем честные признаки того, что знак действительно пора менять, — и ситуации, когда его нужно оставить в покое.
+Компания потеряла векторный оригинал логотипа. На сайте картинка размыта, на пакетах вокруг неё белый прямоугольник, а изготовитель вывески просит перерисовать всё заново. Получилось сразу три довода за редизайн. У всех трёх может быть одна причина. Сотрудники много лет копируют маленькое изображение из почтовой подписи.
 
-:::note Коротко
-Менять логотип пора, когда он **технически не работает** (разваливается в маленьких размерах, нет вектора), **врёт о бизнесе** (компания изменилась, знак — нет) или **юридически уязвим**. Не пора — когда он просто «надоел» команде: аудитория привыкает к знаку годами, и этот капитал дороже свежести. Обновление ≠ замена: чаще всего достаточно эволюции, как у [Google](../../logos/search/google/) или [Chrome](../../logos/search/chrome/).
-:::
+Прежде чем утверждать новый знак, найдите самый ранний из сохранившихся оригиналов и сравните его с тем, на что жалуются сегодня. Дальше разберём семь причин вернуться к логотипу. Для каждой есть своя проверка и решение, которое можно попробовать до полной замены.
 
-## Сначала о терминах: редизайн — это спектр
+## Как отличить восстановление от редизайна
 
-Между «оставить как есть» и «нарисовать с нуля» — целая шкала:
+Возьмём вымышленную мастерскую «Колесо». Двенадцать лет назад она ремонтировала велосипеды в гараже. Над воротами появилось колесо с восемью спицами, одна из них заканчивалась гаечным ключом. По кругу шла надпись «Велоремонт на Лесной». Теперь у мастерской три адреса, прокат, доставка и выездная бригада.
 
-| Степень | Что меняется | Пример |
+Владелец хочет оставить знакомое колесо. Дизайнер предлагает удалить спицы, написать название другим шрифтом и выбрать оранжевый вместо синего. У администратора просьба попроще. Сделать так, чтобы клиент в переписке мог отличить номер выездной службы от телефона проката.
+
+Запишем возможные работы в порядке того, что заметит постоянный клиент. Это поможет договориться, за какой результат мастерская готова платить.
+
+| Объём работ | Что меняется | Что заметит клиент |
 | --- | --- | --- |
-| Чистка | пропорции, детали, цвет | [Chrome](../../logos/search/chrome/): 4 итерации одного колеса |
-| Модернизация | шрифт, пластика, стиль эпохи | [Google](../../logos/search/google/) 2015: засечки → гротеск |
-| Смена знака | новый символ при том же бренде | [Сбер](../../logos/bank/sber/) 2020: круг → градиентный шеврон |
-| Полный ребрендинг | имя, знак, позиционирование | Twitter → [X](../../logos/social/x/) |
+| Восстановление | Качество исходника | На большом пакете исчезли размытые края |
+| Дополнительная версия | Состав деталей на одном носителе | В чате появилась читаемая маленькая иконка |
+| Обновление рисунка | Пропорции, буквы или пластика | Знакомое колесо выглядит иначе |
+| Новый знак | Основной символ | Вместо колеса появился другой ориентир |
+| Ребрендинг | Название, предложение или образ компании | Иначе представлена сама мастерская |
 
-Чем правее по шкале, тем дороже и рискованнее — это уже не редизайн, а полноценный [ребрендинг](../chto-takoe-rebrending/). Большинство задач решается первыми двумя ступенями — и это хорошая новость: эволюция сохраняет накопленную узнаваемость.
+Границы между уровнями могут пересекаться. Во время восстановления обнаружится, что старую надпись уже нельзя ставить на фасаде нового филиала. Это повод отдельно обсудить слова. Подробнее о разнице между небольшим обновлением и пересмотром рисунка читайте в статье [про редизайн и рефреш](../redizajn-ili-refresh-logotipa/).
 
-## 7 признаков, что пора
+## 1. В мобильной версии исчезает главная деталь
 
-**1. Знак разваливается на современных носителях.** Логотип рисовали для визитки и вывески, а теперь он должен жить в [фавиконе](../kak-sdelat-favicon/), аватарке и [иконке приложения](../ikonka-prilozheniya/). Если в 32 пикселях знак превращается в кашу — это не вопрос вкуса, это технический дефект. Именно он запустил массовое [упрощение логотипов в 2010‑х](../pochemu-brendy-uproshchayut-logotipy/).
+Откройте логотип там, где его видит клиент. Для «Колеса» это список переписок с адресами мастерских. Пока значок занимает весь экран телефона, ключ заметен. В маленьком круге восемь спиц сходятся в тёмную точку. Изогнутое название занимает место по краям, но прочитать его уже нельзя.
 
-**2. Нет нормальных исходников.** Компании 15 лет, а логотип существует в виде JPG с белым фоном, который все растягивают как могут. Отсутствие [векторного исходника](../kak-perevesti-logotip-v-vektor/) — само по себе повод к редизайну: перерисовка всё равно неизбежна, так лучше сделать её осознанно.
+Сделайте копию картинки. Уберите круговую подпись, освободившееся место отдайте колесу. В следующем варианте оставьте четыре спицы и увеличьте головку ключа. Поставьте обе версии рядом с именами чатов. Если клиент нашёл нужную мастерскую, но перепутал прокат с ремонтом, проверьте, как начинаются названия бесед. Слова «Прокат» и «Выезд» в начале строки могут решить вторую задачу.
 
-**3. Бизнес изменился, знак — нет.** Классический пример — [Сбер](../../logos/bank/sber/): банк стал экосистемой из десятков сервисов, и старый знак со словом «банк» физически не мог накрыть новые продукты, как подробно разобрано в [истории логотипа Сбера](../istoriya-logotipa-sbera/). Если знак рассказывает о компании, которой больше нет, — он работает против вас.
+![Колесо с ключом при разном числе спиц](/assets/blog/kogda-pora-menyat-logotip/example.webp "В нижнем ряду следите за ключом. В какой версии его ещё можно отделить от спиц?")
 
-**4. Знак тянет за собой плохую репутацию.** Редкий, но сильный случай: Microsoft сознательно убил узнаваемую «e» Internet Explorer, потому что она означала «медленный старый браузер», — новый [Edge](../../logos/search/edge/) получил волну вместо буквы, и это далеко не единственный такой манёвр среди [логотипов браузеров](../logotipy-brauzerov/). Когда память о бренде вредит, разрыв полезнее преемственности.
+Только после этой проверки выбирайте малый знак. Сохраните исходный рисунок на фасаде, если с другой стороны улицы он читается. Заодно посмотрите, как малая версия выглядит на вкладке браузера. Для неё пригодится инструкция [по созданию фавиконки](../kak-sdelat-favicon/).
 
-**5. Вы неотличимы от конкурентов.** Если на полке или в поисковой выдаче ваш знак путают с соседями — он не выполняет главную функцию. Особенно частая история в категориях с устоявшимися шаблонами: синие щиты у банков, зелёные листья у эко‑брендов — тут прямо работает [психология цвета в логотипе](../psihologiya-cveta-v-logotipe/).
+## 2. Осталась одна картинка плохого качества
 
-**6. Юридическая уязвимость.** Знак не зарегистрирован, или похож на чужой зарегистрированный, или права на него остались у фрилансера‑подрядчика. Любой из вариантов — бомба замедленного действия: лучше [зарегистрировать логотип](../kak-zaregistrirovat-logotip/) заранее и по плану, чем разбираться, [можно ли было использовать чужой знак](../mozhno-li-ispolzovat-chuzhoy-logotip/), после претензии.
+Спросите, кто изготавливал старую вывеску, печатал гарантийные талоны или резал наклейки на автомобиль. У подрядчика может сохраниться макет с векторными контурами. Проверьте вложения в переписке с первым дизайнером и папку с исходниками сайта. Внутри печатного PDF тоже стоит поискать знак.
 
-**7. Знак нельзя воспроизвести.** Пять градиентов, тени и 12 цветов — а вам нужна [печать на одном цвете](../logotip-dlya-pechati/), гравировка и вышивка. Если для половины носителей приходится «изобретать» упрощённую версию на ходу — системы нет, и это признак: у любого знака обязана существовать [чёрно‑белая версия](../cherno-belyj-logotip/).
+Откройте найденный файл в редакторе и попробуйте выделить отдельный контур. Картинку могли поместить внутрь векторного документа одним растровым объектом. Одного расширения файла для проверки мало. Сравните края при увеличении и посмотрите, из каких объектов состоит изображение. Если остались только пиксели, поможет [перевод логотипа в вектор](../kak-perevesti-logotip-v-vektor/).
 
-## 3 ситуации, когда менять НЕ надо
+Попросите сначала восстановить рисунок как можно точнее. Сверьте его с фотографией старой вывески, бумажным талоном и ранним макетом. У «Колеса» на разных предметах может оказаться разное число спиц. Спросите мастеров, какая версия была основной, и отметьте расхождения. Теперь можно показать любые изменения отдельно и понять, что именно вы одобряете.
 
-:::danger Плохие причины для редизайна
-**«Надоел».** Команда видит логотип каждый день и устаёт от него за год; аудитория видит его секунды и привыкает годами. Усталость команды — худший советчик.
+## 3. Название или рисунок обещают устаревшую услугу
 
-**«Новый директор по маркетингу».** Редизайн ради демонстрации активности — трата капитала узнаваемости на внутренний KPI. Знак принадлежит аудитории, а не оргструктуре.
+Клиент видит на машине выездного мастера слова «Велоремонт на Лесной» и решает, что велосипед заберут в мастерскую. На самом деле мастер может заменить камеру прямо у подъезда. Сначала уберём устаревшую строку и напишем «Выездной ремонт». Повторим вопрос прохожему. Куда, по его мнению, поедет велосипед?
 
-**«Все обновляются, и нам надо».** [Тренды логотипов](../trendy-logotipov-2026/) проходят, а знак остаётся. Гнаться за трендом имеет смысл, только если пункты 1‑7 выше тоже про вас.
+В другом случае дело может быть в самом символе. Представим, что мастерская совсем ушла из ремонта и теперь организует пешие экскурсии. Сколько бы ни менялась подпись, гаечный ключ в колесе по‑прежнему требует объяснения. Обсуждать новый знак имеет смысл вместе с [изменением позиционирования](../pozicionirovanie-brenda/).
+
+Посмотрите, как можно сравнить несколько версий одной марки. В [истории логотипа Сбера](../istoriya-logotipa-sbera/) есть примеры с разным начертанием букв и разной проработкой круглого знака. Попробуйте сперва закрыть надписи, затем закрыть рисунки. Что сохранилось в каждой паре?
+
+:::widget logo-timeline
+bank/sber 1991 | 1991
+bank/sber 2009 | 2009
+bank/sber full | 2020
 :::
 
-Показателен контрпример [Safari](../../logos/search/safari/): компас не меняется по сути с 2003 года — потому что метафора работает, знак масштабируется и ни один из семи признаков к нему не применим. Не менять — тоже стратегия, и часто лучшая.
+У [Сбера](../../logos/bank/sber/) можно проследить знакомый мотив галочки в круге. Для мастерской такую роль, возможно, играет одна спица с ключом. Прежде чем убирать её вместе с остальными деталями, спросите постоянных клиентов, что они запомнили на воротах.
 
-## Решились: как менять с минимальным риском
+## 4. Старая вывеска напоминает о плохом опыте
 
-1. **Зафиксируйте, что именно сломано.** Пройдитесь по семи признакам и запишите конкретные дефекты — это и будет бриф, с которым уже можно идти [заказывать логотип у дизайнера](../kak-zakazat-logotip-u-dizajnera/). «Хочется посвежее» — не бриф.
-2. **Выберите ступень.** Чистка, модернизация или новый знак — см. таблицу выше. По умолчанию — минимально достаточная ступень: капитал узнаваемости дороже свежести.
-3. **Сохраните якоря.** Цвет, силуэт или характерная деталь должны пережить редизайн — [Яндекс](../../logos/search/yandex/) сменил шрифт и знак, но остался красно‑чёрным, как показано в [истории логотипа Яндекса](../istoriya-logotipa-yandeksa/).
-4. **Проверьте технически до запуска.** Знак в 16 px, в одном цвете, на тёмном фоне, [в SVG](../svg-ili-png-dlya-logotipa/), в движении — да, вплоть до [анимированного логотипа](../animirovannyj-logotip/), — все проверки дешевле до релиза, чем после.
-5. **Подготовьте объяснение.** Аудитория воспринимает смену знака как утрату, если ей не рассказать логику — вспомните мем про «убранную лису» Firefox. Пост с историей «почему и зачем» — обязательная часть запуска.
-6. **Обновите всё разом.** Старый знак на вывеске + новый на сайте = впечатление беспорядка. Составьте карту носителей заранее, сверившись с [размерами логотипа для разных площадок](../razmery-logotipa-dlya-sajta-i-socsetej/), и [зарегистрируйте новую версию](../kak-zaregistrirovat-logotip/).
+Предположим, вы купили мастерскую, на которую жаловались из‑за неожиданных доплат. Новый владелец хочет сменить цвет и название. Прочитайте несколько недавних жалоб и выпишите, в какой момент клиент узнавал итоговую цену. Если порядок согласования остался прежним, следующий спор возникнет уже под новой вывеской.
 
-:::tip Быстрый самотест
-Посчитайте, сколько из 7 признаков относятся к вашему знаку. 0‑1 — не трогайте; 2‑3 — планируйте эволюцию (чистка или модернизация); 4+ — закладывайте полноценный редизайн в бюджет следующего года — заранее прикиньте, [сколько это будет стоить](../skolko-stoit-logotip/).
+Сначала внесите изменения в работу. Например, мастер присылает смету до начала ремонта и отдельно согласует новые детали после разборки. Покажите порядок на странице записи и в сообщении о приёме велосипеда. Спросите первых клиентов, знали ли они, сколько заплатят, когда оставляли велосипед.
+
+Теперь можно решать, стоит ли сообщать о новом управлении на вывеске, сохранять привычный адрес под прежним названием или выбирать другое имя. В этом разговоре пригодятся записи о том, что изменилось для покупателей. Иначе дизайнеру предложат нарисовать доверие, которого мастерская ещё не успела заслужить.
+
+## 5. Люди путают вас с соседями
+
+В соседнем квартале открылся веломагазин с похожим синим колесом. Мастерская получает звонки по поводу чужих заказов. Узнайте у позвонивших, где они нашли номер. Возможно, поисковая карточка магазина содержит ваш старый телефон. В этом случае даже полная замена эмблемы не исправит справочник.
+
+Если путаница происходит при взгляде на таблички, соберите их фотографии с одной улицы. Покажите человеку снимок мастерской, затем общий ряд и попросите найти место, где он оставил велосипед. Повторите с карточками в поиске. Отметьте, на что он ориентировался. Цвет, слово и соседняя аптека дадут три разных подсказки для работы.
+
+Для сравнения возьмём другую категорию. Посмотрите на эти значки в одном размере. У двух есть круглая основа, у двух встречается похожая многоцветная палитра. По какой детали вы отличите каждый?
+
+:::widget icon-row
+search/safari
+search/chrome
+search/google
 :::
 
-## Итог
+У [Safari](../../logos/search/safari/) видна стрелка компаса, у [Chrome](../../logos/search/chrome/) круг с цветными секторами, у [Google](../../logos/search/google/) буква G. Сходство одного признака ещё оставляет достаточно места для различий. Подборка [логотипов браузеров](../logotipy-brauzerov/) поможет повторить сравнение на более длинном ряду.
 
-Логотип меняют не потому, что он старый, а потому, что он перестал работать: технически, смыслово или юридически. Пока знак справляется — его капитал дороже любой свежести; когда перестал — тянуть дороже, чем менять. Примеры удачных эволюций и революций — в [каталоге](../../logos/) и в наших разборах: [Сбер](../istoriya-logotipa-sbera/), [Яндекс](../istoriya-logotipa-yandeksa/), [VK](../istoriya-logotipa-vk/), [Instagram](../istoriya-logotipa-instagram/).
+## 6. Возник вопрос о правах на знак
+
+Есть несколько разных поводов остановиться перед тиражом. Владелец не может найти договор с автором. Появилась похожая марка в той же отрасли. Пришло письмо с претензией. У каждого случая свой набор документов и свой вопрос к специалисту. Считать их одинаковыми голосами за редизайн бессмысленно.
+
+Соберите договоры, переписку, сведения о регистрации, варианты рисунка и даты их использования. Для похожей марки сохраните, где именно её встретили и в связи с какими товарами. Покажите материалы профильному юристу или патентному поверенному. Задайте конкретный вопрос, какой элемент вызывает сомнения и что требуется выяснить до следующего заказа вывесок.
+
+Пока вопрос открыт, сохраните исходники и точные копии опубликованных версий. Дизайнеру пригодится понимание того, касается ли обсуждение названия, самого рисунка или их сочетания. Разобраться в терминах поможет материал про [разницу между логотипом и товарным знаком](../logotip-i-tovarnyj-znak-raznica/).
+
+## 7. На каждом заказе подрядчики меняют рисунок
+
+На форме у механиков четыре спицы. На штампе шесть. На пакетах все восемь слились близ центра. Попросите подрядчиков пояснить изменения и показать пробные образцы. Возможно, для вышивки пришлось увеличить просветы, а изготовителю штампа изначально прислали другую картинку.
+
+Возьмите три трудных случая. Для каждого задайте материал, реальную ширину знака и способ нанесения. Сделайте [одноцветную версию](../cherno-belyj-logotip/), в которой колесо узнаётся по контуру, а ключ отделён от соседних спиц. Закажите пробу на каждом материале. Если один вариант проходит все проверки, сохраните его вместе с размерами.
+
+Когда приходится всякий раз заново объяснять, какая часть колеса перед вами, вернитесь к рисунку. Возможно, в самом устройстве символа есть конфликт. Ключ виден только на крупном колесе, а все будущие заказы мастерской рассчитаны на крошечные наклейки. Тогда именно наклейку следует сделать первым макетом для нового знака.
+
+## Как решить, что заказывать у дизайнера
+
+Допустим, мастерская нашла старый вектор, разобралась с телефоном соседа и проверила права. После проб остались две задачи. На значке чата сливаются спицы, а на машинах написан один старый адрес. Колесо с ключом клиенты вспомнили без подсказки. В такой ситуации можно сформулировать задание в одном абзаце.
+
+> Сохраняем синий обод и спицу в виде ключа. Нужна компактная версия для списка диалогов и одноцветных наклеек шириной 20 мм. На машине заменяем адрес на слова «Выездной ремонт». Сравниваем со старой версией на телефоне и на фотографии машины с расстояния десяти шагов.
+
+Это условные размеры для нашей мастерской. В свой [бриф на логотип](../brief-na-logotip/) добавьте размеры из реальных заказов и фотографии неудачных проб. Отдельно укажите, какие вещи менять в ближайшее время не планируете. Дизайнер должен увидеть, рядом с чем будет стоять обновлённый рисунок.
+
+## Как сравнить новый вариант со старым без подсказок
+
+Дизайнер готовит презентацию. На первом слайде прошлогодняя фотография грязной машины в сумерках. На втором сияет новый автомобиль на белом фоне, на борту оранжевое колесо. Проголосовать за второй слайд легко. Какая доля голосов досталась самому колесу, останется неизвестным.
+
+Возьмите один и тот же кадр с одинаковым освещением, нанесите оба варианта в одинаковом масштабе и сохраните отдельными файлами. Добавьте третью картинку. На ней будет восстановленный старый рисунок с новой подписью. Показывайте по одной версии за раз. Первую предложите узнать постоянным клиентам, вторую и третью дайте другим участникам с похожим опытом. Меняйте порядок показа, если предлагаете сравнить несколько вариантов одному человеку.
+
+Попросите прочитать текст на борту и назвать услугу. Затем уберите фотографию, покажите несколько объявлений и спросите, по какому номеру участник вызовет эту бригаду. Запишите неверные ответы и объяснения. Коллега мог запомнить цвет кузова и совсем не заметить ключ. В следующем раунде поставьте рисунок на другую машину и проверьте, осталась ли связь с мастерской.
+
+Для небольшого проекта несколько разговоров помогут найти ошибки и выдвинуть предположение о причинах. Обещать после них определённый рост заявок нельзя. Если команда хочет проверить влияние обновления на заказы, ей придётся отдельно продумать сравнение и учесть сезон. В веломастерской весенний спрос способен измениться даже без единой правки вывески.
+
+Оставьте эти фотографии в задании к следующему этапу. Принимая готовые наклейки, сравните их с одобренной версией и убедитесь, что подрядчик сохранил нужную толщину просветов.
+
+Пригласите и тех, кто видел только старую вывеску. Попросите их найти мастерскую на новом снимке улицы. Так вы узнаете, какую деталь стоит перенести на временную табличку, пока меняют вывеску.
+
+## Как проверить цену замены до утверждения
+
+Выпишите места, где стоит старое колесо. Возле каждого укажите остаток тиража, дату следующего заказа и человека, который может внести правку. Сменить значок чата получится быстро. Заменить плёнку на трёх автомобилях придётся в разные дни, пока работают остальные бригады. Пакеты можно допечатать по мере расхода, если на них нет неверных сведений.
+
+Для сравнения запросите две сметы. В первой только нужные исправления и замена носителей с ошибками. Во второй новый знак со всеми последствиями, вплоть до трафарета для покраски ворот. Добавьте время мастера, которому придётся отвозить машины и принимать работу. Сравните затраты с результатами проверок.
+
+Усталость команды от синего, приход нового руководителя и мода на оранжевый могут дать повод для обсуждения. Чтобы принять решение, попросите показать один предмет, на котором новая версия решает заметную клиенту проблему. У «Колеса» таким предметом стал телефон администратора. Именно на нём и стоит принимать работу.
 
 ---EN---
 
-"Maybe it's time to refresh the logo?" — the question resurfaces in every company, usually right after a new marketing lead arrives. The trouble is that changing a mark is both harmful and useful — depending on when. [Sber](../../logos/bank/sber/) used a logo change to announce its transformation from a bank into an ecosystem, while hundreds of companies spent millions on redesigns nobody noticed. Here are the honest signs a mark actually needs changing — and the cases when you should leave it alone.
+A company has lost the original vector file for its logo. The image looks blurry online, a white rectangle surrounds it on paper bags and a sign maker wants to redraw the whole thing. That sounds like three good reasons for a redesign. All three could have a single cause. For years, staff have been copying a tiny image from an email signature.
 
-:::note TL;DR
-It's time to change the logo when it **technically fails** (falls apart at small sizes, no vector source), **lies about the business** (the company changed, the mark didn't) or is **legally vulnerable**. It's not time when the team is merely "tired of it": audiences take years to bond with a mark, and that capital is worth more than freshness. An update ≠ a replacement: most cases call for evolution, like [Google](../../logos/search/google/) or [Chrome](../../logos/search/chrome/).
-:::
+Before approving a new mark, find the earliest surviving original and compare it with the version people complain about today. Here are seven reasons to revisit a logo. Each has a test of its own and a possible remedy to try before replacing the entire design.
 
-## Terms first: redesign is a spectrum
+## How restoration differs from redesign
 
-Between "leave as is" and "draw from scratch" lies a whole scale:
+Take a fictional workshop called The Wheel. Twelve years ago, the owners repaired bikes in a garage. Over the door they put a wheel with eight spokes, one of them ending in a wrench. The words "Bike repairs on Forest Street" ran around the rim. Today the workshop has three locations, a rental service, deliveries and a mobile repair crew.
 
-| Degree | What changes | Example |
+The owner wants to keep the familiar wheel. A designer suggests removing the spokes, setting the name in a different typeface and trading blue for orange. The receptionist has a simpler request. Customers need to tell the mobile repair number from the rental desk in their messages.
+
+List the possible projects in order of what a regular customer would notice. The list helps the workshop decide which result it wants to pay for.
+
+| Scope | What changes | What the customer notices |
 | --- | --- | --- |
-| Cleanup | proportions, details, color | [Chrome](../../logos/search/chrome/): 4 iterations of one wheel |
-| Modernization | typeface, shapes, era style | [Google](../../logos/search/google/) 2015: serifs → sans |
-| New mark | new symbol, same brand | [Sber](../../logos/bank/sber/) 2020: circle → gradient chevron |
-| Full rebrand | name, mark, positioning | Twitter → [X](../../logos/social/x/) |
+| Restoration | Quality of the original file | The edges look sharp on a large bag |
+| Additional version | Details on one particular surface | A small, legible chat icon |
+| Visual update | Proportions, lettering or drawing style | The familiar wheel looks different |
+| New symbol | Main identifying image | A new landmark takes the wheel's place |
+| Rebrand | Name, offer or company identity | The workshop presents itself differently |
 
-The further right, the more expensive and risky — past this point you're no longer redesigning, you're [rebranding](../chto-takoe-rebrending/). Most problems are solved by the first two steps — good news, because evolution preserves accumulated recognition.
+These levels overlap. Restoration might reveal a line of lettering that no longer belongs on a new branch sign. That calls for a separate discussion about the words. Read [redesign versus refresh](../redizajn-ili-refresh-logotipa/) for more on the distinction between a light update and a rethink of the drawing.
 
-## 7 signs it's time
+## 1. The main detail disappears on a phone
 
-**1. The mark falls apart on modern surfaces.** The logo was drawn for a business card and a signboard, but now it must live in a [favicon](../kak-sdelat-favicon/), an avatar and an [app icon](../ikonka-prilozheniya/). If it turns to mush at 32 pixels, that's not a matter of taste — it's a technical defect. This exact defect triggered the mass [logo simplification of the 2010s](../pochemu-brendy-uproshchayut-logotipy/).
+Look at the mark where a customer sees it. For The Wheel, that means a list of chats with local repair shops. The wrench is easy to spot when the icon fills the phone screen. Inside a small circle, eight spokes converge into a dark dot. The curved lettering takes up the outside edge and is impossible to read.
 
-**2. No proper source files.** The company is 15 years old and the logo exists as a JPG on a white background that everyone stretches as best they can. A missing [vector source](../kak-perevesti-logotip-v-vektor/) is a redesign trigger by itself: redrawing is inevitable anyway, so better do it deliberately.
+Make a copy. Remove the circular lettering and use the extra space for the wheel. In another version, keep four spokes and enlarge the head of the wrench. Set both beside the chat names. If a customer finds the right shop but confuses rentals with repairs, look at the first words in each chat name. Starting each line with "Rentals" or "Mobile repairs" might solve that second problem.
 
-**3. The business changed, the mark didn't.** The classic case is [Sber](../../logos/bank/sber/): the bank became an ecosystem of dozens of services, and the old mark with the word "bank" physically couldn't cover the new products, as the [Sber logo history](../istoriya-logotipa-sbera/) lays out in detail. A mark that describes a company that no longer exists works against you.
+![A wrench inside two wheels with different spoke counts](/assets/blog/kogda-pora-menyat-logotip/example.webp "Follow the wrench along the bottom row. Where can you still tell it apart from the spokes?")
 
-**4. The mark drags a bad reputation behind it.** Rare but decisive: Microsoft deliberately killed Internet Explorer's recognizable "e" because it had come to mean "slow old browser" — the new [Edge](../../logos/search/edge/) got a wave instead of a letter, one of several such moves among [browser logos](../logotipy-brauzerov/). When brand memory hurts, a break beats continuity.
+Choose the small mark after this test. Keep the original above the shop if people can still read it from across the street. See how the compact version looks on a browser tab too. Our guide to [making a favicon](../kak-sdelat-favicon/) will help you prepare that file.
 
-**5. You're indistinguishable from competitors.** If your mark gets confused with the neighbors' on a shelf or in search results, it fails its primary job. Especially common in categories with settled clichés: blue shields for banks, green leaves for eco brands — exactly the mechanism behind [color psychology in logos](../psihologiya-cveta-v-logotipe/).
+## 2. Only a poor-quality image survives
 
-**6. Legal vulnerability.** The mark isn't registered, or resembles someone's registered one, or the rights still sit with a freelance contractor. Each is a time bomb: better to [register a logo](../kak-zaregistrirovat-logotip/) on your own schedule than to find out too late [whether you could even use someone else's mark](../mozhno-li-ispolzovat-chuzhoy-logotip/) after a legal claim lands.
+Ask who made the old sign, printed the warranty cards or cut vinyl for the van. A supplier may still have artwork with vector outlines. Look for attachments in emails from the original designer and check the folder of website source files. A print PDF is another place worth looking.
 
-**7. The mark can't be reproduced.** Five gradients, shadows and 12 colors — and you need [one-color print](../logotip-dlya-pechati/), engraving and embroidery. If half your surfaces require inventing a simplified version on the fly, there is no system — and that's a sign: every mark must have a working [black-and-white version](../cherno-belyj-logotip/).
+Open the file in an editor and try selecting an individual path. Someone may have embedded a single bitmap inside a vector document. A file extension tells you little about its contents. Zoom in on the edges and inspect the objects in the image. If you have only pixels, see [how to convert a logo to vectors](../kak-perevesti-logotip-v-vektor/).
 
-## 3 cases when you should NOT change it
+Ask for a faithful reproduction first. Compare it with a photo of the original sign, a paper warranty card and an early layout. The Wheel may discover different spoke counts across these objects. Ask the mechanics which version was standard and record the differences. You can now review proposed edits separately and understand what you are approving.
 
-:::danger Bad reasons for a redesign
-**"We're tired of it"** The team sees the logo daily and burns out on it in a year; the audience sees it for seconds and bonds over years. Team fatigue is the worst advisor.
+## 3. The wording or image promises a service you no longer offer
 
-**"New CMO"** A redesign as a show of activity spends recognition capital on an internal KPI. The mark belongs to the audience, not the org chart.
+Someone sees "Bike repairs on Forest Street" on a mobile mechanic's van and assumes the bike will go back to the workshop. The mechanic can actually change a tube right outside the customer's building. Start by replacing the outdated line with "Mobile bike repairs." Ask a passerby where they think the bike will go.
 
-**"Everyone's updating, so should we"** [Logo trends](../trendy-logotipov-2026/) pass; the mark stays. Chasing a trend only makes sense if signs 1-7 above also apply.
+In another case the problem could lie in the symbol itself. Imagine the business has stopped repairing bikes altogether and now runs walking tours. Even with a new line of copy, a wrench in a wheel takes some explaining. It makes sense to discuss the symbol alongside the [change in brand positioning](../pozicionirovanie-brenda/).
+
+To compare several versions of a single brand, look at the [history of the Sber logo](../istoriya-logotipa-sbera/). The lettering and treatment of the circular mark vary. Cover the names first, then the drawings. Which features carry over in each pair?
+
+:::widget logo-timeline
+bank/sber 1991 | 1991
+bank/sber 2009 | 2009
+bank/sber full | 2020
 :::
 
-The counter-example is [Safari](../../logos/search/safari/): the compass has remained essentially unchanged since 2003 — because the metaphor works, the mark scales, and none of the seven signs apply. Not changing is a strategy too, and often the best one.
+You can follow the check mark in a circle through the [Sber](../../logos/bank/sber/) designs. For the workshop, one spoke ending in a wrench may play that part. Before stripping it out with the other details, ask regulars what they remember seeing over the garage door.
 
-## Decided to change: minimizing the risk
+## 4. The old sign reminds people of a bad experience
 
-1. **Write down what exactly is broken.** Walk through the seven signs and record concrete defects — that is your brief, and it's what you bring when you go [commission a logo from a designer](../kak-zakazat-logotip-u-dizajnera/). "Want something fresher" is not a brief.
-2. **Pick the degree.** Cleanup, modernization or a new mark — see the table above. Default to the minimum sufficient step: recognition capital beats freshness.
-3. **Keep the anchors.** A color, a silhouette or a signature detail must survive the redesign — [Yandex](../../logos/search/yandex/) changed its typeface and mark but stayed red-and-black, as the [Yandex logo history](../istoriya-logotipa-yandeksa/) shows.
-4. **Test technically before launch.** The mark at 16 px, in one color, on dark, [in SVG](../svg-ili-png-dlya-logotipa/), in motion — yes, all the way to an [animated logo](../animirovannyj-logotip/) — every check is cheaper before release than after.
-5. **Prepare the explanation.** Audiences read a mark change as a loss unless you tell them the logic — remember the Firefox "they removed the fox" meme. A "why we did it" post is a mandatory part of the launch.
-6. **Update everything at once.** The old mark on the signboard plus the new one on the website reads as chaos. Map the surfaces in advance against [logo sizes for every platform](../razmery-logotipa-dlya-sajta-i-socsetej/), then [register the new version](../kak-zaregistrirovat-logotip/).
+Suppose you bought a workshop known for unexpected extra charges. The new owner wants a fresh color and name. Read a few recent complaints and record when customers learned the final price. If the approval process stays the same, the next dispute will happen under a new sign.
 
-:::tip A quick self-test
-Count how many of the 7 signs apply to your mark. 0-1 — don't touch it; 2-3 — plan an evolution (cleanup or modernization); 4+ — put a full redesign into next year's budget, and check [what it typically costs](../skolko-stoit-logotip/) first.
+Start by changing how the shop works. A mechanic could send an estimate before starting and ask for approval for additional parts after taking the bike apart. Explain the process on the booking page and in the drop-off receipt. Ask the first customers whether they knew what to expect when they left their bikes.
+
+Now you can discuss announcing new management on the sign, retaining the familiar name at this address or choosing a different one. Bring a record of what has changed for customers. Otherwise, you are asking a designer to illustrate trust the workshop has yet to earn.
+
+## 5. Customers confuse you with a neighbor
+
+A bike store with a similar blue wheel opens a block away. The workshop starts taking calls about someone else's orders. Ask callers where they found the number. The bike store's listing may contain your old phone number. Even a completely different emblem would leave that listing untouched.
+
+If the problem occurs when people look at the signs, collect photos from the same street. Show someone a picture of your workshop, followed by the whole row. Ask them to find the place where they left their bike. Repeat with search listings. Note what they use as a guide. Color, wording and the pharmacy next door point to three different avenues for improvement.
+
+Try another category for comparison. Look at these icons at the same size. Two use circles as a foundation and two share a similar multicolor palette. Which detail sets each one apart?
+
+:::widget icon-row
+search/safari
+search/chrome
+search/google
 :::
 
-## Bottom line
+[Safari](../../logos/search/safari/) has a compass needle, [Chrome](../../logos/search/chrome/) has a circle divided into colored sections and [Google](../../logos/search/google/) has a G. Sharing a single trait still leaves room for distinction. Repeat the exercise with a longer row of [browser logos](../logotipy-brauzerov/).
 
-Logos get changed not because they are old, but because they stopped working — technically, semantically or legally. While the mark does its job, its capital outweighs any freshness; once it doesn't, delaying costs more than changing. Successful evolutions and revolutions are in the [catalog](../../logos/) and in our breakdowns: [Sber](../istoriya-logotipa-sbera/), [Yandex](../istoriya-logotipa-yandeksa/), [VK](../istoriya-logotipa-vk/), [Instagram](../istoriya-logotipa-instagram/).
+## 6. Someone raises a question about rights
+
+There are several reasons to pause before a print run. The owner cannot find the agreement with the artist. A similar mark has appeared in the same industry. A letter of complaint has arrived. Each calls for different documents and a different question for a specialist. Giving them all an equal vote for a redesign makes little sense.
+
+Collect agreements, correspondence, registration details, versions of the artwork and the dates you used them. For a similar mark, record where you saw it and which goods it appeared on. Take the material to a trademark professional or a lawyer who handles intellectual property. Ask which element is at issue and what needs to be established before ordering the next signs.
+
+While the question remains open, keep the source files and exact copies of published versions. The designer will need to know whether the discussion concerns a name, an image or the combination. See [the difference between a logo and a trademark](../logotip-i-tovarnyj-znak-raznica/) for help with the terminology.
+
+## 7. Every supplier changes the drawing
+
+Mechanics have four spokes on their uniforms. The rubber stamp has six. All eight merge at the hub on the bags. Ask each supplier to explain the changes and show samples. The embroidery may have required wider gaps, while the stamp maker may have received a different drawing from the start.
+
+Take the three most difficult applications. Specify the material, actual width and production method for each. Make a [single-color version](../cherno-belyj-logotip/) with a recognizable outer wheel and a clear separation between the wrench and nearby spokes. Order a sample on each material. If one drawing passes all the tests, save it with the dimensions.
+
+If people keep having to explain which part of the wheel you are looking at, revisit the drawing. There may be a conflict in the symbol itself. The wrench might be visible only on a large wheel just as every new job the shop expects to order involves tiny stickers. Make a sticker the first mockup for a new design.
+
+## How to decide what to commission
+
+Suppose the workshop found the original vector, sorted out the neighbor's phone listing and checked the rights. Two problems remain. The spokes merge in the chat icon, and all the vans display one outdated address. Customers recalled the wheel with a wrench unprompted. The design assignment now fits into one paragraph.
+
+> Keep the blue rim and wrench spoke. Make a compact version for the chat list and for single-color stickers 20 mm wide. Replace the street address on vans with "Mobile bike repairs." Compare against the old design on a phone and in a photo of the van from ten paces away.
+
+These dimensions belong to our example. Add measurements from actual orders and photos of unsuccessful samples to your [logo brief](../brief-na-logotip/). List the objects you plan to leave alone for now. The designer needs to see what the updated artwork will sit beside.
+
+## How to compare the new version without leading people
+
+The designer prepares a presentation. Slide one shows last year's photo of a dirty van at dusk. Slide two features a gleaming new vehicle against a white background with an orange wheel on the side. It is easy to vote for slide two. How many of those votes went to the wheel remains a mystery.
+
+Take one photo with consistent lighting, put both designs on it at the same scale and save them in separate files. Add a third picture with the restored original and the new caption. Show one version at a time. Ask regulars to identify the first, then give the next two to other participants with similar experience. Vary the order if you show someone multiple versions.
+
+Ask them to read the words on the van and name the service. Put the picture away, show a handful of ads and ask which number they would call for that crew. Record mistakes and explanations. Someone may remember the body color and miss the wrench entirely. Put the drawing on a different vehicle in the next round and check whether the association survives.
+
+For a small project, a few conversations can uncover errors and suggest causes. They cannot establish a particular increase in bookings. A team looking to measure that effect will need to plan a separate comparison and account for the season. Spring demand can change at a bike shop even if the sign stays exactly the same.
+
+Keep those photos in the brief for the next stage. When the stickers arrive, compare them against the approved design and check that the supplier retained the intended gaps.
+
+Invite people who have seen only the old sign. Ask them to find the workshop in a new street photograph. Their answers will help you choose a feature to keep on a temporary sign while the new sign goes up.
+
+## How to price the change before approval
+
+List the places where the old wheel appears. Beside each one, record the remaining stock, the next order date and the person who can make an edit. A chat icon takes little time to replace. Three vans will need new vinyl on different days to keep the other crews on the road. Bags with accurate information can be replenished as stock runs down.
+
+Ask for two estimates. The first should cover the essential corrections and replacement of items with errors. The second should include all the consequences of a new mark, down to a stencil for painting the garage door. Add the mechanic's time taking vans to the sign shop and checking the work. Compare the cost with the test results.
+
+A team tired of blue, a new manager and the current popularity of orange can all start a discussion. To make a decision, ask to see one object on which the proposed design solves a problem a customer can notice. For The Wheel, that object was the receptionist's phone. That is where the final review should happen.

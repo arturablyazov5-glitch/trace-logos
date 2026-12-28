@@ -6,6 +6,7 @@ const path = require('path');
 
 const PORT = process.env.PORT || 3000;
 const ROOT = __dirname;
+const preview = process.env.FOUNDER_PREVIEW === '1' && process.env.HOST === '127.0.0.1';
 
 const mime = {
   '.html': 'text/html; charset=utf-8',
@@ -21,29 +22,51 @@ const mime = {
 
 // Opt-in local review of the profile and its case study. No writes, view fetches
 // or other posts from the publishing queue. The regular server stays static.
-function founderPreview(pathname) {
+async function founderPreview(pathname) {
   const { caseSlug, renderProfile } = require('./scripts/build-founder');
+  const { collection } = require('./scripts/lib/case-schema');
+  const { cases, casePath, renderCase, renderCollection, casesForPost } = require('./scripts/lib/client-cases');
+  if (pathname === collection.pathname) return renderCollection();
+  const item = cases.find(entry => casePath(entry) === pathname);
+  if (item) return renderCase(item);
   const profile = pathname === '/rafael-mansurov/';
-  const article = '/blog/' + caseSlug + '/';
+  const related = pathname.match(/^\/blog\/([a-z0-9-]+)\/$/)?.[1];
+  const postSlug = related && casesForPost(related).length ? related : caseSlug;
+  const article = '/blog/' + postSlug + '/';
   if (!profile && pathname !== article && pathname !== '/en' + article) return;
   const { readPost, renderPost } = require('./scripts/build-blog');
-  const file = caseSlug + '.md';
+  const file = postSlug + '.md';
   const post = fs.existsSync(path.join(ROOT, 'blog/posts', file)) && readPost(file);
   if (profile) {
-    return renderProfile(Boolean(post), { preview: true }).replace('/js/founder.min.js', '/js/founder.js');
+    return (await renderProfile(Boolean(post))).replace('/js/founder.min.js', '/js/founder.js');
   }
   if (!post) return;
   const { html, htmlEn } = renderPost(post, 0, [post], {}, {});
   return pathname === article ? html : htmlEn;
 }
 
-http.createServer((req, res) => {
+http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   const pathname = url.pathname;
 
-  if (process.env.FOUNDER_PREVIEW === '1' && process.env.HOST === '127.0.0.1' && pathname.endsWith('/')) {
+  // Preview edits to the shared components without writing generated files.
+  // Previously generated pages can still request the standalone banner.
+  if (preview && ['/components/site-chrome.min.js', '/components/cookie-consent.min.js'].includes(pathname)) {
     try {
-      const html = founderPreview(pathname);
+      const { CLASSIC_BUNDLES } = require('./scripts/build-js-bundles');
+      const sources = CLASSIC_BUNDLES['components/site-chrome.min.js'];
+      const code = sources.map(file => fs.readFileSync(path.join(ROOT, file), 'utf8')).join('\n;\n');
+      res.writeHead(200, { 'Content-Type': mime['.js'], 'Cache-Control': 'no-store' });
+      return res.end(code);
+    } catch (error) {
+      console.error(error);
+      return res.writeHead(500).end('Could not load preview components.');
+    }
+  }
+
+  if (preview && pathname.endsWith('/')) {
+    try {
+      const html = await founderPreview(pathname);
       if (html) {
         res.writeHead(200, { 'Content-Type': mime['.html'], 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
         return res.end(html);

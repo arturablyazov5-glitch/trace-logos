@@ -1,0 +1,46 @@
+name: Deploy Trace Logos MCP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mcp-worker/**'
+      - 'js/search.js'
+      - 'js/utils.js'
+      - 'js/virtual.js'
+      - 'js/reflow.js'
+      - 'js/version.js'
+      - '.github/workflows/deploy-mcp.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trace-logos-mcp-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp-worker
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            mcp-worker
+            js
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mcp-worker/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm run deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}

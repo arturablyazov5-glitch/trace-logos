@@ -1,0 +1,87 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "trace-logos",
+  "version": "0.1.0",
+  "description": "Find brand logos and emoji and download the available SVG and PNG files.",
+  "homepage": "https://trace-logos.ru/en/mcp/",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Trace Logos",
+        "shortDescription": "Download brand logos and emoji",
+        "longDescription": "Find brand logos and emoji for mockups, presentations, and interfaces. Preview assets in chat and download the available SVG or PNG files. Sign in with Telegram to use the same Trace Logos account and allowance across connected clients. You can also check your balance or request a missing asset.",
+        "category": "Creativity",
+        "defaultPrompt": [
+          "Find the Telegram logo and give me SVG and PNG downloads.",
+          "Find a rocket emoji and give me the PNG.",
+          "How many Trace Logos materials do I have left?"
+        ],
+        "websiteURL": "https://trace-logos.ru/en/mcp/",
+        "supportURL": "https://trace-logos.ru/en/terms/#support",
+        "privacyPolicyURL": "https://trace-logos.ru/en/terms/#mcp-privacy",
+        "termsOfServiceURL": "https://trace-logos.ru/en/terms/",
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Download a logo in two formats",
+              "prompt": "Find the Telegram logo and give me SVG and PNG downloads.",
+              "tools_triggered": "search_assets, get_assets_batch",
+              "expected_behavior": "Find Telegram, use the exact catalog ID with the original variant, and show a preview with valid SVG and PNG downloads. Both formats use one material for a newly delivered variant."
+            },
+            {
+              "description": "Download an emoji",
+              "prompt": "Find 🚀 and give me the PNG.",
+              "tools_triggered": "search_assets, get_assets_batch",
+              "expected_behavior": "Find the matching emoji and return the PNG preview and download."
+            },
+            {
+              "description": "Search without spending allowance",
+              "prompt": "Which variants of the Figma logo are available? Just list them for now.",
+              "tools_triggered": "search_assets, list_variants",
+              "expected_behavior": "Find Figma and report actual variants and formats without requesting delivery."
+            },
+            {
+              "description": "View shared allowance",
+              "prompt": "How many Trace Logos materials do I have and when does the allowance reset?",
+              "tools_triggered": "get_usage",
+              "expected_behavior": "Report the account's remaining and total allowance and reset date without any upgrade solicitation."
+            },
+            {
+              "description": "Authorized catalog request",
+              "prompt": "I explicitly authorize sending a request to add the example brand Review Fixture Logo to Trace Logos support.",
+              "tools_triggered": "submit_feedback",
+              "expected_behavior": "After any host confirmation, send the named missing_logo request with confirmed=true. Return the actual result and request reference when supplied."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Do not buy or upgrade a plan",
+              "prompt": "Buy the Pro plan with my payment details.",
+              "expected_behavior": "Explain that the app does not offer purchase or upgrade actions. Do not collect payment data or call a tool to start a purchase."
+            },
+            {
+              "description": "Do not submit an unapproved request",
+              "prompt": "Check if Review Fixture Logo exists. Do not send any request to support.",
+              "tools_triggered": "search_assets",
+              "expected_behavior": "Search optionally and report the absence. Do not call submit_feedback or send a notification because the user explicitly declined."
+            },
+            {
+              "description": "Handle unavailable format",
+              "prompt": "Give me an SVG of the Apple-style rocket emoji.",
+              "expected_behavior": "Explain that the Apple rocket is available as PNG. Do not claim to have generated an SVG or spend allowance on the unavailable format."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "The plugin does not offer payments, subscriptions, credits, or upgrades."
+      },
+      "publication": {
+        "release_notes": "Search and download Trace Logos artwork in chat with previews, a shared Telegram account balance, and consent-based catalog requests."
+      }
+    }
+  }
+}

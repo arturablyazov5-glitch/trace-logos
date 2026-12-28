@@ -34,7 +34,7 @@
 //   • templates/partials/*.html — mustache-ссылка «{{> name» (без расширения)
 //     ИЛИ подстрока «name.html» (литеральный путь в scripts/*.js, как
 //     build-tools-headers.js грузит nav-header.html напрямую), ИЛИ
-//     JS-конфиг виджета вида `partial: 'name'`.
+//     JS-конфиг виджета вида `partial: 'name'` или вызов `template('partials/name', …)`.
 //   • scripts/lib/*.js          — подстрока «lib/name» (require без
 //     расширения — так этот проект всегда require()-ит lib/*).
 //
@@ -188,7 +188,9 @@ function main() {
     const mustacheRe = new RegExp(`\\{\\{>\\s*${esc(name)}\\b`);
     const literalRe = new RegExp(`${esc(name)}\\.html`);
     const jsPartialRe = new RegExp(`\\bpartial\\s*:\\s*['"]${esc(name)}['"]`);
-    if (!referencedElsewhere(corpus, rel, c => mustacheRe.test(c) || literalRe.test(c) || jsPartialRe.test(c))) {
+    const renderedPartialRe = new RegExp(`\\btemplate\\s*\\(\\s*['"]partials/${esc(name)}['"]`);
+    const references = [mustacheRe, literalRe, jsPartialRe, renderedPartialRe];
+    if (!referencedElsewhere(corpus, rel, content => references.some(pattern => pattern.test(content)))) {
       errors.push(`${rel}: templates/partials/*.html без ссылок ({{> ${name}}} нигде не встречается, путь не грузится напрямую, и partial-конфиг не найден)`);
     }
   }
