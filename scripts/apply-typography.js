@@ -13,7 +13,7 @@
  * английскую половину поста: «ёлочки»/неразрывный дефис/НБСП для предлогов —
  * правила русской типографики, английской прозе они не подходят (см. историю
  * бага в processBlogPost/FRONTMATTER_TEXT_KEYS).
- *   - blog/posts/*.md          — фронтматтер (title/description, БЕЗ _en) и
+ *   - blog/posts/<slug>/ru.md          — фронтматтер (title/description, БЕЗ _en) и
  *     русская половина тела статьи, до "---EN---" (с защитой блоков кода,
  *     инлайн-кода, HTML-тегов, `:::widget`, URL, маркеров списков,
  *     разделителей таблиц, "цифра:цифра")
@@ -34,6 +34,7 @@
  */
 
 const fs = require('fs');
+const { articleEntries, russianSource } = require('./lib/blog-sources');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const {
@@ -170,7 +171,7 @@ function processCollections() {
   writeFileIfChanged(rel, raw, out);
 }
 
-// ── blog/posts/*.md ───────────────────────────────────────────────────────
+// ── blog/posts/<slug>/ru.md ───────────────────────────────────────────────────────
 
 // Защищённые зоны тела поста, в порядке от крупных/структурных к мелким —
 // см. комментарий у typografizeProtected в scripts/lib/typograf.js.
@@ -228,8 +229,8 @@ function processBlogPost(rel) {
 
 function processBlog() {
   const dir = path.join(ROOT, 'blog/posts');
-  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.md'));
-  for (const file of files) processBlogPost(`blog/posts/${file}`);
+  const files = articleEntries(dir);
+  for (const file of files) processBlogPost(`blog/posts/${russianSource(file)}`);
 }
 
 // ── js/i18n-dict-ru.js ────────────────────────────────────────────────────

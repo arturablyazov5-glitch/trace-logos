@@ -86,12 +86,17 @@ function readThumbnails() {
 }
 
 function thumbnailPath(logo, thumbnails) {
-  const asset = (logo.svgUrl || logo.pngUrl || '').replace(BASE_URL, '');
-  const thumb = thumbnails.get(decodeURIComponent(asset.split('/').pop()));
-  if (thumb) return `/assets/logos/${/\.svg$/i.test(thumb) ? 'svgs' : 'pngs'}/${encodeURIComponent(thumb)}`;
-  if (logo.svgUrl || !logo.pngUrl) return asset;
-  const preview = asset.replace('/pngs/', '/previews/').replace(/\.png$/i, '.webp');
-  return fs.existsSync(path.join(ROOT, preview)) ? preview : asset;
+  const asset = '/' + (logo.svgUrl || logo.pngUrl || '').replace(BASE_URL, '').replace(/^\/+/, '');
+  const file = decodeURIComponent(asset.replace(/^\/assets\/logos\/(?:pngs|svgs)\//, ''));
+  const thumb = thumbnails.get(file);
+  const source = thumb
+    ? `/assets/logos/${/\.svg$/i.test(thumb) ? 'svgs' : 'pngs'}/${thumb.split('/').map(encodeURIComponent).join('/')}`
+    : asset;
+  const mini = source.replace(/\/(?:pngs|svgs)\//, '/previews-mini/').replace(/\.(?:png|svg)$/i, '.webp');
+  if (mini !== source && fs.existsSync(path.join(ROOT, decodeURIComponent(mini)))) return mini;
+  if (!/\.png$/i.test(source)) return source;
+  const preview = source.replace('/pngs/', '/previews/').replace(/\.png$/i, '.webp');
+  return fs.existsSync(path.join(ROOT, decodeURIComponent(preview))) ? preview : source;
 }
 
 function main() {
@@ -115,11 +120,21 @@ function main() {
   }
 
   const thumbnails = readThumbnails();
+  const featured = collections.slice(0, 15);
+  const inlineThumbnails = new Map();
   const tiles = collections.map((c, i) => {
     const picked = selections[i];
-    const preview = picked.slice(0, 4).map(logo =>
-      `<img src="${thumbnailPath(logo, thumbnails)}" alt="" width="20" height="20" loading="lazy">`
-    ).join('');
+    const preview = picked.slice(0, 4).map(logo => {
+      const thumbnail = thumbnailPath(logo, thumbnails);
+      const inline = i < featured.length && thumbnail.startsWith('/assets/logos/previews-mini/');
+      if (inline && !inlineThumbnails.has(thumbnail)) {
+        const image = fs.readFileSync(path.join(ROOT, decodeURIComponent(thumbnail)));
+        inlineThumbnails.set(thumbnail, `data:image/webp;base64,${image.toString('base64')}`);
+      }
+      const src = inline ? inlineThumbnails.get(thumbnail) : thumbnail;
+      const loading = inline ? '' : ' loading="lazy"';
+      return `<img src="${src}" alt="" width="20" height="20"${loading} decoding="async">`;
+    }).join('');
     const more = picked.length > 4
       ? `<span class="catalog-cat-more" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="3" x2="8" y2="13"/><line x1="3" y1="8" x2="13" y2="8"/></svg></span>`
       : '';
@@ -134,7 +149,6 @@ function main() {
 
   // Keep the footer compact on every page. All collections stay crawlable
   // on the homepage, in the HTML sitemap and in the XML sitemap.
-  const featured = collections.slice(0, 15);
   const extra = tiles.slice(featured.length);
   const grid = tiles.slice(0, featured.length).join('\n') + (extra.length ? `
         <details class="collection-more">

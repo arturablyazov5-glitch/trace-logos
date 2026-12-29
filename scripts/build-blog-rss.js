@@ -11,6 +11,7 @@
  */
 
 const fs   = require('fs');
+const { articleEntries, articleSlug, russianSource } = require('./lib/blog-sources');
 const path = require('path');
 
 const BASE_URL  = 'https://trace-logos.ru';
@@ -87,12 +88,11 @@ function mdToHtml(md) {
 function main() {
   if (!fs.existsSync(POSTS_DIR)) { console.error('✗ blog/posts/ not found'); process.exit(1); }
 
-  const posts = fs.readdirSync(POSTS_DIR)
-    .filter(f => f.endsWith('.md'))
+  const posts = articleEntries(POSTS_DIR)
     .map(f => {
-      const raw = fs.readFileSync(path.join(POSTS_DIR, f), 'utf8');
+      const raw = fs.readFileSync(path.join(POSTS_DIR, russianSource(f)), 'utf8');
       const { meta, body } = parseFrontmatter(raw);
-      const slug = meta.slug || path.basename(f, '.md');
+      const slug = meta.slug || articleSlug(f);
       return {
         slug,
         title: meta.title || slug,

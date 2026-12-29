@@ -3,11 +3,12 @@
  * Факт-чек статей блога через Yandex GenSearch API (второй аккаунт AI Studio,
  * YANDEX_AI_API_KEY_2/YANDEX_FOLDER_ID_2) — модель ищет в интернете и отвечает
  * со ссылками на источники, проверяя устарела ли информация к 2026 году.
- * Ничего не пишет в blog/posts/*.md — только собирает отчёт для ручной проверки.
+ * Ничего не пишет в blog/posts/<slug>/ru.md — только собирает отчёт для ручной проверки.
  *
  * node scripts/factcheck-blog-gensearch.js [--limit N] [--only "slug"] [--slugs a,b,c]
  */
 const fs = require('fs');
+const { articleEntries, russianSource } = require('./lib/blog-sources');
 const path = require('path');
 const { loadEnv } = require('./lib/load-env');
 
@@ -51,8 +52,8 @@ function parsePost(file) {
 }
 
 function loadPosts() {
-  const files = fs.readdirSync(POSTS_DIR).filter((f) => f.endsWith('.md'));
-  const posts = files.map((f) => parsePost(path.join(POSTS_DIR, f))).filter(Boolean);
+  const files = articleEntries(POSTS_DIR);
+  const posts = files.map((f) => parsePost(path.join(POSTS_DIR, russianSource(f)))).filter(Boolean);
   if (ONLY) return posts.filter((p) => p.slug === ONLY);
   if (SLUGS) {
     const wanted = new Set(SLUGS.split(',').map((s) => s.trim()));

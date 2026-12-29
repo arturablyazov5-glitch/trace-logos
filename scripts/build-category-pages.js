@@ -14,6 +14,7 @@
  */
 
 const fs   = require('fs');
+const { rankCategoryItems } = require('./lib/category-popularity');
 const path = require('path');
 const { loadTemplate } = require('./lib/render');
 const { loadDict, bakeI18n, makePathsAbsolute, hreflangBlock } = require('./lib/en-transform');
@@ -270,7 +271,7 @@ function main() {
     const { slug, section, section_en, file } = cat;
     const sectionEn = section_en || section;
     const data    = JSON.parse(fs.readFileSync(path.join(ROOT, 'logos', file), 'utf8'));
-    const items   = data.items;
+    const items   = rankCategoryItems(data.items);
     const count   = items.filter(i => !i.comingSoon).length;
     const readyCount = items.filter(i => !i.comingSoon && i.file && i.file !== 'placeholder.svg').length;
     readyTotal   += readyCount;

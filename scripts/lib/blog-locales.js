@@ -1,5 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
+const { parseArticleMarkdown } = require('./blog-sources');
 
 const LOCALES = {
   es: {
@@ -38,12 +39,19 @@ function localPublicationDay() {
 function privateTranslationsDir(root) {
   // Keep unpublished translations outside the public Git checkout.
   return process.env.TRACE_BLOG_TRANSLATIONS_DIR ||
-    path.resolve(root, '..', '.ssd-archive', 'local-share', 'trace-logos', 'blog-translations');
+    path.resolve(root, '..', 'blog-translations-pending');
 }
 
 function readTranslations(directory, lang) {
   const file = path.join(directory, `${lang}.json`);
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+}
+
+function readArticleTranslation(directory, lang) {
+  const source = fs.readFileSync(path.join(directory, lang + '.md'), 'utf8');
+  const { meta, body } = parseArticleMarkdown(source);
+  const tags = meta.tags?.split(',').map(tag => tag.trim()).filter(Boolean);
+  return { ...meta, body, tags };
 }
 
 function validateTranslation(translation, lang, slug) {
@@ -70,9 +78,13 @@ function loadLocalizedPosts(root, posts) {
       ...readTranslations(privateTranslationsDir(root), lang),
       ...readTranslations(path.join(root, 'blog', 'translations'), lang),
     };
-    const localized = due.filter(post => Object.hasOwn(translations, post.slug)).map(post => {
-      const { title, description, body, tags } = validateTranslation(translations[post.slug], lang, post.slug);
-      return { ...post, title, description, body, tags, tags_en: tags };
+    const localized = due.flatMap(post => {
+      const directory = path.join(root, 'blog/posts', post.slug);
+      const bundled = fs.existsSync(path.join(directory, 'ru.md'));
+      const translation = bundled ? readArticleTranslation(directory, lang) : translations[post.slug];
+      if (!bundled && !translation) return [];
+      const { title, description, body, tags } = validateTranslation(translation, lang, post.slug);
+      return [{ ...post, title, description, body, tags, tags_en: tags }];
     });
     return [lang, localized];
   }));
@@ -87,7 +99,7 @@ function promoteLocalBlogTranslations(root, posts, sanitizeBody) {
     const pending = readTranslations(privateTranslationsDir(root), lang);
     const published = readTranslations(directory, lang);
     const eligible = posts.filter(({ slug, date }) =>
-      date <= day && Object.hasOwn(pending, slug) && !Object.hasOwn(published, slug));
+      date <= day && !fs.existsSync(path.join(root, 'blog/posts', slug, 'ru.md')) && Object.hasOwn(pending, slug) && !Object.hasOwn(published, slug));
     if (!eligible.length) continue;
     for (const { slug } of eligible) {
       const translation = validateTranslation(pending[slug], lang, slug);

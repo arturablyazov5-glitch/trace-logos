@@ -8,6 +8,7 @@
  */
 
 const fs = require('fs');
+const { articleEntries, articleSlug, russianSource } = require('./blog-sources');
 const path = require('path');
 
 // On a fresh checkout the published WebP files exist even without private originals.
@@ -18,11 +19,10 @@ function blogPostSlugs() {
   const postsDir = path.resolve(__dirname, '../../blog/posts');
   const expected = new Set();
 
-  for (const f of fs.readdirSync(postsDir)) {
-    if (!f.endsWith('.md')) continue;
-    const raw = fs.readFileSync(path.join(postsDir, f), 'utf8');
+  for (const f of articleEntries(postsDir)) {
+    const raw = fs.readFileSync(path.join(postsDir, russianSource(f)), 'utf8');
     const m = raw.match(/^slug:\s*(\S+)/m);
-    const slug = m ? m[1] : path.basename(f, '.md');
+    const slug = m ? m[1] : articleSlug(f);
     expected.add(slug);
   }
   return expected;

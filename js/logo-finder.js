@@ -98,10 +98,10 @@ async function catalogFiles(files, signal, onReady, more) {
   }));
 }
 
-async function search(url, signal) {
+async function search(url, signal, refresh) {
   try {
     const response = await fetch(endpoint, {method:'POST', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({url:url.href}), signal, credentials:'omit', referrerPolicy:'no-referrer'});
+      body:JSON.stringify({url:url.href, ...(refresh && {refresh:true})}), signal, credentials:'omit', referrerPolicy:'no-referrer'});
     const result = await response.json();
     if (!response.ok || !Array.isArray(result.items)) return {error:result.error || 'unavailable'};
     if (!result.items.length && result.error) return {error:result.error,domain:result.domain};
@@ -153,6 +153,8 @@ async function png(item) {
 
 const exportsInUse = new Set();
 function catalogActions(item, name, fallback) {
+  const owner = active;
+  const prepared = () => { if (owner === active) finderSignal(form, 'prepared'); };
   const actions = byId('actions').content.firstElementChild.cloneNode(true);
   applyLabels(actions);
   const button = key=>actions.querySelector('[data-action="btn-'+key+'"]');
@@ -162,14 +164,15 @@ function catalogActions(item, name, fallback) {
   const figma = 'Finder/'+name;
   const on = (el,fn) => {
     el.onclick = async () => {
-      try { await fn(); } catch { finderSignal(form, 'failed'); showToast(text('failed')); }
+      try { await fn(); } catch { if (owner === active) { finderSignal(form, 'failed'); showToast(text('failed')); } }
     };
   };
   function copied(el,notice) {
     if (!el.isConnected || el.disabled) return;
     const label = el.querySelector('span');
     const original = label.textContent;
-    finderSignal(form, 'copied');
+    // The separate "Copy link" button does not put artwork on the clipboard.
+    if (el === button('copy') || el === button('copy-png')) finderSignal(form, 'copied');
     triggerConfetti(el);
     label.textContent = LABELS.copied;
     el.disabled = true;
@@ -199,7 +202,7 @@ function catalogActions(item, name, fallback) {
   if (!svg) original.querySelector('[data-label]').textContent = text('download')+' '+item.format.toUpperCase();
   on(original,()=>{
     download(name+'.'+item.format,item.originalSrc || item.src).click();
-    finderSignal(form, 'prepared');
+    prepared();
   });
   button('copy').classList.toggle('hidden',!svg);
   button('copy-png').classList.toggle('hidden',svg);
@@ -226,7 +229,7 @@ function catalogActions(item, name, fallback) {
   on(pngButton,async()=>{
     const src = URL.createObjectURL(await raster());
     download(name+'.png',src).click();
-    finderSignal(form, 'prepared');
+    prepared();
     setTimeout(()=>URL.revokeObjectURL(src),30000);
   });
 
@@ -242,7 +245,7 @@ function catalogActions(item, name, fallback) {
     }
     const file = (item.rasterSrc || item.src)+'#/'+name+(vector?'.svg':'.png');
     exportsInUse.add(file);
-    return {name,figma,file,isSquare:square};
+    return {name,figma,file,isSquare:square,onDownload:prepared};
   }
   button('download-ico').classList.toggle('hidden',!icon);
   button('download-icns').classList.toggle('hidden',!icon);
@@ -494,7 +497,7 @@ async function run(origin = 'manual') {
     if (!before) status.textContent = text('loading');
     checkSite.disabled = true;
     checkSite.textContent = text('searching');
-    const result = await search(target,requestSignal);
+    const result = await search(target,requestSignal,manual);
     if (active !== task) return;
     error = result.error;
     const destination = result.domain?.replace(/^www\./,'') || host;

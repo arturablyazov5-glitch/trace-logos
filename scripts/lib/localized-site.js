@@ -1,4 +1,5 @@
 const fs = require('node:fs');
+const { articleEntries, articleSlug, russianSource } = require('./blog-sources');
 const path = require('node:path');
 const { BASE_ORIGIN, LANGS, DEFAULT, bakeI18n, hreflangBlock } = require('./en-transform');
 const { localizedLogoItems } = require('./localized-logo-pages');
@@ -20,11 +21,11 @@ let nestedRoutes;
 
 function sourceBlogPosts(root = ROOT) {
   const postsDir = path.join(root, 'blog/posts');
-  return fs.readdirSync(postsDir).filter(file => file.endsWith('.md')).map(file => {
-    const source = fs.readFileSync(path.join(postsDir, file), 'utf8');
+  return articleEntries(postsDir).map(file => {
+    const source = fs.readFileSync(path.join(postsDir, russianSource(file)), 'utf8');
     const frontmatter = source.match(/^---\s*\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/)?.[1] ?? '';
     return {
-      slug: frontmatter.match(/^slug:\s*(\S+)/m)?.[1] ?? path.basename(file, '.md'),
+      slug: frontmatter.match(/^slug:\s*(\S+)/m)?.[1] ?? articleSlug(file),
       date: frontmatter.match(/^date:\s*(\d{4}-\d{2}-\d{2})/m)?.[1],
       updated: frontmatter.match(/^updated:\s*(\d{4}-\d{2}-\d{2})/m)?.[1],
     };

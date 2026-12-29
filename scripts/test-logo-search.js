@@ -1,22 +1,29 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { itemUrl } = require('./build-api-json');
 const { target, marker, buildBlock } = require('./build-figma-search');
 const dry = process.argv.includes('--dry-run');
 const html = fs.readFileSync(target, 'utf8');
 const block = buildBlock();
 if (!dry) assert.equal(html.match(marker)?.[0], block, 'Stale Figma search');
 const { rankLogos, logoKey } = Function(block + '\nreturn TraceSearch;')();
-const withKeys = items => items.map(item => ({ name: item.name, key: logoKey(item) }));
+const withKeys = items => items.map(item => ({ name: item.name, key: logoKey(item), url: item.url }));
 const web = withKeys(require('../logos/search-index.json').logos);
-const api = withKeys(require('../logos.json').logos.filter(item => !item.comingSoon));
-const grid = withKeys(require('../logos/grid-index.json').flatMap(c => c.items.filter(item => !item.comingSoon)));
-assert.ok(web.length && grid.length && api.length, 'Empty catalog');
+const apiItems = require('../logos.json').logos.filter(item => !item.comingSoon);
+const gridItems = require('../logos/grid-index.json').flatMap(category => category.items.filter(item => !item.comingSoon));
+const route = url => new URL(url, 'https://trace-logos.ru').pathname;
+const apiByUrl = new Map(apiItems.map(item => [route(item.url), item]));
+const gridByUrl = new Map(gridItems.map(item => [route(itemUrl(item)), item]));
+assert.ok(web.length && gridItems.length && apiItems.length, 'Empty catalog');
 if (!dry) {
   assert.ok(web.some(i => i.key.popularity > 0), 'Missing popularity');
-  for (const index of [api, grid]) {
-    assert.equal(index.length, web.length);
-    for (const [i, entry] of index.entries()) {
-      assert.deepEqual({ ...entry.key, path: '' }, web[i].key, entry.name);
+  for (const [items, byUrl] of [[apiItems, apiByUrl], [gridItems, gridByUrl]]) {
+    assert.equal(items.length, web.length);
+    assert.equal(byUrl.size, web.length, 'Duplicate catalog URLs');
+    for (const entry of web) {
+      const item = byUrl.get(entry.url);
+      assert.ok(item, `Missing ${entry.url}`);
+      assert.deepEqual({ ...logoKey(item), path: '' }, entry.key, entry.name);
     }
   }
 }
@@ -28,6 +35,8 @@ const cases = {
   'logo de Telegram': 'Telegram', 'logotipo de VK': 'ВКонтакте',
   wb: 'Wildberries', 'вб': 'Wildberries', 'wb банк': 'WB Банк',
   'т банк': 'Т-Банк', 'T‑Bank': 'Т-Банк', 'тбанк': 'Т-Банк', 'Tinkoff Bank': 'Т-Банк',
+  'TCS Bank': 'Т-Банк', 'Tinkoff Credit Systems': 'Т-Банк', 'ТКС Банк': 'Т-Банк',
+  'Тинькофф Кредитные Системы': 'Т-Банк', 'tcsbank': 'Т-Банк',
   'тинькофф': 'Т-Банк', 'тинькофф инвестиции': 'Т-Инвестиции', 'тинькофф бизнес': 'Т-Бизнес',
   'Сбербанк': 'Сбер', 'СберМаркет': 'Купер', 'СберМегаМаркет': 'Мегамаркет',
   'Яндекс.Деньги': 'ЮMoney', 'yandex money': 'ЮMoney', 'яндекс карты': 'Яндекс Карты',
@@ -59,18 +68,16 @@ if (!dry) {
     format: 'cjs', external: ['./utils.js'], write: false,
   });
   const filter = Function('module', 'require', bundle.outputFiles[0].text + '\nreturn module.exports;')({}, () => ({}));
-  const items = require('../logos/grid-index.json').flatMap(c => c.items.filter(item => !item.comingSoon));
-  const logos = require('../logos.json').logos.filter(item => !item.comingSoon);
   filter.setFormat('svg');
-  for (const [i, item] of items.entries()) {
-    const logo = logos[i];
+  for (const item of gridItems) {
+    const logo = apiByUrl.get(route(itemUrl(item)));
     const expected = !!logo.svgUrl || !!logo.variants?.some(v => v.svgUrl);
     assert.equal(filter.matchesFormat(item), expected, logo.name);
     const variants = [item, ...(logo.variants || []).map(v => ({ file: v.svgUrl || v.pngUrl }))];
     if (expected) assert.match(variants[filter.initialVariantIndex(variants)].file, /\.svg$/i, logo.name);
   }
   filter.setFormat('png');
-  for (const item of items) assert.equal(filter.matchesFormat(item), item.file.endsWith('.png'), item.name);
+  for (const item of gridItems) assert.equal(filter.matchesFormat(item), item.file.endsWith('.png'), item.name);
   filter.setFormat('all');
-  assert.ok(items.every(filter.matchesFormat));
+  assert.ok(gridItems.every(filter.matchesFormat));
 }

@@ -3,7 +3,7 @@
  * Generates the blog: blog/index.html + blog/<slug>/index.html
  *
  * Source of truth:
- *   blog/posts/*.md             — markdown posts with YAML-ish frontmatter
+ *   blog/posts/<slug>/             — markdown posts with YAML-ish frontmatter
  *   templates/blog-index.html, templates/blog-post.html
  *
  * Frontmatter keys: title, description, date (YYYY-MM-DD), slug, optional author.
@@ -17,6 +17,7 @@
  */
 
 const fs   = require('fs');
+const { articleEntries, articleSlug, russianSource, parseArticleMarkdown } = require('./lib/blog-sources');
 const path = require('path');
 const { loadTemplate, expandIncludes } = require('./lib/render');
 const { renderCatalogStats } = require('./lib/catalog-stats');
@@ -393,15 +394,8 @@ function buildLogoTopWidget(lines, lang, rel) {
 // Frontmatter: --- ... --- at top of file
 // Supports optional EN body section after a `---EN---` line
 function parseFrontmatter(raw) {
-  const m = raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
-  if (!m) return { meta: {}, body: raw, body_en: null };
-  const meta = {};
-  for (const line of m[1].split('\n')) {
-    const i = line.indexOf(':');
-    if (i === -1) continue;
-    meta[line.slice(0, i).trim()] = line.slice(i + 1).trim();
-  }
-  const parts = m[2].split(/\n---EN---\n/);
+  const { meta, body } = parseArticleMarkdown(raw);
+  const parts = body.split(/\n---EN---\n/);
   return { meta, body: parts[0], body_en: parts[1] || null };
 }
 
@@ -1165,9 +1159,14 @@ function replaceIndexAlternates(html, localizedSlugs) {
 
 // Both the static generator and local development server use the same markup.
 function readPost(f) {
-  const raw = fs.readFileSync(path.join(POSTS_DIR, f), 'utf8');
+  const raw = fs.readFileSync(path.join(POSTS_DIR, russianSource(f)), 'utf8');
   const { meta, body, body_en } = parseFrontmatter(raw);
-  const slug = meta.slug || path.basename(f, '.md');
+  const english = f.endsWith('.md') ? null :
+    parseArticleMarkdown(fs.readFileSync(path.join(POSTS_DIR, f, 'en.md'), 'utf8'));
+  if (english) {
+    for (const [key, value] of Object.entries(english.meta)) meta[key + '_en'] = value;
+  }
+  const slug = meta.slug || articleSlug(f);
   const tags = meta.tags ? meta.tags.split(',').map(t => t.trim()).filter(Boolean) : [];
   const tags_en = meta.tags_en ? meta.tags_en.split(',').map(t => t.trim()).filter(Boolean) : tags;
   return {
@@ -1185,7 +1184,7 @@ function readPost(f) {
     tags_en,
     cover: authoredCover(slug) || meta.cover || '',
     body,
-    body_en: body_en || null,
+    body_en: (english ? english.body : body_en) || null,
   };
 }
 
@@ -1326,7 +1325,7 @@ async function main() {
   if (!fs.existsSync(POSTS_DIR)) { console.error('✗ blog/posts/ not found'); process.exit(1); }
   const views = await getBlogViews();
 
-  const files = fs.readdirSync(POSTS_DIR).filter(f => f.endsWith('.md'));
+  const files = articleEntries(POSTS_DIR);
   const posts = files.map(readPost).sort((a, b) => b.date.localeCompare(a.date));   // newest first
   if (blogViewsRequired() && !posts.some(post => views[post.slug] > 0)) {
     throw new Error('В статистике Supabase нет просмотров ни одной статьи из текущего выпуска.');

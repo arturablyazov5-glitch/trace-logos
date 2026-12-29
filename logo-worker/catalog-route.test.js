@@ -12,6 +12,17 @@ const entry = (name, tags, url, file) => ({
 const company = entry('Example','example.org','example.org','example');
 const product = entry('Example Maps','maps.example.org','example.org/legal/brand_identity/','example-maps');
 
+test('both official Vkusno i tochka domains and internal pages resolve to the same SVG pair', async()=>{
+  const {items} = JSON.parse(await readFile(new URL('../logos/categories/eda-i-restorany.json',import.meta.url),'utf8'));
+  const item = items.find(logo=>logo.figma==='Icon/Food/VkusnoITocka');
+  const url = file=>'https://trace-logos.ru/assets/logos/svgs/'+file;
+  const index = finderIndex([{...item,svgUrl:url(item.file),
+    variants:item.variants.map(v=>({...v,svgUrl:url(v.file)}))}]);
+  for (const address of ['vkusnoitochka.ru','www.vkusnoitochka.ru/menu','вкусноиточка.рф']) {
+    assert.deepEqual(index[route(index,address)],['/assets/logos/svgs/vkusno-i-tochka.svg','/assets/logos/svgs/vkusno-i-tochka-full.svg']);
+  }
+});
+
 test('new product subdomains generate path matches without relying on catalogue order', () => {
   const index = finderIndex([product,company]);
   assert.deepEqual(index,finderIndex([company,product]));

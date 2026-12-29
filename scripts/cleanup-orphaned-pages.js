@@ -2,7 +2,7 @@
 /**
  * Scans the logos/, emoji/, and blog/ directories (plus their en/ mirrors) for
  * orphaned HTML pages. If a directory contains an index.html but no corresponding
- * entry exists in the source data (JSON for logos/emoji, blog/posts/*.md for blog),
+ * entry exists in the source data (JSON for logos/emoji, blog/posts/<slug>/ru.md for blog),
  * the directory (and its index.html) is deleted.
  *
  * Usage:

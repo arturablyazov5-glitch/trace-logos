@@ -3,7 +3,8 @@ import { pagePriority, sitemapPage } from './sitemap.js';
 import { parseDocument } from 'htmlparser2';
 import { getDomain } from 'tldts';
 import { Buffer } from 'node:buffer';
-import { load, loadImage, publicUrl } from './network.js';
+import { load, publicUrl } from './network.js';
+import { assetLoader, completeImage } from './asset-recovery.js';
 import { pageState } from './page-state.js';
 import { vector, combine, decodeImage, paintRules, themeStrip, paintMask } from './artwork.js';
 
@@ -518,7 +519,7 @@ function rank(list) {
   return selected.map(({score,cssGuess,slots,pinned,wrappedHeaderBrand,...result})=>result);
 }
 
-async function scan(page, request, signal, {rendered, secondary, failed, allowIcon}) {
+async function scan(page, request, signal, {rendered, secondary, failed, allowIcon, loadAsset}) {
   const html = rendered ? page.html : decode(page.bytes);
   if (!rendered && /\.svg$/i.test(page.url.pathname) && /^\s*(?:<\?xml[^>]+>\s*)?<svg[\s>]/i.test(html)) {
     const image = decodeImage(page.bytes);
@@ -552,14 +553,15 @@ async function scan(page, request, signal, {rendered, secondary, failed, allowIc
     const embedded = f.src.startsWith('data:');
     const largeVector = !embedded && f.score>=60 && /\.svg(?:\?|$)/i.test(f.src);
     const maxVectorSize=largeVector ? 1350000 : 300000;
-    let bytes, assetUrl = f.src;
+    let bytes, image, assetUrl = f.src;
     if (embedded) {
       const i = f.src.indexOf(',');
       bytes = f.src.slice(0,i).endsWith(';base64') ? Buffer.from(f.src.slice(i+1),'base64') : Buffer.from(decodeURIComponent(f.src.slice(i+1)));
     } else {
       try {
-        const response = await loadImage(new URL(f.src),request,signal,f.source==='icon' || largeVector ? 1700000 : 550000);
+        const response = await loadAsset(new URL(f.src),request,signal,f.source==='icon' || largeVector ? 1700000 : 550000,f,largeVector);
         bytes = response.bytes;
+        image = response.image;
         assetUrl = response.mirror || f.src;
       } catch (error) {
         // A second page often repeats the exact same broken header assets.
@@ -568,7 +570,7 @@ async function scan(page, request, signal, {rendered, secondary, failed, allowIc
         throw error;
       }
     }
-    let image = decodeImage(bytes, f.fragment, f.viewport, maxVectorSize);
+    image ??= decodeImage(bytes, f.fragment, f.viewport, maxVectorSize);
     if (image && f.mask) image=paintMask(image,f.mask,f.mode);
     if (!image) return;
     if (f.tint && image.format === 'svg') {
@@ -638,7 +640,7 @@ function refreshTarget(page) {
       publicUrl(canonical?.attribs.href,page.url)?.href===next.href) return next;
 }
 
-export async function findLogos(url, request, signal, render, onDocument) {
+export async function findLogos(url, request, signal, render, onDocument, loadAsset = assetLoader()) {
   const timeout = ms => AbortSignal.any([signal,AbortSignal.timeout(ms)]);
   const pages = [];
   const failed = new Set();
@@ -652,6 +654,7 @@ export async function findLogos(url, request, signal, render, onDocument) {
       } : request;
       const accept='text/html,application/xhtml+xml,image/svg+xml';
       let page = await load(address,fetchPage,time,4200000,accept,true);
+      if (/\.svg$/i.test(page.url.pathname)) completeImage(page.bytes);
       onDocument?.();
       if (loginRedirect(page.url,address)) throw Error('login');
       const state=pageState(decode(page.bytes.subarray(0,100000)));
@@ -670,7 +673,9 @@ export async function findLogos(url, request, signal, render, onDocument) {
       if (secondary && page.url.origin !== address.origin) return [];
       if (pages.some(existing=>existing.url.href===page.url.href)) return [];
       pages.push(page);
-      return await scan(page,request,secondary ? time : timeout(4600),{failed,secondary,allowIcon});
+      // Leave room for the delayed image request (1.6s) and its independent
+      // four-second transport deadline, still within the overall search cap.
+      return await scan(page,request,secondary ? time : timeout(6000),{failed,secondary,allowIcon,loadAsset});
     } catch (e) {
       if (!error || e.message === 'blocked') error = time.aborted ? Error('timeout') : e;
       return [];
@@ -746,7 +751,7 @@ export async function findLogos(url, request, signal, render, onDocument) {
       const html = typeof snapshot==='string' ? snapshot : snapshot?.html;
       const layout = snapshot?.layout;
       if (typeof html==='string') {
-        const rendered=await scan({url:page.url,html},request,timeout(2500),{failed,rendered:true});
+        const rendered=await scan({url:page.url,html},request,timeout(2500),{failed,rendered:true,loadAsset});
         // Static CSS selectors may describe hidden variants or never match.
         // Once the browser has a snapshot, use its visible CSS slots instead.
         for (let i=candidates.length-1;i>=0;i--) if (candidates[i].cssGuess===page.url.href) candidates.splice(i,1);

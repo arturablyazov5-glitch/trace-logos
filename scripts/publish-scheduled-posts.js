@@ -2,7 +2,7 @@
 /**
  * Публикация постов блога по контент-плану.
  *
- * Посты в blog/posts/*.md датированы вперёд (frontmatter `date:`), публикуются
+ * Посты в blog/posts/<slug>/ru.md датированы вперёд (frontmatter `date:`), публикуются
  * пачками по одной на день. Скрипт временно прячет ещё не наступившие посты,
  * снимает markdown-разметку с forward-ссылок на них в других постах, снимает
  * HTML-ссылки на них из about-текстов логотипов (logos/categories/*.json)
@@ -30,13 +30,16 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { getBlogViews } = require('./lib/views');
-const { localPublicationDay, promoteLocalBlogTranslations } = require('./lib/blog-locales');
+const { articleEntries, articleSlug, russianSource } = require('./lib/blog-sources');
+const { LOCALES, localPublicationDay, promoteLocalBlogTranslations } = require('./lib/blog-locales');
 
 const ROOT = path.resolve(__dirname, '..');
 const POSTS_DIR = path.join(ROOT, 'blog', 'posts');
+const INSERTS_DIR = path.join(ROOT, 'assets', 'blog');
 const CATEGORIES_DIR = path.join(ROOT, 'logos', 'categories');
 const HOLD_ROOT = path.join(ROOT, '.blog-embargo-backup');
 const HELD_DIR = path.join(HOLD_ROOT, 'future-posts');
+const HELD_INSERTS_DIR = path.join(HOLD_ROOT, 'future-inserts');
 const LINKS_DIR = path.join(HOLD_ROOT, 'link-backup');
 const CATALOG_LINKS_DIR = path.join(HOLD_ROOT, 'catalog-link-backup');
 const STATE_FILE = path.join(HOLD_ROOT, 'state.json');
@@ -65,21 +68,19 @@ function today() {
 
 /** Разбор frontmatter: только то, что нужно — date и title. */
 function readPost(file) {
-  const raw = fs.readFileSync(path.join(POSTS_DIR, file), 'utf8');
+  const raw = fs.readFileSync(path.join(POSTS_DIR, russianSource(file)), 'utf8');
   const fm = raw.startsWith('---') ? raw.slice(3, raw.indexOf('\n---', 3)) : '';
   const date = (fm.match(/^date:\s*(\d{4}-\d{2}-\d{2})/m) || [])[1];
   const title = (fm.match(/^title:\s*(.+)$/m) || [])[1] || '';
   // slug берём из frontmatter — именно он даёт URL в build-blog.js. Сейчас он
   // всегда равен имени файла, но если разойдётся, стрип ссылок промахнётся молча.
-  const slug = ((fm.match(/^slug:\s*(\S+)/m) || [])[1] || file.replace(/\.md$/, '')).trim();
+  const slug = ((fm.match(/^slug:\s*(\S+)/m) || [])[1] || articleSlug(file)).trim();
   if (!date) die(`в blog/posts/${file} нет валидного поля date: в frontmatter`);
   return { file, slug, date, title: title.trim() };
 }
 
 function allPosts() {
-  return fs
-    .readdirSync(POSTS_DIR)
-    .filter((f) => f.endsWith('.md'))
+  return articleEntries(POSTS_DIR)
     .map(readPost)
     .sort((a, b) => a.date.localeCompare(b.date) || a.slug.localeCompare(b.slug));
 }
@@ -174,7 +175,7 @@ function ensureCleanHoldDirs() {
   // файл-остаток уже лежит в blog/posts (значит, восстановление прошло копией).
   for (const dir of [HELD_DIR, LINKS_DIR]) {
     if (!fs.existsSync(dir)) continue;
-    const stray = fs.readdirSync(dir).filter((f) => f.endsWith('.md'));
+    const stray = fs.readdirSync(dir).filter(f => !f.startsWith('.'));
     const lost = stray.filter((f) => !fs.existsSync(path.join(POSTS_DIR, f)));
     if (lost.length) {
       die(
@@ -185,6 +186,10 @@ function ensureCleanHoldDirs() {
     if (stray.length) console.log(c.dim(`  чищу остатки прошлого прогона: ${path.relative(ROOT, dir)} (${stray.length})`));
     fs.rmSync(dir, { recursive: true, force: true });
   }
+  if (fs.existsSync(HELD_INSERTS_DIR) && fs.readdirSync(HELD_INSERTS_DIR).length) {
+    die(`в ${path.relative(ROOT, HELD_INSERTS_DIR)} остались иллюстрации от предыдущего hold`);
+  }
+  fs.mkdirSync(HELD_INSERTS_DIR, { recursive: true });
   // То же самое для бэкапов логотипов, только сверяем с logos/categories.
   if (fs.existsSync(CATALOG_LINKS_DIR)) {
     const stray = fs.readdirSync(CATALOG_LINKS_DIR).filter((f) => f.endsWith('.json'));
@@ -283,19 +288,30 @@ async function cmdHold() {
   // 1. Прячем будущие посты.
   const held = future.map((p) => p.file);
   for (const f of held) fs.renameSync(path.join(POSTS_DIR, f), path.join(HELD_DIR, f));
+  const heldInserts = futureSlugs.filter(slug => fs.existsSync(path.join(INSERTS_DIR, slug)));
+  for (const slug of heldInserts) {
+    fs.renameSync(path.join(INSERTS_DIR, slug), path.join(HELD_INSERTS_DIR, slug));
+  }
   console.log(`\n  спрятано будущих постов: ${held.length}  ${c.dim('→ ' + path.relative(ROOT, HELD_DIR))}`);
 
   // 2. Снимаем разметку с forward-ссылок на спрятанные посты.
   const heldSlugs = futureSlugs;
   const patched = [];
-  for (const p of due) {
-    const src = path.join(POSTS_DIR, p.file);
-    const text = fs.readFileSync(src, 'utf8');
-    const { out, count } = stripForwardLinks(text, heldSlugs);
-    if (!count) continue;
-    fs.copyFileSync(src, path.join(LINKS_DIR, p.file));
-    fs.writeFileSync(src, out);
-    patched.push({ file: p.file, count });
+  for (const post of due) {
+    const files = post.file.endsWith('.md') ? [post.file] :
+      ['ru.md', 'en.md', ...Object.keys(LOCALES).map(lang => lang + '.md')]
+        .map(name => path.join(post.file, name));
+    for (const file of files) {
+      const src = path.join(POSTS_DIR, file);
+      const text = fs.readFileSync(src, 'utf8');
+      const { out, count } = stripForwardLinks(text, heldSlugs);
+      if (!count) continue;
+      const backup = path.join(LINKS_DIR, file);
+      fs.mkdirSync(path.dirname(backup), { recursive: true });
+      fs.copyFileSync(src, backup);
+      fs.writeFileSync(src, out);
+      patched.push({ file, count });
+    }
   }
   const totalLinks = patched.reduce((n, p) => n + p.count, 0);
   console.log(`  снято forward-ссылок:    ${totalLinks} в ${patched.length} постах  ${c.dim('(оригиналы в ' + path.relative(ROOT, LINKS_DIR) + ')')}`);
@@ -315,7 +331,7 @@ async function cmdHold() {
   const totalCatalogLinks = catalogPatched.reduce((n, p) => n + p.count, 0);
   console.log(`  снято ссылок из каталога: ${totalCatalogLinks} в ${catalogPatched.length} файлах  ${c.dim('(оригиналы в ' + path.relative(ROOT, CATALOG_LINKS_DIR) + ')')}`);
 
-  fs.writeFileSync(STATE_FILE, JSON.stringify({ mode: 'held', date: day, held, patched, catalogPatched }, null, 2));
+  fs.writeFileSync(STATE_FILE, JSON.stringify({ mode: 'held', date: day, held, heldInserts, patched, catalogPatched }, null, 2));
 
   // 3. Сборка (build-all сам гоняет test-data/test-html/test-links и падает на битой ссылке).
   runBuild('без будущих постов', { publishing: true });
@@ -337,12 +353,21 @@ async function cmdHold() {
 function cmdRestore() {
   const state = readState();
   if (!state) {
-    const leftovers = fs.existsSync(HELD_DIR) ? fs.readdirSync(HELD_DIR).filter((f) => f.endsWith('.md')) : [];
+    const leftovers = fs.existsSync(HELD_DIR) ? articleEntries(HELD_DIR) : [];
+    const leftoverInserts = fs.existsSync(HELD_INSERTS_DIR) && fs.readdirSync(HELD_INSERTS_DIR).length;
+    if (leftoverInserts) die(`нет ${path.relative(ROOT, STATE_FILE)}, но в future-inserts остались иллюстрации`);
     if (!leftovers.length) {
       console.log(c.g('\n✓ активного hold нет — восстанавливать нечего\n'));
       return;
     }
     die(`нет ${path.relative(ROOT, STATE_FILE)}, но в future-posts лежит ${leftovers.length} файлов — разберись руками`);
+  }
+
+  const heldInserts = state.heldInserts || [];
+  for (const slug of heldInserts) {
+    const from = path.join(HELD_INSERTS_DIR, slug);
+    const target = path.join(INSERTS_DIR, slug);
+    if (!fs.existsSync(from) || fs.existsSync(target)) die(`не могу вернуть иллюстрации ${slug}`);
   }
 
   console.log(`\n${c.b('Восстановление')}   ${c.dim('hold от ' + state.date)}`);
@@ -373,6 +398,9 @@ function cmdRestore() {
     fs.renameSync(from, path.join(POSTS_DIR, file));
   }
   console.log(`  вернул постов:      ${state.held.length}`);
+  for (const slug of heldInserts) {
+    fs.renameSync(path.join(HELD_INSERTS_DIR, slug), path.join(INSERTS_DIR, slug));
+  }
 
   fs.rmSync(HOLD_ROOT, { recursive: true, force: true });
 

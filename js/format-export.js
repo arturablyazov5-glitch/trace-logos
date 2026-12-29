@@ -309,6 +309,7 @@ export async function downloadFormat(item, file, isSquare, format, size, radiusP
     download: name,
   });
   a.click();
+  item.onDownload?.();
   URL.revokeObjectURL(a.href);
   showToast(TOASTS.downloaded(name));
   trackExport(item.figma, format, file, item.name);

@@ -41,6 +41,7 @@ async function verify(page) {
   await page.goto(origin+'/tools/logo-finder/?notrack',{waitUntil:'domcontentloaded'});
   await page.waitForSelector('#lf-check-site');
   for (const [address,count,request] of [
+    ['vkusnoitochka.ru',2],['www.vkusnoitochka.ru/menu/',2],['вкусноиточка.рф',2],
     ['x.com/home',1,'https://x.com/'],['mail.google.com/mail/u/1/',1,'https://mail.google.com/'],
     ['www.instagram.com/p/DhLx8r2xKnx/',2],['instagram.com/reel/abc/',2],
     ['instagram.com/profile',2],['vk.ru/club123',2],['wa.me/123456',2],['youtu.be/watchid',2],

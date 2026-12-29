@@ -117,6 +117,7 @@ export async function downloadAsIco(item, file = item.file) {
     download: baseName + '.ico',
   });
   a.click();
+  item.onDownload?.();
   URL.revokeObjectURL(a.href);
   showToast(TOASTS.downloaded(baseName + '.ico'));
   trackExport(item.figma, 'ico', file, item.name);
@@ -271,6 +272,7 @@ export async function downloadAllAsZip(item) {
       download: baseName + '.zip'
     });
     a.click();
+    item.onDownload?.();
     URL.revokeObjectURL(a.href);
     showToast(TOASTS.downloaded(baseName + '.zip'));
     trackExport(item.figma, 'zip', '', item.name);

@@ -13,6 +13,7 @@
 
 const { finderIndex } = require('./lib/finder-index');
 const fs   = require('fs');
+const { rankCategoryItems } = require('./lib/category-popularity');
 const path = require('path');
 const { resolveCategoryLabels } = require('./lib/labels');
 
@@ -184,7 +185,7 @@ function main() {
 
     grid.push({
       ...cat,
-      items: items.map(item => {
+      items: rankCategoryItems(items).map(item => {
         const { name, name_en, alt_name, alt_name_en, tags, figma, file, thumb, ecosystem, comingSoon, prerendered } = item;
         return { name, name_en, alt_name, alt_name_en, tags, figma, file, thumb, ecosystem, comingSoon, prerendered,
           svgVariant: /\.png$/i.test(file) && item.variants?.some(v => /\.svg$/i.test(v.file)) ? true : undefined,
@@ -257,4 +258,6 @@ function main() {
   }
 }
 
-main();
+if (require.main === module) main();
+
+module.exports = { itemUrl };

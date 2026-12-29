@@ -36,6 +36,7 @@
 //   --warn-only  — только отчёт, без exit 1
 // ─────────────────────────────────────────────────────────────────────────────
 const fs   = require('fs');
+const { articleEntries, articleSlug, russianSource } = require('./lib/blog-sources');
 const path = require('path');
 const { PAIR_DIR_NAME } = require('./lib/en-landings');
 const { escHtml } = require('./lib/en-transform');
@@ -114,9 +115,9 @@ const logoControlIds = html => Array.from(html.matchAll(/\bid="([^"]+)"/g), matc
 function blogAuthors() {
   const dir = path.join(ROOT, 'blog/posts');
   const authors = new Map();
-  for (const file of fs.readdirSync(dir).filter(name => name.endsWith('.md'))) {
-    const meta = fs.readFileSync(path.join(dir, file), 'utf8').split('\n---', 1)[0];
-    const slug = attr(meta, /^slug:([^\n]*)/m) || path.basename(file, '.md');
+  for (const file of articleEntries(dir)) {
+    const meta = fs.readFileSync(path.join(dir, russianSource(file)), 'utf8').split('\n---', 1)[0];
+    const slug = attr(meta, /^slug:([^\n]*)/m) || articleSlug(file);
     authors.set(slug, attr(meta, /^author:([^\n]*)/m));
   }
   return authors;

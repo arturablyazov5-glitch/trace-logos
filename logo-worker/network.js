@@ -56,7 +56,12 @@ export async function load(url, request, signal, max, accept, pagePrefix = false
       if (pagePrefix && /(?:text\/html|application\/xhtml\+xml)/i.test(response.headers.get('content-type') || '')) {
         return {url,status:response.status,...await readBytes(response.body,max,true)};
       }
-      return {url,status:response.status,bytes:await readBytes(response.body,max)};
+      const bytes = await readBytes(response.body,max);
+      // Some transports close cleanly with only part of the advertised body.
+      // Content-Length describes compressed bytes when an encoding is present.
+      const length = response.headers.get('content-length');
+      if (length && !response.headers.get('content-encoding') && bytes.length < Number(length)) throw Error('timeout');
+      return {url,status:response.status,bytes};
     }
     void response.body?.cancel().catch(() => {});
     if ([401,403,429,451].includes(response.status)) {
@@ -66,13 +71,15 @@ export async function load(url, request, signal, max, accept, pagePrefix = false
       throw failure;
     }
     if ([408,504].includes(response.status)) throw Error('timeout');
-    if (![301,302,303,307,308].includes(response.status)) break;
+    if (![301,302,303,307,308].includes(response.status)) {
+      throw Object.assign(Error('unavailable'),{status:response.status});
+    }
     url = publicUrl(response.headers.get('location'), url);
     if (url && /\/(?:showcaptcha|captcha|challenge-platform|browser-verification|verify-human)(?:\/|$)/i.test(url.pathname)) {
       throw Object.assign(Error('blocked'),{blockReason:'challenge_redirect',challengeStatus:response.status});
     }
   }
-  throw Error('unavailable');
+  throw Object.assign(Error('unavailable'),{status:0});
 }
 
 // Tilda's own tilda-fallback-advanced script serves the same static files

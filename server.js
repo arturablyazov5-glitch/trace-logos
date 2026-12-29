@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Простой статический сервер. Запуск: node server.js
 const http = require('http');
+const { findArticle } = require('./scripts/lib/blog-sources');
 const fs = require('fs');
 const path = require('path');
 
@@ -35,8 +36,8 @@ async function founderPreview(pathname) {
   const article = '/blog/' + postSlug + '/';
   if (!profile && pathname !== article && pathname !== '/en' + article) return;
   const { readPost, renderPost } = require('./scripts/build-blog');
-  const file = postSlug + '.md';
-  const post = fs.existsSync(path.join(ROOT, 'blog/posts', file)) && readPost(file);
+  const file = findArticle(path.join(ROOT, 'blog/posts'), postSlug);
+  const post = file && readPost(file);
   if (profile) {
     return (await renderProfile(Boolean(post))).replace('/js/founder.min.js', '/js/founder.js');
   }

@@ -1,24 +1,31 @@
 const endpoint = 'https://wezryybxxwicysnbmhkz.supabase.co/functions/v1/logo-finder';
 
-// The backup performs one complete static scan. It never proxies arbitrary
-// responses or gets the client's headers. Keep the primary for JS rendering.
+// The two authenticated operations return only scanned, validated artwork.
 export function backupScan(key, send = fetch) {
   if (!key) return;
-  return async (url, signal) => {
+  async function post(data,signal) {
     const response = await send(endpoint, {
       method:'POST', redirect:'manual', credentials:'omit', signal,
-      headers:{'content-type':'application/json','x-finder-key':key,'x-region':'eu-central-1'},
-      body:JSON.stringify({url:url.href})
+      headers:{'content-type':'application/json','x-finder-key':key,'x-region':'eu-central-1',
+        ...(data.asset && {'x-finder-resource':'image'})},
+      body:JSON.stringify(data)
     });
     if (!response.ok) {
       console.warn('Backup scan failed', response.status, response.headers.get('x-sb-edge-region'));
       await response.body?.cancel();
       return;
     }
-    const result = await response.json();
-    if (!result.items?.length) console.warn("Backup scan empty",response.status);
+    return response.json();
+  }
+  const scan = async (url,signal) => {
+    const result = await post({url:url.href},signal);
     if (result?.domain && Array.isArray(result.items) && result.items.length) return result;
   };
+  scan.image = async (asset,signal) => {
+    const result = await post({asset},signal);
+    return result?.image;
+  };
+  return scan;
 }
 
 // A slow network path can stall even after HTTP 200. Only race while waiting

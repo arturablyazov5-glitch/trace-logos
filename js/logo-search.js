@@ -13,7 +13,7 @@ const aliases = new Map(Object.entries({
   YouTube: ['ютуб', 'ютюб', 'yt'],
   Одноклассники: ['ок', 'ok'],
   'X (Twitter)': ['x', 'twitter', 'твиттер', 'твитер'],
-  'Т-Банк': ['тинькофф', 'тиньков', 'тинькоф', 'тинькофф банк', 'tinkoff', 'tinkoff bank', 'tinkov'],
+  'Т-Банк': ['тинькофф', 'тиньков', 'тинькоф', 'тинькофф банк', 'tinkoff', 'tinkoff bank', 'tinkov', 'tcs bank', 'tcsbank', 'tinkoff credit systems', 'ткс банк', 'тинькофф кредитные системы'],
   'Т-Инвестиции': ['тинькофф инвестиции', 'tinkoff investments'],
   'Т-Бизнес': ['тинькофф бизнес', 'tinkoff business'],
   'Т-Мобайл': ['тинькофф мобайл', 'tinkoff mobile'],

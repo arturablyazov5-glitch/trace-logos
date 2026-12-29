@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 const fs = require('node:fs');
+const { findArticle } = require('./lib/blog-sources');
 const path = require('node:path');
 const { loadTemplate } = require('./lib/render');
 const { renderCatalogStats } = require('./lib/catalog-stats');
@@ -134,7 +135,7 @@ function render(content) {
 
 // Only link to the case when it is included in the blog release.
 function hasPublishedCase() {
-  if (!fs.existsSync(path.join(root, 'blog/posts', caseSlug + '.md'))) return false;
+  if (!findArticle(path.join(root, 'blog/posts'), caseSlug)) return false;
   const index = fs.readFileSync(path.join(root, 'blog/index.html'), 'utf8');
   if (index.includes(`<a class="blog-card" href="${caseSlug}/"`)) return true;
   if (process.argv.includes('--dry-run')) return false;

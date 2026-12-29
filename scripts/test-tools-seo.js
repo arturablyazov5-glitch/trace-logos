@@ -1,4 +1,5 @@
 const fs = require('fs');
+const { findArticle } = require('./lib/blog-sources');
 const assert = require('node:assert/strict');
 const { pairFileFor } = require('./lib/en-landings');
 const { routes, withRelatedTools } = require('./build-related-tools');
@@ -91,7 +92,7 @@ const { blogTool, tasks } = require('./lib/blog-tools');
 const { localizeSiteLinks } = require('./lib/localized-site');
 for (const [, posts] of tasks) {
   for (const slug of posts) {
-    assert(fs.existsSync('blog/posts/' + slug + '.md'), slug);
+    assert(findArticle('blog/posts', slug), slug);
     for (const lang of ['ru', 'en', 'es', 'pt-br']) {
       const block = blogTool(slug, lang);
       const translated = lang === 'ru' ? block : transformToEn(block, 'blog/' + slug + '/index.html', dict[lang]);

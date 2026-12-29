@@ -1,4 +1,5 @@
 const path = require('node:path');
+const { findArticle } = require('./blog-sources');
 const fs = require('node:fs');
 const { PERSON, ORGANIZATION } = require('./site-publisher');
 const { collection, casePath, caseImages, articleSchema, collectionSchema } = require('./case-schema');
@@ -51,7 +52,7 @@ for (const item of cases) {
   if (item.reading) {
     const slug = item.reading.href?.match(/^\/blog\/([a-z0-9-]+)\/$/)?.[1];
     if (!slug || !item.reading.label?.trim() || !item.reading.backlink?.trim() ||
-        !fs.existsSync(path.join(root, 'blog/posts', slug + '.md'))) {
+        !findArticle(path.join(root, 'blog/posts'), slug)) {
       throw new Error('Invalid related blog post: ' + item.slug);
     }
   }
