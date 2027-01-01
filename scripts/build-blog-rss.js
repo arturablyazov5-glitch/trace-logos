@@ -88,6 +88,7 @@ function mdToHtml(md) {
 function main() {
   if (!fs.existsSync(POSTS_DIR)) { console.error('✗ blog/posts/ not found'); process.exit(1); }
 
+  const publishedThrough = require('./lib/blog-locales').localPublicationDay();
   const posts = articleEntries(POSTS_DIR)
     .map(f => {
       const raw = fs.readFileSync(path.join(POSTS_DIR, russianSource(f)), 'utf8');
@@ -97,10 +98,11 @@ function main() {
         slug,
         title: meta.title || slug,
         description: meta.description || stripMd(body).slice(0, 200),
-        date: meta.date || '1970-01-01',
+        date: meta.date,
         body,
       };
     })
+    .filter(post => /^\d{4}-\d{2}-\d{2}$/.test(post.date) && post.date <= publishedThrough)
     .sort((a, b) => b.date.localeCompare(a.date));
 
   const items = posts.map(p => {

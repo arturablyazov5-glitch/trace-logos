@@ -13,6 +13,7 @@
 
 const { finderIndex } = require('./lib/finder-index');
 const fs   = require('fs');
+const { colorSamples } = require('./lib/brand-colors');
 const { rankCategoryItems } = require('./lib/category-popularity');
 const path = require('path');
 const { resolveCategoryLabels } = require('./lib/labels');
@@ -146,6 +147,11 @@ function buildEntry(item, catSlug, catName, includeCategorySlug, includeAbout) {
   if (item.desc) entry.desc = item.desc;
   if (item.desc_en) entry.desc_en = item.desc_en;
   if (includeAbout) {
+    const samples = colorSamples(item);
+    if (samples.length) entry.svgColorSamples = samples.map(({ file, colors }) => ({
+      svgUrl: BASE_URL + '/assets/logos/svgs/' + file.split('/').map(encodeURIComponent).join('/'),
+      hex: colors.map(hex => hex.toUpperCase()),
+    }));
     if (item.about) entry.about = stripHtml(item.about);
     if (item.about_en) entry.about_en = stripHtml(item.about_en);
   }

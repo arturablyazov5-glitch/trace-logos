@@ -14,6 +14,9 @@
    ────────────────────────────────────────────────────────────────────────── */
 
 .near-preview { display: contents; }
+/* Removing the transparent source on approach must not remove a flex gap
+   or change the grid's intrinsic width. The img remains the rendered item. */
+.near-preview > source { display: none; }
 
 .catalog-cats {
   display: grid;
@@ -55,7 +58,9 @@
 .catalog-cat-count-label { display: none; }
 
 @media (max-width: 640px) {
-  .catalog-cats { grid-template-columns: repeat(2, 1fr); }
+  .catalog-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .catalog-cat { min-width: 0; overflow-wrap: anywhere; }
+  .catalog-cat-thumbs img, .catalog-cat-more { min-width: 0; height: auto; aspect-ratio: 1; }
   /* 2 узкие колонки не тянут 4 иконки + плюсик — прячем 4-ю, остаётся 3 + «+N». */
   .catalog-cat-thumbs > :nth-child(4) { display: none; }
   /* Счётчик рядом с названием обрезался/налезал в узкой колонке — переносим под текст. */
@@ -64,4 +69,8 @@
   .catalog-cat-count-label { display: inline; }
   /* Длинные названия («Девелоперы и недвижимость») обрезались в одну строку — даём перенос. */
   .catalog-cat-name { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; }
+}
+@media (max-width: 370px) {
+  .catalog-cat { padding-inline: 10px; }
+  .catalog-cat-thumbs { gap: 4px; }
 }

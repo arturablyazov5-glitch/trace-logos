@@ -55,7 +55,7 @@ const localizedPaths = new Set(window.__LOCALIZED_PATHS__ ?? window.__ES_PATHS__
 export function localizeSitePath(path, lang = _lang) {
   if (lang === DEFAULT || !path.startsWith('/') || path.startsWith('//')) return path;
   const pathname = path.split(/[?#]/, 1)[0];
-  const isLogo = /^\/logos\/(?!ecosystem\/)[^/]+\/[^/]+\/$/.test(pathname);
+  const isLogo = /^\/logos\/(?!ecosystem\/$)[^/]+\/(?:[^/]+\/)?$/.test(pathname);
   const isEmoji = /^\/emoji\/[^/]+\/[^/]+\/$/.test(pathname);
   const available = localizedPaths.has(pathname)
     || (window.__LOCALIZED_LOGOS__ === true && isLogo)

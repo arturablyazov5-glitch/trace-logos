@@ -24,7 +24,9 @@ const { encodeUrlPath } = require('./lib/url-path');
 const { loadDict, enChrome, bakeI18n, hreflangBlock } = require('./lib/en-transform');
 const { itemDate, itemPublishedDate }  = require('./lib/item-date');
 const { extractBrandColors, hexToRgb } = require('./lib/brand-colors');
+const { colorFaq } = require('./lib/logo-color-faq');
 const { resolveCategoryLabels } = require('./lib/labels');
+const { buildFigmaHowtoSteps } = require('./lib/figma-howto');
 
 const BASE_URL   = 'https://trace-logos.ru';
 const { FIGMA_PLUGIN_URL, ORGANIZATION, PERSON } = require('./lib/site-publisher');
@@ -142,14 +144,7 @@ function variantLabel(v, lang = 'ru') {
 }
 function assetExt(file)      { return file.split('.').pop().toLowerCase(); }
 
-// Raster render of an SVG-primary logo (build-search-images.js) — the image
-// actually indexable by Яндекс.Картинки/Google Images. Returns the repo-root
-// relative path, or null when the item is PNG-primary or the render is missing.
-function searchImageRel(item) {
-  if (assetExt(item.file) !== 'svg') return null;
-  const rel = `assets/logos/search/${item.file.replace(/\.svg$/i, '.png')}`;
-  return fs.existsSync(path.join(ROOT, rel)) ? rel : null;
-}
+const { searchImageRel, logoImages, logoSchema, logoFileLinks } = require('./lib/catalog-images');
 
 // Lightweight WebP render of the search/*.png (build-webp-previews.js
 // "search" section) — for on-page display only. searchImageRel's 800px PNG
@@ -790,7 +785,7 @@ function buildMetaTableRows(item, lang = 'ru') {
   const brandRow = item.brandUrl
     ? `<tr class="meta-row">
           <th scope="row" class="meta-key" data-i18n="detailBrand">Бренд</th>
-          <td class="meta-val"><a href="${esc(item.brandUrl)}" target="_blank" rel="noopener noreferrer" data-i18n="seoBrandRulesLink">Правила использования →</a></td>
+          <td class="meta-val"><a href="${esc(item.brandUrl)}" target="_blank" rel="noopener noreferrer" data-i18n="seoBrandRulesLink">Сайт бренда →</a></td>
         </tr>`
     : '';
 
@@ -843,7 +838,7 @@ function buildMetaTableSection(item, nm, lang = 'ru') {
 function buildColorsSection(colors, lang = 'ru', nm = '') {
   if (!colors.length) return '';
   const copyLabel = lang === 'en' ? 'Copy' : 'Скопировать';
-  const caption = lang === 'en' ? `${nm} brand colors, HEX and RGB codes` : `Фирменные цвета логотипа ${nm}, HEX и RGB коды`;
+  const caption = lang === 'en' ? `${nm} SVG colors, HEX and RGB codes` : `Цвета в SVG логотипа ${nm}, коды HEX и RGB`;
   const swatches = colors.map(c => {
     const hex = c.toUpperCase();
     const rgb = hexToRgb(c);
@@ -869,7 +864,7 @@ function buildColorsSection(colors, lang = 'ru', nm = '') {
       <hr class="divider">
 
       <div class="info-section-lg">
-        <span class="section-label" data-i18n="seoBrandColorsLabel">Цвета бренда</span>
+        <span class="section-label" data-i18n="seoBrandColorsLabel">Цвета в SVG</span>
         <table class="colors-grid" id="colors-grid">
           <caption class="sr-only">${esc(caption)}</caption>
           <tbody>
@@ -940,42 +935,17 @@ function buildEmbedSection(item, nm, fullUrl, lang = 'ru') {
 // plugin is the one thing genuinely unique to this catalog vs. every other
 // logo-download site — neither the schema nor the on-page copy used that
 // until now. Steps double as HowToStep text, same pattern as buildFaqItems.
-function buildFigmaHowtoSteps(nm, ne, figmaDisplay, lang = 'ru') {
-  return [
-    {
-      title: `Откройте плагин Trace Logos`,
-      titleEn: `Open the Trace Logos plugin`,
-      desc: `В Figma: меню «Plugins» → «Trace Logos». Если ещё не установлен, поставьте один раз из Figma Community.`,
-      descEn: `In Figma: the Plugins menu → "Trace Logos". Install it once from the Figma Community if you haven't already.`,
-    },
-    {
-      title: `Найдите «${nm}» по названию`,
-      titleEn: `Search for "${ne}"`,
-      desc: `Введите «${nm}» в поиск плагина. Компонент называется «${figmaDisplay}» и содержит все варианты и стили логотипа.`,
-      descEn: `Type "${ne}" into the plugin's search field. The component is named "${figmaDisplay}" and includes every variant and style of the logo.`,
-    },
-    {
-      title: `Вставьте на холст`,
-      titleEn: `Drop it on the canvas`,
-      desc: `Клик по превью — логотип появится на холсте векторным слоем, готовым к перекраске и экспорту в любой формат.`,
-      descEn: `Click the preview and the logo lands on your canvas as an editable vector layer, ready to recolor and export.`,
-    },
-  ];
-}
-
 function buildFigmaHowtoSection(item, nm, ne, lang = 'ru') {
   if (!item.figma) return '';
-  const figmaDisplay = item.figma.replace(/\//g, ' / ');
-  const steps = buildFigmaHowtoSteps(nm, ne, figmaDisplay, lang);
   const en = lang === 'en';
-  const title = en ? `How to add the ${ne} logo in Figma` : `Как вставить лого ${nm} в Figma`;
+  const { title, steps } = buildFigmaHowtoSteps(en ? ne : nm, lang);
   const ctaLabel = en ? 'Open the Figma plugin' : 'Открыть плагин Figma';
 
-  const cards = steps.map((s, i) => `
+  const cards = steps.map(([stepTitle, stepText], i) => `
       <div class="howto-step">
         <span class="howto-step-badge">${en ? 'Step' : 'Шаг'} ${i + 1}</span>
-        <span class="howto-step-title">${esc(en ? s.titleEn : s.title)}</span>
-        <p class="howto-step-desc">${esc(en ? s.descEn : s.desc)}</p>
+        <span class="howto-step-title">${esc(stepTitle)}</span>
+        <p class="howto-step-desc">${esc(stepText)}</p>
       </div>`).join('');
 
   return `
@@ -1067,70 +1037,6 @@ function buildDataFaqItem(item, ecosystemLookup, siblings, section, section_en) 
   return null;
 }
 
-// Stable pseudo-random index — same item always picks the same phrasing across
-// rebuilds (no git diff noise), but different items land on different phrasing.
-function hashPick(seed, pool) {
-  let h = 0;
-  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
-  return pool[h % pool.length];
-}
-
-// Sixth FAQ question — "X vs Y" comparison, the pattern GEO guides flag as the
-// most common AI-answer format. "Competitor" = another item in the same
-// category (siblings) with its own extractable colors — no hand-authored
-// text, no per-brand knowledge, scales to all ~587 logos unattended.
-//
-// Every fixed phrase (lead-in, closer) is picked from a small pool by a hash
-// of item.figma, not a single hardcoded string — 500+ pages sharing one
-// verbatim sentence ("Логотипы не связаны между собой...") reads as templated
-// boilerplate to Yandex; rotating phrasing per item avoids that duplicate-
-// content signal while staying fully deterministic (rebuild-stable).
-const COMPARISON_LEADS = [
-  { ru: (cat) => `Оба бренда — ${cat}, но фирменные цвета разные:`, en: (cat) => `Both brands are ${cat}, but their colors differ:` },
-  { ru: (cat) => `${cat} — общая категория, а вот палитра у брендов разная:`, en: (cat) => `Same category (${cat}), different color palette:` },
-  { ru: (cat) => `Логотипы работают в одной категории (${cat}), но выглядят по-разному:`, en: (cat) => `Both logos live in the same category (${cat}) but look nothing alike:` },
-];
-const COMPARISON_CLOSERS = [
-  { ru: 'Логотипы не связаны между собой и принадлежат разным компаниям.', en: 'The logos are unrelated and belong to different companies.' },
-  { ru: 'Совпадений в фирменном стиле у них нет.', en: 'There is no overlap in brand identity between them.' },
-  { ru: 'Каждый бренд использует собственную палитру.', en: 'Each brand sticks to its own palette.' },
-  { ru: 'Ничего общего в форме и цвете у них нет.', en: 'They share nothing in shape or color.' },
-  { ru: 'Логотипы визуально не пересекаются.', en: "Visually the logos don't overlap." },
-];
-const COMPARISON_Q = [
-  { ru: (a, b) => `Чем логотип ${a} отличается от логотипа ${b}?`, en: (a, b) => `What's the difference between the ${a} and ${b} logos?` },
-  { ru: (a, b) => `В чём разница между логотипами ${a} и ${b}?`, en: (a, b) => `How do the ${a} and ${b} logos differ?` },
-];
-
-const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
-
-function buildComparisonFaqItem(item, colors, siblings, section, section_en) {
-  if (!colors.length) return null;
-  const rival = (siblings || []).find(s => s.figma !== item.figma && !s.comingSoon && extractBrandColors(s).length);
-  if (!rival) return null;
-
-  const nm = item.name, ne = item.name_en || item.name;
-  const rm = rival.name, re = rival.name_en || rival.name;
-  const rivalColors = extractBrandColors(rival);
-
-  const seed      = item.figma || nm;
-  const lead      = hashPick(seed + ':lead', COMPARISON_LEADS);
-  const closer    = hashPick(seed + ':close', COMPARISON_CLOSERS);
-  const qTemplate = hashPick(seed + ':q', COMPARISON_Q);
-
-  const hexA    = colors.slice(0, 3).map(c => c.toUpperCase());
-  const hexB    = rivalColors.slice(0, 3).map(c => c.toUpperCase());
-  const catLc   = (section || 'логотипы этой категории').toLowerCase();
-  const catLcEn = (section_en || section || 'this category').toLowerCase();
-
-  return {
-    q:  qTemplate.ru(nm, rm),
-    a:  cap(`${lead.ru(catLc)} у ${nm} ${hexA.join(', ')}, у ${rm} ${hexB.join(', ')}. ${closer.ru}`),
-    qe: qTemplate.en(ne, re),
-    ae: cap(`${lead.en(catLcEn)} ${ne} uses ${hexA.join(', ')}, ${re} uses ${hexB.join(', ')}. ${closer.en}`),
-  };
-}
-
 // "color" isn't a key in item.macos_styles (only the alt styles are listed
 // there — see buildMacosStyleTabsHtml) but it's always the first, always-on
 // tab, so it must be counted alongside dark/light or the total is off by one.
@@ -1165,7 +1071,7 @@ const VECTOR_POST_SLUG     = 'vektor-i-rastr-raznica';
 const VECTOR_POST_TITLE    = 'Векторная и растровая графика — разница простыми словами';
 const VECTOR_POST_TITLE_EN = 'Vector vs Raster Graphics — The Difference in Plain Words';
 
-function buildFaqItems(item, colors, ecosystemLookup, siblings, section, section_en) {
+function buildFaqItems(item, ecosystemLookup, siblings, section, section_en) {
   const { fmtStr, fmtStrEn, square, hasSvg } = logoFormats(item);
 
   const nm = item.name;                       // RU name
@@ -1209,12 +1115,10 @@ function buildFaqItems(item, colors, ecosystemLookup, siblings, section, section
     qe: `Is the ${ne} logo free to download?`,
     ae: `Yes. The ${ne} logo can be downloaded from Trace Logo's for free and without registration. The logo belongs to its rights holder — use it in accordance with the brand guidelines.`,
   });
-  if (colors.length) faq.push({
-    q:  `Какие официальные цвета у логотипа ${nm}?`,
-    a:  `Основные цвета логотипа ${nm}: ${colors.map(c => c.toUpperCase()).join(', ')}. Значения извлечены из исходного SVG-файла.`,
-    qe: `What are the official colors of the ${ne} logo?`,
-    ae: `The main colors of the ${ne} logo are: ${colors.map(c => c.toUpperCase()).join(', ')}. Values extracted from the original SVG file.`,
-  });
+  const colorsEn = colorFaq(item, 'en');
+  for (const [i, row] of colorFaq(item, 'ru').entries()) {
+    faq.push({ q: row.question, a: row.answer, qe: colorsEn[i].question, ae: colorsEn[i].answer });
+  }
   const styles = macosStylesOf(item);
   if (styles) {
     const keys  = ['color', ...Object.keys(styles)];
@@ -1229,8 +1133,6 @@ function buildFaqItems(item, colors, ecosystemLookup, siblings, section, section
   }
   const dataFaq = buildDataFaqItem(item, ecosystemLookup, siblings, section, section_en);
   if (dataFaq) faq.push(dataFaq);
-  const comparisonFaq = buildComparisonFaqItem(item, colors, siblings, section, section_en);
-  if (comparisonFaq) faq.push(comparisonFaq);
   return faq;
 }
 
@@ -1311,24 +1213,12 @@ function buildJsonLd(item, section, section_en, catSlug, fullUrl, faq, lang = 'r
     ],
   };
 
-  const primaryExt = assetExt(item.file);
   const dateModified = itemDate(item);
-  // Image search (Яндекс.Картинки) indexes only raster formats — point
-  // contentUrl at the PNG render from build-search-images.js when one exists.
-  // The SVG original is still linked on-page as the download.
-  const searchRel = searchImageRel(item);
   const downloadCount = DOWNLOAD_STATS[item.figma] || 0;
+  const [mainImage, ...otherImages] = logoSchema(logoImages(item, searchImageRel(item)),
+    en ? nm + ' Logo' : 'Логотип ' + nm, lang, fullUrl);
   const imageObj = {
-    "@type": "ImageObject",
-    "@id": `${fullUrl}#logo`,
-    "name": en ? `${nm} Logo` : `Логотип ${item.name}`,
-    "description": primaryExt === 'png'
-      ? (en ? `Official ${nm} logo in PNG` : `Официальный логотип ${item.name} в PNG`)
-      : (en ? `Official vector ${nm} logo in SVG` : `Официальный векторный логотип ${item.name} в SVG`),
-    "contentUrl": searchRel
-      ? `${BASE_URL}/${encodeUrlPath(searchRel)}`
-      : `${BASE_URL}/assets/logos/${primaryExt === 'png' ? 'pngs' : 'svgs'}/${encodeUrlPath(item.file)}`,
-    "encodingFormat": (searchRel || primaryExt === 'png') ? 'image/png' : 'image/svg+xml',
+    ...mainImage,
     "dateModified": dateModified,
     "publisher": { "@id": ORGANIZATION["@id"] },
     ...(altName(item, lang) ? { "alternateName": en ? `${altName(item, lang)} Logo` : `Логотип ${altName(item, lang)}` } : {}),
@@ -1355,20 +1245,15 @@ function buildJsonLd(item, section, section_en, catSlug, fullUrl, faq, lang = 'r
     } : {}),
   };
 
-  // ImageObject describes the picture file — it doesn't tell a crawler "this
-  // page is about the company Ozon". Brand is the entity node for that: same
-  // sameAs signal Organization already carries for Trace Logo's itself, but
-  // for the brand the page is actually about. sameAs only when item.brandUrl
-  // is set (brand's own domain — guideline pages count, ~70/700 items today)
-  // — omitted rather than fabricated for the rest, no Wikidata field exists
-  // in the catalog yet to source a fallback from.
+  // A shared guidelines page can cover many products. Keep the visible
+  // reference, but do not merge those brands under one sameAs identity.
   const brandObj = {
     "@type": "Brand",
     "@id": `${fullUrl}#brand`,
     "name": nm,
     ...(altName(item, lang) ? { "alternateName": altName(item, lang) } : {}),
     "logo": { "@id": imageObj["@id"] },
-    ...(item.brandUrl ? { "sameAs": [item.brandUrl] } : {}),
+    ...(identityUrl(item.brandUrl) ? { "sameAs": [item.brandUrl] } : {}),
   };
 
   // Top-level connective node — without it an AI crawler sees a bag of loose
@@ -1386,32 +1271,29 @@ function buildJsonLd(item, section, section_en, catSlug, fullUrl, faq, lang = 'r
     "name": pageMeta.title || (en ? `${nm} Logo` : `Логотип ${nm}`),
     "description": pageMeta.description || '',
     "inLanguage": en ? 'en' : 'ru',
-    "isPartOf": { "@id": `${BASE_URL}/#website` },
+    "isPartOf": { "@id": BASE_URL + (en ? '/en/' : '/') + '#website' },
     "about": { "@id": brandObj["@id"] },
     "mainEntity": { "@id": imageObj["@id"] },
+    "image": [imageObj, ...otherImages].map(img => ({ "@id": img["@id"] })),
     "datePublished": itemPublishedDate(item),
     "dateModified": dateModified,
   };
 
-  const graph = [webPage, breadcrumb, imageObj, brandObj, ORGANIZATION, PERSON];
+  const graph = [webPage, breadcrumb, imageObj, ...otherImages, brandObj, ORGANIZATION, PERSON];
 
   if (item.figma) {
-    const ne = item.name_en || item.name;
-    const figmaDisplay = item.figma.replace(/\//g, ' / ');
-    const steps = buildFigmaHowtoSteps(nm, ne, figmaDisplay, lang);
+    const { title, description, steps } = buildFigmaHowtoSteps(nm, lang);
     graph.push({
       "@type": "HowTo",
-      "name": en ? `How to add the ${ne} logo in Figma` : `Как вставить лого ${nm} в Figma`,
-      "description": en
-        ? `Three steps to insert the ${ne} logo as a live Figma component using the Trace Logo's plugin.`
-        : `Три шага, чтобы вставить логотип ${nm} в Figma живым компонентом через плагин Trace Logo's.`,
+      "name": title,
+      "description": description,
       "totalTime": "PT1M",
       "tool": [{ "@type": "HowToTool", "name": "Figma" }],
-      "step": steps.map((s, i) => ({
+      "step": steps.map(([stepTitle, stepText], i) => ({
         "@type": "HowToStep",
         "position": i + 1,
-        "name": en ? s.titleEn : s.title,
-        "text": en ? s.descEn : s.desc,
+        "name": stepTitle,
+        "text": stepText,
       })),
     });
   }
@@ -1431,7 +1313,7 @@ function buildJsonLd(item, section, section_en, catSlug, fullUrl, faq, lang = 'r
     });
   }
 
-  return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }, null, 2);
+  return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }, null, 2).replaceAll('<', '\\u003c');
 }
 
 // ── Page assembler ────────────────────────────────────────────────────────────
@@ -1450,7 +1332,9 @@ function buildPage({ item, section, section_en, catSlug, ecosystemLookup, readyT
   // every reference (preview, downloads, variant data-src, __SEO_PAGE__.assetBase)
   // resolves correctly without depending on depth or runtime path rewriting.
   const rel      = en ? '/' : '../../../';
-  const fullUrl  = BASE_URL + url;
+  const ruUrl    = BASE_URL + url;
+  const enUrl    = BASE_URL + '/en' + url;
+  const fullUrl  = en ? enUrl : ruUrl;
 
   const primaryExt  = assetExt(item.file);
   const primaryType = primaryExt === 'png' ? 'png' : 'svg';
@@ -1479,35 +1363,26 @@ function buildPage({ item, section, section_en, catSlug, ecosystemLookup, readyT
   const seoEn = en ? item.seo_en : undefined;
   const seoRu = en ? undefined : item.seo_ru;
   const descEn = seoEn?.description || (isVector ? withVectorTail(item.desc_en, true) : item.desc_en);
-  const metaDescRu = descRu || (isVector
-    ? `Скачайте векторный логотип ${item.name} в ${fmtVecRu} бесплатно. Официальные цвета, готово для Figma.`
-    : `Скачайте логотип ${item.name} в ${fmtStr} бесплатно. Официальные цвета, готово для Figma.`);
-  const metaDescEn = descEn || (isVector
-    ? `Download the vector ${nm} logo in ${fmtVecEn} for free. Official colors, ready for Figma.`
-    : `Download the ${nm} logo in ${fmtStrEn} for free. Official colors, ready for Figma.`);
-  const ogDescRu   = descRu || (isVector
-    ? `Векторный логотип ${item.name} в ${fmtVecRu}. Официальные цвета.`
-    : `Логотип ${item.name} в ${fmtStr}. Официальные цвета.`);
-  const ogDescEn   = descEn || (isVector
-    ? `Vector ${nm} logo in ${fmtVecEn}. Official colors.`
-    : `${nm} logo in ${fmtStrEn}. Official colors.`);
-
-  const metaDesc = en ? metaDescEn : metaDescRu;
-  const ogDesc   = en ? ogDescEn   : ogDescRu;
-
-  // Auto-generated one-line fact (format + up to 2 brand colors) prepended
-  // ahead of the hand-written about/desc text — a self-contained, quotable
-  // sentence for AI answer engines (Yandex.Neuro, Perplexity etc.), built
-  // purely from derivable data so it never needs manual upkeep across ~700
-  // items. Rebrand year is intentionally NOT included — nowhere is it
-  // structured data, only sometimes mentioned in hand-written `about` prose.
   const brandColors = extractBrandColors(item);
-  const factColors   = brandColors.slice(0, 2);
+  const factColors = brandColors.slice(0, 2);
+  // Only describe colors sampled from this SVG. Brand guidelines may define
+  // a broader palette or assign different colors to other variants.
+  const ruInfo = factColors.length ? ' В SVG есть ' + factColors.join(' и ') + '.' : '';
+  const enInfo = factColors.length ? ' The SVG includes ' + factColors.join(' and ') + '.' : '';
+  const metaDescRu = descRu || (isVector
+    ? `Скачайте векторный логотип ${item.name} в ${fmtVecRu} или скопируйте его в Figma.${ruInfo}`
+    : `Скачайте логотип ${item.name} в ${fmtStr} или скопируйте изображение в Figma.`);
+  const metaDescEn = descEn || (isVector
+    ? `Download the ${nm} vector logo in ${fmtVecEn} or copy it into Figma.${enInfo}`
+    : `Download the ${nm} logo in ${fmtStrEn} or copy the image into Figma.`);
+  const metaDesc = en ? metaDescEn : metaDescRu;
+  const ogDesc = metaDesc;
+
   // No leading "Логотип {nm}" — the H1 right above already says exactly
   // that, and echoing it verbatim as the paragraph's first words read as
   // a stutter/duplicate to a human reader (caught 2026-07-30 on Ozon).
-  const colorsRu = factColors.length ? `, ${factColors.length === 1 ? 'цвет' : 'цвета'} ${factColors.join(' и ')}` : '';
-  const colorsEn = factColors.length ? `, ${factColors.length === 1 ? 'color' : 'colors'} ${factColors.join(' and ')}` : '';
+  const colorsRu = factColors.length ? `, ${factColors.length === 1 ? 'цвет в SVG' : 'цвета в SVG'} ${factColors.join(' и ')}` : '';
+  const colorsEn = factColors.length ? `, ${factColors.length === 1 ? 'color in SVG' : 'colors in SVG'} ${factColors.join(' and ')}` : '';
   // Векторному логотипу строка нужна и без цветов (монохром): слово «векторный»
   // в первом же предложении — то, что цитируют ответные движки.
   const factLineRu = isVector ? `${nm} — векторный логотип: ${fmtVecRu}${colorsRu}. `
@@ -1528,11 +1403,15 @@ function buildPage({ item, section, section_en, catSlug, ecosystemLookup, readyT
   const vecEn    = isVector ? 'vector ' : '';
   // item.title_head — ручной RU-зачин title/OG («Логотип и значок ВК (ВКонтакте)») вместо «Логотип {имя}».
   const titleHeadRu = item.title_head || `Логотип ${nmFull}`;
-  const title    = en
-    ? (seoEn?.exact_title || `${seoEn?.title || `${nmFull} Logo — download ${vecEn}${titleFmt} free`} · Trace Logo's`)
-    : `${titleHeadRu}${vecRu} — скачать ${titleFmt} бесплатно · Trace Logo's`;
-  const ogTitle  = en ? (seoEn?.exact_title || seoEn?.title || `${nmFull} Logo — download ${vecEn}${titleFmt} free`) : `${titleHeadRu}${vecRu} — скачать ${titleFmt} бесплатно`;
-  const twTitle  = en ? (seoEn?.exact_title || `${seoEn?.title || `${nmFull} Logo ${titleFmt}`} — Trace Logo's`) : `Логотип ${nmFull} ${titleFmt} — Trace Logo's`;
+  // Keep editorial titles intact and shorten only generated, lengthy labels.
+  const defaultTitle = en ? `${nmFull} Logo — download ${vecEn}${titleFmt} free`
+    : `${titleHeadRu}${vecRu} — скачать ${titleFmt} бесплатно`;
+  const concise = en ? `${nmFull} Logo — download ${titleFmt}` : `${titleHeadRu} — скачать ${titleFmt}`;
+  const generated = !item.title_head && defaultTitle.length > 58 ? concise : defaultTitle;
+  const ogTitle = seoEn?.exact_title || seoEn?.title || generated;
+  const title = seoEn?.exact_title || (ogTitle.length > 63 && !seoEn?.title && !item.title_head
+    ? ogTitle : ogTitle + " · Trace Logo's");
+  const twTitle = ogTitle;
   const h1       = en ? (seoEn?.heading || `${nmFull} Logo`) : `Логотип ${nmFull}`;
   // factColors (up to 2 hex, computed above for factLineRu/En) folded into the
   // hero image's alt — image search / AI image citation reads alt text, not
@@ -1568,7 +1447,7 @@ function buildPage({ item, section, section_en, catSlug, ecosystemLookup, readyT
 
   const homeRel  = en ? '/en/' : rel;
   const siblings = (itemsByCat && itemsByCat[catSlug]) || [];
-  const faqItems = buildFaqItems(item, brandColors, ecosystemLookup, siblings, section, section_en);
+  const faqItems = buildFaqItems(item, ecosystemLookup, siblings, section, section_en);
 
   const variantsSection  = buildVariantsSection(item, rel, lang);
   const ecosystemSection = buildEcosystemSection(item, ecosystemLookup, rel, lang);
@@ -1577,13 +1456,14 @@ function buildPage({ item, section, section_en, catSlug, ecosystemLookup, readyT
     REL:                      rel,
     HOME_REL:                 en ? '/en/' : rel,
     DATA_BASE:                en ? '/' : rel,
-    TITLE:                    title,
+    TITLE:                    esc(title),
     META_DESC:                esc(metaDesc),
     CANONICAL_URL:            fullUrl,
-    HREFLANG_TAGS:            hreflangBlock(fullUrl, fullUrl.replace(BASE_URL + '/', BASE_URL + '/en/')),
+    HREFLANG_TAGS:            hreflangBlock(ruUrl, enUrl),
     OG_TITLE:                 esc(ogTitle),
     OG_DESC:                  esc(ogDesc),
     OG_IMAGE:                 ogImage,
+    OG_IMAGE_ALT:             esc(h1),
     TWITTER_TITLE:            esc(twTitle),
     JSON_LD:                  buildJsonLd(item, section, section_en, catSlug, fullUrl, faqItems, lang, { title, description: metaDesc }),
     BREADCRUMB_SECTION:       esc(secLabel),
@@ -1611,6 +1491,7 @@ function buildPage({ item, section, section_en, catSlug, ecosystemLookup, readyT
     MACOS_STYLE_TABS_MOBILE:  buildMacosStyleTabsMobile(item, primaryType),
     NOICON_NOTE:              buildNoIconNote(item, lang, variantsSection !== '', ecosystemSection !== ''),
     VARIANTS_SECTION:         variantsSection,
+    IMAGE_LINKS:              logoFileLinks(logoImages(item, searchRel), lang),
     SPONSOR_SECTION:          buildSponsorSection(item, rel, lang),
     SPONSOR_CSS:              SPONSORS[sponsorKey(item)]?.title ? `<link rel="stylesheet" href="${rel}css/sponsor-banner.css">` : '',
     EASTER_EGG_CSS:           item.figma === 'Icon/Game/DoodleJump' ? `<link rel="stylesheet" href="${rel}css/easter-doodlejump.css">` : '',
@@ -1639,6 +1520,17 @@ function buildPage({ item, section, section_en, catSlug, ecosystemLookup, readyT
 
 // ── Main ──────────────────────────────────────────────────────────────────────
 
+const homepageUses = new Map();
+function homepageKey(raw) {
+  if (!raw) return;
+  const url = new URL(raw);
+  if (!/^https?:$/.test(url.protocol) || url.pathname !== '/' || url.search || url.hash) return;
+  return url.hostname.replace(/^www\./, '');
+}
+function identityUrl(raw) {
+  return homepageUses.get(homepageKey(raw)) === 1;
+}
+
 async function main() {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'logos', 'manifest.json'), 'utf8'));
 
@@ -1649,7 +1541,11 @@ async function main() {
   const allItems = [];
   for (const cat of manifest.categories) {
     const data = resolveCategoryLabels(JSON.parse(fs.readFileSync(path.join(ROOT, 'logos', cat.file), 'utf8')), ROOT);
-    for (const item of data.items) allItems.push({ item, section: cat.section, section_en: cat.section_en, catSlug: cat.slug });
+    for (const item of data.items) {
+      allItems.push({ item, section: cat.section, section_en: cat.section_en, catSlug: cat.slug });
+      const host = homepageKey(item.brandUrl);
+      if (host) homepageUses.set(host, (homepageUses.get(host) || 0) + 1);
+    }
   }
 
   // Total ready logos count (same as header in the catalog)

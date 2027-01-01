@@ -1,16 +1,17 @@
+const { extractBrandColors } = require('./brand-colors');
+const { colorFaq } = require('./logo-color-faq');
 const { BASE_ORIGIN, escAttr, escHtml } = require('./en-transform');
+const { buildFigmaHowtoSteps } = require('./figma-howto');
+
+const { searchImageRel, logoImages, logoSchema, logoFileLinks } = require('./catalog-images');
 
 const labels = {
   es: {
     copy: 'Copiar', added: 'Añadido', modified: 'Actualizado', downloaded: 'Descargas',
     otherCategories: 'Otras categorías',
     step: 'Paso', openPlugin: 'Abrir el plugin de Figma', and: 'y', in: 'en', download: 'Descarga',
-    brandColors: 'Colores de marca, códigos HEX y RGB de', specs: 'Características del logotipo de',
-    searchInPlugin: 'Busca', catalogCount: 'logotipos en el catálogo',
-    pluginIntro: 'En Figma abre el menú Plugins y elige «Trace Logos». Si aún no tienes el plugin, instálalo desde Figma Community.',
-    pluginCanvas: 'Colócalo en el lienzo',
-    pluginCanvasText: 'Haz clic en la vista previa para insertar una capa vectorial editable y cambiar sus colores o exportarla.',
-    pluginOpen: 'Abre el plugin Trace Logos',
+    brandColors: 'Códigos HEX y RGB del SVG de', specs: 'Características del logotipo de',
+    catalogCount: 'logotipos en el catálogo',
     logoCount: 'logotipos',
     copyright: 'Marca comercial de su titular',
     badgeSoon: '(próximamente)', badgeCurrent: '(actual)',
@@ -27,12 +28,8 @@ const labels = {
     copy: 'Copiar', added: 'Adicionado', modified: 'Atualizado', downloaded: 'Downloads',
     otherCategories: 'Outras categorias',
     step: 'Passo', openPlugin: 'Abrir o plugin do Figma', and: 'e', in: 'em', download: 'Baixe',
-    brandColors: 'Cores da marca, códigos HEX e RGB de', specs: 'Características do logotipo de',
-    searchInPlugin: 'Busque', catalogCount: 'logotipos no catálogo',
-    pluginIntro: 'No Figma, abra o menu Plugins e escolha “Trace Logos”. Se ainda não tiver o plugin, instale-o pela Figma Community.',
-    pluginCanvas: 'Insira na área de trabalho',
-    pluginCanvasText: 'Clique na prévia para inserir uma camada vetorial editável, alterar as cores ou exportar o logotipo.',
-    pluginOpen: 'Abra o plugin Trace Logos',
+    brandColors: 'Códigos HEX e RGB do SVG de', specs: 'Características do logotipo de',
+    catalogCount: 'logotipos no catálogo',
     logoCount: 'logotipos',
     copyright: 'Marca registrada de seu respectivo titular',
     badgeSoon: '(em breve)', badgeCurrent: '(atual)',
@@ -69,8 +66,6 @@ function faqTranslation(question, answer, locale, categoryName, itemName) {
       [/.+/, () => choice('Usa el botón para descargar el archivo ICO y utilizarlo como icono en Windows.', 'Use o botão para baixar o arquivo ICO e utilizá-lo como ícone no Windows.')]],
     [/^Is the (.+) logo free to download\?$/, ([, n]) => choice(`¿Puedo descargar gratis el logotipo de ${n}?`, `Posso baixar grátis o logotipo de ${n}?`),
       [/.+/, () => choice('Sí, puedes descargarlo gratis y sin registro. Respeta las directrices del titular de la marca.', 'Sim, você pode baixá-lo grátis e sem cadastro. Respeite as diretrizes do titular da marca.')]],
-    [/^What are the official colors of the (.+) logo\?$/, ([, n]) => choice(`¿Cuáles son los colores del logotipo de ${n}?`, `Quais são as cores do logotipo de ${n}?`),
-      [/: ([^.]+)\./, ([, colors]) => choice(`Los colores extraídos del SVG original son: ${colors}.`, `As cores extraídas do SVG original são: ${colors}.`)]],
     [/^What macOS icon styles are available for (.+)\?$/, ([, n]) => choice(`¿Qué estilos de macOS hay para ${n}?`, `Quais estilos de macOS estão disponíveis para ${n}?`),
       [/available in (\d+) styles:/, ([, count]) => choice(`Hay ${count} estilos. Puedes cambiar de estilo en las pestañas de la vista previa.`, `Há ${count} estilos. Alterne entre eles nas abas da prévia.`)]],
     [/^How many design variants does the (.+) logo have\?$/, ([, n]) => choice(`¿Cuántas variantes tiene el logotipo de ${n}?`, `Quantas versões tem o logotipo de ${n}?`),
@@ -82,8 +77,6 @@ function faqTranslation(question, answer, locale, categoryName, itemName) {
       [/includes: (.+)\.$/, ([, names]) => choice(`El ecosistema también incluye: ${names}.`, `O ecossistema também inclui: ${names}.`)]],
     [/^What other logos are in the ".+" category\?$/, () => choice(`¿Qué otros logotipos hay en «${categoryName}»?`, `Quais outros logotipos estão na categoria “${categoryName}”?`),
       [/includes: (.+)\.$/, ([, names]) => choice(`En esta categoría también encontrarás: ${names}.`, `Nesta categoria você também encontra: ${names}.`)]],
-    [/^(?:What's the difference between|How do) the (.+) and (.+) logos(?: differ)?\?$/, ([, a, b]) => choice(`¿En qué se diferencian los logotipos de ${a} y ${b}?`, `Qual é a diferença entre os logotipos de ${a} e ${b}?`),
-      [/uses ([^.]+?)\s*[,;]\s*(.+?) uses ([^.]+)\./, ([, a, b, c]) => choice(`Las paletas son distintas: ${itemName} usa ${a}, mientras que ${b} usa ${c}.`, `As paletas são diferentes: ${itemName} usa ${a}, enquanto ${b} usa ${c}.`)]],
   ];
   for (const [qre, output, [are, answerOutput]] of patterns) {
     const q = question.match(qre);
@@ -123,24 +116,30 @@ function localizeLogoPage(source, { item, category }, url, locale, dictionary, c
   const metadata = source.match(/<td class="meta-val">([^<]+)<\/td>/)?.[1] || 'PNG';
   const formats = formatList(decodeHtml(metadata), copy);
   const heading = `Logotipo de ${displayName}`;
-  const title = `${heading} ${copy.in} ${formats} · ${locale.download.toLowerCase()}`;
-  const description = (pt ? item.desc_pt : item.desc_es) ||
-    `${copy.download} o logotipo de ${displayName} ${copy.in} ${formats}.`.replace('Descarga o ', 'Descarga el ');
-  const fact = pt ? `${displayName}: logotipo disponível em ${formats}.` : `${displayName}: logotipo disponible en ${formats}.`;
+  const primary = /\bSVG\b/.test(metadata) ? (pt ? 'SVG e PNG' : 'SVG y PNG') : 'PNG';
+  const action = pt ? 'baixar' : 'descargar';
+  const title = heading.length > 34 ? `${heading} ${copy.in} ${primary}` : `${heading} — ${action} ${primary}`;
+  const colors = extractBrandColors(item).slice(0, 2);
+  const detail = colors.length ? (pt ? ' O SVG inclui ' : ' El SVG contiene ') +
+    new Intl.ListFormat(locale.code).format(colors) + '.' : '';
+  const description = (pt ? item.desc_pt : item.desc_es) || (pt
+    ? `Baixe o logotipo de ${displayName} em ${primary} ou copie a imagem para o Figma.${detail}`
+    : `Descarga el logotipo de ${displayName} en ${primary} o copia la imagen en Figma.${detail}`);
+  const fact = pt ? `O logotipo de ${displayName} está disponível em ${primary}.` :
+    `El logotipo de ${displayName} está disponible en ${primary}.`;
   const localizedAbout = (pt ? item.about_pt : item.about_es) || locale.about[url];
   const about = [fact, localizedAbout].filter(Boolean).join(' ');
-  const howtoTitle = pt ? `Como inserir o logotipo de ${name} no Figma` : `Cómo insertar el logotipo de ${name} en Figma`;
-  const howto = [
-    [copy.pluginOpen, copy.pluginIntro],
-    [`${copy.searchInPlugin} «${name}»`, pt
-      ? `Digite «${name}» no campo de busca. O componente «${item.figma.replaceAll('/', ' / ')}» inclui as versões do logotipo.`
-      : `Escribe «${name}» en el buscador. El componente «${item.figma.replaceAll('/', ' / ')}» incluye las variantes del logotipo.`],
-    [copy.pluginCanvas, copy.pluginCanvasText],
-  ];
+  const { title: howtoTitle, description: howtoDescription, steps: howto } = buildFigmaHowtoSteps(name, locale.code);
   const faq = [];
+  const enColors = colorFaq(item, 'en');
+  const localizedColors = enColors.length ? colorFaq(item, locale.code) : [];
+  const files = logoImages(item, searchImageRel(item));
+  const images = logoSchema(files, heading, locale.code, localUrl, copy.variants);
   let html = source
+    .replace(/<details class="logo-files">[\s\S]*?<\/details>/, () => logoFileLinks(files, locale.code, copy.variants))
     .replace('\n  squareIcoOnly: true,', '')
-    .replace(/<title>[^<]+<\/title>/, () => `<title>${escHtml(title)} · Trace Logo's</title>`)
+    .replace(/<title>[^<]+<\/title>/, () => `<title>${escHtml(title)}${title.length <= 60 ? " · Trace Logo's" : ''}</title>`)
+    .replace(/(<meta (?:name|property)="(?:og|twitter):image:alt" content=")[^"]*/g, (_, open) => open + escAttr(heading))
     .replace(/(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*/g, (_, open) => open + escAttr(description))
     .replace(/(<meta (?:name|property)="(?:og:title|twitter:title)" content=")[^"]*/g, (_, open) => open + escAttr(title))
     .replace(/(<h1\b[^>]*>)[^<]*(<\/h1>)/, (_, open, close) => open + escHtml(heading) + close)
@@ -153,8 +152,8 @@ function localizeLogoPage(source, { item, category }, url, locale, dictionary, c
       (_, open, count, close) => open + Number(count).toLocaleString(locale.htmlLang) + close)
     .replace(/(<td class="meta-val">)([^<]+)(<\/td>)/g,
       (match, open, val, close) => val === metadata ? open + escHtml(formats) + close : match)
-    .replace(/(<caption class="sr-only">)[^<]+( brand colors, HEX and RGB codes| logo specs)(<\/caption>)/g,
-      (_, open, kind, close) => open + escHtml((kind.startsWith(' brand') ? copy.brandColors : copy.specs) + ' ' + name) + close)
+    .replace(/(<caption class="sr-only">)[^<]+( SVG colors, HEX and RGB codes| logo specs)(<\/caption>)/g,
+      (_, open, kind, close) => open + escHtml((kind.startsWith(' SVG') ? copy.brandColors : copy.specs) + ' ' + name) + close)
     .replace(/(<span class="catalog-cat-count-label"[^>]*>)[^<]*(<\/span>)/g, (_, open, close) => open + ' ' + copy.logoCount + close)
     .replace(/(<h2[^>]*class="catalog-section-title"[^>]*>)Other categories(<\/h2>)/g, (_, open, close) => open + copy.otherCategories + close)
     .replace(/(<(?:a|span)\b[^>]*data-section-en="([^"]*)"[^>]*>)([^<]+)(<\/(?:a|span)>)/g,
@@ -182,7 +181,9 @@ function localizeLogoPage(source, { item, category }, url, locale, dictionary, c
     .replace(/<details class="faq-item" data-q-en="([^"]*)" data-a-en="([^"]*)">\s*<summary class="faq-q">[^<]*<\/summary>\s*<p class="faq-a">([\s\S]*?)<\/p>/g,
       (_, q, a, visible) => {
         const plain = decodeHtml(decodeHtml(a).replace(/<[^>]+>/g, ''));
-        const translated = faqTranslation(decodeHtml(q), plain, locale, categoryName, name);
+        const question = decodeHtml(q);
+        const color = enColors.findIndex(row => row.question === question);
+        const translated = color >= 0 ? localizedColors[color] : faqTranslation(question, plain, locale, categoryName, name);
         faq.push(translated);
         let text = escHtml(translated.answer);
         for (const link of visible.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)) {
@@ -197,23 +198,30 @@ function localizeLogoPage(source, { item, category }, url, locale, dictionary, c
 
   html = html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/, (_, opening, json, close) => {
     const schema = JSON.parse(json);
+    let imageIndex = 0;
     for (const node of schema['@graph']) {
       if (node['@type'] === 'WebPage') {
         Object.assign(node, { '@id': localUrl, url: localUrl, name: title, description, inLanguage: locale.htmlLang });
+        node.about = { '@id': localUrl + '#brand' };
+        node.mainEntity = { '@id': images[0]['@id'] };
+        node.image = images.map(img => ({ '@id': img['@id'] }));
         node.isPartOf['@id'] = `${BASE_ORIGIN}/${locale.code}/#website`;
       } else if (node['@type'] === 'BreadcrumbList') {
         const [home, catalog, group, logo] = node.itemListElement;
         home.item = `${BASE_ORIGIN}/${locale.code}/`;
         catalog.item = home.item + 'logos/';
         catalog.name = dictionary.breadcrumbLogos;
-        group.item = catalog.item + '?s=' + category;
+        group.item = catalog.item + category + '/';
         group.name = categoryName;
         logo.item = localUrl;
+      } else if (node['@type'] === 'Brand') {
+        node['@id'] = localUrl + '#brand';
+        node.logo = { '@id': images[0]['@id'] };
       } else if (node['@type'] === 'ImageObject') {
-        Object.assign(node, { name: heading, description: fact, copyrightNotice: copy.copyright });
+        Object.assign(node, images[imageIndex++], { copyrightNotice: copy.copyright });
       } else if (node['@type'] === 'HowTo') {
         node.name = howtoTitle;
-        node.description = howto[2][1];
+        node.description = howtoDescription;
         node.step.forEach((step, index) => {
           [step.name, step.text] = howto[index];
         });
@@ -225,6 +233,7 @@ function localizeLogoPage(source, { item, category }, url, locale, dictionary, c
         });
       }
     }
+    if (imageIndex !== images.length) throw new Error('Logo image mismatch for ' + url);
     return opening + '\n' + JSON.stringify(schema, null, 2).replaceAll('<', '\\u003c') + '\n' + close;
   });
   return html;

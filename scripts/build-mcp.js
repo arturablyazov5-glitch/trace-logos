@@ -4,6 +4,7 @@ const { loadTemplate } = require('./lib/render');
 const { LANGS, DEFAULT, loadDict, enChrome, bakeI18n } = require('./lib/en-transform');
 const { mcpPath, localizedHreflang, localizedMirror } = require('./lib/localized-site');
 const { getLogoReadyCount, getEmojiCount } = require('./lib/counts');
+const { serviceMetadata } = require('./lib/catalog-discovery');
 const locales = require('./lib/mcp-copy');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -166,6 +167,7 @@ async function main() {
       REL: '../', HOME_REL: '../', endpoint: endpoint ?? '', authentication, orbit: orbit(), clients: clientRow(),
       heroLibraryHref: '/logos/',
       hreflang: localizedHreflang(mcpPath),
+      serviceSchema: serviceMetadata(BASE + prefix + 'mcp/', lang, copy),
       prompt: `<div class="mcp-composer">
         <p class="mcp-composer-message" id="mcp-agent-prompt" data-unavailable="${escape(copy.pending)}">${escape(
           endpoint ? copy.guidePrompt.replace('{command}', '`curl -fsSL ' + BASE + '/mcp-setup.md`') : copy.pending

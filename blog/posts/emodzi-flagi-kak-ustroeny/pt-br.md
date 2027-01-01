@@ -1,59 +1,92 @@
 ---
-title: Como funciona o Emoji de bandeira — e por que o Windows não os mostra
-description: Emoji de bandeira de dentro: indicadores regionais, códigos ISO, porque Windows mostra letras em vez de bandeiras, e de onde a bandeira da Escócia vem.
+title: Por que o Windows mostra letras no lugar das bandeiras?
+description: Como o sistema exibe bandeiras de países, da Escócia e do arco-íris. O que fazer se aparecer BR no lugar de 🇧🇷 e onde baixar a imagem em SVG ou PNG.
 tags: Emoji, Básico, Formatos
 ---
-Emoji bandeira são o canto mais estranho do padrão emoji: eles são o único emoji que formalmente... não existem. Unicode não tem nenhum caráter "flag do Japão" — tem um par de letras que os dispositivos têm *acordado* Para renderizar como uma bandeira. Daí todas as esquisitices: Windows transforma bandeiras em letras, a bandeira da Escócia é montada de "tags" invisíveis, e a bandeira do arco-íris é uma bandeira branca colada a um arco-íris. Vamos desmontar o mecanismo.
+No celular, você recebe uma mensagem com 🇧🇷. Ao abrir a mesma conversa no computador, vê as letras BR. O texto chegou intacto. A diferença está na forma como cada aplicativo exibe os dois caracteres que identificam o Brasil.
 
-:::note TL;DR
-As bandeiras nacionais combinam dois **indicadores regionais** (🇯 + 🇵 = 🇯🇵) de acordo com os códigos ISO 3166. O sistema guarda uma regra em vez de codificar cada bandeira separadamente. **O Windows é a única das grandes plataformas que não desenha bandeiras nacionais**. No lugar delas aparecem letras como US, FR ou JP. Escócia, País de Gales e Inglaterra usam **sequências de etiquetas**. As bandeiras do arco-íris e pirata combinam símbolos com **ZWJ**. Veja as imagens na [seção de bandeiras](../../emoji/flags/) do catálogo.
+:::note Em resumo
+Uma fonte pode exibir **dois indicadores regionais**, 🇧 e 🇷, como uma única bandeira. Para manter o mesmo desenho em todas as telas, baixe o SVG ou o PNG no [catálogo de bandeiras](../../emoji/flags/).
 :::
 
-## Não há bandeiras — apenas letras
+## Como duas letras formam uma bandeira
 
-Por volta de 2010, ao incorporar os emojis ao Unicode, o consórcio esbarrou em uma questão política. A lista de países muda, há territórios em disputa e um padrão de codificação não deveria decidir o que é um país. O Unicode incluiu 26 caracteres, os **indicadores regionais** 🇦…🇿, que correspondem ao alfabeto latino. Se dois indicadores consecutivos formarem um código de país **ISO 3166-1** (US, FR, JP…), o dispositivo *pode* exibi-los como uma única bandeira.
+O Unicode define 26 indicadores regionais, de 🇦 a 🇿. A letra B tem o código U+0042 e o indicador 🇧 tem o código U+1F1E7. É por isso que digitar BR no teclado comum produz duas letras até em um celular que exibe bandeiras.
 
-A palavra chave é "pode". O Unicode não requer a bandeira nem armazena a sua imagem: cada plataforma decide se suporta um par e como a bandeira se parece. O mesmo texto mostra uma bandeira num iPhone e duas letras onde as bandeiras não são suportadas — um caso especial da história mais ampla de [Porque é que o Emoji parece diferente em todos os lugares?](../pochemu-emodzi-otobrazhayutsya-po-raznomu/).
+Muitos pares correspondem aos códigos de países e territórios da norma ISO 3166-1, como BR para o Brasil e JP para o Japão. Há também casos como 🇪🇺 para a União Europeia. O Unicode define a sequência e quem cria a fonte desenha a bandeira. Isso explica [por que o mesmo emoji muda de um aparelho para outro](../pochemu-emodzi-otobrazhayutsya-po-raznomu/).
 
-## Por que Windows mostra letras
+Você pode fazer o teste sem instalar um editor. Digite BR com letras comuns em uma mensagem. Em outra, cole 🇧🇷 da [página do Brasil](../../emoji/flags/flag-brazil/). Copie as mensagens, uma de cada vez, para o leitor. Na primeira, não há emoji para identificar. Na segunda, o leitor reconhece a bandeira e mostra U+1F1E7 U+1F1F7. Mesmo quando as mensagens parecem iguais na tela, a busca de emojis consegue distinguir as duas.
 
-Entre as grandes plataformas, só o Windows **deixa de exibir as bandeiras nacionais por opção de projeto**. No Windows 10 e no 11, 🇯🇵 aparece como “JP”. A Microsoft não divulgou uma justificativa oficial. Uma hipótese é que exibir bandeiras exige tomar posição sobre territórios em disputa. Google, Apple e Samsung optaram por exibi-las.
+Teste agora 🇧 🇷 com um espaço no meio. Os dois indicadores continuam ali, mas deixaram de formar um par de caracteres consecutivos. Esse espaço pode entrar quando você copia símbolos de duas células de uma planilha. Apague o espaço e cole o par na mensagem. Se as letras continuarem aparecendo, confira a fonte.
 
-A consequência prática para designers e desenvolvedores: se o seu público se senta no Windows desktop (dizer, ler o seu site de um escritório), as bandeiras em seu switcher de idioma degradam-se em pares de letras. Para interfaces, as imagens de bandeira são a rota confiável — por exemplo, os SVGs em nosso [catálogo de bandeiras](../../logos/flag/), que parecem idênticos em todo o lado.
+Também dá para fazer o caminho inverso. Imagine que você recebeu uma lista de códigos de duas letras para um site e precisa das imagens. Digite BR na busca da [página de bandeiras](../../emoji/flags/), abra o resultado e confira o país. Depois tente CA. Nessa página, o código leva ao Canadá. Para uma lista curta, é mais fácil buscar cada código do que distinguir dezenas de bandeiras pequenas no teclado.
+
+## Por que o Windows exibe letras?
+
+No [Windows](../../logos/tech/windows/), o resultado depende do aplicativo e da fonte. A Segoe UI Emoji pode exibir BR onde você esperava ver 🇧🇷. Um navegador ou aplicativo de mensagens com fonte própria pode mostrar a bandeira no mesmo computador. Compare os exemplos do [guia de exibição de emojis](https://learn.microsoft.com/en-us/globalization/fonts-layout/emoji).
+
+Num seletor de países, escreva o nome ao lado de cada bandeira. Assim a pessoa ainda lê “Brasil” se aparecer apenas BR. Quando o desenho for importante, use uma [imagem vetorial](../../logos/flag/). Num seletor de idiomas, escreva “Português”. Quem mora fora do Brasil também pode querer ler em português.
+
+Imagine que você está montando a tabela de um torneio internacional. Ao lado do horário de cada jogo, há duas bandeiras. Envie uma linha para você pelo mesmo canal que o público vai usar. Se for um site, abra o link da página. Se for um e-mail, faça um envio de teste. Num grupo, envie uma mensagem comum. Uma captura de tela do layout ajuda pouco aqui. Ela leva os pixels da sua tela, então o público verá as mesmas bandeiras que você viu.
+
+Comece com dois aparelhos. Em um, abra o original. No outro, veja a mensagem recebida. Se os nomes das seleções couberem na linha mesmo sem as imagens, dá para entender a tabela. Se sobrarem só dois códigos, pense na função das bandeiras. A legenda “Japão” resolve o problema na tabela de jogos. Em um quiz de adivinhar o país, entrega a resposta.
+
+Para o quiz, prepare uma imagem. Confira o resultado no fundo que a pergunta vai ter. O branco da bandeira do Japão pode se misturar com o branco do cartão e deixar só um círculo vermelho à vista. Uma borda cinza fina no espaço da imagem preserva o contorno da bandeira sem mudar o arquivo.
 
 ## Escócia, País de Gales e as etiquetas invisíveis
 
-Para regiões sem código próprio na ISO 3166-1, usam-se **sequências de etiquetas**. A bandeira da Escócia 🏴󠁧󠁢󠁳󠁣󠁴󠁿 combina uma bandeira preta 🏴, caracteres invisíveis que formam “gbsct” (Grã-Bretanha → Escócia) e uma etiqueta de encerramento. Em 2017, o padrão incorporou três bandeiras desse tipo, as da Escócia, do País de Gales e da Inglaterra.
+A [bandeira da Escócia 🏴󠁧󠁢󠁳󠁣󠁴󠁿](../../emoji/flags/flag-scotland/) começa com uma bandeira preta 🏴. Em seguida vêm cinco caracteres invisíveis que formam o código gbsct e uma marca de fim. Se a fonte reconhecer só o primeiro caractere, você verá a bandeira preta.
 
-O mecanismo é teoricamente extensível (qualquer região ISO 3166-2 poderia ser codificada), mas o consórcio congelou a lista: cada nova bandeira regional é um conflito político potencial. O Unicode não aceita mais propostas para bandeiras de novo país ou região – mais sobre como novos emojis acontecem em tudo em como propor seu próprio emoji.
+As bandeiras da [Inglaterra](../../emoji/flags/flag-england/) e do [País de Gales](../../emoji/flags/flag-wales/) seguem o mesmo padrão com os códigos gbeng e gbwls. As três fazem parte da lista de sequências recomendadas desde o Emoji 5.0.
 
-## A bandeira do arco-íris é uma mistura
+Dá para ver a diferença na seção Unicode da página de cada bandeira. A [bandeira preta](../../emoji/flags/black-flag/) tem um código, U+1F3F4. A da Escócia começa igual, seguida de U+E0067, U+E0062, U+E0073, U+E0063, U+E0074 e U+E007F. O último encerra a sequência. Você vê uma bandeira em cada exemplo, mas a segunda ocupa sete pontos de código.
 
-O terceiro mecanismo é o **Sequências ZWJ** (marceleiro de largura zero):
+Essa diferença importa num campo com limite de tamanho. Um formulário pode aceitar um caractere visível e salvar só o primeiro ponto de código. A bandeira da Escócia aparece no rascunho e fica preta depois que você salva. Para descobrir em que momento as marcas sumiram, copie o símbolo antes e depois de salvar. Cole as duas versões separadamente no leitor e compare os códigos. Trocar a fonte não recupera caracteres que o formulário descartou.
 
-- 🏳️‍🌈 Bandeira do arco-íris = bandeira branca 🏳️ + ZWJ + arco-íris 🌈
-- 🏴‍☠️ Bandeira pirata = bandeira preta 🏴 + ZWJ + caveira com ossos cruzados ☠️
+## Como se forma a bandeira do arco-íris
 
-A lógica é frugal: não adicione um personagem, descreva um novo conceito como uma combinação de existentes — da mesma forma que famílias e profissões são construídas; explicamos [o que são emoji e como funcionam](../chto-takoe-emodzi-i-otkuda-oni/) Se uma plataforma não souber a combinação, ela mostra as partes separadamente: uma bandeira branca ao lado de um arco-íris. Vendo que o dispositivo tem uma fonte emoji desatualizada — nós cobrimos [porque é que o emoji não consegue mostrar](../pochemu-ne-otobrazhayutsya-emodzi/) num artigo separado.
+Outras bandeiras usam um **conector de largura zero** (ZWJ, U+200D) entre dois símbolos visíveis. Quando o aplicativo reconhece a sequência, exibe um único desenho.
+
+- A [bandeira do arco-íris 🏳️‍🌈](../../emoji/flags/rainbow-flag/) une uma bandeira branca 🏳️ a um arco-íris 🌈.
+- A [bandeira trans 🏳️‍⚧️](../../emoji/flags/transgender-flag/) combina a bandeira branca 🏳️ com o símbolo transgênero ⚧️.
+- A [bandeira pirata 🏴‍☠️](../../emoji/flags/pirate-flag/) reúne uma bandeira preta 🏴 e uma caveira com ossos cruzados ☠️.
+
+Os [emojis de famílias e profissões](../chto-takoe-emodzi-i-otkuda-oni/) usam o mesmo conector. Se a bandeira branca e o arco-íris aparecerem lado a lado, [confira quais emojis o aplicativo reconhece](../pochemu-ne-otobrazhayutsya-emodzi/).
+
+A bandeira do arco-íris tem outro detalhe invisível. Depois da bandeira branca U+1F3F3 vem U+FE0F. Esse seletor pede que o caractere apareça como emoji. Em seguida vêm o conector U+200D e o arco-íris U+1F308. Se você trocar o conector por um espaço, a mensagem muda. A pessoa vai ver uma bandeira branca e ao lado dela um arco-íris separado. Os dois desenhos até podem ilustrar uma conversa sobre o tempo, mas já não identificam a mesma bandeira.
+
+Para entender o seletor, procure a bandeira branca na [tabela de símbolos de texto e emojis](../../emoji/text-symbols/). Copie primeiro a versão de texto e depois a de emoji. Cole as duas no mesmo campo. Se o aplicativo tiver os dois estilos, você pode ver a diferença na hora. Se os desenhos forem iguais, confira o último código. O aplicativo pode exibir o mesmo desenho mesmo que a primeira sequência termine em U+FE0E e a segunda em U+FE0F.
+
+Se você desenvolve formulários, use essa bandeira para testar como o sistema trata o texto. Envie uma mensagem com a bandeira do arco-íris pelo mesmo campo que o visitante usa. Se o programa remover caracteres invisíveis ao salvar, confira se U+200D continua na mensagem. Apagar esses caracteres sem considerar o contexto pode mudar o sentido de uma mensagem comum.
 
 ## Quantas bandeiras há?
 
-| Tipo | Mecanismo | Contagem | Exemplo |
+| Tipo | Como se forma | Quantidade | Exemplos |
 | --- | --- | --- | --- |
-| Países e territórios | ISO 3166-1 pares de indicadores | 258 | 🇯🇵 🇧🇷 🇫🇷 |
-| Regiões | sequências de tags | 3 | 🏴󠁧󠁢󠁳󠁣󠁴󠁿 🏴󠁧󠁢󠁷󠁬󠁳󠁿 🏴󠁧󠁢󠁥󠁮󠁧󠁿 |
-| Emendas ZWJ | bandeira + símbolo ZWJ + | 2 | 🏳️‍🌈 🏴‍☠️ |
-| Autonomidade | emoji comum | 4 | 🏁 🚩 🏳️ 🏴 |
+| Países, territórios e organizações | Pares de indicadores regionais | 259 | 🇯🇵 🇧🇷 🇪🇺 |
+| Regiões | Bandeira e códigos invisíveis | 3 | 🏴󠁧󠁢󠁳󠁣󠁴󠁿 🏴󠁧󠁢󠁷󠁬󠁳󠁿 🏴󠁧󠁢󠁥󠁮󠁧󠁿 |
+| Bandeiras compostas | Bandeira e símbolo unidos por ZWJ | 3 | 🏳️‍🌈 🏳️‍⚧️ 🏴‍☠️ |
+| Símbolos individuais | Um caractere de base | 5 | 🏁 🚩 🎌 🏳️ 🏴 |
 
-Cerca de 270 bandeiras no total — toda a coleção com a Apple obras de arte vive no [Secção dos bandeiras](../../emoji/flags/) do nosso catálogo de emojis.
+O grupo Flags da [lista do Emoji 18.0](https://www.unicode.org/Public/18.0.0/emoji/emoji-test.txt) reúne **270 emojis**. Para [encontrar uma bandeira](../../emoji/flags/), pesquise pelo nome, código, cor ou desenho. Tente “folha de bordo”.
 
-:::tip Trick: uma bandeira como duas letras
-Os indicadores regionais também servem para decorar apelidos e cabeçalhos. Com espaços entre eles, viram letras estilizadas 🇹 🇷 🇦 🇨 🇪. Veja outras ideias em [símbolos e emojis para apelidos](../simvoly-i-emodzi-dlya-nika/).
+:::tip Como separar os indicadores
+Os espaços mantêm os indicadores separados, como em 🇹 🇷 🇦 🇨 🇪. Antes de usá-los no perfil, confira como o serviço trata os [símbolos no nome](../simvoly-i-emodzi-dlya-nika/).
 :::
 
-## Retiradas
+E se você só tiver uma captura de tela? Como não dá para copiar o código da imagem, comece pelo detalhe mais fácil de reconhecer. No caso do Canadá, é a folha. Na página de bandeiras, selecione vermelho e branco e depois a folha. Abra a [página do Canadá](../../emoji/flags/flag-canada/) e compare a posição das faixas. Você já pode copiar o emoji e levar para o texto o par que corresponde a CA.
 
-1. **Uma bandeira é uma regra, não uma imagem.** O dispositivo o monta de letras na mosca; é por isso que você não pode "meia cópia" de uma bandeira — apenas como um par.
-2. **Não confies em bandeiras na UI.** Por causa do Windows, uma parte visível dos usuários vê letras: para os trocadores de idioma use bandeiras SVG de [o catálogo](../../logos/flag/).
-3. **Não haverá novas bandeiras.** A lista está congelada: Unicode não aceita propostas de bandeiras de novo país ou região.
-4. **Bandeiras são uma vitrine de toda a maquinaria emoji:** indicadores, tags e ZWJ em uma seção. Entenda bandeiras e você entende o padrão — continue com [a história de origem emoji](../chto-takoe-emodzi-i-otkuda-oni/).
+Com duas faixas, vale olhar mais de perto. Na [Polônia](../../emoji/flags/flag-poland/), a metade de cima é branca e a de baixo é vermelha. Na [Indonésia](../../emoji/flags/flag-indonesia/) e em [Mônaco](../../emoji/flags/flag-monaco/), as cores aparecem na ordem inversa. Se você indicar só as cores e a direção das faixas, as três bandeiras estarão nos resultados. Veja a cor de cima. Se for vermelha, sobram duas opções parecidas nesse grupo.
+
+Num ícone pequeno, a diferença de proporções pode sumir, principalmente se alguém ajustou todas as bandeiras da tabela à mesma largura e altura. Antes de escrever uma legenda, procure o nome de uma cidade, seleção ou país ao lado da imagem. Se tiver a mensagem original, existe um atalho. Cole o emoji no leitor e confira o país. A Indonésia usa ID e Mônaco usa MC. Os símbolos se parecem, mas levam a páginas diferentes.
+
+O contrário também acontece. A bandeira pode parecer ondulada no celular de quem enviou a mensagem e plana no computador de quem recebeu. Os dois desenhos correspondem ao mesmo código. Se você testa um formulário de cadastro, compare o código salvo com o país escolhido. Se prepara uma ilustração para impressão, compare o desenho em si com o modelo.
+
+Há outro motivo para guardar o código original. O Emoji 16.0 incluiu a [bandeira de Sark](../../emoji/flags/flag-sark/) com o código CQ. Um aplicativo antigo pode mostrar só os dois indicadores. O código permite achar a página certa mesmo quando a fonte ainda não exibe o desenho. Consulte o ano de cada emoji no [histórico de versões](../../emoji/versions/).
+
+## Como conferir a bandeira antes de enviar
+
+1. **Copie a bandeira inteira.** Cole no [leitor de emojis](../../emoji/combinations/). Se o leitor identificar o país, os dois indicadores estão presentes.
+2. **Teste a bandeira em outro aplicativo.** Para um layout, baixe a [bandeira em SVG](../../logos/flag/).
+3. **Confira o código.** O Unicode tem [regras próprias para bandeiras](https://blog.unicode.org/2022/03/the-past-and-future-of-flag-emoji.html). Mesmo numa fonte nova, um par qualquer de indicadores pode aparecer como duas letras.
+4. **Confira os caracteres da sequência.** A [introdução aos emojis](../chto-takoe-emodzi-i-otkuda-oni/) explica como vários caracteres podem formar um único desenho.

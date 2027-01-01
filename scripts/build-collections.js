@@ -144,7 +144,7 @@ function buildJsonLd(col, fullUrl, items, faq, lang = 'ru') {
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Trace Logo's", "item": `${BASE_URL}/` },
+        { "@type": "ListItem", "position": 1, "name": "Trace Logo's", "item": isEn ? `${BASE_URL}/en/` : `${BASE_URL}/` },
         {
           "@type": "ListItem", "position": 2,
           "name": isEn ? "Logos" : "Логотипы",

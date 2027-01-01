@@ -23,11 +23,14 @@
 
 const fs   = require('fs');
 const path = require('path');
-const { itemDate, assetExt } = require('./lib/item-date');
-const { encodeUrlPath } = require('./lib/url-path');
+const { itemDate } = require('./lib/item-date');
+const { searchImageRel, logoImages, sitemapImages } = require('./lib/catalog-images');
+const { collectionPaths } = require('./lib/emoji-collections');
+const { sectionImages } = require('./lib/section-images');
+const { localPublicationDay } = require('./lib/blog-locales');
 const { LANDINGS } = require('./lib/en-landings');
-const { localizedLogoItems } = require('./lib/localized-logo-pages');
-const { emojiCategoryPaths } = require('./build-emoji-category-pages');
+const { localizedLogoItems, logoDirectoryPaths } = require('./lib/localized-logo-pages');
+const { emojiCategoryPaths, emojiCatalog } = require('./lib/emoji-catalog');
 const { LANGS, DEFAULT } = require('./lib/en-transform');
 const { catalogPaths, mcpPath, blogPaths, sourceBlogPosts, sections, sitePageFile } = require('./lib/localized-site');
 const { collection, caseSitemap } = require('./lib/case-schema');
@@ -37,18 +40,20 @@ const pageMetadata = require('./lib/sitemap-page-metadata.json');
 const BASE_URL = 'https://trace-logos.ru';
 const ROOT     = path.resolve(__dirname, '..');
 const DRY_RUN  = process.argv.includes('--dry-run');
-const sourcePosts = sourceBlogPosts(ROOT);
+// Local previews may include scheduled pages. Only published dates belong
+// in discovery feeds, even when testing without the publication hold.
+const publicationDay = localPublicationDay();
+const sourcePosts = sourceBlogPosts(ROOT).filter(({ date }) => date && date <= publicationDay);
 const translatedBlogPaths = blogPaths(ROOT, sourcePosts);
 const localizedCommon = [
-  ...catalogPaths, mcpPath, ...emojiCategoryPaths, ...localizedLogoItems(ROOT).keys(),
+  ...catalogPaths, mcpPath, '/sitemap/', ...emojiCategoryPaths, ...collectionPaths, ...logoDirectoryPaths, ...localizedLogoItems(ROOT).keys(),
   ...sections.filter(url => !isNoIndex(sitePageFile(url, '', ROOT))),
 ];
 const localizedPaths = Object.fromEntries(LANGS.filter(lang => lang !== DEFAULT && lang !== 'en').map(lang =>
   [lang, new Set([...localizedCommon, ...(translatedBlogPaths[lang] ?? [])])]));
 const IMAGE_NS = 'http://www.google.com/schemas/sitemap-image/1.1';
 
-// XML text-node escaping (image:title isn't HTML — no &apos;/&quot; needed
-// outside attribute values, but escaping them too is harmless and safer).
+// Escape external image URLs used by case studies.
 function escXml(str) {
   return String(str || '')
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -80,39 +85,20 @@ const foundLocalized = Object.fromEntries(Object.keys(localizedPaths).map(lang =
 function isNoIndex(file) {
   return fs.existsSync(file) && /<meta\s+name="robots"\s+content="[^"]*noindex/i.test(fs.readFileSync(file, 'utf8'));
 }
-function pushEn(rusLoc, freq, priority, lastmod) {
+function pushEn(rusLoc, freq, priority, lastmod, images) {
   const relPath = rusLoc.slice(BASE_URL.length); // "/logos/bank/sber/"
   if (!fs.existsSync(path.join(ROOT, 'en', relPath.slice(1), 'index.html'))) return;
-  enEntries.push(urlEntry(`${BASE_URL}/en${relPath}`, freq, priority, pageMetadata[`/en${relPath}`]?.lastmod ?? lastmod));
+  const pictures = lang => images ?? sectionImages(ROOT, relPath, lang);
+  if (!isNoIndex(sitePageFile(relPath, 'en', ROOT))) {
+    enEntries.push(urlEntry(`${BASE_URL}/en${relPath}`, freq, priority, pageMetadata[`/en${relPath}`]?.lastmod ?? lastmod, pictures('en')));
+  }
   for (const [locale, entries] of Object.entries(localizedEntries)) {
     if (!localizedPaths[locale].has(relPath)) continue;
     const localizedFile = sitePageFile(relPath, locale, ROOT);
     if (!fs.existsSync(localizedFile)) continue;
     foundLocalized[locale].add(relPath);
-    if (!isNoIndex(localizedFile)) entries.push(urlEntry(`${BASE_URL}/${locale}${relPath}`, freq, priority, pageMetadata[`/${locale}${relPath}`]?.lastmod ?? lastmod));
+    if (!isNoIndex(localizedFile)) entries.push(urlEntry(`${BASE_URL}/${locale}${relPath}`, freq, priority, pageMetadata[`/${locale}${relPath}`]?.lastmod ?? lastmod, pictures(locale)));
   }
-}
-
-// Same as urlEntry, plus <image:image> blocks — Google Images indexes straight
-// from this without crawling the page itself. Image search only indexes raster
-// formats, so for SVG logos the PNG render (build-search-images.js) goes
-// first as the primary image; the SVG original is listed second for engines
-// that do handle vectors.
-function logoUrlEntry(item, loc, freq, priority, lastmod) {
-  const ext   = assetExt(item.file);
-  const title = escXml(`Логотип ${item.name}`);
-  const imgBlock = (url) => `    <image:image>\n      <image:loc>${url}</image:loc>\n      <image:title>${title}</image:title>\n    </image:image>`;
-
-  const urls = [];
-  if (ext === 'svg') {
-    const searchRel = `assets/logos/search/${item.file.replace(/\.svg$/i, '.png')}`;
-    if (fs.existsSync(path.join(ROOT, searchRel))) urls.push(`${BASE_URL}/${encodeUrlPath(searchRel)}`);
-    urls.push(`${BASE_URL}/assets/logos/svgs/${encodeUrlPath(item.file)}`);
-  } else {
-    urls.push(`${BASE_URL}/assets/logos/pngs/${encodeUrlPath(item.file)}`);
-  }
-
-  return urlEntry(loc, freq, priority, lastmod, urls.map(imgBlock));
 }
 
 function wrapUrlset(entries, withImageNs = false) {
@@ -123,8 +109,9 @@ function wrapUrlset(entries, withImageNs = false) {
 function main() {
   // ── Pages sitemap: static + logo categories + emoji categories + collections ──
   const pageEntries = [];
-  const pushPage = (loc, freq, priority, lastmod, images = []) => {
-    pageEntries.push(urlEntry(loc, freq, priority, pageMetadata[loc.slice(BASE_URL.length)]?.lastmod ?? lastmod, images));
+  const pushPage = (loc, freq, priority, lastmod, images) => {
+    const url = loc.slice(BASE_URL.length);
+    pageEntries.push(urlEntry(loc, freq, priority, pageMetadata[url]?.lastmod ?? lastmod, images ?? sectionImages(ROOT, url, '')));
     pushEn(loc, freq, priority, lastmod);
   };
   pushPage(`${BASE_URL}/`,        'weekly',  '1.0');
@@ -158,29 +145,28 @@ function main() {
   pushPage(`${BASE_URL}${mcpPath}`, 'monthly', '0.6');
   pushPage(`${BASE_URL}/terms/`,  'yearly',  '0.3');
   pushPage(`${BASE_URL}/consent/`, 'yearly', '0.3');
-  pushPage(`${BASE_URL}/icons/`,  'monthly', '0.5');
+  if (!isNoIndex(sitePageFile('/icons/', '', ROOT))) {
+    pushPage(BASE_URL + '/icons/', 'monthly', '0.5');
+  }
 
   const logoManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'logos', 'manifest.json'), 'utf8'));
   for (const cat of logoManifest.categories) {
     pushPage(`${BASE_URL}/logos/${cat.slug}/`, 'weekly', '0.8');
   }
 
-  // Ecosystem pages
-  const ecoDir = path.join(ROOT, 'logos', 'ecosystem');
-  try {
-    for (const d of fs.readdirSync(ecoDir, { withFileTypes: true })) {
-      if (d.isDirectory()) pushPage(`${BASE_URL}/logos/ecosystem/${d.name}/`, 'weekly', '0.7');
-    }
-  } catch {}
+  // Match the source used by the renderer. Old output folders can
+  // survive a local rebuild after an ecosystem was renamed or removed.
+  for (const slug of Object.keys(require('../logos/ecosystems.json'))) {
+    pushPage(`${BASE_URL}/logos/ecosystem/${slug}/`, 'weekly', '0.7');
+  }
 
-  for (const url of emojiCategoryPaths) {
+  for (const url of [...emojiCategoryPaths, ...collectionPaths]) {
     pushPage(BASE_URL + url, 'weekly', '0.7');
   }
 
-  try {
-    const collections = JSON.parse(fs.readFileSync(path.join(ROOT, 'collections.json'), 'utf8')).collections;
-    for (const c of collections) pushPage(`${BASE_URL}/collections/${c.slug}/`, 'weekly', '0.7');
-  } catch {}
+  for (const c of require('../collections.json').collections) {
+    pushPage(`${BASE_URL}/collections/${c.slug}/`, 'weekly', '0.7');
+  }
 
   for (const { slug, date, updated } of sourcePosts) {
     pushPage(`${BASE_URL}/blog/${slug}/`, 'monthly', '0.5', updated ?? date);
@@ -194,24 +180,29 @@ function main() {
       if (item.comingSoon || !item.file || item.file === 'placeholder.svg') continue;
       const url = seoUrl(item);
       if (!url) continue;
-      logoEntries.push(logoUrlEntry(item, BASE_URL + url, 'monthly', '0.6', itemDate(item)));
-      // EN twin without image blocks — images are language-neutral assets
-      // already declared (with RU titles) on the RU entry; duplicating them
-      // under /en/ URLs would just double the image index noise.
-      pushEn(BASE_URL + url, 'monthly', '0.6', itemDate(item));
+      const images = sitemapImages(logoImages(item, searchImageRel(item)));
+      logoEntries.push(urlEntry(BASE_URL + url, 'monthly', '0.6', itemDate(item), images));
+      pushEn(BASE_URL + url, 'monthly', '0.6', itemDate(item), images);
     }
   }
 
   // ── Emoji sitemap ──
-  let emojiUrls = [];
-  try { emojiUrls = JSON.parse(fs.readFileSync(path.join(ROOT, 'emoji', '_urls.json'), 'utf8')); }
-  catch { console.warn('⚠ emoji/_urls.json not found — run build-emoji-seo-pages.js first'); }
+  const emojiUrls = require('../emoji/_urls.json');
+  const urlMap = require('../emoji/_url-map.json');
+  const imagesByPath = new Map();
+  for (const { item, url, images } of emojiCatalog().rows) {
+    if (url !== urlMap[item.file] || imagesByPath.has(url)) throw new Error('Invalid emoji image route: ' + item.file);
+    imagesByPath.set(url, sitemapImages(images));
+  }
+  if (!emojiUrls.length || imagesByPath.size !== emojiUrls.length) throw new Error('Emoji sitemap mismatch');
   for (const routes of Object.values(localizedPaths)) {
     for (const url of emojiUrls) routes.add(url);
   }
   const emojiEntries = emojiUrls.map(u => {
-    pushEn(BASE_URL + u, 'monthly', '0.5');
-    return urlEntry(BASE_URL + u, 'monthly', '0.5');
+    const images = imagesByPath.get(u);
+    if (!images?.length) throw new Error('No images for ' + u);
+    pushEn(BASE_URL + u, 'monthly', '0.5', undefined, images);
+    return urlEntry(BASE_URL + u, 'monthly', '0.5', undefined, images);
   });
 
   if (DRY_RUN) {
@@ -228,11 +219,11 @@ function main() {
   // ── Write child sitemaps ──
   fs.writeFileSync(path.join(ROOT, 'sitemap-pages.xml'), wrapUrlset(pageEntries, true), 'utf8');
   fs.writeFileSync(path.join(ROOT, 'sitemap-logos.xml'), wrapUrlset(logoEntries, true), 'utf8');
-  fs.writeFileSync(path.join(ROOT, 'sitemap-emoji.xml'), wrapUrlset(emojiEntries), 'utf8');
-  fs.writeFileSync(path.join(ROOT, 'sitemap-en.xml'),    wrapUrlset(enEntries), 'utf8');
+  fs.writeFileSync(path.join(ROOT, 'sitemap-emoji.xml'), wrapUrlset(emojiEntries, true), 'utf8');
+  fs.writeFileSync(path.join(ROOT, 'sitemap-en.xml'),    wrapUrlset(enEntries, true), 'utf8');
 
   for (const [locale, entries] of Object.entries(localizedEntries)) {
-    fs.writeFileSync(path.join(ROOT, `sitemap-${locale}.xml`), wrapUrlset(entries), 'utf8');
+    fs.writeFileSync(path.join(ROOT, `sitemap-${locale}.xml`), wrapUrlset(entries, true), 'utf8');
   }
 
   // ── Write sitemap index ──

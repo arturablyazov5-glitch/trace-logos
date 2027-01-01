@@ -181,50 +181,13 @@ function cleanupBlogOgImages(expected) {
   console.log(`${DRY_RUN ? 'Found' : 'Deleted'} ${deletedCount} orphaned blog OG images.`);
 }
 
-// Emoji manifest categories only carry `file` (no `slug`) — the folder slug is a
-// short alias defined in build-emoji-seo-pages.js's CATEGORIES map, keyed by filename.
-const EMOJI_CATEGORY_SLUGS = {
-  'smileys-emotion': 'smileys',
-  'people-body':     'people',
-  'animals-nature':  'animals',
-  'food-drink':      'food',
-  'travel-places':   'travel',
-  'activities':      'activities',
-  'objects':         'objects',
-  'symbols':         'symbols',
-  'flags':           'flags',
-};
-
+// Use the very same deduplicated card and collection paths as the page generators.
 function getExpectedEmojiSlugs() {
-  const manifestPath = path.join(ROOT, 'emoji', 'manifest.json');
-  if (!fs.existsSync(manifestPath)) return new Set();
-
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  const expected = new Set();
-
-  for (const cat of manifest.categories) {
-    const catJsonPath = path.join(ROOT, 'emoji', cat.file);
-    if (!fs.existsSync(catJsonPath)) continue;
-
-    const catData = JSON.parse(fs.readFileSync(catJsonPath, 'utf8'));
-    const catFileBase = path.basename(cat.file, '.json');
-    const catSlug = EMOJI_CATEGORY_SLUGS[catFileBase];
-    if (!catSlug) { console.warn(`⚠ no slug mapping for emoji category ${catFileBase} — skipped`); continue; }
-
-    // Mirrors parseFile() + the usedSlugs dedupe in build-emoji-seo-pages.js:
-    // a second item with the same base slug gets codepoints appended.
-    const usedSlugs = new Set();
-    for (const item of catData.items) {
-      const fileBase = (item.file || '').split('/').pop().replace(/\.[^.]+$/, '');
-      const us = fileBase.lastIndexOf('_');
-      let slug = us === -1 ? fileBase : fileBase.slice(0, us);
-      const codes = us === -1 ? [] : fileBase.slice(us + 1).split('-').filter(Boolean);
-      if (!slug) continue;
-      if (usedSlugs.has(slug)) slug = slug + '-' + codes.join('-');
-      usedSlugs.add(slug);
-      expected.add(`${catSlug}/${slug}`);
-    }
-  }
+  const { emojiCatalog } = require('./lib/emoji-catalog');
+  const { sets } = require('./lib/emoji-collections');
+  const expected = new Set(emojiCatalog().rows.map(row => row.key));
+  if (!expected.size) throw new Error('Empty emoji catalog');
+  for (const set of sets) expected.add('collections/' + set.slug);
   return expected;
 }
 
@@ -312,12 +275,8 @@ function main() {
   cleanupBlogOgImages(expectedBlog);
 
   // 2. Emoji
-  const emojiManifest = path.join(ROOT, 'emoji', 'manifest.json');
-  let expectedEmoji = new Set();
-  if (fs.existsSync(emojiManifest)) {
-    expectedEmoji = getExpectedEmojiSlugs();
-    cleanup(path.join(ROOT, 'emoji'), expectedEmoji, 'emoji');
-  }
+  const expectedEmoji = getExpectedEmojiSlugs();
+  cleanup(path.join(ROOT, 'emoji'), expectedEmoji, 'emoji');
 
   // 3. EN mirror. build-en-pages.js only WRITES en/<...> copies of whatever RU
   // HTML exists at run time — it never deletes an en/ page whose RU source was

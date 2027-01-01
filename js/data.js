@@ -15,9 +15,11 @@ export const ecosystemLogoMap = {
   ozon:            'ozon.svg',
   wildberries:     'wildberries.svg',
   x5:              'x5.svg',
+  kontur:          'ecosystem-kontur.svg',
   openai:          'chatgpt.svg',
   anthropic:       'claude.svg',
   apple:           'apple.svg',
+  adobe:           'ecosystem-adobe.svg',
   microsoft:       'microsoft.svg',
   PlayStation:     'ps.svg',
   bytedance:       'tiktok.svg',
@@ -164,14 +166,21 @@ export async function loadLogos(base = '/logos/') {
     return r.json();
   });
   const cats = manifest.categories;
-  const [results, labels] = await Promise.all([
+  const extra = file => file ? fetch(base + file).then(r => r.ok ? r.json() : null).catch(() => null) : null;
+  const [results, labels, supplement, fluent] = await Promise.all([
     Promise.allSettled(cats.map(cat =>
       fetch(base + cat.file).then(r => {
         if (!r.ok) throw new Error(cat.file + ' not found');
         return r.json();
       })
     )),
-    fetch(base + 'labels.json').then(r => (r.ok ? r.json() : null)).catch(() => null),
+    // The catalog at /emoji/ also uses base="./". Only logo categories
+    // declare a slug and use labelKey in their variants.
+    cats.some(category => category.slug)
+      ? fetch(base + 'labels.json').then(r => (r.ok ? r.json() : null)).catch(() => null)
+      : null,
+    extra(manifest.supplement),
+    extra(manifest.fluent),
   ]);
   const loaded = cats
     .map((cat, i) => ({ cat, result: results[i] }))
@@ -184,6 +193,17 @@ export async function loadLogos(base = '/logos/') {
       const slug = cat.slug || cat.file.split('/').pop().replace(/\.json$/, '');
       // cat.section_en (from manifest) takes priority over the category JSON field.
       const section_en = cat.section_en ?? result.value.section_en;
+      if (supplement || fluent) {
+        result.value.items.push(...(supplement?.categories[slug] || []));
+        for (const item of result.value.items) {
+          const google = supplement?.variants[item.file];
+          const microsoft = fluent?.variants[item.file];
+          const noto = supplement?.vectors?.[item.file];
+          if (google) (item.variants ??= []).unshift({ label: 'Google', file: google });
+          if (microsoft) (item.variants ??= []).push({ label: 'Microsoft', file: microsoft });
+          if (noto) (item.variants ??= []).push({ label: 'Noto', file: noto });
+        }
+      }
       return { ...result.value, slug, section_en };
     });
   resolveVariantLabels(loaded, labels);

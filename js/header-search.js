@@ -6,16 +6,17 @@ import { loadSearchFeed } from './search-feeds.js';
 // (SEO лого/эмодзи, категории эмодзи, подборки, блог).
 // Самоинициализируется по разметке #seo-search-form. Охват задаётся атрибутом
 // data-scope на форме: "logos" — только логотипы, "all" — логотипы + эмодзи.
-// Путь к данным берётся из data-base (= {{REL}}, относительный путь до корня).
+// С главной страницей делим поисковые данные и распознавание эмодзи.
 // Один источник правды: ту же разметку/стили использует и лого-SEO, а разбор
 // запроса и подсчёт релевантности (стоп-слова, RU↔EN раскладка, fuzzy) — тот
 // же движок из search.js, что фильтрует сетку каталога.
 // ─────────────────────────────────────────────────────────────────────────────
 import { highlight, escapeHtml, trackSearchQuery, flushSearchQuery } from './utils.js';
-import { tokenizeQuery, scoreQuery, stripSearchPunctuation } from './search.js';
+import { tokenizeQuery } from './search.js';
 import { initPlaceholderTypewriter } from './placeholder-typewriter.js';
-import { getLang, isEnglishFallback, localizeLogoSearchPath, localizeSitePath, t } from './i18n.js';
-import { emojiNameFromFeed, loadEmojiNames } from './emoji-names.js';
+import { getLang, isEnglishFallback, localizeLogoSearchPath, t } from './i18n.js';
+import { loadEmojiNames } from './emoji-names.js';
+import { emojiSearch, submitEmoji } from './emoji-search.js';
 import './search-shortcut.js';
 
 const form = document.getElementById('seo-search-form');
@@ -23,14 +24,12 @@ const input = document.getElementById('seo-search');
 const dropdown = document.getElementById('seo-search-dropdown');
 
 if (form && input && dropdown) {
-  const BASE = form.dataset.base || '';
   const SCOPE = form.dataset.scope || 'all';          // "logos" | "emoji" | "all"
   const WITH_LOGOS = SCOPE !== 'emoji';
   const WITH_EMOJI = SCOPE !== 'logos';
   const lang = getLang();
   const useLatinName = lang !== 'ru';
   const MAX = 8;
-  const resultUrl = (url = '') => localizeSitePath(url.replace(/^https:\/\/trace-logos\.ru(?=\/)/, ''));
 
   let data = null;
   let loadPromise = null;
@@ -46,7 +45,7 @@ if (form && input && dropdown) {
           ? loadSearchFeed('logos').catch(() => ({ logos: [] }))
           : Promise.resolve({ logos: [] }),
         WITH_EMOJI
-          ? loadSearchFeed('emoji').catch(() => ({ emoji: [] }))
+          ? loadSearchFeed('emoji', getLang()).catch(() => ({ emoji: [] }))
           : Promise.resolve({ emoji: [] }),
         WITH_EMOJI ? loadEmojiNames(getLang()) : {},
       ];
@@ -58,32 +57,11 @@ if (form && input && dropdown) {
         img: l.svgUrl || l.pngUrl || '',
         key: logoKey(l),
       }));
-      const emoji = (er.emoji || []).map(e => {
-        const ch = (e.tags || '').trim().split(/\s+/)[0] || '';
-        const name = emojiNameFromFeed(e, emojiNames);
-        return {
-          type: 'emoji',
-          name: name || (useLatinName ? (e.name_en || e.name) : e.name),
-          char: ch,
-          url: resultUrl(e.url) || (BASE + 'emoji/?q=' + encodeURIComponent(e.name)),
-          search: (e.name + ' ' + (e.name_en || '') + ' ' + name + ' ' + (e.tags || '')).toLowerCase(),
-        };
-      });
+      const emoji = emojiSearch(er.emoji || [], emojiNames, er.topics);
       data = { logos, emoji };
       return data;
     })();
     return loadPromise;
-  }
-
-  function rankEmoji(items, words) {
-    const out = [];
-    for (const it of items) {
-      const nameLow = stripSearchPunctuation(it.name.toLowerCase());
-      const score = scoreQuery(words, it.search, nameLow);
-      if (score > 0) out.push([score, it]);
-    }
-    out.sort((a, b) => b[0] - a[0]);
-    return out.map(p => p[1]);
   }
 
   function itemHtml(it, idx, rawWords) {
@@ -132,7 +110,7 @@ if (form && input && dropdown) {
     const d = await loadData();
     if (input.value.trim() !== raw) return;
     const logosAll = rankLogos(d.logos, raw);
-    const emojiAll = WITH_EMOJI ? rankEmoji(d.emoji, words) : [];
+    const emojiAll = WITH_EMOJI ? d.emoji.rank(raw, words) : [];
     // Считаем до среза MAX: в статистику должно уходить реальное число
     // совпадений, а не размер выпадашки.
     trackSearchQuery(raw, logosAll.length + emojiAll.length);
@@ -147,7 +125,13 @@ if (form && input && dropdown) {
     items[activeIdx].scrollIntoView({ block: 'nearest' });
   }
 
-  input.addEventListener('focus', () => { loadData(); if (input.value.trim()) runSearch(); });
+  function onFocus() {
+    if (input.value.trim()) runSearch();
+    else loadData();
+  }
+  input.addEventListener('focus', onFocus);
+  // The visitor may have already typed while the dictionary was loading.
+  if (document.activeElement === input) onFocus();
   input.addEventListener('input', () => { clearTimeout(debTimer); debTimer = setTimeout(runSearch, 110); });
   input.addEventListener('keydown', e => {
     if (!dropdown.classList.contains('open')) return;
@@ -169,7 +153,7 @@ if (form && input && dropdown) {
     e.preventDefault();
     if (activeIdx >= 0) {
       dropdown.querySelector('.sd-item.active')?.click();
-    } else {
+    } else if (!WITH_EMOJI || !submitEmoji(e, input, loadData, data)) {
       location.href = form.getAttribute('action') + '?q=' + encodeURIComponent(input.value.trim());
     }
   });

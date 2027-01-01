@@ -68,7 +68,7 @@
 }
 @media (max-width: 740px) {
   .partnership-main { padding: 22px 20px 0; }
-  .partnership-hero { grid-template-columns: 1fr; gap: 38px; padding-bottom: 40px; }
+  .partnership-hero { grid-template-columns: minmax(0, 1fr); gap: 38px; padding-bottom: 40px; }
   .partnership-hero h1 { margin-bottom: 20px; }
   .partnership-lead { max-width: 520px; font-size: clamp(40px, 8vw, 58px); }
   .partnership-intro { font-size: 15px; }
@@ -80,6 +80,12 @@
   .partnership-preview { flex-wrap: nowrap; justify-content: space-between; }
   .partnership-preview-service { width: auto; text-align: left; }
   .partnership-preview img { width: 159px; }
+}
+@media (max-width: 390px) {
+  .partnership-lead { font-size: clamp(32px, 10.25vw, 40px); overflow-wrap: anywhere; }
+  .partnership-demo-content { padding-inline: 16px; }
+  .partnership-demo-footer, .partnership-preview { flex-direction: column; gap: 10px; }
+  .partnership-preview-service { text-align: center; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .partnership-main .partnership-primary, .partnership-copy { transition: background .15s; }

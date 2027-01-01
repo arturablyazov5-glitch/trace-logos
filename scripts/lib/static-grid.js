@@ -52,17 +52,17 @@ function card(item, { assetBase, assetSection, hrefFor, lang }) {
   const href = hrefFor(item);
   if (!href) return '';
   const en   = lang === 'en';
-  const name = en ? (item.name_en || item.name) : item.name;
-  const prefix = assetSection === 'emoji'
-    ? (en ? 'Emoji' : 'Эмодзи')
-    : (en ? 'Logo' : 'Логотип');
-  const alt = `${prefix} ${name}`;
+  const emoji = assetSection === 'emoji';
+  const name = en && !emoji ? (item.name_en || item.name) : item.name;
+  const alt = emoji ? item.alt : `${en ? 'Logo' : 'Логотип'} ${name}`;
+  const search = emoji ? ['terms','aliases','region','tones','combos','design','bytes','licenses'].filter(key => item[key])
+    .map(key => ` data-${key}="${esc(item[key])}"`).join('') : '';
   // Mirrors buildCard() in js/main.js: `thumb` overrides the grid thumbnail
   // only, so a brand with no official square mark still gets a square tile
   // while `file` stays the real (horizontal) primary everywhere else.
   const thumbFile = item.thumb || item.file;
   const png  = thumbFile.endsWith('.png');
-  return `<a class="card" href="${href}">` +
+  return `<a class="card" href="${href}"${search}>` +
     `<div class="icon-wrap"><img src="${imgSrc(thumbFile, assetBase, assetSection)}" width="48" height="48" loading="lazy" decoding="async"${png ? ' class="prerendered"' : ''} alt="${esc(alt)}" title="${esc(item.figma)}"></div>` +
     `<div class="label">${esc(name)}</div>` +
     `<div class="card-path">${esc(item.figma)}</div>` +
@@ -74,15 +74,15 @@ function card(item, { assetBase, assetSection, hrefFor, lang }) {
  * assetBase: prefix for asset URLs ('../../', '/', '../', …)
  * assetSection: 'logos' | 'emoji'
  * hrefFor:  item → href (or null to skip); caller controls RU//en/relative form
- * lang:     'ru' | 'en'
+ * lang:     'ru' | 'en' (emoji items already have local names and alt text)
  */
 function buildStaticGrid(sections, { assetBase, assetSection = 'logos', hrefFor, lang = 'ru' }) {
-  const parts = sections.map(({ label, heading = 'h2', titleAttrs = '', titleHref, items }) => {
+  const parts = sections.map(({ label, heading = 'h2', titleAttrs = '', titleHref, titleLinkAttrs = '', items }) => {
     const ready = items.filter(i => !i.comingSoon && i.file && i.file !== 'placeholder.svg');
     const cards = ready.map(i => card(i, { assetBase, assetSection, hrefFor, lang })).filter(Boolean);
     if (!cards.length) return '';
     const title = titleHref
-      ? `<a class="section-title-label" href="${esc(titleHref)}">${esc(label)}</a>`
+      ? `<a class="section-title-label" href="${esc(titleHref)}"${titleLinkAttrs ? ' ' + titleLinkAttrs : ''}>${esc(label)}</a>`
       : esc(label);
     return `<div class="section">` +
       `<${heading} class="section-title"${titleAttrs ? ' ' + titleAttrs : ''}>${title}</${heading}>` +

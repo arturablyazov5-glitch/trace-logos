@@ -10,14 +10,15 @@ import { loadSearchFeed } from './search-feeds.js';
 // поведение поиска не расходилось между страницами.
 // ─────────────────────────────────────────────────────────────────────────────
 import { highlight, escapeHtml, trackSearchQuery, flushSearchQuery } from './utils.js';
-import { tokenizeQuery, scoreQuery, stripSearchPunctuation } from './search.js';
-import { getLang, isEnglishFallback, localizeLogoSearchPath, localizeSitePath, t } from './i18n.js';
-import { emojiNameFromFeed, loadEmojiNames } from './emoji-names.js';
+import { tokenizeQuery } from './search.js';
+import { getLang, isEnglishFallback, localizeLogoSearchPath, t } from './i18n.js';
+import { loadEmojiNames } from './emoji-names.js';
+import { emojiSearch, submitEmoji } from './emoji-search.js';
 
 const MAX_PER_GROUP = 6;
 
 let container, form, input, dropdown, combobox;
-let data = null;            // { logos:[], emoji:[] }
+let data = null;
 let loadingPromise = null;
 let activeIdx = -1;
 let debTimer = 0;
@@ -26,17 +27,13 @@ function sitePath(url) {
   return url.replace(/^https:\/\/trace-logos\.ru(?=\/)/, '');
 }
 
-function resultUrl(url) {
-  return localizeSitePath(sitePath(url));
-}
-
 async function loadData() {
   if (data) return data;
   if (loadingPromise) return loadingPromise;
   loadingPromise = (async () => {
     const [lr, er, emojiNames] = await Promise.all([
       loadSearchFeed('logos').catch(() => ({ logos: [] })),
-      loadSearchFeed('emoji').catch(() => ({ emoji: [] })),
+      loadSearchFeed('emoji', getLang()).catch(() => ({ emoji: [] })),
       loadEmojiNames(getLang()),
     ]);
     const useLatinName = getLang() !== 'ru';
@@ -47,32 +44,11 @@ async function loadData() {
       img: sitePath(l.svgUrl || l.pngUrl || ''),
       key: logoKey(l),
     }));
-    const emoji = (er.emoji || []).map(e => {
-      const ch = (e.tags || '').trim().split(/\s+/)[0] || '';
-      const name = emojiNameFromFeed(e, emojiNames);
-      return {
-        type: 'emoji',
-        name: name || (useLatinName ? (e.name_en || e.name) : e.name),
-        char: ch,
-        url: resultUrl(e.url || ('/emoji/?q=' + encodeURIComponent(e.name))),
-        search: (e.name + ' ' + (e.name_en || '') + ' ' + name + ' ' + (e.tags || '')).toLowerCase(),
-      };
-    });
+    const emoji = emojiSearch(er.emoji || [], emojiNames, er.topics);
     data = { logos, emoji };
     return data;
   })();
   return loadingPromise;
-}
-
-function rankEmoji(items, words) {
-  const out = [];
-  for (const it of items) {
-    const nameLow = stripSearchPunctuation(it.name.toLowerCase());
-    const score = scoreQuery(words, it.search, nameLow);
-    if (score > 0) out.push([score, it]);
-  }
-  out.sort((a, b) => b[0] - a[0]);
-  return out.map(p => p[1]);
 }
 
 function itemHtml(it, idx, rawWords) {
@@ -125,7 +101,7 @@ async function runSearch() {
   const d = await loadData();
   if (input.value.trim() !== raw) return; // устарело
   const logosAll = rankLogos(d.logos, raw);
-  const emojiAll = rankEmoji(d.emoji, words);
+  const emojiAll = d.emoji.rank(raw, words);
   // Считаем до среза MAX_PER_GROUP: в статистику должно уходить реальное число
   // совпадений, а не размер выпадашки.
   trackSearchQuery(raw, logosAll.length + emojiAll.length);
@@ -158,7 +134,12 @@ export function initHomeSearch() {
   dropdown = container.querySelector('.search-dropdown');
   if (!form || !input || !dropdown) return;
 
-  input.addEventListener('focus', () => { loadData(); if (input.value.trim()) runSearch(); }, { once: false });
+  function onFocus() {
+    if (input.value.trim()) runSearch();
+    else loadData();
+  }
+  input.addEventListener('focus', onFocus);
+  if (document.activeElement === input) onFocus();
   input.addEventListener('input', () => { clearTimeout(debTimer); debTimer = setTimeout(runSearch, 110); });
   input.addEventListener('keydown', onKeydown);
   // Отсюда уходят со страницы: клик по подсказке ведёт на страницу логотипа.
@@ -166,6 +147,9 @@ export function initHomeSearch() {
   // fetch в trackSearchQuery идёт с keepalive.
   input.addEventListener('blur', flushSearchQuery);
   window.addEventListener('pagehide', flushSearchQuery);
-  form.addEventListener('submit', e => { if (!input.value.trim()) e.preventDefault(); });
+  form.addEventListener('submit', e => {
+    if (!input.value.trim()) e.preventDefault();
+    else submitEmoji(e, input, loadData, data);
+  });
   document.addEventListener('click', e => { if (!container.contains(e.target)) close(); });
 }

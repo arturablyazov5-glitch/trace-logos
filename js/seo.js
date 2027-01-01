@@ -56,6 +56,11 @@ export async function updateSeoPageLink(item, activeCardRef) {
 
   const figmaParts = (item.figma || '').split('/').map(slugifyPathPart).filter(Boolean);
   if (figmaParts[0] === 'emoji') {
+    if (item.emojiHref && activeCardRef?.() === item) {
+      btnPageLink.href = item.emojiHref;
+      pageLinkEl.classList.remove('hidden');
+      return;
+    }
     const map = await loadUrlMap();
     const relUrl = map[item.file];
     if (!relUrl || activeCardRef?.() !== item) return;

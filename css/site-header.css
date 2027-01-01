@@ -246,6 +246,21 @@ html[lang="en"] .header-nav a.soon::after { content: 'soon'; }
 
 body.mobile-nav-open { overflow: hidden; }
 
+/* Leave the search field usable between the drawer and the full header. */
+@media (min-width: 641px) and (max-width: 1199px) {
+  .site-header { padding-inline: 16px; gap: 10px; }
+  .site-header .seo-search-form { margin-inline: 4px; }
+  .site-header .header-nav a { padding-inline: 7px; }
+}
+@media (min-width: 641px) and (max-width: 1039px) {
+  .site-header > lang-switcher::part(language-label),
+  .site-header > .btn-github span { display: none; }
+  .site-header > .btn-github { padding-inline: 10px; }
+}
+@media (min-width: 641px) and (max-width: 767px) {
+  .site-header .search-shortcut-kbd { display: none; }
+  .site-header #seo-search:placeholder-shown:not(:focus) { padding-inline-end: 10px; }
+}
 @media (max-width: 640px) {
   .site-header { padding: 0 16px; justify-content: flex-start; gap: 12px; }
   .seo-search-form { display: none; }

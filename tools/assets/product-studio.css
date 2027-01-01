@@ -32,7 +32,8 @@ main .product-intro {
  --hue:#6045d6;--deep:#291c52;--wash:#422990;
  position:relative;isolation:isolate;display:grid;grid-template-columns:52% 48%;align-items:center;overflow:hidden;
  width:100%;margin:0 auto 34px;border-radius:var(--product-radius);color:#fff;
- background:radial-gradient(ellipse 52% 120% at 86% 85%,var(--hue),transparent),linear-gradient(112deg,var(--deep),var(--wash) 65%,var(--hue))
+ /* Keep the colored artwork on the right, darken only behind the text. */
+ background:linear-gradient(90deg,#0d091950,#0d09199c 52%,transparent 73%),radial-gradient(ellipse 52% 120% at 86% 85%,var(--hue),transparent),linear-gradient(112deg,var(--deep),var(--wash) 65%,var(--hue))
 }
 .product-intro[data-product="taptop-helper"] {--hue:#307cee;--deep:#121e44;--wash:#234f9e}
 .product-intro[data-product="tilda-helper"] {--hue:#ec594c;--deep:#38152a;--wash:#8e3438}
@@ -48,7 +49,7 @@ main .product-hero .product-pitch h1 {
  font:750 clamp(42px,5vw,62px)/1.01 Inter,system-ui,sans-serif;letter-spacing:-.052em;
  color:white;padding:0;margin:0;max-width:none;overflow-wrap:anywhere;text-wrap:balance;text-align:left
 }
-main .product-pitch h1 :is(em,span) {font:inherit;color:#fff;letter-spacing:inherit}
+main .product-pitch h1 :is(em,span) {font:inherit;color:var(--accent);letter-spacing:inherit}
 main .product-hero .product-pitch>p {
  font:450 clamp(15px,1.52vw,17px)/1.5 Inter,system-ui,sans-serif;letter-spacing:-.012em;
  color:#f0edff;max-width:440px;margin:18px 0 26px;text-align:left;text-wrap:pretty
@@ -102,7 +103,7 @@ main:has(.product-hero)>section:not(.product-hero) h2:not(.faq-title) {font-size
  main.plugin-page .product-crumbs {max-width:calc(100% - 28px)}
  main .product-intro {
   grid-template-columns:1fr;margin-bottom:20px;
-  background:radial-gradient(ellipse 85% 50% at 70% 8%,var(--hue),transparent),linear-gradient(165deg,var(--wash),var(--deep) 85%);
+  background:linear-gradient(0deg,#0d091930,#0d0919a6 56%,transparent 74%),radial-gradient(ellipse 85% 50% at 70% 8%,var(--hue),transparent),linear-gradient(165deg,var(--wash),var(--deep) 85%);
  }
  main .product-pitch {padding:24px}
  main .product-hero .product-pitch h1 {font-size:clamp(34px,7.6vw,48px);text-wrap:balance}

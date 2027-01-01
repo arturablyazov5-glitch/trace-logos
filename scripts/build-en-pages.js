@@ -23,6 +23,7 @@
 const fs   = require('fs');
 const path = require('path');
 const { loadDict, transformToEn } = require('./lib/en-transform');
+const { homeMetadata, logoCatalogMetadata } = require('./lib/catalog-discovery');
 const { translateHome } = require('./lib/home-i18n');
 const { englishUtility } = require('./lib/localized-collections-tools');
 const { translateToolsHub } = require('./lib/tools-hub-i18n');
@@ -31,6 +32,21 @@ const { PAIR_DIR_NAME, pairFileFor } = require('./lib/en-landings');
 
 const ROOT    = path.join(__dirname, '..');
 const DRY_RUN = process.argv.includes('--dry-run');
+
+// Keep a single source for the consent document. Only the surrounding
+// navigation and descriptive metadata are in English.
+function consentPage(html) {
+  const title = 'Consent to personal data processing';
+  const summary = 'The Russian text below describes the data collected by Trace Logos, its use and the use of cookies.';
+  const [header, body] = html.split('<article class="terms-content">');
+  if (!body) throw new Error('Missing consent document');
+  return header
+    .replaceAll('Согласие на обработку персональных данных', title)
+    .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g, '$1' + summary)
+    .replace(/(<p class="category-desc">)[^<]*/, '$1' + summary)
+    .replaceAll('"item": "https://trace-logos.ru/', '"item": "https://trace-logos.ru/en/') +
+    '<article class="terms-content" lang="ru">' + body;
+}
 
 const EXCLUDE_DIRS = new Set([
   'en', 'es', 'pt-br', 'node_modules', 'scripts', '.git', '.claude', 'sanitizer',
@@ -116,6 +132,9 @@ function findHtmlFiles(dir, rel = '') {
       : relPath === 'tools/index.html' ? translateToolsHub(html) : html;
     let processed = englishUtility(transformToEn(base, relPath, EN), '/' + relPath.replace(/index\.html$/, ''));
     if (relPath === 'tools/index.html') processed = buildToolsHub(processed, 'en');
+    if (relPath === 'index.html') processed = homeMetadata(processed, 'en', EN);
+    if (relPath === 'logos/index.html') processed = logoCatalogMetadata(processed, 'en', EN);
+    if (relPath === 'consent/index.html') processed = consentPage(processed);
 
     if (DRY_RUN || pair) console.log(`→ en/${relPath}${pair ? ' (EN-пара)' : ''}`);
     if (!DRY_RUN) {

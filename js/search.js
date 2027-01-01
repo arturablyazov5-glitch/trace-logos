@@ -1,10 +1,13 @@
+import { emojiIntent, emojiTerm } from './emoji-query.js';
 import { switchLayout, highlight, fuzzyMatchToken } from './utils.js';
 import { setSectionHidden, loadCardImage, resetContentScroll, updateVirtualizedSections, scheduleVirtualizedSections } from './virtual.js';
 import { animateSectionReflow } from './reflow.js';
 
 let _sectionEls, _searchCount, _ensureSectionCards, _getTotalCards, _updateScrollTopButton, _getDisplayName, _matchesFormat, _updateSectionCount, _onEmptyState;
 
-export function initSearch({ sectionEls, searchCount, ensureSectionCards, getTotalCards, updateScrollTopButton, getDisplayName, matchesFormat, updateSectionCount, onEmptyState }) {
+let _findEmoji;
+export function initSearch({ sectionEls, searchCount, ensureSectionCards, getTotalCards, updateScrollTopButton, getDisplayName, matchesFormat, updateSectionCount, onEmptyState, findEmoji }) {
+  _findEmoji = findEmoji;
   _sectionEls = sectionEls;
   _searchCount = searchCount;
   _ensureSectionCards = ensureSectionCards;
@@ -137,7 +140,8 @@ export function scoreQuery(words, haystack, nameLow) {
 }
 
 function scoreCard(words, card) {
-  return scoreQuery(words, card.dataset.search, stripSearchPunctuation(card._item.name.toLowerCase()));
+  const name = _findEmoji ? emojiTerm(_getDisplayName(card._item)) : card._item.name.toLowerCase();
+  return scoreQuery(words, card.dataset.search, stripSearchPunctuation(name));
 }
 
 function updateSearchCount(visible, hasQuery) {
@@ -146,13 +150,16 @@ function updateSearchCount(visible, hasQuery) {
     _searchCount.textContent = '';
     return;
   }
-  _searchCount.textContent = visible + ' из ' + _getTotalCards();
+  const lang = document.documentElement.lang.split('-')[0];
+  const of = { ru: ' из ', en: ' of ', es: ' de ', pt: ' de ' }[lang] || ' / ';
+  _searchCount.textContent = visible + of + _getTotalCards();
   _searchCount.classList.add('visible');
 }
 
 export function filterCards(q, { animate = false } = {}) {
-  const { words, rawWords } = tokenizeQuery(q);
-  const hasQuery = words.length > 0;
+  const { words, rawWords } = tokenizeQuery(_findEmoji ? emojiTerm(emojiIntent(q).subject) : q);
+  const { matches: emojiMatches, preferred } = _findEmoji?.(q) || {};
+  const hasQuery = words.length > 0 || !!emojiMatches || !!preferred?.size;
   const query = logoQuery(q);
   let visibleCardCount = 0;
   const hitSections = [];
@@ -164,9 +171,12 @@ export function filterCards(q, { animate = false } = {}) {
     const doMutate = () => {
       const matchingCards = [];
       section.cards.forEach(card => {
+        const exactEmoji = emojiMatches?.get(card._item);
         const score = !_matchesFormat(card._item) ? 0
           : !hasQuery ? 1
           : card._item.comingSoon ? 0 // excluded from search matching — not part of the ready-catalog denominator
+          : emojiMatches ? exactEmoji?.rank ?? Number(!!exactEmoji)
+          : preferred?.has(card._item) ? Number.MAX_SAFE_INTEGER
           : card._logoKey ? logoScore(card._logoKey, query) : scoreCard(words, card);
         const match = score > 0;
         card.classList.toggle('hidden', !match);
@@ -178,9 +188,13 @@ export function filterCards(q, { animate = false } = {}) {
         const item = card._item;
         const labelEl = card.querySelector('.label');
         const pathEl = card.querySelector('.card-path');
+        if (card.dataset.combos && item.emojiHref) {
+          card.setAttribute('href', item.emojiHref + (exactEmoji?.context ? '#context' : ''));
+        }
         if (hasQuery) {
           labelEl.innerHTML = highlight(_getDisplayName(item), rawWords);
-          pathEl.innerHTML = highlight(item.figma, rawWords);
+          if (exactEmoji?.context || exactEmoji && emojiMatches.size > 1) pathEl.textContent = exactEmoji.char;
+          else pathEl.innerHTML = highlight(item.figma, rawWords);
           card.classList.add('show-path');
         } else {
           labelEl.textContent = _getDisplayName(item);

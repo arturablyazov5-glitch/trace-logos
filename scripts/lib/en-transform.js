@@ -70,7 +70,9 @@ const isAssetPath = (rel) => /^\/(?:assets\/|favicon\.ico(?:[?#]|$))/.test(rel);
 // <a> links as site-root-absolute ("/logos/", "/#h-collections") rather than
 // relative. Those bypass isRelativePath entirely, so without this they'd stay
 // pointing at the RU page even inside the /en/ mirror.
-const isSiteAbsolutePath = (rel) => /^\/(?!\/|en\/)/.test(rel) && !isDataFeed(rel) && !isAssetPath(rel);
+// Localized blog widgets already supply absolute /es/ and /pt-br/ links
+// before the shared chrome pass. Preserve the existing language exactly once.
+const isSiteAbsolutePath = (rel) => /^\/(?!\/|(?:en|es|pt-br)\/)/.test(rel) && !isDataFeed(rel) && !isAssetPath(rel);
 
 // Исходники плагинов и расширений (code.js, ui.html, README.md… рядом с лендингом
 // tools/figma-plugins/<slug>/) — файлы для ручной установки, в /en/ их не
@@ -124,6 +126,9 @@ function enChrome(html, sourceRelPath) {
   html = html.replace(/<html(\s+lang="[^"]*")?(\s*)>/,
     (m, _lang, sp) => `<html lang="en"${sp || ' '}>`);
   html = makePathsAbsolute(html, sourceRelPath);
+  // Detail pages use a root-relative action. Keep the form in the same
+  // catalog language on Enter, including when scripts are unavailable.
+  html = html.replace(/(<form\b[^>]*\bid="seo-search-form"[^>]*\saction=")\/logos\/"/g, '$1/en/logos/"');
   html = html.replaceAll('class="mcp-nav-link" href="/mcp/"', 'class="mcp-nav-link" href="/en/mcp/"');
   html = html.replaceAll('href="/mcp/#connect"', 'href="/en/mcp/#connect"');
   // (?!en\/) — EN-пара лендинга (scripts/lib/en-landings.js) может уже нести

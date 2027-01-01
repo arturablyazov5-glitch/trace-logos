@@ -194,19 +194,31 @@ function listFilesRecursive(dir, base = dir) {
 
 function runPre() {
   const logoCats  = loadCategories('logos/manifest.json', path.join(ROOT, 'logos'));
-  const emojiCats = loadCategories('emoji/manifest.json', path.join(ROOT, 'emoji'));
-  const ecosystems = new Set(Object.keys(readJson('logos/ecosystems.json')));
+  // Validate the catalog as served, including supplementary Noto artwork.
+  const { emojiCatalog, CATEGORIES } = require('./lib/emoji-catalog');
+  const { categories } = emojiCatalog();
+  const emojiCats = readJson('emoji/manifest.json').categories.map(({ file }) => ({
+    file,
+    items: categories.get(CATEGORIES[path.basename(file, '.json')].slug).map(row => row.item),
+  }));
+  const ecosystemData = readJson('logos/ecosystems.json');
+  const ecosystems = new Set(Object.keys(ecosystemData));
   const labels = readJson('logos/labels.json');
 
   const referencedLogos = new Set();
   checkItems(logoCats,  { label: 'logos', assetPath: logoAssetPath, referenced: referencedLogos, ecosystems, labels });
   checkItems(emojiCats, { label: 'emoji', assetPath: emojiAssetPath });
 
-  // Orphans: assets present on disk but referenced by no logo item.
+  // An ecosystem can use a separate icon that is not a downloadable catalog item.
+  for (const [slug, { icon }] of Object.entries(ecosystemData)) {
+    if (!icon) continue;
+    if (!fs.existsSync(logoAssetPath(icon))) err(`logos/ecosystems.json: нет иконки ${slug} — ${icon}`);
+    referencedLogos.add(icon);
+  }
   for (const dir of ['svgs', 'pngs']) {
     const base = path.join(ROOT, 'assets', 'logos', dir);
     for (const rel of listFilesRecursive(base)) {
-      if (!referencedLogos.has(rel)) warn(`сирота: assets/logos/${dir}/${rel} не упомянут ни в одном category JSON`);
+      if (!referencedLogos.has(rel)) warn(`сирота: assets/logos/${dir}/${rel} не упомянут в категориях и экосистемах`);
     }
   }
 

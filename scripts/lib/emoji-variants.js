@@ -3,7 +3,8 @@ function assetExt(file) {
 }
 
 function emojiVariants(item) {
-  return [{ label: 'Apple', file: item.file }, ...(item.variants || [])].map(({ label, file }) => ({
+  const label = item.file.startsWith('google/') ? 'Google' : 'Apple';
+  return [{ label, file: item.file }, ...(item.variants || [])].map(({ label, file }) => ({
     label,
     file,
     ext: assetExt(file),

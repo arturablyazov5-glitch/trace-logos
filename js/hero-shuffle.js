@@ -49,14 +49,25 @@ async function resolveImage(item) {
 // PNG if that guess 404s (e.g. preview not yet generated for a new logo).
 const lightGuess = (url) => url.replace('/pngs/', '/previews/').replace(/\.png(\?|$)/i, '.webp$1');
 
-function flipTo(el, nextSrc) {
+// Update the destination, the accessible label and the image together at
+// the midpoint, so clicking a still-visible icon opens the correct page.
+function showItem(el, link, item, src) {
+  el.src = src;
+  el.alt = item.name;
+  if (link) {
+    link.href = item.url;
+    link.setAttribute('aria-label', item.name);
+  }
+}
+
+function flipTo(el, link, item, nextSrc) {
   const out = el.animate(
     [{ transform: 'perspective(220px) rotateX(0deg) scale(1)', opacity: 1 },
      { transform: 'perspective(220px) rotateX(90deg) scale(0.7)', opacity: 0 }],
     { duration: FLIP_MS, easing: 'cubic-bezier(.55,0,.45,1)', fill: 'forwards' },
   );
   out.onfinish = () => {
-    el.src = nextSrc;
+    showItem(el, link, item, nextSrc);
     el.animate(
       [{ transform: 'perspective(220px) rotateX(-90deg) scale(0.7)', opacity: 0 },
        { transform: 'perspective(220px) rotateX(0deg) scale(1)', opacity: 1 }],
@@ -91,9 +102,7 @@ function cycle(el, linkEl, catalog, delay, isActive) {
       if (!next || next === current) return;
       const src = await resolveImage(next);
       if (!src) return;
-      flipTo(el, src);
-      linkEl.href = next.url;
-      linkEl.setAttribute('aria-label', next.name);
+      flipTo(el, linkEl, next, src);
       current = next;
       flips++;
       if (pool.length < POOL_LIMIT && !pool.includes(next)) pool.push(next);
@@ -136,11 +145,7 @@ export async function initHeroShuffle() {
       const next = pickDifferent(catalog, null);
       const src = await resolveImage(next);
       if (!src) return;
-      el.src = src;
-      if (link) {
-        link.href = next.url;
-        link.setAttribute('aria-label', next.name);
-      }
+      showItem(el, link, next, src);
     }));
     return;
   }

@@ -5,6 +5,51 @@
 
 .emoji-h1-char { font-size: 1.1em; margin-right: 4px; }
 .emoji-meta-char { font-size: 18px; }
+.emoji-topic-link { color: var(--accent); text-underline-offset: 3px; }
+.emoji-topic-link:hover { text-decoration: underline; }
+#meaning, #example, #shortcode, #composition, #unicode, #html, #figma, #compare, .faq-item[id] { scroll-margin-top: 92px; }
+#meaning, .faq-item .faq-a { color: var(--text-2); font-size: 15px; line-height: 1.55; }
+.emoji-answer-combos { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 14px; }
+.emoji-answer-source { display: block; padding: 0 16px 14px; color: var(--text-2); font-size: 13px; }
+.emoji-answer-source a { color: inherit; text-underline-offset: 3px; }
+.emoji-answer-combos button {
+  display: inline-flex; gap: 12px; align-items: center; padding: 6px 12px;
+  cursor: pointer; min-height: 44px; background: var(--bg-raised); color: var(--text-2);
+  font-size: 20px; line-height: 1.2; border: 1px solid var(--line); border-radius: 10px;
+}
+.emoji-answer-combos button:is(:hover, :focus-visible) { border-color: var(--accent); color: var(--text-1); }
+#shortcode small { display: block; margin-top: 4px; font-size: 13px; }
+#shortcode .emoji-code { display: inline-flex; align-items: center; max-width: 100%; padding-block: 4px; vertical-align: middle; }
+.emoji-code { display: flex; align-items: flex-start; gap: 5px; }
+.emoji-code code { user-select: all; }
+#text-style { scroll-margin-top: 92px; }
+.meta-val.emoji-styles { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.emoji-styles > span { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.emoji-styles code { font-size: 19px; user-select: all; }
+.emoji-styles small, .emoji-styles > a { font-size: 12px; }
+.emoji-copy-code {
+  display: inline-grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; margin-block: -6px;
+  cursor: pointer; border: 0; color: var(--text-2); border-radius: 6px; background: transparent;
+}
+.emoji-copy-code:hover { color: var(--text-0); background: var(--bg-hover); }
+.emoji-copy-code:focus-visible { outline: 2px solid var(--accent); }
+.logo-info .meta-val { overflow-wrap: anywhere; }
+.logo-info, .logo-info .meta-val { min-width: 0; }
+.logo-info .meta-key { min-width: 0; width: clamp(88px, 28%, 138px); line-height: 1.45; color: var(--text-3); }
+.logo-info .meta-val { line-height: 1.45; }
+.emoji-translations { display: grid; gap: 6px; justify-items: start; }
+.emoji-usage-title { margin-bottom: -10px; }
+
+.emoji-tones { font: 500 14px/1.45 var(--font); color: var(--text-2); scroll-margin-top: 170px; }
+.emoji-tones summary { padding: 6px 0; cursor: pointer; width: fit-content; }
+.emoji-tones summary:hover { color: var(--accent); }
+.emoji-tones > div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 310px; gap: 6px; }
+.emoji-tones button {
+  font-size: 24px; padding: 0; line-height: 1; min-height: 46px; cursor: pointer;
+  background: var(--bg-card); border: 1px solid var(--line); border-radius: 10px;
+  white-space: nowrap; overflow: hidden;
+}
+.emoji-tones button:hover, .emoji-tones button:focus-visible { background: var(--bg-hover); border-color: var(--accent); }
 
 /* Variant grid (Apple / Google / Microsoft) */
 .evar-grid { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -24,3 +69,72 @@
 .evar-preview img { width: 48px; height: 48px; object-fit: contain; }
 .evar-label { font-size: 11px; color: var(--text-5); white-space: nowrap; }
 .evar-card.active .evar-label { color: var(--text-2); }
+
+.emoji-design {
+  display: flex; flex-direction: column; flex: 1 1 120px; min-width: 0;
+  background: var(--bg-card); border-radius: 14px; border: 1px solid var(--line);
+  scroll-margin-top: 85px; overflow-wrap: anywhere;
+}
+.emoji-design .evar-card { width: 100%; color: var(--text-1); font: inherit; border-radius: 13px 13px 0 0; }
+.emoji-design .evar-preview, .emoji-design .evar-preview img { width: 56px; height: 56px; }
+.emoji-design .evar-label { font-size: 13px; font-weight: 600; color: var(--text-1); }
+.emoji-design:has(.active) { border-color: var(--accent); }
+.emoji-design > a, .emoji-copy-art {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  font: 500 12px/1.35 var(--font); padding: 8px; min-height: 42px; cursor: pointer;
+  text-decoration: none; background: transparent; border: 0; border-top: 1px solid var(--line); color: var(--text-2);
+}
+.emoji-copy-art { flex: 1; }
+.emoji-design > a small { display: block; font-size: 11px; margin-top: 3px; }
+.emoji-design > a:hover, .emoji-copy-art:hover { color: var(--accent); }
+#appearance { display: grid; gap: 6px; margin: 0; font: 400 14px/1.5 var(--font); color: var(--text-2); scroll-margin-top: 92px; }
+#appearance div { display: grid; grid-template-columns: 76px 1fr; gap: 8px; }
+#appearance dd { margin: 0; }
+#appearance a { color: var(--text-1); text-decoration-color: var(--line); text-underline-offset: 3px; font-weight: 500; }
+#appearance a:hover { color: var(--accent); }
+.emoji-palette { color: var(--text-2); scroll-margin-top: 92px; font: 400 14px/1.5 var(--font); }
+.emoji-palette summary { width: fit-content; padding: 5px 0; cursor: pointer; font-weight: 500; }
+.emoji-palette summary:hover, .emoji-palette a:hover { color: var(--accent); }
+.emoji-palette p { color: var(--text-3); margin: 8px 0 12px; }
+.emoji-palette dl { display: grid; gap: 12px; margin: 12px 0 16px; }
+.emoji-palette dt { margin-bottom: 4px; font-weight: 500; }
+.emoji-palette a { color: var(--text-1); text-underline-offset: 3px; text-decoration-color: var(--line); }
+.emoji-palette dd { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.emoji-swatch { display: inline-flex; gap: 6px; padding: 7px 8px; align-items: center; border-radius: 9px;
+  background: var(--bg-card); border: 1px solid var(--line); color: var(--text-2); font: 500 12px/1.4 monospace; cursor: pointer; }
+.emoji-swatch::before { content: ''; width: 18px; height: 18px; background: var(--swatch); border-radius: 5px; box-shadow: inset 0 0 0 1px #8080803d; }
+.emoji-swatch:hover, .emoji-swatch:focus-visible { color: var(--text-1); border-color: var(--accent); }
+.emoji-palette .emoji-color-link { color: var(--accent); }
+.emoji-usage { display: grid; gap: 12px; color: var(--text-3); font-size: 14px; line-height: 1.55; margin: 0 0 20px; }
+.emoji-usage strong { color: var(--text-1); font-weight: 600; margin-right: 8px; }
+.emoji-usage a { color: var(--accent); }
+.emoji-usage code { overflow-wrap: anywhere; }
+.emoji-message { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; vertical-align: middle; overflow-wrap: anywhere; }
+.emoji-quote { display: inline-block; background: var(--bg-card); color: var(--text-1); padding: 8px 12px; border-radius: 14px 14px 14px 4px; }
+.emoji-siblings { display: grid; grid-template-columns: repeat(auto-fit,minmax(118px,1fr)); gap: 8px; margin-bottom: 26px; }
+.emoji-siblings a { display: flex; flex-direction: column; align-items: center; gap: 10px; text-decoration: none; text-align: center; padding: 16px 8px; border-radius: 12px; background: var(--bg-card); color: var(--text-2); font: 500 13px/1.35 var(--font); overflow-wrap: anywhere; }
+.emoji-siblings a:hover { background: var(--bg-hover); }
+.emoji-siblings img { object-fit: contain; }
+.emoji-design :focus-visible, .emoji-siblings a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (max-width: 540px) {
+  .emoji-design { flex: 1 1 0; }
+  .emoji-design .evar-card { min-width: 0; padding: 10px 0; }
+  .emoji-design .evar-label { font-size: 12px; }
+  .emoji-design > a, .emoji-copy-art { padding: 7px 4px; }
+  .emoji-siblings { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+
+.emoji-compare { margin: -6px 0 28px; font-size: 14px; }
+.emoji-compare summary { width: fit-content; color: var(--text-2); cursor: pointer; padding: 8px 0; }
+.emoji-compare summary:hover, .emoji-compare a:hover { color: var(--accent); }
+.emoji-compare table { width: 100%; max-width: 760px; table-layout: fixed; border-collapse: collapse; }
+.emoji-compare th, .emoji-compare td { border-bottom: 1px solid var(--line); padding: 10px 4px; text-align: center; overflow-wrap: anywhere; }
+.emoji-compare th { font-weight: 500; }
+.emoji-compare th:first-child { width: 38%; text-align: left; }
+.emoji-compare a { color: var(--text-2); }
+.emoji-compare img { display: block; margin: auto; object-fit: contain; max-width: 100%; }
+@media (max-width: 420px) {
+  .emoji-compare thead { font-size: 11px; }
+  .emoji-compare th:first-child { width: 34%; }
+  .emoji-compare th, .emoji-compare td { padding-inline: 1px; }
+}

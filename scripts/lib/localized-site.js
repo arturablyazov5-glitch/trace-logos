@@ -2,10 +2,11 @@ const fs = require('node:fs');
 const { articleEntries, articleSlug, russianSource } = require('./blog-sources');
 const path = require('node:path');
 const { BASE_ORIGIN, LANGS, DEFAULT, bakeI18n, hreflangBlock } = require('./en-transform');
-const { localizedLogoItems } = require('./localized-logo-pages');
+const { localizedLogoItems, logoDirectoryPaths } = require('./localized-logo-pages');
 const { loadLocalizedPosts } = require('./blog-locales');
 const { sectionPaths } = require('./localized-collections-tools');
-const { emojiCategoryPaths } = require('../build-emoji-category-pages');
+const { collectionPaths } = require('./emoji-collections');
+const { emojiCategoryPaths, emojiCatalog } = require('./emoji-catalog');
 
 const ROOT = path.join(__dirname, '../..');
 const LANG_INFO = {
@@ -15,7 +16,7 @@ const LANG_INFO = {
 const mcpPath = '/mcp/';
 const catalogPaths = ['/', '/logos/', '/emoji/'];
 const sections = sectionPaths();
-const navigationPaths = new Set([...catalogPaths, ...emojiCategoryPaths, ...sections, mcpPath]);
+const navigationPaths = new Set([...catalogPaths, ...emojiCategoryPaths, ...collectionPaths, ...sections, mcpPath, '/sitemap/']);
 const englishFiles = new Map();
 let nestedRoutes;
 
@@ -62,10 +63,10 @@ function sitePageFile(url, lang = '', root = ROOT) {
 }
 
 function routeIsLocalized(url, lang) {
-  if (navigationPaths.has(url)) return true;
+  if (navigationPaths.has(url) || logoDirectoryPaths.has(url)) return true;
   if (!/^\/(?:blog|emoji|logos)\//.test(url)) return false;
   if (!nestedRoutes) {
-    const emoji = JSON.parse(fs.readFileSync(path.join(ROOT, 'emoji/_urls.json'), 'utf8'));
+    const emoji = emojiCatalog().rows.map(row => row.url);
     const shared = [...localizedLogoItems(ROOT).keys(), ...emoji];
     nestedRoutes = Object.fromEntries(Object.entries(blogPaths()).map(([code, blog]) =>
       [code, new Set([...shared, ...blog])]));

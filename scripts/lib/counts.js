@@ -23,13 +23,7 @@ function getLogoCategoryCount() {
 }
 
 function getEmojiCount() {
-  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'emoji', 'manifest.json'), 'utf8'));
-  let total = 0;
-  for (const cat of manifest.categories) {
-    const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'emoji', cat.file), 'utf8'));
-    total += data.items.length;
-  }
-  return total;
+  return require('./emoji-catalog').emojiCatalog().rows.length;
 }
 
 module.exports = { getLogoReadyCount, getLogoCategoryCount, getEmojiCount };

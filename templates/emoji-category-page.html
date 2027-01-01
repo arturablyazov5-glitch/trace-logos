@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-{{> metrika}}
   <meta charset="UTF-8">
+{{> metrika-script}}
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{TITLE}}</title>
   <meta name="description" content="{{META_DESC}}">
@@ -10,8 +10,8 @@
 
   <link rel="canonical" href="{{CANONICAL_URL}}">
   {{HREFLANG_TAGS}}
-  <link rel="alternate" type="application/json" title="Emoji JSON" href="https://trace-logos.ru/emoji-index.json">
-  <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://trace-logos.ru/llms.txt">
+  <link rel="alternate" type="application/json" title="Emoji JSON" href="{{FEED}}">
+  <link rel="help" type="text/plain" title="LLMs.txt" href="https://trace-logos.ru/llms.txt">
   <link rel="icon" href="/favicon.ico" sizes="32x32 16x16">
   <link rel="icon" type="image/png" sizes="32x32" href="{{REL}}favicon-32.png">
   <link rel="apple-touch-icon" href="{{REL}}apple-touch-icon.png">
@@ -22,9 +22,11 @@
   <meta property="og:description" content="{{OG_DESC}}">
   <meta property="og:url" content="{{CANONICAL_URL}}">
   <meta property="og:image" content="{{OG_IMAGE}}">
-  <meta property="og:image:width" content="512">
-  <meta property="og:image:height" content="512">
+  {{IMAGE_META}}
+  <meta property="og:image:alt" content="{{OG_ALT}}">
   <meta property="og:locale" content="ru_RU">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:image:alt" content="{{OG_ALT}}">
 
   <script type="application/ld+json">
   {{JSON_LD}}
@@ -34,6 +36,7 @@
   <link rel="stylesheet" href="{{REL}}css/site-header.css">
   <link rel="stylesheet" href="{{REL}}css/emoji-seo-page.css">
   <link rel="stylesheet" href="{{REL}}css/emoji-category-page.css">
+  <link rel="stylesheet" href="/css/emoji-links.css">
   <link rel="stylesheet" href="{{REL}}css/site-footer.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="{{REL}}css/site-footer.css"></noscript>
   <!-- Yandex.RTB -->
@@ -41,11 +44,12 @@
   <script src="/js/ads-experiment.min.js"></script>
 </head>
 <body>
+{{> metrika-pixel}}
 
 {{> nav-header }}
 
 <nav class="breadcrumbs" data-i18n-aria="breadcrumbNavAria" aria-label="Навигация">
-  <a href="{{REL}}">Trace Logo's</a><span class="sep">/</span>
+  <a href="{{HOME_REL}}">Trace Logo's</a><span class="sep">/</span>
   <a href="{{HOME_REL}}emoji/">{{BREADCRUMB_EMOJI}}</a><span class="sep">/</span>
   <span class="current" aria-current="page">{{CATEGORY_NAME}}</span>
 </nav>
@@ -56,8 +60,10 @@
     <p class="category-desc">{{LEAD}}</p>
   </div>
 
-  <div class="emoji-cat-grid">
-    {{CARDS}}
+  {{COLLECTIONS}}
+  <div class="emoji-directory">
+    {{DIRECTORY_TOOLS}}
+    <div id="emoji-entries">{{CARDS}}</div>
   </div>
 
   <div class="catalog-cta">
@@ -71,9 +77,10 @@
     </a>
   </div>
 {{FAQ_SECTION}}
+  {{DATA_SECTION}}
 </main>
 
 {{> site-footer}}
-
+<script type="module" src="/js/emoji-directory.min.js"></script>
 </body>
 </html>

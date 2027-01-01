@@ -25,8 +25,12 @@ import { openHelpModal } from './help.js';
 import { LABELS, TOASTS, applyLabels } from './labels.js';
 import { normalize, displayAddress } from './logo-finder-route.js';
 import { openLogoFinder } from './search-empty.js';
-import { t, getLang, LANGS } from './i18n.js';
+import { t, getLang, LANGS, localizeSitePath } from './i18n.js';
 import { loadEmojiNames } from './emoji-names.js';
+import { emojiLookup, emojiSymbols, emojiTerm, emojiTopics, topicFile, updateSequenceLink, emojiIntent } from './emoji-query.js';
+import { flagQuery, matchFlags } from './emoji-flags.js';
+import { saveEmojiZip } from './emoji-actions.js';
+import './emoji-fragment.js';
 import { initSidebarIndicator, syncSidebarIndicator } from './microanim.js';
 import { checkCatalogEnd } from './easter-confetti.js';
 import { playAmongUsEscape } from './easter-amongus.js';
@@ -34,6 +38,7 @@ import { playGoogleAssemble } from './easter-google.js';
 import { showDoodleJumpWidget, hideDoodleJumpWidget } from './easter-doodlejump.js';
 
 const _lang = getLang();
+const _pathSection = window.__ASSET_SECTION__ ?? (location.pathname.split('/').filter(Boolean).find(s => !LANGS.includes(s)) ?? 'logos');
 const _isInternational = _lang !== 'ru';
 const _isPortuguese = _lang === 'pt-br';
 const _isSpanish = _lang === 'es';
@@ -208,7 +213,14 @@ function logoAnchorId(item) {
 
 function buildCard(item, sectionState) {
   const existing = sectionState.staticCards?.get(item.figma);
-  const card = existing || document.createElement('div');
+  if (existing && _pathSection === 'emoji') {
+    item.emojiHref = existing.pathname;
+    item.localizedName = existing.querySelector('.label')?.textContent || item.localizedName;
+  }
+  const logoUrl = !existing && _pathSection === 'logos' && !item.comingSoon && item.file !== 'placeholder.svg'
+    ? seoPageUrlForItem(item) : '';
+  const card = existing || document.createElement(logoUrl ? 'a' : 'div');
+  if (logoUrl) card.setAttribute('href', logoUrl);
   card.id = logoAnchorId(item);
   card.className = (existing ? 'card' : 'card loading') + (item.comingSoon ? ' coming-soon' : '');
   card._item = item;
@@ -218,9 +230,9 @@ function buildCard(item, sectionState) {
     card._logoKey = logoKey(item);
   } else {
     const figmaLow = item.figma.toLowerCase();
-    const raw = (item.name + ' ' + (item.name_en || '') + ' ' + (item.localizedName || '') + ' ' + (item.tags || '') + ' ' + figmaLow).toLowerCase();
+    const raw = [item.name, item.name_en, item.localizedName, item.tags, figmaLow, card.dataset.terms, card.dataset.aliases?.replaceAll('|', ' ')].filter(Boolean).join(' ').toLowerCase();
     const extra = raw.split(/\s+/).map(w => stripSearchPunctuation(w)).join(' ');
-    card.dataset.search = raw + ' ' + extra;
+    card.dataset.search = raw + ' ' + emojiTerm(extra);
   }
 
   const wrap = existing?.querySelector('.icon-wrap') || document.createElement('div');
@@ -229,7 +241,7 @@ function buildCard(item, sectionState) {
   img.width = 48; img.height = 48;
   img.loading = 'lazy';
   img.decoding = 'async';
-  img.alt = logoAlt(item);
+  if (!existing || _pathSection !== 'emoji') img.alt = logoAlt(item);
   img.title = item.figma;
   // Grid thumbnail uses a lightweight WebP preview when available (PNG logos);
   // the full asset (svgUrl) stays the source for the detail panel and export.
@@ -269,7 +281,9 @@ function buildCard(item, sectionState) {
   card.appendChild(pathEl);
 
   card.addEventListener('click', event => {
-    if (existing && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
+    // A matched combination opens its explanation, since no single artwork
+    // in the preview panel could represent the entire sequence.
+    if (card.hasAttribute('href') && (card.hash === '#context' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
     event.preventDefault();
     openDetailFn(item, card);
   });
@@ -500,6 +514,8 @@ async function selectVariant(vDef, vcEl, item, allVariants, colorEditingDisabled
   if (needsFade) detailImg.style.opacity = '0';
 
   const emojiChar = (() => {
+    const exact = emojiIndex?.matches(search.value)?.get(item);
+    if (exact) return exact.char;
     const m = vDef.file.match(/_([0-9a-f]+(?:-[0-9a-f]+)*)\.(png|svg)$/i);
     if (!m) return null;
     try { return m[1].split('-').map(cp => String.fromCodePoint(parseInt(cp, 16))).join(''); }
@@ -762,6 +778,31 @@ function scrollCardIntoView(card) {
   card.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
 }
 
+async function downloadEmojiArchive(button, card, item, variants) {
+  const progress = button.querySelector('.btn-progress');
+  const current = button.onclick;
+  const licenses = card.dataset.licenses?.split(' ') || [];
+  const name = (item.emojiHref?.split('/').filter(Boolean).pop() || item.figma.split('/').pop()) + '.zip';
+  const files = variants.map(v => ({ name: v.file, url: svgUrl(v.file) }));
+  button.disabled = true;
+  button.setAttribute('aria-busy', 'true');
+  try {
+    await saveEmojiZip(files, name, (done, total) => {
+      if (button.onclick === current) progress.style.width = Math.round(done / total * 100) + '%';
+    }, licenses);
+    showToast(TOASTS.downloaded(name));
+    trackExport(item.figma, 'zip', '', item.name, button);
+  } catch {
+    showToast(TOASTS.zipError);
+  } finally {
+    if (button.onclick === current) {
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+      progress.style.width = '0%';
+    }
+  }
+}
+
 let detailRequest = 0;
 function closeDetail() {
   detailRequest++;
@@ -961,13 +1002,14 @@ openDetailFn = async function (item, card) {
     downloadAllBtn.classList.toggle('hidden', !(hasDownloadDropdown || downloadableSvgCount > 1));
   });
 
-  // Estimate ZIP size for the old plain button (emoji/icons) — the dropdown interface
-  // (logos) shows its ZIP size inside the "other formats" modal instead, computed by
-  // download-modal.js/estimateZipSize() on open (that button doesn't exist in the DOM
-  // yet at this point — it's built lazily by download-modal.js's buildDom()).
+  // The emoji archive contains the originals. Its approximate size is already
+  // available on the card. Only the legacy icons button needs a live estimate.
   const btnSizeZipEager = hasDownloadDropdown ? null : downloadAllBtn?.querySelector('.btn-size');
   if (btnSizeZipEager) btnSizeZipEager.textContent = ''; // clear stale size from a previously-opened logo
-  if (!hasDownloadDropdown && downloadableSvgCount > 1) {
+  if (_pathSection === 'emoji' && btnSizeZipEager) {
+    const bytes = Number(card.dataset.bytes);
+    if (bytes > 0) btnSizeZipEager.textContent = '~' + formatFileSize(bytes);
+  } else if (!hasDownloadDropdown && downloadableSvgCount > 1) {
     const reqId = ++zipSizeReqId;
     estimateZipSize(item).then(total => {
       if (reqId !== zipSizeReqId) return; // superseded by a newer card open
@@ -1011,7 +1053,9 @@ openDetailFn = async function (item, card) {
   });
 
   if (variantCards.length > 0) {
-    const { vDef, vc } = variantCards[initialVariantIndex(allVariants)];
+    const topic = topicFor?.(search.value, true);
+    const requested = topic ? variantCards.find(({ vDef }) => topicFile(vDef.file, topic)) : null;
+    const { vDef, vc } = requested || variantCards[initialVariantIndex(allVariants)];
     selectVariant(vDef, vc, item, allVariants, colorEditingDisabled);
   } else {
     selectVariant({ type: '_original', file: item.file }, null, item, allVariants, colorEditingDisabled);
@@ -1124,7 +1168,13 @@ openDetailFn = async function (item, card) {
   // applyDownloadVariantState, already called from selectVariant() above for the
   // initial variant. Only the old plain button (emoji/icons) needs wiring here —
   // the button itself triggers the ZIP directly, no modal.
-  if (!hasDownloadDropdown) {
+  if (!hasDownloadDropdown && _pathSection === 'emoji') {
+    downloadAllBtn.disabled = false;
+    downloadAllBtn.removeAttribute('aria-busy');
+    downloadAllBtn.querySelector('.btn-progress').style.width = '0%';
+    downloadAllBtn.onclick = allVariants.length > 1
+      ? () => downloadEmojiArchive(downloadAllBtn, card, item, allVariants) : null;
+  } else if (!hasDownloadDropdown) {
     downloadAllBtn.onclick = downloadableSvgCount > 1 ? () => downloadAllAsZip(item) : null;
   }
 
@@ -1302,10 +1352,12 @@ placeSearchBar();
 // emoji extract English words from `tags` ("<emoji_char> english name russian name").
 // RU always uses `name`.
 const displayName = item => {
+  if (item.emojiHref && item.localizedName) return item.localizedName;
   if (!_isInternational) return item.name;
   if (item.localizedName) return item.localizedName;
   if (item.name_en) return item.name_en;
-  if (!/[а-яёА-ЯЁ]/.test(item.name)) return item.name;
+  // Search tags are not a translated brand name.
+  if (_pathSection === 'logos' || !/[а-яёА-ЯЁ]/.test(item.name)) return item.name;
   if (item.tags) {
     const en = item.tags.split(/\s+/).filter(t => /[a-z]/i.test(t) && !/[а-яё]/i.test(t)).join(' ');
     if (en) return en.charAt(0).toUpperCase() + en.slice(1);
@@ -1325,7 +1377,44 @@ const logoAlt = (item, suffix) => {
 };
 
 initVirtual({ sectionEls, content, layoutMq, search, ensureSectionCards, onScrollTopUpdate: updateScrollTopButton });
-initSearch({ sectionEls, searchCount, ensureSectionCards, getTotalCards: () => formatTotalCards, updateScrollTopButton, getDisplayName: displayName, matchesFormat, updateSectionCount, onEmptyState: handleEmptySearch });
+const emojiIndex = _pathSection === 'emoji' ? emojiLookup() : null;
+const sequenceLink = content.querySelector('[data-sequence-link]');
+const topicData = document.getElementById('emoji-search-topics');
+const topicFor = topicData && emojiTopics(JSON.parse(topicData.textContent));
+let suggestedTopic;
+function findEmoji(q) {
+  updateSequenceLink(sequenceLink, emojiSymbols(q));
+  const topic = topicFor?.(q, true);
+  if (suggestedTopic?.dataset.suggested === 'yes') suggestedTopic.remove();
+  else suggestedTopic?.classList.remove('has-topic');
+  if (topic && sequenceLink) {
+    const url = localizeSitePath(topic.url);
+    const nav = sequenceLink.parentElement;
+    suggestedTopic = [...nav.querySelectorAll('a')].find(link => link.pathname === url);
+    if (!suggestedTopic) {
+      suggestedTopic = document.createElement('a');
+      suggestedTopic.dataset.suggested = 'yes';
+      suggestedTopic.href = url;
+      suggestedTopic.textContent = topic.name;
+      nav.prepend(suggestedTopic);
+    }
+    suggestedTopic.classList.add('has-topic');
+    nav.scrollLeft = 0;
+  }
+  const matches = emojiIndex.matches(q, topic);
+  if (matches) return { matches };
+  const { subject } = emojiIntent(q);
+  if (!topic) {
+    const features = flagQuery(subject);
+    if (features) {
+      const flags = matchFlags(emojiIndex.flags, features);
+      return { matches: new Map(flags.map((hit, i) => [hit.item, { ...hit, rank: flags.length - i }])) };
+    }
+  }
+  // A full name wins over partial matches but related words stay visible.
+  return { preferred: new Set(emojiIndex.named(subject).map(hit => hit.item)) };
+}
+initSearch({ sectionEls, searchCount, ensureSectionCards, getTotalCards: () => formatTotalCards, updateScrollTopButton, getDisplayName: displayName, matchesFormat, updateSectionCount, onEmptyState: handleEmptySearch, findEmoji: emojiIndex ? findEmoji : null });
 // Format filter (SVG / PNG). Re-applies the current search or category/ecosystem
 // view whenever the selected format changes. Slots exist only on the logos page.
 function reapplyView() {
@@ -1356,9 +1445,9 @@ function syncViewToUrl() {
   url.searchParams.delete('eco');
   if (currentView.kind === 'section') {
     const found = sectionEls.find(s => s.group.section === currentView.value);
-    if (found) url.searchParams.set('s', found.group.slug);
+    if (found && found.group.slug !== window.__CAT_SLUG__) url.searchParams.set('s', found.group.slug);
   } else if (currentView.kind === 'ecosystem') {
-    url.searchParams.set('eco', currentView.value);
+    if (currentView.value !== window.__ECO_SLUG__) url.searchParams.set('eco', currentView.value);
   }
 
   history.replaceState(history.state, '', url.pathname + url.search + url.hash);
@@ -1378,7 +1467,6 @@ initFilters({
 initSidebarIndicator();
 const _ecoLabels = _isInternational ? { ...ecosystemLabels, ...ecosystemLabelsEn } : ecosystemLabels;
 const _ecoSectionLabels = _isInternational ? ecosystemSectionLabelsEn : ecosystemSectionLabels;
-const _pathSection = window.__ASSET_SECTION__ ?? (location.pathname.split('/').filter(Boolean).find(s => !LANGS.includes(s)) ?? 'logos');
 const _manifestBase = window.__MANIFEST_BASE__ ?? (_isInternational ? `/${_pathSection}/` : './');
 const _assetBase = window.__ASSET_BASE__ ?? (_isInternational ? `/assets/${_pathSection}` : `../assets/${_pathSection}`);
 setAssetBase(_assetBase);
@@ -1395,13 +1483,18 @@ const groups = _pathSection === 'logos'
   ? loadGridIndex().catch(() => loadLogos(_manifestBase))
   : loadLogos(_manifestBase);
 Promise.all([groups, emojiNames]).then(([logos, names]) => {
-  // Keep the emoji category headings and their links when replacing the static tiles.
+  // Keep real links to individual emoji after the virtual grid takes over.
   const staticGrid = content.querySelector('.ssr-grid');
   const emojiHeadings = new Map(Array.from(staticGrid?.querySelectorAll('[data-emoji-category]') ?? [],
     heading => [heading.dataset.emojiCategory, heading]));
   const firstSection = staticGrid?.matches('.instant-grid') ? staticGrid.querySelector('.section') : null;
-  const staticCards = firstSection && new Map(Array.from(firstSection.querySelectorAll('a.card'),
-    card => [card.querySelector('img').title, card]));
+  const heading = staticGrid?.querySelector('h1');
+  if (heading && _pathSection === 'logos') {
+    // Keep the page name for assistive technology when the visual title
+    // gives way to the live per-category headings and filter controls.
+    heading.className = 'sr-only';
+    staticGrid.before(heading);
+  }
   staticGrid?.remove();
   let readyTotal = 0;
   for (const group of logos) {
@@ -1417,6 +1510,16 @@ Promise.all([groups, emojiNames]).then(([logos, names]) => {
     nav.dataset.section = group.section;
     nav.dataset.slug = group.slug;
     const staticHeading = emojiHeadings.get(group.slug);
+    const sourceSection = staticHeading?.closest('.section') || (group === logos[0] ? firstSection : null);
+    const staticCards = sourceSection && new Map(Array.from(sourceSection.querySelectorAll('a.card'),
+      card => [card.querySelector('img').title, card]));
+    if (emojiIndex) {
+      for (const item of group.items) {
+        if (!item.tags || item.comingSoon) continue;
+        const card = staticCards?.get(item.figma);
+        emojiIndex.add(item, card?.dataset || {}, card?.querySelector('.label')?.textContent);
+      }
+    }
     const sectionKey = `sitemapCat_${group.slug}`;
     const translatedSection = (_isSpanish || _isPortuguese) ? t(sectionKey) : sectionKey;
     const _sectionLabel = staticHeading?.textContent || (translatedSection !== sectionKey
@@ -1428,10 +1531,15 @@ Promise.all([groups, emojiNames]).then(([logos, names]) => {
     const sec = document.createElement('div');
     sec.className = 'section';
     sec.dataset.section = group.section;
-    const title = staticHeading ?? document.createElement('div');
+    const title = staticHeading ?? document.createElement(_pathSection === 'logos' ? 'h2' : 'div');
     if (!staticHeading) {
       title.className = 'section-title';
-      title.innerHTML = `<span class="section-title-label">${_sectionLabel}</span>`;
+      const linkCategory = _pathSection === 'logos' && group.slug !== window.__CAT_SLUG__ && readyCount;
+      const label = document.createElement(linkCategory ? 'a' : 'span');
+      label.className = 'section-title-label';
+      if (linkCategory) label.href = localizeSitePath('/logos/' + group.slug + '/');
+      label.textContent = _sectionLabel;
+      title.append(label);
     }
     const count = document.createElement('span');
     count.className = 'section-title-count';
@@ -1444,7 +1552,7 @@ Promise.all([groups, emojiNames]).then(([logos, names]) => {
     content.appendChild(sec);
 
     sectionEls.push({
-      staticCards: group === logos[0] ? staticCards : null,
+      staticCards,
       nav, sec, grid, group, titleCount: count, navCount: nav.querySelector('.count'),
       cards: [], visibleCards: [],
       cardsBuilt: false, mounted: false,
@@ -1554,8 +1662,10 @@ Promise.all([groups, emojiNames]).then(([logos, names]) => {
   // we re-read location.search after an earlier one has already run.
   const _initParams = new URLSearchParams(location.search);
   const formatParam = _initParams.get('format');
-  const sParam = _initParams.get('s') || window.__CAT_SLUG__;
-  const ecoParam = _initParams.get('eco') || window.__ECO_SLUG__;
+  // An explicit choice in a shared URL wins over either directory's default.
+  const explicitFilter = _initParams.get('s') || _initParams.get('eco');
+  const sParam = explicitFilter ? _initParams.get('s') : window.__CAT_SLUG__;
+  const ecoParam = explicitFilter ? _initParams.get('eco') : window.__ECO_SLUG__;
 
   // Pre-select format filter: via ?format=svg|png (shareable link)
   if (formatFilterSlot && (formatParam === 'svg' || formatParam === 'png')) {

@@ -42,7 +42,7 @@ const DRY_RUN   = argv.includes('--dry-run');
 
 // Order encodes real data dependencies (see CLAUDE.md "Build Scripts"):
 //   api-json → collections (needs logos.json)
-//   emoji-seo-pages → emoji-category-pages / emoji-json (need emoji/_url-map.json)
+//   emoji-seo-pages → emoji-category-pages (needs emoji/_url-map.json)
 //   all HTML builders → en-pages (mirrors whatever HTML exists at the time it runs)
 //   everything → sitemap.js (sole owner of sitemap.xml, must run last)
 const STEPS = [
@@ -58,6 +58,9 @@ const STEPS = [
   { file: 'test-ecosystem-sync.js',        label: 'Тест: блок ECOSYSTEMS в js/data.js совпадает с logos/ecosystems.json, иконки существуют' },
   { file: 'build-home-tools.js',           label: 'Список «Инструменты» в футере (из tools.json)' },
   { file: 'test-i18n.js',                  label: 'Паритет словарей i18n (ru/en/es/pt-br) + сверка ключей с вёрсткой — до запекания /en/' },
+  // Both the bundled client and the pre-rendered grids read this stamp.
+  // Generate it once, before either consumer. HTML stamping stays last.
+  { file: 'build-version.js',              label: 'Версия ассетов для JS и карточек каталога' },
   { file: 'test-js.js',                    label: 'Синтаксис и граф импортов клиентского JS — до генерации страниц' },
   { file: 'build-js-minify.js',            label: 'JS-минификация (js/*.min.js, components/*.min.js) — источники валидны, дальше страницы ссылаются на .min.js' },
   { file: 'build-js-bundles.js',           label: 'JS-бандлы точек входа (граф импортов → один .min.js) — строго после минификации, перезаписывает .min.js входных модулей' },
@@ -76,7 +79,6 @@ const STEPS = [
   { file: 'build-category-pages.js',       label: 'Страницы категорий + detail-панель в logos/index.html' },
   { file: 'build-ecosystem-pages.js',      label: 'Страницы экосистем (logos/ecosystem/<key>/)' },
   { file: 'build-webp-previews.js',        label: 'WebP-превью для PNG/SVG-логотипов (инкрементально)' },
-  { file: 'test-data.js', args: ['--post'], label: 'Тесты артефактов: WebP-превью, OG-картинки' },
   { file: 'build-emoji-seo-pages.js',      label: 'SEO-страницы эмодзи (emoji/<cat>/<slug>/)' },
   { file: 'build-emoji-category-pages.js', label: 'Категории и статическая сетка каталогов эмодзи' },
   { file: 'build-emoji-json.js',           label: 'emoji.json' },
@@ -84,6 +86,7 @@ const STEPS = [
   { file: 'test-logo-search.js',          label: 'Ранжирование логотипов, прежние названия и синхронизация поиска Figma' },
   { file: 'build-emoji-category-json.js',  label: 'GEO-экспорт для LLM (emoji-index.json, emoji/<slug>.json)' },
   { file: 'build-og-images.js',            label: 'OG-превью логотипов (assets/og/<slug>.png)' },
+  { file: 'test-data.js', args: ['--post'], label: 'Тесты артефактов: WebP-превью, OG-картинки' },
   { file: 'build-og-extensions.js',        label: 'OG-превью лендингов расширений (assets/og/tools-<slug>.png)' },
   { file: 'build-og-home.js',              label: 'OG-превью главной (assets/og/home.png) — со счётчиками логотипов/эмодзи' },
   { file: 'build-plugin-assets.js',        label: 'Ассеты Figma-плагина (иконка, thumbnail) — тоже со счётчиками' },
@@ -96,7 +99,6 @@ const STEPS = [
   { file: 'build-home-popular.js',         label: 'Блок «Популярные логотипы» на главной (по статистике)' },
   { file: 'build-home-categories.js',      label: 'Блок «Категории логотипов» на главной (из logos/manifest.json)' },
   { file: 'build-tools-hub.js',            label: 'SEO каталога инструментов из карточек и FAQ' },
-  { file: 'build-og-tools.js',             label: 'OG-превью каталога инструментов' },
   { file: 'build-partnership.js',          label: 'Страница партнерства (RU + EN) с плашкой и кодом вставки' },
   { file: 'build-developers.js',           label: 'Страница «Для разработчиков» (RU + EN): npm, VS Code, JSON API' },
   { file: 'build-home-developers.js',      label: 'Блок «Для разработчиков» на главной (из i18n-словаря)' },
@@ -108,6 +110,7 @@ const STEPS = [
   { file: 'build-mcp.js',                  label: 'Страница MCP на языках сайта и промо на главной' },
   { file: 'build-es-pages.js',             label: 'Испанские и португальские страницы логотипов и эмодзи' },
   { file: 'build-related-tools.js',        label: 'Инструкции и ссылки между инструментами на всех языках' },
+  { file: 'build-og-tools.js',             label: 'Превью каталогов, подборок и инструментов после генерации языковых версий' },
   { file: 'test-en-landings.js',           label: 'Тест EN-лендингов: EN-пары tools/landing-en/, без кириллицы, hreflang, canonical, FAQ — сразу после EN-зеркала' },
   { file: 'test-html.js',                  label: 'Тесты разметки: плейсхолдеры, JSON-LD, title/description/canonical/h1, hreflang — после всех страниц' },
   { file: 'test-links.js',                 label: 'Тесты ссылок: битые href/src/content (страницы и ассеты) в готовом HTML — после всех страниц' },
@@ -117,7 +120,6 @@ const STEPS = [
   { file: 'build-redirect-pages.js',       label: 'Физические meta-refresh редирект-страницы (для GitHub Pages, у которого нет vercel.json redirects) — из тех же источников, что build-redirects.js; после cleanup-orphaned-pages.js, который иначе снёс бы их как сирот' },
   { file: 'build-sitemap.js',              label: 'sitemap.xml + sitemap-*.xml — ВСЕГДА последним' },
   { file: 'test-mcp-locales.js',           label: 'MCP: паритет переводов, разметка, ссылки и карта сайта' },
-  { file: 'build-version.js',              label: 'js/version.js (ASSET_VERSION) — cache-buster, самый последний шаг' },
   { file: 'build-cache-bust.js',           label: 'Проштамповать ?v=ASSET_VERSION во все css/js/components ссылки во всех HTML — реально последний шаг' },
 ];
 

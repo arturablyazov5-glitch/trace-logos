@@ -1,0 +1,23 @@
+.breadcrumbs .current { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+.emoji-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 20px; }
+.emoji-links a, .emoji-guide { color: var(--text-2); font: 500 13px/1.35 var(--font); text-decoration: none; }
+.emoji-links a { background: var(--bg-card); border: 1px solid var(--line); border-radius: 999px; padding: 9px 13px; overflow-wrap: anywhere; }
+.emoji-links a:hover { background: var(--bg-hover); color: var(--text-0); }
+.emoji-links a.has-topic, .emoji-links a.has-sequence { order: -1; color: var(--accent); border-color: currentColor; }
+.emoji-links a.has-sequence::after { content: " " attr(data-preview) " →"; }
+.emoji-links .emoji-all { border-color: transparent; background: transparent; color: var(--accent); }
+.emoji-guide:hover { text-decoration: underline; }
+.emoji-source { grid-column: 1 / -1; flex-basis: 100%; color: var(--text-3); font: 400 12px/1.5 var(--font); margin-block: 6px; }
+.emoji-source a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.emoji-overview { color: var(--text-2); font: 500 14px/1.45 var(--font); margin: 0 0 12px; scroll-margin-top: 92px; }
+.emoji-overview summary { width: fit-content; cursor: pointer; }
+.emoji-overview p { margin-top: 8px; max-width: 68ch; color: var(--text-3); font-weight: 400; }
+.emoji-overview a { color: var(--accent); }
+.emoji-more { margin: 32px 0; }
+.emoji-more h2 { font-size: 19px; line-height: 1.3; margin: 0 0 14px; color: var(--text-0); letter-spacing: -.015em; }
+.emoji-more .emoji-links { margin: 0 0 16px; }
+body[data-section="emoji"] #content > .emoji-links { flex-wrap: nowrap; overflow-x: auto; margin: 0 0 16px; max-width: 100%; padding: 3px; }
+body[data-section="emoji"] #content > .emoji-links a { flex-shrink: 0; }
+body[data-section="emoji"] #content a.card { color: inherit; text-decoration: none; }
+body[data-section="emoji"] #content a.card:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (max-width: 540px) { .emoji-links a { font-size: 12px; padding: 9px 11px; } }

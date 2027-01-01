@@ -1,9 +1,9 @@
-// Фирменные цвета логотипа, извлечённые из исходного SVG.
+// Образцы цветов из файла SVG. Официальную палитру задаёт правообладатель.
 //
 // Источник истины — сам SVG-файл (тот же принцип, что и в рантайме: цвета
 // всегда выводятся из разметки, а не из отдельного поля в JSON, которое можно
 // забыть обновить). Общий модуль для двух потребителей:
-//   • build-seo-pages.js — блок «Цвета бренда» на странице логотипа
+//   • build-seo-pages.js — блок «Цвета в SVG» на странице логотипа
 //   • build-blog.js      — виджет `:::widget logo-colors` в статьях
 // Держать копию логики в каждом из них означало бы, что палитра в статье
 // однажды разойдётся с палитрой на странице того же логотипа.
@@ -19,12 +19,14 @@ function assetExt(file) { return String(file || '').split('.').pop().toLowerCase
  * @param {object} item — элемент каталога (logos/categories/*.json)
  * @returns {string[]} до 6 hex-цветов, самые частые в файле первыми
  */
-function extractBrandColors(item) {
-  const primaryExt = assetExt(item.file);
-  const svgFile = primaryExt === 'svg'
-    ? item.file
-    : (item.variants || []).find(v => assetExt(v.file) === 'svg')?.file;
+function firstVector(item) {
+  return [item, ...(item.variants || [])].find(v => !v.comingSoon && assetExt(v.file) === 'svg')?.file;
+}
+
+const cache = new Map();
+function colorsInFile(svgFile) {
   if (!svgFile) return [];
+  if (cache.has(svgFile)) return cache.get(svgFile);
 
   let svg;
   try { svg = fs.readFileSync(path.join(ROOT, 'assets', 'logos', 'svgs', svgFile), 'utf8'); }
@@ -33,22 +35,53 @@ function extractBrandColors(item) {
   const counts = new Map();
   const add = h => { h = h.toLowerCase(); counts.set(h, (counts.get(h) || 0) + 1); };
 
-  for (const m of svg.matchAll(/#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-fA-F])/g)) {
-    let h = m[1];
-    if (h.length === 8) h = h.slice(0, 6);            // strip alpha
-    else if (h.length === 3) h = h.split('').map(c => c + c).join('');
-    if (h.length === 6) add('#' + h);
-  }
-  for (const m of svg.matchAll(/rgb\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/gi)) {
-    add('#' + [m[1], m[2], m[3]].map(n => Math.min(255, +n).toString(16).padStart(2, '0')).join(''));
+  // Match paint declarations in presentation attributes and CSS. An ID in
+  // url(#abc), a style selector or a fragment reference isn't a color.
+  svg = svg.replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\//g, '');
+  const paint = /(?:^|[\s;{])(?:fill|stroke|color|stop-color|flood-color|lighting-color|solid-color)\s*(?:=\s*['"]|:)\s*(?:#[0-9a-f]{3,8}(?![\da-f])|rgba?\([^)]*\))/gi;
+  for (const [decl] of svg.matchAll(paint)) {
+    const hex = decl.match(/#([\da-f]+)$/i)?.[1];
+    if (hex) {
+      if (![3, 4, 6, 8].includes(hex.length)) continue;
+      const full = hex.length <= 4 ? [...hex].map(c => c + c).join('') : hex;
+      if (full.length === 8 && full.endsWith('00')) continue;
+      add('#' + full.slice(0, 6));
+      continue;
+    }
+    const rgb = decl.match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/i);
+    if (!rgb || (rgb[4] && parseFloat(rgb[4]) === 0)) continue;
+    add('#' + rgb.slice(1, 4).map(n => Math.min(255, +n).toString(16).padStart(2, '0')).join(''));
   }
 
   // Most frequent first; drop pure white (usually background / negative space).
-  return [...counts.entries()]
+  const colors = [...counts.entries()]
     .sort((a, b) => b[1] - a[1])
     .map(e => e[0])
     .filter(c => c !== '#ffffff')
     .slice(0, 6);
+  cache.set(svgFile, colors);
+  return colors;
+}
+
+function extractBrandColors(item) {
+  return colorsInFile(firstVector(item));
+}
+
+// Keep the source filename alongside each sample. Compare two real variants
+// of one logo only when the samples differ, never infer company ownership.
+function colorSamples(item) {
+  const file = firstVector(item);
+  const colors = colorsInFile(file);
+  if (!colors.length) return [];
+  const samples = [{ file, colors }];
+  for (const variant of item.variants || []) {
+    if (variant.comingSoon || !variant.file || variant.file === file || assetExt(variant.file) !== 'svg') continue;
+    const other = colorsInFile(variant.file);
+    if (!other.length || (colors.length === other.length && colors.every(c => other.includes(c)))) continue;
+    samples.push({ file: variant.file, colors: other });
+    break;
+  }
+  return samples;
 }
 
 /**
@@ -62,4 +95,4 @@ function hexToRgb(hex) {
   return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
 }
 
-module.exports = { extractBrandColors, hexToRgb };
+module.exports = { extractBrandColors, hexToRgb, colorSamples, firstVector };

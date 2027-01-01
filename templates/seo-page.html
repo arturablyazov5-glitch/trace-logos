@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-{{> metrika}}
   <meta charset="UTF-8">
+{{> metrika-script}}
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>{{TITLE}}</title>
@@ -24,6 +24,7 @@
   <meta property="og:description" content="{{OG_DESC}}">
   <meta property="og:url" content="{{CANONICAL_URL}}">
   <meta property="og:image" content="{{OG_IMAGE}}">
+  <meta property="og:image:alt" content="{{OG_IMAGE_ALT}}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:locale" content="ru_RU">
@@ -31,6 +32,7 @@
   <meta name="twitter:title" content="{{TWITTER_TITLE}}">
   <meta name="twitter:description" content="{{OG_DESC}}">
   <meta name="twitter:image" content="{{OG_IMAGE}}">
+  <meta name="twitter:image:alt" content="{{OG_IMAGE_ALT}}">
 
   <script type="application/ld+json">
   {{JSON_LD}}
@@ -46,6 +48,7 @@
   <script type="module" src="/assets/effects/winter/index.js"></script>
 </head>
 <body>
+{{> metrika-pixel}}
 
 {{> nav-header }}
 
@@ -122,6 +125,7 @@
       </div>
 
 {{VARIANTS_SECTION}}
+      {{IMAGE_LINKS}}
 
       <hr class="divider">
 

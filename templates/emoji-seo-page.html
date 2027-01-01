@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="{{LANG_ATTR}}">
 <head>
-{{LANG_SCRIPT}}{{> metrika}}
   <meta charset="UTF-8">
+{{LANG_SCRIPT}}{{> metrika-script}}
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>{{TITLE}}</title>
@@ -11,8 +11,8 @@
 
   <link rel="canonical" href="{{CANONICAL_URL}}">
   {{HREFLANG_TAGS}}
-  <link rel="alternate" type="application/json" title="Emoji JSON" href="https://trace-logos.ru/emoji-index.json">
-  <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://trace-logos.ru/llms.txt">
+  <link rel="describedby" type="application/json" title="Emoji JSON" href="{{FEED}}">
+  <link rel="help" type="text/plain" title="LLMs.txt" href="https://trace-logos.ru/llms.txt">
   <link rel="icon" href="/favicon.ico" sizes="32x32 16x16">
   <link rel="icon" type="image/png" sizes="32x32" href="{{REL}}favicon-32.png">
   <link rel="apple-touch-icon" href="{{REL}}apple-touch-icon.png">
@@ -24,11 +24,14 @@
   <meta property="og:description" content="{{OG_DESC}}">
   <meta property="og:url" content="{{CANONICAL_URL}}">
   <meta property="og:image" content="{{OG_IMAGE}}">
+  {{IMAGE_META}}
+  <meta property="og:image:alt" content="{{PREVIEW_ALT}}">
   <meta property="og:locale" content="{{OG_LOCALE}}">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="{{OG_TITLE}}">
   <meta name="twitter:description" content="{{OG_DESC}}">
   <meta name="twitter:image" content="{{OG_IMAGE}}">
+  <meta name="twitter:image:alt" content="{{PREVIEW_ALT}}">
 
   <script type="application/ld+json">
   {{JSON_LD}}
@@ -37,6 +40,7 @@
   <link rel="stylesheet" href="{{REL}}css/seo-page.css">
   <link rel="stylesheet" href="{{REL}}css/site-header.css">
   <link rel="stylesheet" href="{{REL}}css/emoji-seo-page.css">
+  <link rel="stylesheet" href="/css/emoji-links.css">
   <link rel="stylesheet" href="{{REL}}css/confetti.css">
   <link rel="stylesheet" href="{{REL}}css/site-footer.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="{{REL}}css/site-footer.css"></noscript>
@@ -45,6 +49,7 @@
   <script src="/js/ads-experiment.min.js"></script>
 </head>
 <body>
+{{> metrika-pixel}}
 
 {{> nav-header }}
 
@@ -61,7 +66,7 @@
     <div class="logo-side">
       <div class="preview-card emoji-preview-card" id="preview-card">
         <div class="preview-icon" id="preview-mount">
-          <img id="preview-img" src="{{PREVIEW_SRC}}" alt="{{PREVIEW_ALT}}" width="160" height="160">
+          <img id="preview-img" src="{{PREVIEW_SRC}}" alt="{{PREVIEW_ALT}}" width="160" height="160" fetchpriority="high">
         </div>
       </div>
       {{> ad-sidebar-banner}}
@@ -70,7 +75,7 @@
     <div class="logo-info">
 
       <h1><span class="emoji-h1-char" aria-hidden="true">{{EMOJI_CHAR}}</span> {{H1}}</h1>
-      <p class="logo-desc">{{EMOJI_DESC}}</p>
+      <p class="logo-desc expanded" id="meaning">{{EMOJI_DESC}}</p>
 
       <hr class="divider">
 
@@ -78,37 +83,40 @@
         <span class="section-label">{{LABEL_DOWNLOAD}}</span>
         <div class="btn-row" id="btn-row">
           {{DOWNLOAD_BUTTONS}}
-        </div>{{EMOJI_NOTE}}
+        </div>
+        {{SKIN_TONES}}
       </div>
 
       <hr class="divider">
 
       <div class="info-section-lg">
-        <span class="section-label">{{LABEL_VARIANTS}}</span>
+        <h2 class="section-label">{{LABEL_VARIANTS}}</h2>
         <div class="evar-grid" id="evar-grid">
           {{VARIANT_CARDS}}
         </div>
+        {{APPEARANCE}}
+        {{PALETTE}}
       </div>
 
       <hr class="divider">
 
+      <h2 class="section-label emoji-usage-title">{{USAGE_TITLE}}</h2>
+      {{INSIGHTS}}
       <div class="meta-table">
         <div class="meta-row">
           <span class="meta-key">{{LABEL_SYMBOL}}</span>
           <span class="meta-val emoji-meta-char">{{EMOJI_CHAR}}</span>
         </div>
-        <div class="meta-row">
-          <span class="meta-key">{{LABEL_UNICODE}}</span>
-          <span class="meta-val">{{CODEPOINTS}}</span>
-        </div>
+        {{REFERENCE_ROWS}}
         <div class="meta-row">
           <span class="meta-key">{{LABEL_CATEGORY}}</span>
-          <span class="meta-val">{{CATEGORY_NAME}}</span>
-        </div>{{EN_ROW}}
+          <span class="meta-val">{{CATEGORY_NAME}} · <a class="emoji-topic-link" href="{{TOPIC_URL}}">{{TOPIC_NAME}}</a></span>
+        </div>
       </div>
 
     </div>
   </div>
+  {{RELATED}}
 {{FAQ_SECTION}}
 
   <div class="catalog-cta">
@@ -126,7 +134,7 @@
 <p class="footer-dmca-note"><span data-i18n="footerEmojiCopyright">Эмодзи Apple, Google и Microsoft принадлежат их правообладателям и приведены для ознакомления.</span></p>
 {{> site-footer}}
 
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
 {{EMOJI_PAGE_DATA}}

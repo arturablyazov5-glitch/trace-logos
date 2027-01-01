@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE}}</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+  <link rel="describedby" type="application/json" title="Emoji JSON" href="{{FEED_URL}}">
+  {{EXTRA_HEAD}}
+  <link rel="canonical" href="{{URL}}">
+  {{ALTERNATES}}
+  <link rel="icon" href="/favicon.ico">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Trace Logo's">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:url" content="{{URL}}">
+  <meta property="og:title" content="{{TITLE}}">
+  <meta property="og:description" content="{{DESCRIPTION}}">
+  <meta property="og:image" content="{{IMAGE}}">
+  {{IMAGE_META}}
+  <meta property="og:image:alt" content="{{IMAGE_ALT}}">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:image:alt" content="{{IMAGE_ALT}}">
+  <script type="application/ld+json">{{SCHEMA}}</script>
+  <link rel="stylesheet" href="/css/seo-page.css">
+  <link rel="stylesheet" href="/css/site-header.css">
+  <link rel="stylesheet" href="/css/emoji-category-page.css">
+  <link rel="stylesheet" href="/css/emoji-links.css">
+  <link rel="stylesheet" href="/css/emoji-collections.css">
+  <link rel="stylesheet" href="/css/site-footer.css">
+{{> metrika-script}}
+</head>
+<body>
+{{> metrika-pixel}}
+{{> nav-header}}
+<nav class="breadcrumbs" data-i18n-aria="breadcrumbNavAria" aria-label="Навигация">{{BREADCRUMBS}}</nav>
+<main class="emoji-selection">
+  <div class="category-hero">
+    <h1>{{HEADING}}</h1>
+    <p class="category-desc">{{DESCRIPTION}}</p>
+  </div>
+  {{BODY}}
+  {{FOOT}}
+</main>
+<p class="footer-dmca-note" data-i18n="footerEmojiCopyright">Эмодзи Apple, Google и Microsoft принадлежат их правообладателям и приведены для ознакомления.</p>
+{{> site-footer}}
+<div id="toast" role="status" aria-live="polite" {{FEEDBACK}}></div>
+<script type="module" src="/js/emoji-collections.min.js"></script>
+</body>
+</html>

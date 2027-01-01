@@ -99,6 +99,10 @@ function urlToFile(url) {
 
 const attr = (html, re) => { const m = html.match(re); return m ? m[1].trim() : null; };
 
+// V8 may keep the full HTML as the backing store of each regexp capture.
+// Only retain independent copies of URLs that outlive the current page.
+const copyUrl = value => value && Buffer.from(value).toString();
+
 // /logos/{cat}/{slug}/index.html и версии /en/ и /es/, но не
 // логотип категории/экосистемы (logos/{slug}/index.html — один сегмент, или
 // logos/ecosystem/{key}/index.html — своя JSON-LD-схема без Organization).
@@ -196,7 +200,7 @@ function main() {
     else if (!titles[0][1].trim()) at('пустой <title>');
 
     // 5. canonical или явный noindex.
-    const canonical = attr(html, /<link[^>]+rel="canonical"[^>]+href="([^"]*)"/i);
+    const canonical = copyUrl(attr(html, /<link[^>]+rel="canonical"[^>]+href="([^"]*)"/i));
     const robots    = attr(html, /<meta[^>]+name="robots"[^>]+content="([^"]*)"/i) || '';
     const noindex   = /noindex/i.test(robots);
     if (!canonical && !noindex) at('нет canonical и нет noindex — страница уйдёт в индекс как дубль');
@@ -224,7 +228,7 @@ function main() {
     // 8a. Собираем hreflang для взаимной сверки ниже.
     const alts = {};
     for (const m of html.matchAll(/<link[^>]+rel="alternate"[^>]+hreflang="([^"]*)"[^>]+href="([^"]*)"/gi)) {
-      alts[m[1].toLowerCase()] = m[2];
+      alts[m[1].toLowerCase()] = copyUrl(m[2]);
     }
     if (Object.keys(alts).length) hreflangs.set(rel, { alts, canonical });
   }

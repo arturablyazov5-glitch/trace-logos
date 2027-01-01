@@ -1,113 +1,93 @@
-import { showToast, animateContainerHeight } from './utils.js';
+import { showToast } from './utils.js';
 import { triggerConfetti } from './svg-utils.js';
-import { LABELS, TOASTS, applyLabels } from './labels.js';
-import { ensureJSZip } from './vendor-loader.js';
+import { copyArtwork, saveEmojiZip } from './emoji-actions.js';
+import './emoji-fragment.js';
 
-applyLabels(); // single source of button texts → js/labels.js
+// The page already has localized labels. Copy and deep links should be
+// usable even while the header's language dictionary is loading.
+const page = window.__EMOJI_PAGE__;
+const TOASTS = page.feedback;
+const preview = document.getElementById('preview-img');
+const download = document.getElementById('btn-dl');
+const downloadLabel = document.getElementById('btn-dl-lbl');
+const choices = [...document.querySelectorAll('#evar-grid .evar-card')];
+const zip = document.getElementById('btn-zip');
+const colorLink = document.querySelector('.emoji-color-link');
+function suggestColor(swatch, accent = false) {
+  if (!swatch || !colorLink) return;
+  const vendor = swatch.closest('dd').previousElementSibling.querySelector('a').hash.slice(1);
+  colorLink.hash = 'hex-' + swatch.textContent.slice(1) + '-' + vendor + (accent ? '-all' : '');
+}
+suggestColor(document.querySelector('.emoji-swatch'));
 
-const PAGE        = window.__EMOJI_PAGE__;
-const previewImg  = document.getElementById('preview-img');
-const btnCopyChar = document.getElementById('btn-copy-char');
-const btnCopyLbl  = document.getElementById('btn-copy-lbl');
-const btnDl       = document.getElementById('btn-dl');
-const btnDlLbl    = document.getElementById('btn-dl-lbl');
-const btnRow      = document.getElementById('btn-row');
-const grid        = document.getElementById('evar-grid');
-const btnZip      = document.getElementById('btn-zip');
-const btnZipLbl   = document.getElementById('btn-zip-label');
-const btnZipProg  = document.getElementById('btn-zip-progress');
-
-let copyTimer = null;
-
-function updateDlBtn(card) {
-  if (!btnDl || !card) return;
-  const src      = card.dataset.src;
-  const ext      = card.dataset.ext;
-  const size     = card.dataset.size;
-  const filename = card.dataset.filename;
-  const vendor   = card.dataset.vendor;
-  btnDl.href     = src;
-  btnDl.download = filename;
-  if (btnDlLbl) btnDlLbl.textContent = `${ext} (${vendor})`;
-  const sizeEl = btnDl.querySelector('.btn-size');
-  if (sizeEl) sizeEl.textContent = size || '';
+function select(button) {
+  for (const option of choices) {
+    option.classList.toggle('active', option === button);
+    option.setAttribute('aria-pressed', String(option === button));
+  }
+  const { src, vendor, ext } = button.dataset;
+  const id = button.parentElement.id;
+  suggestColor(document.querySelector('.emoji-palette a[href="#' + id + '"]')?.closest('div').querySelector('.emoji-swatch'));
+  preview.src = src;
+  preview.alt = button.querySelector('img').alt;
+  download.href = src;
+  downloadLabel.textContent = vendor + ' ' + ext.toUpperCase();
 }
 
-// Init from the active card on load
-updateDlBtn(grid?.querySelector('.evar-card.active'));
+function selectFromHash() {
+  const option = choices.find(button => button.parentElement.id === location.hash.slice(1));
+  if (option) select(option);
+}
+selectFromHash();
+window.addEventListener('hashchange', selectFromHash);
 
-// Switch vendor variant
-if (grid) {
-  grid.addEventListener('click', e => {
-    const card = e.target.closest('.evar-card');
-    if (!card) return;
-    grid.querySelectorAll('.evar-card').forEach(el => el.classList.toggle('active', el === card));
-    if (previewImg) {
-      previewImg.src = card.dataset.src;
-      previewImg.alt = card.querySelector('img')?.alt || previewImg.alt;
-    }
-    animateContainerHeight(btnRow, () => updateDlBtn(card));
+for (const button of document.querySelectorAll('.emoji-copy-code, .emoji-swatch')) {
+  button.addEventListener('click', async () => {
+    try {
+      const swatch = button.matches('.emoji-swatch');
+      await navigator.clipboard.writeText((swatch ? button : button.previousElementSibling).textContent);
+      if (swatch) suggestColor(button, true);
+      showToast(button.closest('#example, #figma, #text-style') ? page.copied : page.codeCopied);
+    } catch { showToast(TOASTS.copyError); }
   });
 }
 
-// Copy emoji character
-if (btnCopyChar) {
-  btnCopyChar.addEventListener('click', async () => {
+for (const option of choices) {
+  option.addEventListener('click', () => select(option));
+  const artwork = option.parentElement.querySelector('.emoji-copy-art');
+  artwork.addEventListener('click', async () => {
+    const svg = option.dataset.ext === 'svg';
+    artwork.disabled = true;
     try {
-      await navigator.clipboard.writeText(btnCopyChar.dataset.char || '');
-      triggerConfetti(btnCopyChar);
-      showToast(TOASTS.copiedEmojiChar);
-      if (btnCopyLbl) btnCopyLbl.textContent = LABELS.copied;
-      btnCopyChar.disabled = true;
-      if (copyTimer) clearTimeout(copyTimer);
-      copyTimer = setTimeout(() => {
-        btnCopyChar.disabled = false;
-        if (btnCopyLbl) btnCopyLbl.textContent = LABELS.copyEmojiPage;
-      }, 2000);
-    } catch {
-      showToast(TOASTS.copyError);
-    }
+      await copyArtwork(option.dataset.src, svg, page.figma);
+      select(option);
+      showToast(svg ? TOASTS.copiedSvg : TOASTS.copiedPng);
+    } catch { showToast(svg ? TOASTS.copyError : TOASTS.copyPngError); }
+    finally { artwork.disabled = false; }
   });
 }
 
-// Download all (.zip)
-if (btnZip && PAGE) {
-  btnZip.addEventListener('click', async () => {
-    let JSZip;
+for (const copy of document.querySelectorAll('#btn-copy-char, .emoji-tones button[data-char], button[data-combination]')) {
+  copy.addEventListener('click', async () => {
+    const text = copy.dataset.char || copy.dataset.combination;
     try {
-      JSZip = await ensureJSZip();
-    } catch {
-      showToast(TOASTS.zipLoadError);
-      return;
-    }
-    btnZip.disabled = true;
-    btnZipProg.style.width = '0%';
-    btnZipLbl.textContent = 'Упаковываем...';
-    try {
-      const zip = new JSZip();
-      for (let i = 0; i < PAGE.zipFiles.length; i++) {
-        const { url, name } = PAGE.zipFiles[i];
-        const response = await fetch(url);
-        if (!response.ok) throw new Error(`Could not download ${name} (HTTP ${response.status})`);
-        zip.file(name, await response.blob());
-        btnZipProg.style.width = Math.round((i + 1) / PAGE.zipFiles.length * 85) + '%';
-      }
-      const content = await zip.generateAsync({ type: 'blob' });
-      btnZipProg.style.width = '100%';
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(content);
-      a.download = PAGE.zipName;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    } catch (err) {
-      console.error(err);
-      showToast(TOASTS.zipError);
-    } finally {
-      setTimeout(() => {
-        btnZip.disabled = false;
-        btnZipLbl.textContent = LABELS.dlZipAll;
-        btnZipProg.style.width = '0%';
-      }, 1200);
-    }
+      await navigator.clipboard.writeText(text);
+      showToast((copy.dataset.combination ? page.copied : TOASTS.copiedEmojiChar) + ' ' + text);
+      triggerConfetti(copy);
+    } catch { showToast(TOASTS.copyError); }
   });
 }
+
+zip?.addEventListener('click', async () => {
+  const label = document.getElementById('btn-zip-label');
+  const original = label.textContent;
+  zip.disabled = true;
+  label.textContent = page.preparing;
+  try {
+    await saveEmojiZip(page.zipFiles, page.zipName);
+  } catch { showToast(TOASTS.zipError); }
+  finally {
+    zip.disabled = false;
+    label.textContent = original;
+  }
+});

@@ -1,6 +1,6 @@
 # Trace Logo's
 
-> Бесплатный каталог векторных логотипов (SVG) и PNG российских и международных брендов.
+> Бесплатный каталог логотипов и эмодзи в SVG и PNG. В карточках эмодзи есть значения, примеры переписки, коды Unicode и доступные изображения.
 
 Для опубликованных записей доступные форматы указаны в `formats`. Если у такой записи есть `svgUrl`, SVG можно масштабировать без потери качества и открывать в Figma, Illustrator и Inkscape. Для прямой ссылки на PNG проверьте `pngUrl`. У запланированных записей (`comingSoon: true`) вместо логотипа может быть ссылка на заглушку.
 
@@ -21,6 +21,8 @@
 - [Карточки логотипов Trace Logos](https://trace-logos.ru/rafael-mansurov/cases/trace-logos/) — как посетители из поиска выбирают логотип и как часто нажимают «Скопировать SVG». В кейсе есть снимок отчёта Метрики и данные о визитах и нажатиях за 27 ноября — 24 декабря 2026 года.
 
 ## Точка входа для AI-агентов
+
+В файлах категорий логотипов `svgColorSamples` содержит коды HEX и адрес конкретного SVG. Это образцы из файла. Официальную палитру сверяйте с брендбуком. Поле `brandUrl` может вести на сайт компании или в раздел с материалами бренда.
 
 **Что цитировать:** для программного доступа к файлам (скачать SVG/PNG по прямой ссылке) используйте JSON ниже. Для короткого факта о бренде (`desc`) JSON тоже подходит — оба уровня, `logos.json` и `logos/{slug}.json`, содержат это поле. Для развёрнутой истории бренда (`about`) берите `logos/{slug}.json` — в плоском `logos.json` этого поля нет (см. ниже, почему). Если задача — ответить человеку и сослаться на источник, или нужны FAQ/цвета бренда/инструкция «как вставить в Figma», цитируйте HTML-страницу логотипа (`/logos/{category}/{slug}/`, см. раздел «HTML-страницы» ниже) — это единственное место с полным текстом, FAQ и HowTo.
 
@@ -43,34 +45,55 @@
 
 ---
 
-### Эмодзи (1918 штук, Apple + Google + Microsoft)
+### Эмодзи • Emoji meanings and artwork
 
-**Индекс категорий (1.7 КБ):**
-[emoji-index.json](https://trace-logos.ru/emoji-index.json)
+[Индекс эмодзи](https://trace-logos.ru/emoji-index.json) содержит категории, подборки и число рисунков каждого поставщика. В `categories[].feeds` находятся ссылки на JSON одной категории на языках `ru`, `en`, `es` и `pt-br`. В `categories[].pages` и `collections[].pages` находятся ссылки на страницы для чтения.
 
-**Эмодзи категории:**
-[emoji/{slug}.json](https://trace-logos.ru/emoji/{slug}.json)
+- [Русский](https://trace-logos.ru/emoji/smileys.json) · [English](https://trace-logos.ru/en/emoji/smileys.json) · [Español](https://trace-logos.ru/es/emoji/smileys.json) · [Português do Brasil](https://trace-logos.ru/pt-br/emoji/smileys.json)
+- [Значения сочетаний](https://trace-logos.ru/emoji/combinations/) доступны в HTML без JavaScript. В [словаре](https://trace-logos.ru/emoji/glossary.json) поле `combinations[].url` ведёт к объяснению конкретного сочетания. Переводы доступны в `glossary.feeds` индекса.
+- [English](https://trace-logos.ru/en/emoji/glossary.json) · [Español](https://trace-logos.ru/es/emoji/glossary.json) · [Português do Brasil](https://trace-logos.ru/pt-br/emoji/glossary.json). Combo meanings are contextual readings. Unicode documents emoji sequences, not the sender’s intent.
+- Категории `smileys`, `people`, `animals`, `food`, `travel`, `activities`, `objects`, `symbols` и `flags` используют одинаковые имена файлов на всех языках.
+- [Все подборки](https://trace-logos.ru/emoji/collections/) · [Сочетания для сообщений](https://trace-logos.ru/emoji/collections/#combinations) · [Что означают цвета сердечек](https://trace-logos.ru/emoji/collections/hearts/) · [Похожие эмодзи](https://trace-logos.ru/emoji/collections/similar-emoji/) · [Похожие флаги](https://trace-logos.ru/emoji/collections/similar-flags/) · [Emoji 18.0](https://trace-logos.ru/emoji/collections/emoji-18/) · [Emoji 17.0](https://trace-logos.ru/emoji/collections/emoji-17/)
+- [Плоский список](https://trace-logos.ru/emoji.json) содержит общие данные и варианты изображений. Поле `categorySlug` в нём соответствует имени исходного файла. Готовая абсолютная ссылка на карточку находится в `url`.
 
-Доступные slug: `smileys` · `people` · `animals` · `food` · `travel` · `activities` · `objects` · `symbols` · `flags`
+В JSON категории у каждого элемента `items[]` есть канонический адрес `url`, полный символ `emoji`, название `name`, альтернативные названия `aliases`, значение `meaning` и пример `example`. Поле `topic` соответствует `topics[].id`. К адресу карточки можно добавить фрагмент из `anchors`. Прямые ссылки ведут, например, на [значение белого сердца](https://trace-logos.ru/emoji/smileys/white-heart/#meaning) и [сравнение с красным сердцем](https://trace-logos.ru/emoji/smileys/white-heart/#difference).
 
-Примеры: `/emoji/smileys.json` · `/emoji/flags.json`
+Вопрос о конкретном символе хранится в `faq.q`, ответ в `faq.a`. Ссылка для цитирования получается из `url` и `anchors.faq`. У ответа с внешним источником есть `faq.source.name` и `faq.source.url`. Если в вопросе или ответе есть сочетания, поле `faq.combinations` позволяет найти их целиком, например [что значат три обезьянки 🙈🙉🙊](https://trace-logos.ru/emoji/smileys/speak-no-evil-monkey/#context). Для похожих символов `comparison.url` ведёт на вторую карточку, а `comparison.guide` показывает оба рисунка рядом. Если флаг отображается буквами, в `flagDisplay` может быть подсказка. В индексе `collections[].emoji` перечисляет символы тематической подборки, а `combinations` даёт готовые сочетания с текстом на каждом языке.
 
-Поля каждого эмодзи:
-- `name` — русское название ("Широко улыбается")
-- `emoji` — символ ("😀")
-- `figma` — путь компонента ("Emoji/GrinningFace")
-- `appleUrl` — URL PNG Apple (160×160px)
-- `googleUrl` — URL PNG Google (или null)
-- `microsoftUrl` — URL SVG Microsoft Fluent Emoji (или null); 1525 из 1918 эмодзи имеют Microsoft-вариант
+Редакционные объяснения и примеры зависят от контекста сообщения. [Unicode Emoji](https://www.unicode.org/Public/18.0.0/emoji/emoji-test.txt) служит источником для кодов `unicode`, английского названия `unicodeName`, версии набора `emojiVersion` и последовательностей `skinToneSequences`. Поле `unicodeSource` ведёт к строке таблицы Unicode. В `components` перечислены карточки частей составного эмодзи. У флагов с кодом есть `regionCode` и `regionName`, у географических групп — `area`.
 
-В `emoji.json` у каждого эмодзи также есть поле `url` — ссылка на HTML-страницу эмодзи.
+Поле `htmlCode` содержит все знаки в записи HTML, включая невидимые соединители. В `composition` описан состав последовательности по [Unicode Emoji, UTS #51](https://www.unicode.org/reports/tr51/). Короткие коды `shortcodes` приведены по [emoji-data](https://github.com/iamcal/emoji-data/tree/e77759c296ed37beb0dbd63908b43d8619509c6d). Их поддержка зависит от приложения. В `searchTerms` есть слова для поиска из [Unicode CLDR](https://github.com/unicode-org/cldr/tree/release-48/common/annotations), разговорные варианты и прежние переводы. Для названия в ответе используйте `name`. Ссылки на файл и источники есть внизу каждой категории, например в [разделе данных о флагах](https://trace-logos.ru/emoji/flags/#data).
+
+В [списке флагов](https://trace-logos.ru/emoji/flags.json) поле `flagFeatures` описывает заметные цвета и детали рисунка английскими словами на всех языках. У флага Канады 🇨🇦 среди них есть `maple` и `leaf`. Одному рисунку могут соответствовать разные территории. Сверяйте код флага на карточке. [Флаги в SVG](https://trace-logos.ru/emoji/collections/noto/#flags) можно скачать по одному или архивом.
+
+Доступные файлы перечислены в `artwork`. Для PNG проверьте наличие `appleUrl` или `googleUrl`, для SVG — `microsoftUrl` или `notoUrl`. У новинок Emoji 18.0 сейчас есть файлы Google Noto. Прямая ссылка на рисунок зависит от поставщика и формата. Для каждого доступного варианта в `artwork` есть тип файла `mime`, размер в байтах `bytes` и фрагмент ссылки `anchor`. У PNG также указаны ширина и высота в пикселях. Поле `figma` содержит имя компонента. Варианты оттенков кожи доступны для копирования как текст. Состав изображений относится к базовому эмодзи.
+
+[Эмодзи по цвету](https://trace-logos.ru/emoji/colors/) · [Emoji by color](https://trace-logos.ru/en/emoji/colors/) · [Emojis por color](https://trace-logos.ru/es/emoji/colors/) · [Emojis por cor](https://trace-logos.ru/pt-br/emoji/colors/)
+
+В `colors.feeds` индекса доступны [палитры рисунков](https://trace-logos.ru/emoji/colors.json) на четырёх языках. В JSON категории `artwork` содержит `sampledColors` для каждого файла. Это образцы пикселей PNG или отрисованного SVG. Приводя HEX, укажите вариант рисунка и ссылку на его палитру, например [белое сердце](https://trace-logos.ru/emoji/smileys/white-heart/#colors). На другом устройстве оттенки могут отличаться. [Как выбраны цвета](https://trace-logos.ru/emoji/colors/#method).
+
+[Версии Emoji по годам](https://trace-logos.ru/emoji/versions/) содержат ссылку на каждую карточку. В JSON категории поле `emojiVersion` указывает версию, `emojiYear` — год по таблице Unicode. `versionDetails.url` ведёт к разделу справочника, а `versionDetails.source` — к первоисточнику. Ранние годы в таблице указаны ретроспективно. Срок появления в конкретной системе может отличаться.
+
+[Текстовые символы](https://trace-logos.ru/emoji/text-symbols/) собраны по данным Unicode. Только для поддерживаемых знаков есть `presentation.text` (U+FE0E) и `presentation.emoji` (U+FE0F). Сохраняйте в ответе всю последовательность, включая невидимые символы.
+
+- [Emoji by year](https://trace-logos.ru/en/emoji/versions/) · [Text symbols](https://trace-logos.ru/en/emoji/text-symbols/) · [Emoji 18.0](https://trace-logos.ru/en/emoji/collections/emoji-18/)
+- [Emojis por año](https://trace-logos.ru/es/emoji/versions/) · [Símbolos de texto](https://trace-logos.ru/es/emoji/text-symbols/) · [Emoji 18.0](https://trace-logos.ru/es/emoji/collections/emoji-18/)
+- [Emojis por ano](https://trace-logos.ru/pt-br/emoji/versions/) · [Símbolos de texto](https://trace-logos.ru/pt-br/emoji/text-symbols/) · [Emoji 18.0](https://trace-logos.ru/pt-br/emoji/collections/emoji-18/)
+
+В [сравнении трёх рисунков белого сердца](https://trace-logos.ru/emoji/smileys/white-heart/#appearance) подпись к версии Apple находится в `artwork.apple.description`. Подписи описывают конкретные файлы в каталоге. Версия на устройстве пользователя может отличаться. У [циферблатов](https://trace-logos.ru/emoji/collections/clocks/) в `clockTimes` указаны оба времени, например 06:30 и 18:30 для 🕡. В [подборке цифр](https://trace-logos.ru/emoji/collections/numbers/) есть примеры записи числа несколькими эмодзи.
+
+For an answer in the reader’s language, use the category’s `feeds` link for that locale. Append the relevant `items[].anchors` fragment to the item’s `url` to cite a specific explanation. Meanings and examples describe usage in context. Unicode documents names and encoding. The optional `comparison.guide` shows both designs together. [Compare similar emoji](https://trace-logos.ru/en/emoji/collections/similar-emoji/) · [Emoji combinations](https://trace-logos.ru/en/emoji/collections/#combinations)
+
+En español, `items[].url` enlaza la ficha del emoji y `anchors` permite enlazar su significado, ejemplo o código. [Diferencias entre emojis](https://trace-logos.ru/es/emoji/collections/similar-emoji/) · [Combinaciones de emojis](https://trace-logos.ru/es/emoji/collections/#combinations)
+
+Em português do Brasil, `items[].url` leva à página do emoji. Os trechos em `anchors` apontam para o significado, o exemplo ou o código. [Diferenças entre emojis](https://trace-logos.ru/pt-br/emoji/collections/similar-emoji/) · [Combinações de emojis](https://trace-logos.ru/pt-br/emoji/collections/#combinations)
 
 ---
 
 ### HTML-страницы (для людей и краулеров)
 
-- **Страница логотипа:** `/logos/{category}/{slug}/` — цитируемый источник для ответов о конкретном бренде. Содержит: превью и скачивание SVG/PNG, официальные HEX-цвета бренда, историю/описание бренда, инструкцию «как вставить в Figma» (HowTo), FAQ (форматы, лицензия, отличие от иконки) и структурированные данные (JSON-LD: `Organization`, `ImageObject`, `HowTo`, `FAQPage`) — используйте эту страницу как ссылку-источник, а не `logos.json`
-- **Страница эмодзи:** `/emoji/{category}/{slug}/` — символ, Юникод, варианты Apple/Google/Microsoft, FAQ (например `/emoji/smileys/grinning-face/`)
+- [Карточка логотипа](https://trace-logos.ru/logos/bank/sber/) по адресу `/logos/{category}/{slug}/` содержит доступные версии и форматы. Для ответа о цветах указывайте, к какому файлу относятся образцы HEX. Сверяйте утверждения о фирменной палитре с руководством самого бренда.
+- **Страница эмодзи:** `/emoji/{category}/{slug}/` — значение, примеры, Unicode, доступные рисунки Apple, Google и Microsoft, ответы на вопросы (например `/emoji/smileys/grinning-face/`)
 - **Категория эмодзи:** `/emoji/{slug}/` — сетка всех эмодзи категории
 - **Подборки:** `/collections/{slug}/` — кросс-категорийные наборы (`russian-banks`, `neural-networks`, `marketplaces`, `payment-systems`, `messengers-social`, `delivery-taxi`)
 - **Блог:** `/blog/` — статьи о логотипах, форматах и эмодзи
@@ -287,22 +310,18 @@ adobe, valve, mvideo, sovcombank
 
 Доступные подборки: `russian-banks`, `neural-networks`, `marketplaces`, `payment-systems`, `messengers-social`, `delivery-taxi`.
 
-### Статические страницы эмодзи
-Каждый эмодзи имеет HTML-страницу по паттерну:
-```
-/emoji/{categorySlug}/{emojiSlug}/
-```
-Пример: `/emoji/smileys/grinning-face/`
+### Примеры карточек эмодзи
 
-Содержимое: символ, юникод-кодпоинт, варианты Apple/Google, FAQ.
-
-Поле `url` в `emoji.json` содержит корневой путь к этой странице (`/emoji/smileys/grinning-face/`).
+- [Белое сердце 🤍](https://trace-logos.ru/emoji/smileys/white-heart/#meaning) — значение и пример в переписке.
+- [Handshake 🤝](https://trace-logos.ru/en/emoji/people/handshake/#skin-tones) — copy a handshake in matching or different skin tones.
+- [Banderas por región](https://trace-logos.ru/es/emoji/flags/) — nombres, códigos y banderas similares.
+- [Corações por cor](https://trace-logos.ru/pt-br/emoji/collections/hearts/) — exemplos e arquivos para baixar.
 
 ### Карта сайта
-- `/sitemap.xml` — индекс
-- `/sitemap-pages.xml` — статические страницы
-- `/sitemap-logos.xml` — все страницы логотипов
-- `/sitemap-emoji.xml` — все страницы эмодзи
+
+- [Разделы на русском](https://trace-logos.ru/sitemap/) · [English](https://trace-logos.ru/en/sitemap/) · [Español](https://trace-logos.ru/es/sitemap/) · [Português do Brasil](https://trace-logos.ru/pt-br/sitemap/)
+- [Индекс XML](https://trace-logos.ru/sitemap.xml) · [Страницы](https://trace-logos.ru/sitemap-pages.xml) · [Логотипы](https://trace-logos.ru/sitemap-logos.xml) · [Эмодзи](https://trace-logos.ru/sitemap-emoji.xml)
+- [English XML](https://trace-logos.ru/sitemap-en.xml) · [Español XML](https://trace-logos.ru/sitemap-es.xml) · [Português do Brasil XML](https://trace-logos.ru/sitemap-pt-br.xml)
 
 ---
 

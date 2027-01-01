@@ -26,6 +26,7 @@ function blogTool(slug, lang) {
       ${studies.map(({ href, label }) => `<a href="${href}">${label}</a>`).join('<br>')}
     </aside>`;
   }
+  caseLinks += require('./emoji-collections').blogCollections(slug, lang);
   const task = tasks.find(([, posts]) => posts.includes(slug));
   if (!task) return caseLinks;
   const locale = ['ru', 'en', 'es', 'pt-br'].indexOf(lang);
@@ -38,10 +39,10 @@ const finderGuides = new Set(['kak-skachat-logotip-s-sajta', 'svg-ili-png-dlya-l
 function withFinderLink(body, slug, lang) {
   if (!finderGuides.has(slug)) return body;
   const [title, action] = {
-    ru: ['Бесплатно скачать логотип с любого сайта за пару секунд', 'Найти логотип'],
-    en: ['Download a logo from any website for free in a couple of seconds', 'Find a logo'],
-    es: ['Descarga gratis el logotipo de cualquier sitio web en un par de segundos', 'Buscar logotipo'],
-    'pt-br': ['Baixe grátis o logotipo de qualquer site em poucos segundos', 'Buscar logotipo'],
+    ru: ['Найти логотип по адресу сайта и скачать доступные файлы', 'Найти логотип'],
+    en: ['Find a logo by website address and download the available files', 'Find a logo'],
+    es: ['Busca un logotipo por la dirección del sitio y descarga los archivos disponibles', 'Buscar logotipo'],
+    'pt-br': ['Encontre um logotipo pelo endereço do site e baixe os arquivos disponíveis', 'Buscar logotipo'],
   }[lang];
   const card = `<a class="blog-finder" href="/tools/logo-finder/">
         <strong>${title}</strong>

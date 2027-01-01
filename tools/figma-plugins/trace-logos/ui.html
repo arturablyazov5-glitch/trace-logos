@@ -1693,7 +1693,7 @@ function openDetail(logo) {
   // flag covers only typed variants, and the primary file has no flag at all).
   const primaryIsPng = !logo.svgUrl && !!logo.pngUrl;
   const allVariants = [
-    { label: primaryIsPng ? 'Apple' : 'Иконка', svgUrl: logo.svgUrl || null, pngUrl: logo.pngUrl || null, wide: isFullUrl(logo.svgUrl || logo.pngUrl), isPng: primaryIsPng, macos_styles: logo.macos_styles || null },
+    { label: isEmojiItem ? (logo.primaryLabel || (/\/google\//.test(logo.pngUrl || '') ? 'Google' : 'Apple')) : (primaryIsPng ? 'PNG' : 'Иконка'), svgUrl: logo.svgUrl || null, pngUrl: logo.pngUrl || null, wide: isFullUrl(logo.svgUrl || logo.pngUrl), isPng: primaryIsPng, macos_styles: logo.macos_styles || null },
     ...(logo.variants || []).map(v => ({
       label: v.label || 'Вариант',
       svgUrl: v.svgUrl || null,

@@ -109,7 +109,7 @@ for (const lang of ['ru', 'en']) {
         {
           '@type': 'WebPage', '@id': `${url}#webpage`, url, inLanguage: lang,
           name: plain(dict.developersMetaTitle), description: plain(dict.developersDescription),
-          isPartOf: { '@id': `${BASE}/#website` },
+          isPartOf: { '@id': home + '#website' },
           breadcrumb: { '@id': `${url}#breadcrumb` },
         },
         {

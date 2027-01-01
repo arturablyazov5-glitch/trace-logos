@@ -35,8 +35,8 @@
 //     ИЛИ подстрока «name.html» (литеральный путь в scripts/*.js, как
 //     build-tools-headers.js грузит nav-header.html напрямую), ИЛИ
 //     JS-конфиг виджета вида `partial: 'name'` или вызов `template('partials/name', …)`.
-//   • scripts/lib/*.js          — подстрока «lib/name» (require без
-//     расширения — так этот проект всегда require()-ит lib/*).
+//   • scripts/lib/*.js          — путь «lib/name» или require('./name')
+//     из соседнего модуля в scripts/lib/ с расширением .js или без него.
 //
 // scripts/*.js верхнего уровня НЕ проверяется — CLAUDE.md документирует это
 // как осознанный паттерн проекта: «Each script also still works completely
@@ -130,7 +130,7 @@ function buildCorpus() {
 // haystack без файла-кандидата (self-exclusion) — считается по требованию,
 // не предвычисляется целиком, чтобы не City-hallить N вариантов «весь минус один».
 function referencedElsewhere(corpus, selfRel, predicate) {
-  return corpus.some(f => f.rel !== selfRel && predicate(f.content));
+  return corpus.some(f => f.rel !== selfRel && predicate(f.content, f.abs));
 }
 
 function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
@@ -199,8 +199,10 @@ function main() {
     const rel = path.relative(ROOT, abs);
     const name = path.basename(abs, '.js');
     const re = new RegExp(`lib/${esc(name)}\\b`);
-    if (!referencedElsewhere(corpus, rel, c => re.test(c))) {
-      errors.push(`${rel}: scripts/lib/*.js не require()-ится ни одним scripts/*.js`);
+    const sibling = new RegExp(String.raw`\brequire\s*\(\s*['"]\./${esc(name)}(?:\.js)?['"]\s*\)`);
+    if (!referencedElsewhere(corpus, rel, (content, source) =>
+      re.test(content) || (path.dirname(source) === path.dirname(abs) && sibling.test(content)))) {
+      errors.push(`${rel}: нет ссылок на модуль из других файлов`);
     }
   }
 

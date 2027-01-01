@@ -1,71 +1,101 @@
 ---
-title: Why Emoji Don't Display — Boxes, Question Marks and Flags on Windows
-description: Seeing □ boxes, diamond question marks or letters like RU instead of emoji? Every cause explained — old OS, new emoji, flags on Windows, fonts — and the fixes.
+title: Why emoji show up as boxes, question marks or letters
+description: Check an emoji’s code to see whether a font is missing or the character was lost. Learn why some flags appear as letters on Windows and how to get color back.
 tags: Emoji, Troubleshooting, Technology
 ---
 
-Someone sends you a message and it contains a box □. Or a diamond with a question mark �. Or plain letters RU where a country flag should be. The sender is sure they sent a nice emoji, you see junk, and neither of you knows what broke. Relax: nothing broke — that's how the emoji system works. Let's diagnose every kind of garbage character, its cause and its cure.
+A message says “Meet me by the” followed by an empty box. The sender says the box should be a lighthouse. Copy it from the message and paste it into the [emoji decoder](../../emoji/combinations/). If the result is a lighthouse 🛙 with the code U+1F6D9, the original character is intact. Now you can check why the app has trouble displaying it.
 
 :::note TL;DR
-A box □ means **your device doesn't know that character** — usually the emoji is newer than your system. The cure is updating the OS or the app. Country flags shown as letters (RU, US) are a special case: **[Windows](../../logos/tech/windows/) deliberately doesn't draw flag emoji**, and no setting fixes it. � means the character got corrupted in transit by an encoding error.
+**An empty box** often means the font lacks a drawing for the character. **A diamond with a question mark** can be the replacement character U+FFFD inserted when reading the text. **Two letters in place of a flag** on [Windows](../../logos/tech/windows/) depend on how the app handles regional indicators.
 :::
 
 ## How an emoji reaches your screen
 
-The quick mechanics (full story in [why emoji look different everywhere](../pochemu-emodzi-otobrazhayutsya-po-raznomu/)): an emoji is a Unicode character code, and the picture is drawn by your **system's font** (Apple Color Emoji, Segoe UI Emoji, Noto). The consequence: if the font has no artwork for an incoming code, there's nothing to show — the system draws a placeholder. The placeholder's look is your diagnosis.
+A text message carries one Unicode character or a sequence of them. The receiving app looks for the artwork in a system font, another font it loads, or its own set of images. This is [why an emoji can look different across devices](../pochemu-emodzi-otobrazhayutsya-po-raznomu/).
 
-## The box □: the system doesn't know the character
+Start with a test that separates text from an image. Open the [white heart 🤍](../../emoji/smileys/white-heart/) and copy the character. Paste it into a note next to the words “Thank you.” Download the PNG from the same entry and attach it to the note as an image. You may now have two identical hearts. Select the words together with the first heart and try moving them to a search field.
 
-**Diagnosis.** An emoji from a fresh standard release arrived, and your OS predates it. New emoji ship every year (Unicode updates in the fall; platforms roll out artwork over the following year), so the newest symbols reliably turn into boxes for everyone who hasn't updated.
+The first heart goes into the search field with the letters. You can use it to find the entry, type another one and delete it as part of the text. An attachment has different properties. You can enlarge it, crop it and send it as a file. It may stay behind in the note when you select the text. The same applies to a screenshot. If someone sends you a photo of a screen with a blank box, ask for the line as a regular message so you can check the codes.
 
-**Treatment:**
+That distinction narrows down where to look. If only the character disappears from the note, start with the font. If the first heart is there and the attachment shows an empty image frame, open the file and check that it finished loading.
 
-1. **Update the system** — new emoji sets arrive with iOS, Android, [Windows](../../logos/tech/windows/) and macOS updates. The only real cure.
-2. **Update the app.** Some messengers (Telegram, WhatsApp) draw emoji with their own sets and show new ones even on old systems.
-3. Device no longer updates? Then honestly — no fix: without artwork in the font, the character can't render. You can at least see what the mystery emoji looks like in a web catalog — for example, [ours](../../emoji/).
+## Why a blank box □ or ▯ appears
 
-**For senders** the rule inverts: want to be understood by everyone — avoid first-year emoji in newsletters and important messages. Covered in [emoji in marketing](../emodzi-v-marketinge/).
+An app that cannot find suitable artwork may show a rectangular outline. Older emoji may still work while recent ones appear as boxes. This can happen even within the same group. A font might have the [melting face 🫠](../../emoji/smileys/melting-face/) from Emoji 14.0 but lack the [cracking face 🫫](../../emoji/smileys/cracking-face/) from Emoji 18.0.
 
-## The diamond �: corrupted in transit
+**How to check the font**
 
-**Diagnosis.** � is the special "replacement character": bytes got mangled — somewhere the text was re-encoded incorrectly. Classic crime scenes: exports from legacy systems, emails with wrong encodings, copy-paste chains across programs, databases without four-byte support (old MySQL's utf8 instead of utf8mb4 — the famous trap that ate millions of emoji).
+1. **Open the text in another app on the same device.** For example, copy the sentence from the browser into a note. If the note shows the emoji, check the font settings in the first app.
+2. **Check for app and system updates.** On [Android](../../logos/tech/android/) and [Windows](../../logos/tech/windows/), for instance, different apps can receive new designs at different times.
+3. **Check the image in the catalog.** The [emoji catalog](../../emoji/) uses separate image files. You can see the design even if your keyboard lacks the character.
 
-**Treatment.** On the receiving end — none: the information is gone; ask for a resend. If the � is born in your own system (site, database, export) — fix the encoding: UTF-8 everywhere, utf8mb4 in MySQL.
+If you send directions, write the name of the landmark. A lighthouse beside the pier name can draw attention to it. An empty box at the end of the sentence leaves the reader guessing. The same principle works in [newsletters and advertising](../emodzi-v-marketinge/).
 
-## Flags as letters: RU instead of a flag
+## What the question mark in a diamond means
 
-The most curious case. A country flag in Unicode is **not a single character but a pair of indicator letters**: RU = R + U, and the font itself fuses the pair into flag artwork. And here's the thing: **[Windows](../../logos/tech/windows/) is the only major platform that deliberately doesn't draw country flags** — Microsoft never added them to Segoe UI Emoji, so you see the letters. It's a conscious decision (flag geopolitics is a minefield, and Microsoft chose not to answer such questions with a font), not a malfunction.
+The mark � has its own code point, U+FFFD. It is the [Unicode replacement character](https://unicode.org/versions/Unicode18.0.0/core-spec/chapter-23/). Software reading data may insert � when it cannot convert some of the data into text. The same thing can happen to part of an ordinary word.
 
-**Treatment:**
+**What you can recover.** If the saved copy contains only U+FFFD, that code cannot tell you the original emoji. Find the original email, open the source file with its correct encoding or ask the sender to copy the character from the first message. Forwarding the affected copy will preserve the diamond.
 
-- In browsers — extensions that substitute web emoji sets (e.g. Twemoji) partially help.
-- Telegram Desktop and some apps show flags — they render emoji with their own sets, bypassing the system font.
-- System-wide — no fix: it's platform policy; don't wait for it to change.
+This check also helps at work. Imagine asking customers to rate a service using one of three faces. In the response tool you can see all three expressions. After exporting the answers to a spreadsheet you see identical diamonds in their place. Treating the diamonds as a fourth response would distort the report.
 
-## A black-and-white outline instead of color
+Pick a row that is easy to find in the original and the export. Copy the answer from the form and check its code. Then open a copy of the export as plain text and check the same row. Finally, compare it with the spreadsheet. If the file still contains the original face, try importing it again with the encoding that the service used to create the file.
 
-**Diagnosis.** The character exists in two presentations: text (monochrome outline) and emoji (color artwork) — and the app picked text. Word and some editors behave this way: ☺ instead of 😊.
+If the diamonds are already present in the export, go back to the form and export the answers again in another available format. Keep the original file separate until you have checked the result. Saving text after opening it with the wrong encoding can make the error permanent even when the source data allowed a full recovery.
 
-**Treatment.** Usually unnecessary: on recipients' phones it renders in color. To force color, an invisible "emoji presentation selector" (VS16) follows the character — catalogs and emoji panels usually insert symbols with it already attached.
+For the report, check at least one example of each of the three faces so you know that you can tell them apart again.
 
-## The diagnosis table
+## Why a flag can appear as letters
 
-| What you see | Cause | Fix |
+A country flag is a pair of regional indicators. On [Windows](../../logos/tech/windows/) one font may show letters while another draws a flag. The [font example](https://learn.microsoft.com/en-us/globalization/fonts-layout/emoji) shows how the browser affects the result.
+
+**How to identify the country**
+
+- Open the [flag search](../../emoji/flags/) and type the two-letter code. For Japan it is JP.
+- Copy the original symbol if you can and check the code points. Plain text JP can look just like the pair of indicators.
+- Scotland’s flag needs a different check. The [flag emoji guide](../emodzi-flagi-kak-ustroeny/) shows how to look for invisible tags if you see only a black flag.
+
+## Why some emoji appear in black and white
+
+Some symbols support two presentations. The face ☺ has the code U+263A. The text version ☺︎ adds U+FE0E, and the emoji version ☺️ adds U+FE0F. The similar face 😊 has its own code, U+1F60A. To switch between these two faces you need to change the base character.
+
+Copy both forms from the [text and emoji table](../../emoji/text-symbols/) into one message. The selector requests a style. The final appearance depends on the available fonts and app support. Use an image when everyone must see the same color.
+
+On a phone the two smiles can look almost alike. The difference matters when you search for an exact match. One email template might end with “See you soon ☺️” and another with “See you soon 😊”. Searching for the word “soon” can find both. A search that compares the exact characters in the emoji will pick only one. To collect every template with a smile, check both.
+
+You can also verify which selector you copied. Paste the two versions of the sun side by side, ☀︎ and ☀️. The decoder shows separate lines. Each starts with U+2600 and the last code differs. Copy the one you want using the button next to it. This helps in an editor where the suns look identical and selecting an invisible character with the cursor is tricky.
+
+## Which problem fits what you see?
+
+| What you see | Possible cause | First check |
 | --- | --- | --- |
-| □ box | emoji newer than your OS | update OS/app |
-| � replacement diamond | encoding corrupted in transit | resend; fix UTF-8 |
-| RU, US as letters | [Windows](../../logos/tech/windows/) doesn't draw flags | browser extension / acceptance |
-| ☺ monochrome outline | text presentation of the symbol | usually none needed |
-| empty gap | an invisible control character (ZWJ etc.) | it's a service character, all is well |
+| Empty box □ | Missing glyph | Paste it into a different app |
+| Diamond with a question mark � | Decoding error | Check the original file |
+| JP or BR | The app drew each indicator separately | Check the country code |
+| Monochrome ☺︎ | Text presentation | Compare it with ☺️ |
+| Two pictures instead of one | Unsupported sequence | Look for the joiner U+200D |
+
+### When one emoji breaks into several pictures
+
+Start with 👩‍💻 and 👩💻. In the first string, the invisible joiner U+200D sits between the woman and the laptop. In the second the two symbols are side by side. An app with a design for the [woman technologist](../../emoji/people/woman-technologist/) shows one portrait on the left and two pictures on the right. Another program might show the same pair of pictures for both.
+
+How can you tell whether the joiner was lost or the program ignored it when drawing the emoji? Copy just the example on the left. The complete sequence is U+1F469 U+200D U+1F4BB. If the decoder finds only a woman and a laptop on separate lines, check for the joiner in the original. Sometimes copying the entire emoji from the entry again is enough.
+
+Something similar can happen with a skin tone. The emoji 👍🏽 has two code points, U+1F44D and U+1F3FD. Pasting U+1F3FD on its own identifies only the tone. It could have belonged to a thumbs up or a different gesture altogether. Ask the sender to copy the entire gesture. Keep the [thumbs up skin tone list](../../emoji/people/thumbs-up/#skin-tones) handy when checking several options. Choose the one you need and compare the end of the sequence.
 
 ## Checking a specific emoji
 
-1. Open the [emoji catalog](../../emoji/) and find the symbol — you'll see how it should look (Apple and Google styles), its name and when it was introduced.
-2. Compare with your system. A box means your OS's age is the issue.
-3. For newsletters and interfaces, keep the two-platform rule: check the emoji on at least iPhone and Android before sending.
+1. Find the symbol in the [emoji catalog](../../emoji/). Each entry lists the name, release year and code points.
+2. Compare the codes with those from the message. Check the end too. It may contain a presentation selector or a skin tone modifier.
+3. Open the received message on a phone and a computer. If the codes agree but the drawings differ, compare the fonts.
 
-## In short
+When you contact support, include the app name and version, your device model and the place where the picture disappeared. Include a short example someone can paste into a test field. “See you soon 👩‍💻” is enough to check the difference between one portrait and two symbols. You can leave the rest of the private conversation out of the report.
 
-A box — update; the question diamond — the character died in encoding, ask for a resend; flags on [Windows](../../logos/tech/windows/) — not a bug but Microsoft's standing policy. An emoji is a code each system draws with its own font: when the artwork is missing, you get a placeholder.
+Add a screenshot of that same line. The support team now has both the exact text and the result on your screen. If they open your example in their own app and see a single portrait, they can compare display settings. If U+200D also disappears when they save, they know which step to repeat to reproduce the problem.
 
-Check any emoji — its look, name and who will see it — in our [emoji catalog](../../emoji/): Apple and Google artwork side by side, one-click copy.
+## When to ask for the original
+
+If you copied the literal square □, the decoder shows U+25A1. This is a geometric character in its own right. Like U+FFFD, it cannot identify the emoji the sender meant. If you got U+1F6D9 instead, you have found the lighthouse from the opening example.
+
+Open the [lighthouse entry](../../emoji/travel/lighthouse/) to check the picture. If the meeting point matters, ask the sender for the name of the place.

@@ -941,21 +941,41 @@ function translatedCover(p, lang) {
   return stem === p.slug ? p : { ...p, cover: authoredCover(stem) };
 }
 
-function localizedArtwork(post, lang) {
+const coverDescriptions = require('./lib/blog-cover-alt.json');
+
+function articleArt(post, lang) {
   const stem = coverStem(post.slug, lang);
-  if (stem === post.slug) return {};
+  const title = lang === 'en' ? post.title_en : post.title;
+  const src = authoredCover(stem);
+  // A separately drawn translation needs its own description. The shared
+  // artwork can use the description written in the reader's language.
+  const alt = coverDescriptions[stem]?.[lang] || '';
+  return { stem, src, alt, title };
+}
+
+function articleImages(post, lang) {
+  const { stem, src, alt, title } = articleArt(post, lang);
+  const social = ogImageFor(stem);
+  if (!src) return social;
+  return [{
+    '@type': 'ImageObject', url: BASE_URL + src, contentUrl: BASE_URL + src,
+    encodingFormat: 'image/webp', name: title, ...(alt && { description: alt }),
+  }, social];
+}
+
+function localizedArtwork(post, lang, i = 0) {
+  const { stem, src, alt, title } = articleArt(post, lang);
   const dims = ogImageDims(stem);
+  const hero = src
+    ? `<div class="blog-article-cover has-art" id="cover"><img src="${esc(src)}" alt="${esc(alt)}" fetchpriority="high"></div>`
+    : `<div class="blog-article-cover" style="${coverGradient(i)}" aria-hidden="true">${iconSvg(pickIcon(post.slug), 72, 'blog-article-icon')}</div>`;
   return {
-    COVER_STYLE: coverStyleFor(authoredCover(stem)),
-    COVER_ICON: '',
+    COVER_ART: hero,
     OG_IMAGE: ogImageFor(stem),
+    OG_IMAGE_ALT: esc(alt || title),
     OG_IMAGE_WIDTH: dims.width,
     OG_IMAGE_HEIGHT: dims.height,
   };
-}
-
-function coverStyleFor(url) {
-  return `background-image: url('${esc(url)}'); background-size: cover; background-position: center; max-height: none;`;
 }
 
 function blogCardCover(p, i, tags) {
@@ -1096,7 +1116,7 @@ function writeLocalizedPost(post, posts, vars, lang, allSlugs, views) {
     JSON_LD: blogJsonLd([blogBreadcrumbs(lang, post), {
       '@type': 'BlogPosting', headline: post.title, description: post.description,
       datePublished: post.date, dateModified: post.updated || post.date,
-      url: postUrl, inLanguage: LOCALES[lang].locale, image: ogImageFor(coverStem(post.slug, lang)), author,
+      url: postUrl, inLanguage: LOCALES[lang].locale, image: articleImages(post, lang), author,
       publisher: { '@type': 'Organization', '@id': `${BASE_URL}/#organization`, name: "Trace Logo's" },
       mainEntityOfPage: postUrl,
     }]),
@@ -1190,10 +1210,6 @@ function readPost(f) {
 
 function renderPost(p, i, posts, views, localizedSlugs) {
   const rel = '../../';
-  const coverStyle = p.cover
-    ? coverStyleFor(p.cover)
-    : coverGradient(i);
-  const coverIcon = p.cover ? '' : iconSvg(pickIcon(p.slug), 72, 'blog-article-icon');
   const fullUrl = `${BASE_URL}/blog/${p.slug}/`;
   const author = articleAuthor(p, 'ru');
   const jsonLd = blogJsonLd([
@@ -1213,7 +1229,7 @@ function renderPost(p, i, posts, views, localizedSlugs) {
       "dateModified": p.updated || p.date,
       "url": fullUrl,
       "inLanguage": "ru",
-      "image": ogImageFor(p.slug),
+      "image": articleImages(p, 'ru'),
       "author": author,
       "publisher": { "@type": "Organization", "@id": `${BASE_URL}/#organization`, "name": "Trace Logo's" },
       "mainEntityOfPage": fullUrl,
@@ -1228,19 +1244,16 @@ function renderPost(p, i, posts, views, localizedSlugs) {
   const assets  = widgetAssets(new Set([...ruWidgets, ...enWidgets]), rel,
     /class="blog-code"/.test(ruBody + enBody));
   const related = pickRelated(p, posts);
-  const ogDims  = ogImageDims(p.slug);
   const vars = {
     REL: rel,
     HOME_REL: rel,
     DATA_BASE: rel,
-    TITLE: `${p.title} · Trace Logo's`,
+    TITLE: esc(`${p.title} · Trace Logo's`),
     META_DESC: esc(p.description),
     CANONICAL_URL: fullUrl,
     HREFLANG_TAGS: blogAlternates(p.slug, localizedSlugs),
     OG_TITLE: esc(p.title),
-    OG_IMAGE: ogImageFor(p.slug),
-    OG_IMAGE_WIDTH: ogDims.width,
-    OG_IMAGE_HEIGHT: ogDims.height,
+    ...localizedArtwork(p, 'ru', i),
     DATE_ISO: p.date,
     DATE_HUMAN: humanDate(p.date),
     MODIFIED_META: p.updated
@@ -1252,8 +1265,6 @@ function renderPost(p, i, posts, views, localizedSlugs) {
     VIEWS: views[p.slug] || 0,
     JSON_LD: jsonLd,
     H1: esc(typo(p.title)),
-    COVER_STYLE: coverStyle,
-    COVER_ICON: coverIcon,
     CATALOG_FOOTER: ruFooter,
     BODY: withFinderLink(ruBody, p.slug, 'ru'),
     RELATED_TOOL: blogTool(p.slug, 'ru'),
@@ -1273,7 +1284,7 @@ function renderPost(p, i, posts, views, localizedSlugs) {
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Trace Logo's", "item": `${BASE_URL}/` },
+        { "@type": "ListItem", "position": 1, "name": "Trace Logo's", "item": `${BASE_URL}/en/` },
         { "@type": "ListItem", "position": 2, "name": "Blog", "item": `${BASE_URL}/en/blog/` },
         { "@type": "ListItem", "position": 3, "name": p.title_en, "item": enFullUrl },
       ],
@@ -1286,7 +1297,7 @@ function renderPost(p, i, posts, views, localizedSlugs) {
       "dateModified": p.updated || p.date,
       "url": enFullUrl,
       "inLanguage": "en",
-      "image": ogImageFor(coverStem(p.slug, 'en')),
+      "image": articleImages(p, 'en'),
       "author": enAuthor,
       "publisher": { "@type": "Organization", "@id": `${BASE_URL}/#organization`, "name": "Trace Logo's" },
       "mainEntityOfPage": enFullUrl,
@@ -1294,10 +1305,10 @@ function renderPost(p, i, posts, views, localizedSlugs) {
   ]);
   const enVars = {
     ...vars,
-    ...localizedArtwork(p, 'en'),
+    ...localizedArtwork(p, 'en', i),
     HOME_REL: '/en/',
     DATA_BASE: '/',
-    TITLE: `${p.title_en} · Trace Logo's`,
+    TITLE: esc(`${p.title_en} · Trace Logo's`),
     META_DESC: esc(p.description_en),
     OG_TITLE: esc(p.title_en),
     H1: esc(typo(p.title_en)),
@@ -1435,7 +1446,7 @@ async function main() {
       {
         "@type": "BreadcrumbList",
         "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Trace Logo's", "item": `${BASE_URL}/` },
+          { "@type": "ListItem", "position": 1, "name": "Trace Logo's", "item": `${BASE_URL}/en/` },
           { "@type": "ListItem", "position": 2, "name": "Blog", "item": `${BASE_URL}/en/blog/` },
         ],
       },

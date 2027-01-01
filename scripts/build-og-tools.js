@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const puppeteer = require('puppeteer');
+const { makeShareCards } = require('./lib/share-previews');
 const ROOT = path.resolve(__dirname, '..');
 async function main() {
   if (process.argv.includes('--dry-run')) return console.log('→ assets/og/tools.png');
@@ -34,6 +35,7 @@ async function main() {
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: path.join(ROOT, 'assets/og/tools.png') });
     console.log('✓ assets/og/tools.png (1200×630)');
+    await makeShareCards(page, font, latin);
   } finally { await browser.close(); }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
